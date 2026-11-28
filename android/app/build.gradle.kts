@@ -6,6 +6,21 @@ plugins {
     alias(libs.plugins.room)
 }
 
+/**
+ * Origin of the edge gateway (PRIV-2: the app holds no API keys), one Gradle property per build type:
+ * `marea.edgeBaseUrl` for debug (default: the local `wrangler dev` server as the emulator sees the host) and
+ * `marea.edgeBaseUrlRelease` for release (https only, no default: an unconfigured release build sends nothing
+ * and shows the calm "not available" state).
+ */
+fun edgeBaseUrl(property: String, default: String, requireHttps: Boolean): String {
+    val url = providers.gradleProperty(property).getOrElse(default).trim().trimEnd('/')
+    require(url.isEmpty() || Regex("""https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/\-]*)?""").matches(url)) {
+        "$property must be an http(s) URL, was '$url'"
+    }
+    require(!requireHttps || url.isEmpty() || url.startsWith("https://")) { "$property must use https" }
+    return url
+}
+
 android {
     namespace = "com.ayudaendo.app"
     compileSdk {
@@ -22,7 +37,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrl", "http://10.0.2.2:8787", requireHttps = false)}\"")
+        }
         release {
+            buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrlRelease", "", requireHttps = true)}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -34,12 +53,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     testOptions {
         unitTests {
             // Robolectric needs merged resources (strings, fonts) to render Compose UI on the JVM.
             isIncludeAndroidResources = true
+            // AppDatabaseMigrationTest builds old database versions from the exported schema history.
+            all { it.systemProperty("room.schemaDir", "$projectDir/schemas") }
         }
     }
 

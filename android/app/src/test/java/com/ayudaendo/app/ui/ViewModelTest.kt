@@ -208,6 +208,23 @@ class HomeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun aVeryLongOverdueCycleCapsTheRingAndAsksToUpdateTheLastPeriod() = runTest {
+        val state = viewModel(sampleProfile(lastPeriodStart = TODAY.minusDays(200))).state.first { it != null }!!
+
+        assertEquals(201, state.dayOfCycle)
+        assertEquals("the ring never grows past the longest plausible cycle", 45, state.days.size)
+        assertTrue(state.longOverdue)
+    }
+
+    @Test
+    fun anOverdueCycleWithinThePlausibleRangeIsNotLongOverdue() = runTest {
+        val state = viewModel(sampleProfile(lastPeriodStart = TODAY.minusDays(44))).state.first { it != null }!!
+
+        assertEquals(45, state.days.size)
+        assertFalse(state.longOverdue)
+    }
+
+    @Test
     fun confidenceBelowOneHalfIsFlaggedAsLow() = runTest {
         val coldStart = viewModel(sampleProfile(lastPeriodStart = TODAY.minusDays(22))).state.first { it != null }!!
         assertTrue(coldStart.lowConfidence)

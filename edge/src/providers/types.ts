@@ -28,6 +28,12 @@ export interface StructuredRequest<T> {
   readonly schemaName: string;
   readonly temperature?: number;
   readonly maxOutputTokens?: number;
+  /** Per-call timeout for this request; overrides the chain's configured one (FallbackProvider). */
+  readonly timeoutMs?: number;
+  /** Absolute deadline (epoch ms, same clock as the chain's `now`): each attempt's timeout is capped by it. */
+  readonly deadlineAt?: number;
+  /** With `deadlineAt`: no retry or next provider starts when less than this is left. */
+  readonly minAttemptMs?: number;
   readonly signal?: AbortSignal;
 }
 

@@ -15,6 +15,7 @@
       "type": "string",
       "enum": [
         "NUTRITION_PLAN",
+        "NUTRITION_REPLACE",
         "WORKOUT_PLAN",
         "SUPPLEMENT_INFO"
       ]

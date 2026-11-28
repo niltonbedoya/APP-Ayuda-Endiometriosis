@@ -10,12 +10,15 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomInstallTokenStore
+import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.fakes.FakeReminderScheduler
 import com.ayudaendo.app.fakes.FakeReminderSettings
 import com.ayudaendo.app.fakes.TODAY
+import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
@@ -122,13 +125,15 @@ class RoomRepositoriesTest {
     }
 
     @Test
-    fun eraseAllWipesTablesPassphrasePreferencesAndReminders() = runTest {
+    fun eraseAllWipesEveryTableIncludingTheMenuAndInstallTokenPassphrasePreferencesAndReminders() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         // A file-backed database proves the rows are cleared even if deleting the file were to fail.
         val fileDb = AppDatabase.create(context, name = "erase-test.db", openHelperFactory = null)
         RoomCheckInRepository(fileDb.checkInDao()).save(record(TODAY))
         RoomProfileRepository(fileDb.profileDao()).save(sampleProfile())
         RoomConsentRepository(fileDb.consentDao()).save(ConsentRecord(1, Instant.EPOCH))
+        RoomNutritionPlanRepository(fileDb.nutritionPlanDao()).saveActive(samplePlan())
+        RoomInstallTokenStore(fileDb.installTokenDao()).save("tok-1")
         val passphraseFile = tmp.root.resolve("db_passphrase.bin")
         val passphrases = PassphraseManager(passphraseFile, IdentityKeyWrapper(), { ByteArray(it) })
         passphrases.getOrCreate()
@@ -148,6 +153,8 @@ class RoomRepositoriesTest {
             assertNull(RoomProfileRepository(reopened.profileDao()).get())
             assertNull(RoomConsentRepository(reopened.consentDao()).observe().first())
             assertEquals(emptyList<DailyCheckIn>(), RoomCheckInRepository(reopened.checkInDao()).observeRange(TODAY.minusYears(1), TODAY).first())
+            assertNull(RoomNutritionPlanRepository(reopened.nutritionPlanDao()).getActive())
+            assertNull(RoomInstallTokenStore(reopened.installTokenDao()).get())
         } finally {
             reopened.close()
             context.deleteDatabase("erase-test.db")

@@ -7,6 +7,7 @@
     <!-- Navigation -->
     <string name="nav_home">Hoy</string>
     <string name="nav_calendar">Calendario</string>
+    <string name="nav_nutrition">Comida</string>
     <string name="nav_settings">Ajustes</string>
     <string name="action_back">Volver</string>
 
@@ -30,12 +31,14 @@
     <string name="consent_section_medical_body">No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario.</string>
     <string name="consent_section_emergency_title">Si es una urgencia</string>
     <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
-    <string name="consent_section_data_title">Tus datos se quedan en tu teléfono</string>
-    <string name="consent_section_data_body">Lo que registras son datos de salud. Se guardan cifrados y solo en este dispositivo: sin cuenta, sin servidores, sin publicidad y sin analítica. No se incluyen en las copias de seguridad.</string>
+    <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
+    <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
+    <string name="consent_section_data_menu_body">Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú. Nunca se envían tus notas, tu nombre ni tu historial.</string>
+    <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
     <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
     <string name="consent_check_medical">Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
-    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo (artículo 9.2.a del RGPD).</string>
+    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
     <string name="consent_accept">Aceptar y continuar</string>
     <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
     <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
@@ -104,6 +107,8 @@
         <item quantity="other">Día con más riesgo: dentro de %d días</item>
     </plurals>
     <string name="home_risk_window_note">Es una estimación a partir de tus registros, no un diagnóstico.</string>
+    <string name="home_long_overdue">Han pasado más de 45 días desde la última regla registrada. Si ya empezó otra, actualiza la fecha en Ajustes, en Editar perfil, y la estimación se ajustará.</string>
+    <string name="home_risk_window_none">No se prevén días de más riesgo en las próximas dos semanas.</string>
     <string name="home_low_confidence">Estimación inicial: mejorará a medida que registres más días.</string>
     <string name="home_cta">Registrar cómo estoy</string>
 
@@ -187,16 +192,16 @@
     <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>
     <string name="settings_profile_edit">Editar perfil</string>
     <string name="settings_privacy_title">Privacidad</string>
-    <string name="settings_privacy_body">Tus datos están cifrados y solo en este teléfono.</string>
+    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.</string>
     <string name="settings_consent_read">Leer el consentimiento</string>
     <string name="settings_reminder_title">Recordatorio diario</string>
     <string name="settings_reminder_body">Un aviso a las %1$s para registrar cómo estás. La notificación no muestra datos de salud.</string>
     <string name="settings_reminder_denied">Para recibir el recordatorio, permite las notificaciones de Marea en los ajustes del teléfono.</string>
     <string name="settings_erase_title">Tus datos en este teléfono</string>
-    <string name="settings_erase_body">Elimina de este teléfono tus registros, tu perfil y tu consentimiento. No se puede deshacer.</string>
+    <string name="settings_erase_body">Elimina de este teléfono tus registros, tu perfil, tu menú y tu consentimiento. No se puede deshacer.</string>
     <string name="settings_erase_action">Borrar todos mis datos</string>
     <string name="erase_dialog_title">¿Borrar todos tus datos?</string>
-    <string name="erase_dialog_body">Se eliminarán para siempre tus registros, tu perfil, tu consentimiento y la clave de cifrado. No existe ninguna copia.</string>
+    <string name="erase_dialog_body">Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.</string>
     <string name="erase_dialog_confirm">Sí, borrar todo</string>
     <string name="erase_dialog_cancel">Cancelar</string>
     <string name="erase_failed">No hemos podido borrar todo. Inténtalo de nuevo.</string>
@@ -211,7 +216,7 @@
     <!-- Storage recovery: the key protecting local data is gone (no medical content). -->
     <string name="recovery_title">No podemos abrir tus datos</string>
     <string name="recovery_body">La clave con la que este teléfono protegía tus registros ya no está disponible, así que no se pueden volver a abrir.</string>
-    <string name="recovery_privacy">Tus datos nunca han salido de este teléfono y nadie puede leerlos.</string>
+    <string name="recovery_privacy">Tus registros se guardan cifrados y solo en este teléfono. No hay ninguna copia en nuestro servidor.</string>
     <string name="recovery_next">Para seguir usando Marea, empieza de nuevo: se borrará lo que queda guardado en este teléfono y volverás al principio.</string>
     <string name="recovery_action">Empezar de nuevo</string>
     <string name="recovery_retry">Reintentar</string>
@@ -221,4 +226,112 @@
     <string name="recovery_dialog_title">¿Empezar de nuevo?</string>
     <string name="recovery_dialog_body">Se borrará para siempre todo lo que Marea guarda en este teléfono: registros, perfil, consentimiento y la clave de cifrado. No existe ninguna copia.</string>
     <string name="recovery_dialog_confirm">Sí, empezar de nuevo</string>
+
+    <!-- Nutrition (Phase 5): informational menu ideas, never medical advice. Plain and calm, no "deberías". -->
+    <string name="nutrition_title">Comida</string>
+    <string name="nutrition_disclaimer">Ideas de menú para orientarte según tu fase. No sustituyen a tu equipo médico ni a una consulta de nutrición.</string>
+    <string name="nutrition_disclaimer_pregnancy">Como has indicado embarazo, revisa estos menús con tu equipo médico o de matronas antes de cambiar tu alimentación.</string>
+    <string name="nutrition_disclaimer_breastfeeding">Como has indicado lactancia, revisa estos menús con tu equipo médico antes de cambiar tu alimentación.</string>
+    <string name="nutrition_disclaimer_anticoagulants">Como tomas anticoagulantes, consulta con tu equipo médico antes de cambiar mucho cuánta verdura de hoja verde u otros alimentos ricos en vitamina K comes.</string>
+    <string name="nutrition_intro_title">Un menú de 7 días para ti</string>
+    <string name="nutrition_intro_body">Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
+    <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.</string>
+    <string name="nutrition_batch">Cocinar por lotes</string>
+    <string name="nutrition_batch_hint">Platos que puedes preparar de una vez para varios días.</string>
+    <string name="nutrition_generate">Crear mi menú de 7 días</string>
+    <string name="nutrition_generate_again_title">¿Quieres otro menú?</string>
+    <string name="nutrition_generate_again">Crear un menú nuevo</string>
+    <string name="nutrition_generate_again_hint">Tu menú actual se queda igual hasta que elijas el nuevo.</string>
+    <string name="nutrition_working_plan">Preparando tu menú. Puede tardar hasta dos minutos.</string>
+    <string name="nutrition_working_replace">Buscando otro plato para ti.</string>
+    <string name="nutrition_failure_offline">No hay conexión ahora mismo. Cuando vuelva, inténtalo de nuevo.</string>
+    <string name="nutrition_failure_timeout">Está tardando más de lo normal. Inténtalo de nuevo en un rato.</string>
+    <string name="nutrition_failure_unavailable">No hemos podido preparar el menú ahora. Inténtalo de nuevo en un rato.</string>
+    <string name="nutrition_failure_save">No hemos podido guardar el menú en el teléfono. Tu propuesta sigue aquí; inténtalo de nuevo.</string>
+    <string name="nutrition_failure_rejected">No hemos podido enviar la petición. Inténtalo de nuevo.</string>
+    <string name="nutrition_retry">Reintentar</string>
+    <string name="nutrition_unchanged">No hemos podido cambiar el plato ahora. Tu menú sigue igual.</string>
+    <string name="nutrition_dismiss">Entendido</string>
+    <string name="nutrition_proposal_title">Propuesta de menú</string>
+    <string name="nutrition_proposal_body">Revísala con calma. Solo pasará a ser tu menú si la eliges.</string>
+    <string name="nutrition_replace_proposal_body">Hemos cambiado el plato marcado. El resto del menú sigue igual.</string>
+    <string name="nutrition_accept">Usar este menú</string>
+    <string name="nutrition_discard">Descartar</string>
+    <string name="nutrition_keep_current">Mantener mi menú actual</string>
+    <string name="nutrition_active_title">Tu menú de la semana</string>
+    <string name="nutrition_active_hint">Toca un plato para verlo o cambiarlo.</string>
+    <string name="nutrition_day">Día %1$d</string>
+    <string name="nutrition_day_batch">Día de cocinar por lotes</string>
+    <string name="nutrition_day_disabled">Este día no entra en la lista de la compra.</string>
+    <string name="nutrition_changed">Plato nuevo</string>
+    <string name="nutrition_meal_open">Ver o cambiar este plato</string>
+    <string name="nutrition_ingredients">Ingredientes: %1$s</string>
+    <string name="nutrition_seasonality_title">De temporada</string>
+    <string name="nutrition_grocery_title">Lista de la compra</string>
+    <string name="nutrition_grocery_hint">Sale de tu menú: si cambia un plato, la lista cambia con él.</string>
+    <string name="nutrition_grocery_line">%1$s · %2$s</string>
+    <string name="nutrition_change_meal">Cambiar este plato</string>
+    <string name="nutrition_close">Cerrar</string>
+    <string name="nutrition_message_label">¿Qué quieres cambiar?</string>
+    <string name="nutrition_message_placeholder">Por ejemplo: sin lácteos</string>
+    <string name="nutrition_send">Enviar</string>
+    <string name="nutrition_cancel">Cancelar</string>
+    <string name="tag_gluten_yes">Con gluten</string>
+    <string name="tag_gluten_no">Sin gluten</string>
+    <string name="tag_dairy_yes">Con lácteos o caseína</string>
+    <string name="tag_dairy_no">Sin lácteos ni caseína</string>
+    <string name="tag_legumes_yes">Con legumbres o lectinas</string>
+    <string name="tag_legumes_no">Sin legumbres</string>
+    <string name="tag_histamine_low">Histamina baja</string>
+    <string name="tag_histamine_medium">Histamina media</string>
+    <string name="tag_histamine_high">Histamina alta</string>
+    <string name="tag_fodmap_low">FODMAP bajo</string>
+    <string name="tag_fodmap_medium">FODMAP medio</string>
+    <string name="tag_fodmap_high">FODMAP alto</string>
+    <string name="unit_g">%1$s g</string>
+    <string name="unit_ml">%1$s ml</string>
+    <string name="category_produce">Verduras y hortalizas</string>
+    <string name="category_fruit">Fruta</string>
+    <string name="category_fish">Pescado</string>
+    <string name="category_meat">Carne</string>
+    <string name="category_eggs">Huevos</string>
+    <string name="category_dairy">Lácteos</string>
+    <string name="category_dairy_alt">Alternativas vegetales</string>
+    <string name="category_legumes">Legumbres</string>
+    <string name="category_grains">Cereales</string>
+    <string name="category_nuts">Frutos secos y semillas</string>
+    <string name="category_spices">Especias</string>
+    <string name="category_pantry">Despensa</string>
+    <string name="category_frozen">Congelados</string>
+    <string name="category_other">Otros</string>
+    <plurals name="unit_unit">
+        <item quantity="one">%1$s unidad</item>
+        <item quantity="many">%1$s unidades</item>
+        <item quantity="other">%1$s unidades</item>
+    </plurals>
+    <plurals name="unit_tbsp">
+        <item quantity="one">%1$s cucharada</item>
+        <item quantity="many">%1$s cucharadas</item>
+        <item quantity="other">%1$s cucharadas</item>
+    </plurals>
+    <plurals name="unit_tsp">
+        <item quantity="one">%1$s cucharadita</item>
+        <item quantity="many">%1$s cucharaditas</item>
+        <item quantity="other">%1$s cucharaditas</item>
+    </plurals>
+    <plurals name="unit_clove">
+        <item quantity="one">%1$s diente</item>
+        <item quantity="many">%1$s dientes</item>
+        <item quantity="other">%1$s dientes</item>
+    </plurals>
+    <plurals name="unit_bunch">
+        <item quantity="one">%1$s manojo</item>
+        <item quantity="many">%1$s manojos</item>
+        <item quantity="other">%1$s manojos</item>
+    </plurals>
+    <plurals name="unit_pinch">
+        <item quantity="one">%1$s pizca</item>
+        <item quantity="many">%1$s pizcas</item>
+        <item quantity="other">%1$s pizcas</item>
+    </plurals>
 </resources>

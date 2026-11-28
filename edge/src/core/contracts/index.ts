@@ -27,6 +27,7 @@ export * from './risk-profile.ts';
 export * from './safety-evaluation.ts';
 export * from './supplement-fact-sheet.ts';
 export * from './triage-input.ts';
+export * from './user-text.ts';
 export * from './weekly-nutrition-plan.ts';
 export * from './workout-prescription.ts';
 

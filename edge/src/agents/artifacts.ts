@@ -18,6 +18,7 @@ export const ARTIFACT_SCHEMAS: Readonly<Record<ArtifactKind, ZodType>> = {
 /** The artifact each request type produces. */
 export const REQUEST_ARTIFACTS: Readonly<Record<AgentRequestType, ArtifactKind>> = {
   NUTRITION_PLAN: 'WEEKLY_NUTRITION_PLAN',
+  NUTRITION_REPLACE: 'WEEKLY_NUTRITION_PLAN',
   WORKOUT_PLAN: 'WORKOUT_PRESCRIPTION',
   SUPPLEMENT_INFO: 'SUPPLEMENT_FACT_SHEET',
 };

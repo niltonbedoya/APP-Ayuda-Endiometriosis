@@ -14,7 +14,8 @@ import {
 import { consolidateGroceries } from '../../src/core/safety/index.ts';
 import { ProviderConfigError, ProviderError, ProviderExhaustedError } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, type FakeProvider, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
-import { checkIn, supplementFactSheet, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, supplementFactSheet, workoutPrescription } from '../fixtures/contracts.ts';
+import { weekPlan } from '../fixtures/nutrition.ts';
 
 const workoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: checkIn, current_phase: 'FOLLICULAR' };
 const redCheckIn = { ...checkIn, pain_score: 7 };
@@ -144,7 +145,7 @@ describe('agent pipeline', () => {
   });
 
   it('replaces the LLM grocery list with the recomputed one (SAF-4)', async () => {
-    const llmPlan: WeeklyNutritionPlan = { ...weeklyNutritionPlan, grocery_list: [] };
+    const llmPlan: WeeklyNutritionPlan = { ...weekPlan, grocery_list: [] };
     const response = await respond({ type: 'NUTRITION_PLAN', checkin: checkIn }, deps(fakeProvider(llmPlan)));
     expect(response.audit?.atomic_parity_verified).toBe(true);
     expect((response.result as WeeklyNutritionPlan).grocery_list).toStrictEqual(consolidateGroceries(llmPlan.days));

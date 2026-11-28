@@ -12,11 +12,16 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.port.StorageLockedException
+import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
+import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import org.junit.After
@@ -88,10 +93,33 @@ class DialogFitTest {
         assertDialogFits(
             texts = listOf(
                 "¿Borrar todos tus datos?",
-                "Se eliminarán para siempre tus registros, tu perfil, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
+                "Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
             ),
             actions = listOf("Sí, borrar todo", "Cancelar"),
         )
+    }
+
+    @Test
+    fun mealDialogAndReplaceMessageFitWithLargeDeviceFont() {
+        runBlocking { container.nutritionPlans.saveActive(samplePlan().withDeviceGroceryList()) }
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.NUTRITION)
+        rule.onNodeWithTag(NavTags.NUTRITION).performClick()
+        rule.awaitTag(NutritionTags.ACTIVE)
+        rule.onNodeWithTag(NutritionTags.meal(2, 1)).performScrollTo().performClick()
+        rule.awaitTag(NutritionTags.MEAL_DIALOG)
+
+        assertDialogFits(
+            texts = listOf("Salmón al horno con calabacín y arroz integral", "Histamina media"),
+            actions = listOf("Cambiar este plato", "Cerrar"),
+        )
+
+        rule.onNodeWithTag(NutritionTags.CHANGE_MEAL).performClick()
+        rule.awaitTag(NutritionTags.MESSAGE)
+        rule.onNodeWithTag(NutritionTags.MESSAGE).performTextInput("Sin lácteos y algo que pueda cocinar en poco tiempo, por favor")
+
+        assertDialogFits(texts = listOf("¿Qué quieres cambiar?"), actions = listOf("Enviar", "Cancelar"))
+        rule.onNodeWithTag(NutritionTags.MESSAGE).assertInside(rule.onNode(isDialog()))
     }
 
     @Test
