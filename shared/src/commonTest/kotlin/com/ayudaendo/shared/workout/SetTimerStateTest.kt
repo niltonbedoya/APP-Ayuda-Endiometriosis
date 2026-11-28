@@ -109,4 +109,12 @@ class SetTimerStateTest {
         assertEquals(TimerPhase.FINISHED, repsDone.phase)
         assertEquals(reps.sets, repsDone.set)
     }
+
+    @Test
+    fun orNullBuildsValidPlansAndRejectsImpossibleOnesWithoutThrowing() {
+        assertEquals(timed, TimerPlan.orNull("childs_pose", 2, DoseKind.TIME, 3, 2))
+        assertNull(TimerPlan.orNull("childs_pose", 0, DoseKind.TIME, 3, 2))
+        assertNull(TimerPlan.orNull("childs_pose", 2, DoseKind.TIME, 0, 2))
+        assertNull(TimerPlan.orNull("childs_pose", 2, DoseKind.TIME, 3, -1))
+    }
 }

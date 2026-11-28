@@ -74,6 +74,12 @@ class NutritionRulesTest {
     }
 
     @Test
+    fun aCompletedPlanAnsweredAsAnotherRequestTypeIsMalformed() {
+        val wrongType = completedPlan.copy(requestType = AgentRequestType.NUTRITION_REPLACE)
+        assertEquals(NutritionOutcome.Failed(GatewayFailure.MALFORMED), NutritionRules.planOutcome(wrongType))
+    }
+
+    @Test
     fun aReplacementChangingOnlyTheTargetIsAProposalKeepingTheCurrentTicks() {
         val current = plan.withDeviceGroceryList().let { it.copy(groceryList = it.groceryList.map { line -> line.copy(checked = line.item == "salmon") }) }
         val candidate = replaced()

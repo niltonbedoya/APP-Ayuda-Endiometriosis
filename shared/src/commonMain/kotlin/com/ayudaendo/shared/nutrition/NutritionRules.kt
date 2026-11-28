@@ -66,13 +66,16 @@ object NutritionRules {
         null
     }
 
-    /** A `NUTRITION_PLAN` envelope: only a completed, non-empty plan is a proposal, with its list rebuilt here. */
+    /**
+     * A `NUTRITION_PLAN` envelope: only a completed, non-empty plan answered as `NUTRITION_PLAN` is a proposal, with
+     * its list rebuilt here. A completed answer of another request type is malformed, like in [replaceOutcome].
+     */
     fun planOutcome(response: AgentResponse): NutritionOutcome = when (response) {
         is AgentResponse.EmergencyRedirect -> NutritionOutcome.Emergency(response.safety.emergencyReasons)
         is AgentResponse.Fallback -> NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         is AgentResponse.Completed -> {
             val plan = (response.result as? AgentArtifact.NutritionPlan)?.plan
-            if (plan == null || plan.days.isEmpty()) {
+            if (response.requestType != AgentRequestType.NUTRITION_PLAN || plan == null || plan.days.isEmpty()) {
                 NutritionOutcome.Failed(GatewayFailure.MALFORMED)
             } else {
                 NutritionOutcome.Proposal(plan.withDeviceGroceryList(), changed = null)

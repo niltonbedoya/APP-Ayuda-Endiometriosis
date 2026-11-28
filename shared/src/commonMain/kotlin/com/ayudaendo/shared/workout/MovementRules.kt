@@ -18,7 +18,10 @@ data class SessionExercise(
     val modality: Modality,
     val loadTags: List<LoadTag>,
 ) {
-    /** The timer for this exercise; valid for every session built by [toSession] (catalog values). */
+    /**
+     * The timer for this exercise; valid for every session built by [toSession]: dose and rest come from the catalog,
+     * and model sets are always >= 1 because [Exercise] rejects anything less.
+     */
     val timerPlan: TimerPlan get() = TimerPlan(exerciseId, sets, dose.kind, dose.amount, restSeconds)
 }
 

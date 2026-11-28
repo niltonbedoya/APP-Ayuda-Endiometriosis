@@ -17,6 +17,15 @@ data class TimerPlan @Throws(IllegalArgumentException::class) constructor(
         require(amount >= 1) { "amount must be >= 1, was $amount" }
         require(restSeconds >= 0) { "restSeconds must be >= 0, was $restSeconds" }
     }
+
+    companion object {
+        /**
+         * The non-throwing factory for Swift, where neither `copy` nor an unannotated constructor call may throw:
+         * null for impossible values, the same rules as `init`.
+         */
+        fun orNull(exerciseId: String, sets: Int, doseKind: DoseKind, amount: Int, restSeconds: Int): TimerPlan? =
+            if (sets >= 1 && amount >= 1 && restSeconds >= 0) TimerPlan(exerciseId, sets, doseKind, amount, restSeconds) else null
+    }
 }
 
 enum class TimerPhase { WORK, REST, FINISHED }
