@@ -27,7 +27,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done (PR #8, merge 3c20081) | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
 | T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done (PR #9, merge 0be4e90) | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
 | T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | in progress | branch phase-8-ios |
-| T9 | S2 S6 | 9 OCR + reports | pending | pending | |
+| T9 | S2 S6 S7 P9-S1..S6 | 9 OCR + reports (T9a shared ScanRules/ReportRules + vectors, T9b Android, T9c iOS) | T9a inline; T9b+T9c delegated in parallel (trigger (a), disjoint android/ vs ios/) | in progress | branch phase-9-ocr; T9a pending commit |
 | T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
 
 ## Log
@@ -155,3 +155,16 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
     - Some view models have no tests of their own.
   - Whole-branch reviews hit `lens_context_budget_exceeded`, which is terminal, so the branch was reviewed per commit.
   - Deferred: HealthKit.
+- L23 (2026-11-28): Phase 9 plan. Roadmap, verbatim: "On-device OCR (ML Kit / Vision) for medical reports with the `isLegible` contract." / "PDF report for the gynecologist: cycles, pain trends, red days, adherence." Reference: CardioNutri `labScan.schema.ts` (`isLegible` flag, "do not hallucinate"). Decided in ADR-0008: OCR and the report stay on the device. No report text or image is sent to the edge or an LLM (PRIV-1, PRIV-2), and the app never interprets values (not a medical device).
+  - P9-S1 legibility contract (shared commonMain + golden vectors): a scan result is `isLegible` only when the recognizer returned enough text with enough confidence. The thresholds live in one shared rule. An illegible scan stores nothing, and the copy asks for a clearer photo. Nothing is guessed or filled in.
+  - P9-S2 scan flow (Android ML Kit bundled Latin text recognition, iOS Vision `VNRecognizeTextRequest` accurate, es-ES): the user takes or picks a photo, sees the recognized text, sets a title and date, and saves. The date may be pre-filled from a date found in the text, and the user confirms it. No numeric value is extracted or judged.
+  - P9-S3 storage: a `medical_report` table (id, title, report date, recognized text, created at) in the encrypted database. Android Room v3 and iOS user_version 3 use additive migrations, and the erase covers the table. The photo itself is not kept.
+  - P9-S4 report summary (shared commonMain + golden vectors), for a chosen period (default the last 3 cycles or 90 days):
+    - cycles: period starts and cycle lengths;
+    - pain trend: mean and max VAS per week;
+    - red, yellow and green day counts;
+    - adherence: check-in days over days in the period;
+    - the emergency-redirect days listed.
+  - P9-S5 PDF for the gynecologist, generated on the device (Android `PdfDocument`, iOS `UIGraphicsPDFRenderer`) from P9-S4. It lists the saved report titles and dates, and states it is a self-tracking summary, not a diagnosis. The user shares it with the system share sheet, through a temporary file that is deleted afterwards. Text comes from string resources.
+  - P9-S6 accessibility and fit as S7: the screens fit with large fonts, icon + word for traffic-light counts, and VoiceOver/TalkBack labels.
+  - Tasks: T9a shared rules + vectors (inline). T9b Android and T9c iOS delegated in parallel (trigger (a): disjoint android/ vs ios/, each several files).
