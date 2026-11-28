@@ -152,7 +152,7 @@ enum Fixtures {
         MedicalReport(id: id, title: title, reportDate: date, recognizedText: text, createdAtEpochMs: createdAt)
     }
 
-    static let safeEvaluation =#"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
+    static let safeEvaluation = #"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
 
     static let emergencyEvaluation = #"{"status":"EMERGENCY_REDIRECT","alert_level":"CRITICAL","emergency_reasons":["FEVER"],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
 
