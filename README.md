@@ -42,6 +42,27 @@ Build and install the Android debug app:
 ./gradlew :androidApp:installDebug   # with an emulator or device connected
 ```
 
+### Signed release build
+
+The release build is signed only when these Gradle properties are set outside the repository, in the `gradle.properties` of your Gradle user home (`~/.gradle`, or `GRADLE_USER_HOME`):
+
+```properties
+# PKCS12 keystore, never committed
+marea.signing.storeFile=/path/to/marea-release.jks
+marea.signing.keyAlias=marea
+# A file holding the store and key password
+marea.signing.passwordFile=/path/to/store.pass
+marea.edgeBaseUrlRelease=https://your-edge.example.com
+```
+
+With none of the signing properties set, `assembleRelease` gives an unsigned APK. With only some of them, the build fails. Then run:
+
+```sh
+./gradlew :androidApp:assembleRelease   # android/app/build/outputs/apk/release/androidApp-release.apk
+```
+
+Keep the keystore and its password backed up: every update must be signed with the same key. A release APK cannot be installed over a debug build, because the signatures differ. Uninstall the debug build first; this erases its data.
+
 The app works offline. Only the weekly menu needs the edge gateway. To run the gateway locally, put your keys in a root `.env` file (git-ignored; see [`edge/README.md`](./edge/README.md)):
 
 ```dotenv

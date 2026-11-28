@@ -21,6 +21,24 @@ fun edgeBaseUrl(property: String, default: String, requireHttps: Boolean): Strin
     return url
 }
 
+/**
+ * Release signing, read from Gradle properties kept outside the repository (for example in
+ * `~/.gradle/gradle.properties`): `marea.signing.storeFile` (a PKCS12 keystore), `marea.signing.keyAlias` and
+ * `marea.signing.passwordFile` (a file holding the store and key password). With none of them set the release build
+ * stays unsigned, as before; a partial setup fails the build instead of producing an APK signed with the wrong key.
+ */
+val releaseSigning: Map<String, String>? = run {
+    val names = listOf("storeFile", "keyAlias", "passwordFile")
+    val values = names.associateWith { providers.gradleProperty("marea.signing.$it").orNull?.trim().orEmpty() }
+    when {
+        values.values.all { it.isEmpty() } -> null
+        values.values.any { it.isEmpty() } -> error(
+            "Release signing is missing: ${values.filterValues { it.isEmpty() }.keys.joinToString { "marea.signing.$it" }}",
+        )
+        else -> values
+    }
+}
+
 android {
     namespace = "com.ayudaendo.app"
     compileSdk {
@@ -36,12 +54,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        releaseSigning?.let { signing ->
+            create("release") {
+                val password = file(signing.getValue("passwordFile")).readText().trim()
+                storeFile = file(signing.getValue("storeFile"))
+                storeType = "PKCS12"
+                storePassword = password
+                keyAlias = signing.getValue("keyAlias")
+                keyPassword = password
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrl", "http://10.0.2.2:8787", requireHttps = false)}\"")
         }
         release {
             buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrlRelease", "", requireHttps = true)}\"")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
