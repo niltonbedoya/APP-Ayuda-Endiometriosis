@@ -8,13 +8,12 @@ import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** A stored check-in as the report reads it: the stored light and whether triage redirected to emergency. */
+/** A stored check-in as the report reads it, with its stored traffic light. */
 @Serializable
 data class ReportDay(
     @SerialName("day") val epochDay: Int,
     @SerialName("checkin") val checkIn: CheckIn,
     @SerialName("traffic_light") val trafficLight: TrafficLight,
-    @SerialName("emergency") val emergency: Boolean,
 )
 
 /** Seven days from [start]; the last week may be shorter. [meanPainTenths] is the mean VAS x 10, half up. */
@@ -40,7 +39,6 @@ data class ReportSummary(
     @SerialName("period_starts") val periodStarts: List<Int>,
     @SerialName("cycle_lengths") val cycleLengths: List<Int>,
     @SerialName("pain_weeks") val painWeeks: List<PainWeek>,
-    @SerialName("emergency_days") val emergencyDays: List<Int>,
 )
 
 /** The report summary, the same on both apps. Never throws. */
@@ -80,7 +78,6 @@ object ReportRules {
             periodStarts = starts,
             cycleLengths = CycleStats.completeCycleLengths(starts),
             painWeeks = (from..to step WEEK_DAYS).map { start -> week(start, minOf(start + WEEK_DAYS - 1, to), inside) },
-            emergencyDays = inside.filter { it.emergency }.map { it.epochDay },
         )
     }
 

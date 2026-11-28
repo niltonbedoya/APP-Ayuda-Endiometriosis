@@ -22,11 +22,7 @@ import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -72,30 +68,22 @@ class RoomRepositoriesTest {
     private fun record(
         date: java.time.LocalDate,
         pain: Int = 3,
-        symptoms: Set<Symptom> = emptySet(),
-        reasons: List<EmergencyReason> = emptyList(),
+        light: TrafficLight = TrafficLight.YELLOW,
     ) = DailyCheckIn(
         date = date,
-        checkIn = CheckIn(pain, if (pain >= 7) PainOnset.GRADUAL else null, 3, 1, BleedingLevel.LIGHT, symptoms),
+        checkIn = CheckIn(pain, 3, 1, BleedingLevel.LIGHT),
         note = "nota",
-        trafficLight = TrafficLight.YELLOW,
-        safetyStatus = if (reasons.isEmpty()) SafetyStatus.SAFE else SafetyStatus.EMERGENCY_REDIRECT,
-        emergencyReasons = reasons,
+        trafficLight = light,
     )
 
     @Test
     fun upsertKeepsOneCheckInPerDateAndRoundTripsEveryField() = runTest {
-        val emergency = record(
-            TODAY,
-            pain = 8,
-            symptoms = setOf(Symptom.SYNCOPE, Symptom.FEVER),
-            reasons = listOf(EmergencyReason.FEVER, EmergencyReason.SYNCOPE),
-        )
+        val hardDay = record(TODAY, pain = 10, light = TrafficLight.RED)
         checkIns.save(record(TODAY))
-        checkIns.save(emergency)
+        checkIns.save(hardDay)
 
-        assertEquals(emergency, checkIns.observe(TODAY).first())
-        assertEquals(listOf(emergency), checkIns.observeRange(TODAY, TODAY).first())
+        assertEquals(hardDay, checkIns.observe(TODAY).first())
+        assertEquals(listOf(hardDay), checkIns.observeRange(TODAY, TODAY).first())
     }
 
     @Test

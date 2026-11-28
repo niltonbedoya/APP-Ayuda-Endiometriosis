@@ -6,7 +6,6 @@ import XCTest
 @MainActor
 final class NutritionFlowTests: XCTestCase {
     private static let tags = #"{"gluten":false,"dairy_casein":false,"histamine":"LOW","legumes_lectins":false,"fodmap":"LOW"}"#
-    private static let safe = #"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
     private static let audit = #"{"status":"APPROVED","contract_violations":[],"safety_violations":[],"atomic_parity_verified":true}"#
 
     private static func meal(_ name: String, ingredient: String, quantity: Double, unit: String, category: String) -> String {
@@ -26,7 +25,7 @@ final class NutritionFlowTests: XCTestCase {
     }
 
     private static func completedReplace(_ plan: String) -> String {
-        #"{"outcome":"COMPLETED","request_type":"NUTRITION_REPLACE","safety":"# + safe + #","result":"# + plan
+        #"{"outcome":"COMPLETED","request_type":"NUTRITION_REPLACE","wellness_notice":"WELLNESS_V1","result":"# + plan
             + #","audit":"# + audit + #","provider":"gemini","model":"gemini-3-flash"}"#
     }
 
@@ -119,19 +118,22 @@ final class NutritionFlowTests: XCTestCase {
         XCTAssertNil(model.proposal)
     }
 
-    func testARedFlagInTheMessageRoutesToEmergencyAndSendsNothing() async throws {
+    /// WEL-1: the message is never evaluated on the device; a worrying one is sent like any other.
+    func testAWorryingMessageIsSentLikeAnyOther() async throws {
         let app = try activeApp()
+        app.gateway.answer(.nutritionReplace, json: Self.completedReplace(Self.plan([Self.omelette, Self.oats])))
         let model = NutritionModel(dependencies: app.dependencies)
-        let routed = ValueStore<[EmergencyReasonValue]>([])
-        model.onEmergency = { routed.set($0) }
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("active plan") { model.active != nil }
         model.openMeal(MealTarget(dayIndex: 1, mealIndex: 0))
         model.startReplace()
         model.setMessage("me he desmayado y tengo fiebre")
         await model.sendReplace()
 
-        XCTAssertFalse(routed.current.isEmpty)
-        XCTAssertTrue(app.gateway.requests.current.isEmpty, "SAF-1: nothing is sent on a red flag")
-        XCTAssertNil(model.proposal)
+        XCTAssertEqual(app.gateway.requests.current.count, 1)
+        XCTAssertEqual(app.gateway.requests.current.first?.kind, .nutritionReplace)
+        XCTAssertEqual(model.proposal?.meal(dayIndex: 1, mealIndex: 0)?.name, "Tortilla de espinacas")
     }
 
     func testABlankMessageCannotBeSent() throws {

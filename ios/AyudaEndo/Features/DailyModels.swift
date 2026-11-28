@@ -25,11 +25,9 @@ func forEachLatest<T: Sendable>(
 /// Check-in answers as the form collects them; `nil` means "not answered yet" (shared `CheckInDraft`).
 struct CheckInForm: Equatable, Sendable {
     var painScore: Int?
-    var painOnset: PainOnsetValue?
     var energy: Int?
     var bloating: Int?
     var bleedingLevel: BleedingLevelValue?
-    var symptoms: Set<SymptomValue> = []
     var note = ""
 
     init() {}
@@ -37,18 +35,16 @@ struct CheckInForm: Equatable, Sendable {
     /// A stored check-in and its note, reopened for editing.
     init(_ record: DailyCheckIn) {
         painScore = record.checkIn.painScore
-        painOnset = record.checkIn.painOnset
         energy = record.checkIn.energy
         bloating = record.checkIn.bloating
         bleedingLevel = record.checkIn.bleedingLevel
-        symptoms = record.checkIn.symptoms
         note = record.note ?? ""
     }
 }
 
 enum SubmitOutcome: Equatable {
     case saved(DailyCheckIn)
-    /// The record could not be stored; for an emergency, the emergency route was still taken first.
+    /// The record could not be stored; the form keeps the answers for a retry.
     case notSaved(DailyCheckIn)
 
     var record: DailyCheckIn {
@@ -58,29 +54,21 @@ enum SubmitOutcome: Equatable {
     }
 }
 
-/// Saves today's check-in. Triage runs first (SAF-1) with the shared, deterministic rules on the device (SAF-2):
-/// when it redirects to emergency care, [onEmergency] runs before anything else, persistence included, so a storage
-/// failure can never hide the emergency screen. The record is still stored (as EMERGENCY_REDIRECT / RED).
+/// Saves today's check-in with its traffic light, from the shared deterministic classifier. Nothing else is derived
+/// from the entries (WEL-1): the app never evaluates what the user logs. Mirrors Android `SubmitCheckInUseCase`.
 @MainActor
 struct SubmitCheckIn {
     let checkIns: any CheckInRepository
-    let profiles: any ProfileRepository
     let clock: any AppClock
 
-    /// `nil` for an incomplete form (nothing is evaluated or saved).
-    func callAsFunction(_ form: CheckInForm, onEmergency: @MainActor ([EmergencyReasonValue]) -> Void) async -> SubmitOutcome? {
-        // The profile only adds disclaimers: a failed read must not stop triage (SAF-1), so use the default.
-        let stored: UserProfile? = try? await profiles.get()
-        let risk = stored?.risk ?? RiskFlags()
-        guard let evaluation = SharedRules.evaluate(form, risk: risk) else { return nil }
-        if evaluation.safetyStatus == .emergencyRedirect { onEmergency(evaluation.emergencyReasons) }
+    /// `nil` for an incomplete form (nothing is saved).
+    func callAsFunction(_ form: CheckInForm) async -> SubmitOutcome? {
+        guard let prepared = SharedRules.prepare(form) else { return nil }
         let record = DailyCheckIn(
             date: clock.today(),
-            checkIn: evaluation.values,
-            note: evaluation.note,
-            trafficLight: evaluation.trafficLight,
-            safetyStatus: evaluation.safetyStatus,
-            emergencyReasons: evaluation.emergencyReasons
+            checkIn: prepared.values,
+            note: prepared.note,
+            trafficLight: prepared.trafficLight
         )
         do {
             try await checkIns.save(record)
@@ -92,7 +80,7 @@ struct SubmitCheckIn {
     }
 }
 
-/// Four required answers by tapping (< 30 s), red-flag checkboxes, optional note.
+/// Four required answers by tapping (< 30 s) and an optional note. Nothing here is evaluated (WEL-1).
 @MainActor
 @Observable
 final class CheckInModel {
@@ -100,8 +88,6 @@ final class CheckInModel {
     private(set) var saving = false
     private(set) var saveFailed = false
 
-    /// SAF-1: called before anything else when triage redirects.
-    @ObservationIgnored var onEmergency: (@MainActor ([EmergencyReasonValue]) -> Void)?
     @ObservationIgnored var onSaved: (@MainActor () -> Void)?
 
     @ObservationIgnored private let submit: SubmitCheckIn
@@ -109,13 +95,12 @@ final class CheckInModel {
     @ObservationIgnored private let clock: any AppClock
     @ObservationIgnored private var edited = false
 
-    init(checkIns: any CheckInRepository, profiles: any ProfileRepository, clock: any AppClock) {
+    init(checkIns: any CheckInRepository, clock: any AppClock) {
         self.checkIns = checkIns
         self.clock = clock
-        submit = SubmitCheckIn(checkIns: checkIns, profiles: profiles, clock: clock)
+        submit = SubmitCheckIn(checkIns: checkIns, clock: clock)
     }
 
-    var asksOnset: Bool { SharedRules.asksOnset(form) }
     var isComplete: Bool { SharedRules.isComplete(form) }
     var noteMaxLength: Int { SharedRules.noteMaxLength }
 
@@ -126,16 +111,9 @@ final class CheckInModel {
     }
 
     func setPain(_ score: Int) { edit { $0.painScore = score } }
-    func setOnset(_ onset: PainOnsetValue) { edit { $0.painOnset = onset } }
     func setEnergy(_ level: Int) { edit { $0.energy = level } }
     func setBloating(_ level: Int) { edit { $0.bloating = level } }
     func setBleeding(_ level: BleedingLevelValue) { edit { $0.bleedingLevel = level } }
-
-    func toggleSymptom(_ symptom: SymptomValue) {
-        edit { form in
-            if form.symptoms.contains(symptom) { form.symptoms.remove(symptom) } else { form.symptoms.insert(symptom) }
-        }
-    }
 
     func setNote(_ note: String) {
         let capped = String(note.prefix(SharedRules.noteMaxLength))
@@ -152,17 +130,11 @@ final class CheckInModel {
         guard !saving, isComplete else { return }
         saving = true
         saveFailed = false
-        var routedToEmergency = false
-        let outcome = await submit(form) { [weak self] reasons in
-            // SAF-1: the emergency route goes out before anything that could fail afterwards.
-            routedToEmergency = true
-            self?.onEmergency?(reasons)
-        }
+        let outcome = await submit(form)
         saving = false
         guard let outcome else { return }
-        let emergency = routedToEmergency || outcome.record.safetyStatus == .emergencyRedirect
-        if case .notSaved = outcome { saveFailed = !emergency }
-        if !emergency, case .saved = outcome { onSaved?() }
+        if case .notSaved = outcome { saveFailed = true }
+        if case .saved = outcome { onSaved?() }
     }
 }
 
@@ -356,14 +328,9 @@ final class CalendarModel {
     static func detailLines(_ record: DailyCheckIn) -> [String] {
         let checkIn = record.checkIn
         var lines = [L10n.format(.detail_pain, checkIn.painScore)]
-        if let onset = checkIn.painOnset { lines.append(L10n.format(.detail_onset, Labels.onset(onset))) }
         lines.append(L10n.format(.detail_energy, Labels.energy(checkIn.energy)))
         lines.append(L10n.format(.detail_bloating, Labels.bloating(checkIn.bloating)))
         lines.append(L10n.format(.detail_bleeding, Labels.bleeding(checkIn.bleedingLevel)))
-        if !checkIn.symptoms.isEmpty {
-            let names = checkIn.symptoms.sorted { $0.rawValue < $1.rawValue }.map(Labels.symptom)
-            lines.append(L10n.format(.detail_symptoms, names.joined(separator: ", ")))
-        }
         if let note = record.note { lines.append(L10n.format(.detail_note, note)) }
         return lines
     }

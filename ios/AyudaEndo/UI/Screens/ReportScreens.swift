@@ -374,16 +374,6 @@ private struct ReportPreview: View {
             }
         }
         SectionCard {
-            QuestionTitle(text: L10n.string(.report_section_emergency))
-            if summary.emergencyDays.isEmpty {
-                BodyText(text: L10n.string(.report_emergency_none))
-            } else {
-                ForEach(summary.emergencyDays, id: \.self) { day in
-                    BodyText(text: L10n.longDate(day))
-                }
-            }
-        }
-        SectionCard {
             QuestionTitle(text: L10n.string(.report_section_saved))
             if reports.isEmpty {
                 BodyText(text: L10n.string(.report_saved_none))

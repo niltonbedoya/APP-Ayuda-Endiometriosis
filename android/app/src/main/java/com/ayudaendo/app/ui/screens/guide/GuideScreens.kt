@@ -311,7 +311,7 @@ private fun profileNoteText(disclaimer: Disclaimer): Int? = when (disclaimer) {
     Disclaimer.GENERAL_NOT_MEDICAL_ADVICE -> null
 }
 
-/** An article: title, summary, paragraphs and sources. Information only: it opens nothing, not even the emergency flow. */
+/** An article: title, summary, paragraphs and sources. Information only: it opens nothing. */
 @Composable
 fun GuideArticleScreen(state: GuideArticleUiState, onBack: () -> Unit, contentPadding: PaddingValues) {
     ScreenColumn(contentPadding) {

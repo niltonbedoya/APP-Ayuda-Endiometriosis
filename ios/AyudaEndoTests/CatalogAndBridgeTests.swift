@@ -71,12 +71,8 @@ final class CatalogAndBridgeTests: XCTestCase {
     }
 
     func testEveryEnumMapsToTheSharedEntryWithTheSameWireName() {
-        for value in PainOnsetValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
         for value in BleedingLevelValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
-        for value in SymptomValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
         for value in TrafficLightValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
-        for value in SafetyStatusValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
-        for value in EmergencyReasonValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
     }
 
     func testGatewayFailuresAndRequestKindsMapToTheSharedEnums() {
@@ -88,17 +84,18 @@ final class CatalogAndBridgeTests: XCTestCase {
         }
     }
 
-    func testTheSharedTriageRunsOnBridgedValues() throws {
+    /// SAF-5: the shared profile disclaimers run on bridged values.
+    func testTheSharedProfileDisclaimersRunOnBridgedValues() {
+        XCTAssertTrue(SharedRules.profileDisclaimers(RiskFlags(pregnant: true)).contains(.pregnancy))
+        XCTAssertFalse(SharedRules.profileDisclaimers(nil).contains(.pregnancy))
+    }
+
+    /// The traffic light is the only thing computed from a check-in, with the shared classifier.
+    func testTheSharedTrafficLightRunsOnBridgedValues() throws {
         var values = Fixtures.checkIn().checkIn
-        values.symptoms = [.fever]
-        let evaluation = Triage.shared.evaluate(
-            checkIn: try XCTUnwrap(values.toShared()),
-            profile: RiskFlags(pregnant: true).toShared(),
-            message: nil
-        )
-        XCTAssertEqual(SafetyStatusValue(evaluation.status), .emergencyRedirect)
-        XCTAssertTrue(evaluation.emergencyReasons.map { $0.name }.contains("FEVER"))
-        XCTAssertTrue(evaluation.requiredDisclaimers.map { $0.name }.contains("PREGNANCY"))
+        values.painScore = 10
+        let light = TrafficLightClassifier.shared.classify(checkIn: try XCTUnwrap(values.toShared()))
+        XCTAssertEqual(TrafficLightValue(light), .red)
     }
 
     func testTheAgentRequestPayloadIsTheSharedSerialization() throws {
@@ -122,12 +119,15 @@ final class CatalogAndBridgeTests: XCTestCase {
     }
 
     func testResponseValidationChecksTheContractAndTheRequestType() {
-        XCTAssertNotNil(AgentResponseValidator.validate(json: Fixtures.emergencyResponse(.workoutPlan), kind: .workoutPlan))
-        XCTAssertNil(AgentResponseValidator.validate(json: Fixtures.emergencyResponse(.workoutPlan), kind: .nutritionPlan))
+        XCTAssertNotNil(AgentResponseValidator.validate(json: Fixtures.fallbackResponse(.workoutPlan), kind: .workoutPlan))
+        XCTAssertNil(AgentResponseValidator.validate(json: Fixtures.fallbackResponse(.workoutPlan), kind: .nutritionPlan))
+        XCTAssertNil(AgentResponseValidator.validate(json: Fixtures.fallbackWithoutWellnessNotice(.workoutPlan), kind: .workoutPlan), "WEL-1")
+        XCTAssertNil(AgentResponseValidator.validate(json: Fixtures.legacyEmergencyRedirect(.workoutPlan), kind: .workoutPlan), "retired outcome")
         XCTAssertNil(AgentResponseValidator.validate(json: Fixtures.completedWithoutResult(.workoutPlan), kind: .workoutPlan))
         XCTAssertNil(AgentResponseValidator.validate(json: "{", kind: .workoutPlan))
-        let payload = AgentResponseValidator.validate(json: Fixtures.emergencyResponse(.workoutPlan), kind: .workoutPlan)
+        let payload = AgentResponseValidator.validate(json: Fixtures.fallbackResponse(.workoutPlan), kind: .workoutPlan)
         XCTAssertEqual(payload?.decode()?.requestType.name, "WORKOUT_PLAN")
+        XCTAssertEqual(payload?.decode()?.wellnessNotice.name, "WELLNESS_V1")
     }
 
     // MARK: LocalDate

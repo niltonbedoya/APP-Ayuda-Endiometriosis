@@ -33,6 +33,7 @@ import com.ayudaendo.app.ui.components.SecondaryButton
 import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.StatusBadge
 import com.ayudaendo.app.ui.components.SupportingText
+import com.ayudaendo.app.ui.components.WellnessNotice
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.Disclaimer
@@ -94,6 +95,7 @@ object MovementTags {
 fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues) {
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.movement_title))
+        WellnessNotice()
         SupportingText(stringResource(R.string.movement_disclaimer))
         val day = state.day
         if (state.loading || day == null) return@ScreenColumn

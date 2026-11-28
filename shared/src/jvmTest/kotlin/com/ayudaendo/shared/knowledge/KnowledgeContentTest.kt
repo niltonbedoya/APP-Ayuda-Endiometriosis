@@ -136,7 +136,7 @@ class KnowledgeContentTest {
     }
 
     @Test
-    fun flagsUseTheTriageDisclaimerCodes() {
+    fun flagsUseTheProfileDisclaimerCodes() {
         val flags = content.supplements.flatMap { it.disclaimerFlags }.toSet()
         assertTrue(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE !in flags)
         assertTrue(flags.isNotEmpty())

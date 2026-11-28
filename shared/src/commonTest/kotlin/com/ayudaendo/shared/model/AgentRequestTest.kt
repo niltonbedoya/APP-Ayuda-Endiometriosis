@@ -25,10 +25,10 @@ class AgentRequestTest {
     private fun decode(wire: String): AgentRequest = json.decodeFromString(AgentRequest.serializer(), wire)
 
     @Test
-    fun minimalNutritionPlanRequestOmitsAbsentOptionalsAndKeepsTheRequiredNullPainOnset() {
+    fun minimalNutritionPlanRequestOmitsAbsentOptionals() {
         assertEquals(
-            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]}}""",
+            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"}}""",
             encode(nutritionPlanRequest(checkIn())),
         )
     }
@@ -36,7 +36,7 @@ class AgentRequestTest {
     @Test
     fun fullNutritionPlanRequestUsesSnakeCaseWireNamesAndRoundTrips() {
         val request = nutritionPlanRequest(
-            checkIn = checkIn(pain = 4, onset = PainOnset.GRADUAL),
+            checkIn = checkIn(pain = 4),
             projectedPhases = listOf(CyclePhase.LUTEAL, CyclePhase.MENSTRUAL),
             batchCooking = true,
             profile = RiskProfile(pregnant = true),
@@ -44,8 +44,8 @@ class AgentRequestTest {
             message = "Sin lácteos",
         )
         val wire =
-            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":4,"pain_onset":"GRADUAL","energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]},"profile":{"pregnant":true},"current_phase":"LUTEAL",""" +
+            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":4,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"},"profile":{"pregnant":true},"current_phase":"LUTEAL",""" +
                 """"message":"Sin lácteos","projected_phases":["LUTEAL","MENSTRUAL"],"batch_cooking":true}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
@@ -70,8 +70,8 @@ class AgentRequestTest {
     @Test
     fun minimalWorkoutPlanRequestCarriesOnlyTheCheckIn() {
         assertEquals(
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]}}""",
+            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"}}""",
             encode(workoutPlanRequest(checkIn())),
         )
     }
@@ -79,14 +79,14 @@ class AgentRequestTest {
     @Test
     fun fullWorkoutPlanRequestSendsTheRiskFlagsPhaseAndMessageAndRoundTrips() {
         val request = workoutPlanRequest(
-            checkIn = checkIn(pain = 3, onset = PainOnset.GRADUAL),
+            checkIn = checkIn(pain = 3),
             profile = RiskProfile(pregnant = true, breastfeeding = true, anticoagulants = true),
             currentPhase = CyclePhase.LUTEAL,
             message = "Poco tiempo hoy",
         )
         val wire =
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":3,"pain_onset":"GRADUAL","energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]},"profile":{"pregnant":true,"breastfeeding":true,"anticoagulants":true},""" +
+            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":3,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"},"profile":{"pregnant":true,"breastfeeding":true,"anticoagulants":true},""" +
                 """"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
@@ -100,8 +100,8 @@ class AgentRequestTest {
     @Test
     fun workoutAndSupplementRequestsKeepTheirPreviousShape() {
         assertEquals(
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]},"current_phase":"FOLLICULAR"}""",
+            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"},"current_phase":"FOLLICULAR"}""",
             encode(AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), currentPhase = CyclePhase.FOLLICULAR)),
         )
         val supplement = AgentRequest(AgentRequestType.SUPPLEMENT_INFO, checkIn(), message = "cúrcuma")
@@ -208,8 +208,8 @@ class AgentRequestTest {
     @Test
     fun decodingRejectsAnInvalidReplaceRequest() {
         val wire =
-            """{"type":"NUTRITION_REPLACE","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE","symptoms":[]},"message":"x","replace_target":{"day_index":1,"meal_index":0}}"""
+            """{"type":"NUTRITION_REPLACE","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE"},"message":"x","replace_target":{"day_index":1,"meal_index":0}}"""
         assertFailsWith<IllegalArgumentException> { decode(wire) }
     }
 

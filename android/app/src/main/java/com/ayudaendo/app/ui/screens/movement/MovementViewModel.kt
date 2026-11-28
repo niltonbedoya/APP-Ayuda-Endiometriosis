@@ -9,7 +9,6 @@ import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
 import com.ayudaendo.app.domain.workout.SetTimerController
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -18,15 +17,12 @@ import com.ayudaendo.shared.workout.SetTimerState
 import com.ayudaendo.shared.workout.WorkoutOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,11 +42,6 @@ data class MovementUiState(
     val disclaimers: List<Disclaimer> = emptyList(),
     val timer: SetTimerState? = null,
 )
-
-sealed interface MovementEvent {
-    /** SAF-1: the emergency screen replaces this one. */
-    data class Emergency(val reasons: List<EmergencyReason>) : MovementEvent
-}
 
 interface MovementActions {
     fun personalize()
@@ -122,8 +113,6 @@ class MovementViewModel(
 
     /** The status and modality the running timer was started for. */
     private var timerFor: TimerOwner? = null
-    private val _events = Channel<MovementEvent>(Channel.BUFFERED)
-    val events: Flow<MovementEvent> = _events.receiveAsFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<MovementUiState> = combine(
@@ -174,10 +163,6 @@ class MovementViewModel(
                 WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
             }
             when (outcome) {
-                is WorkoutOutcome.Emergency -> {
-                    local.update { it.copy(working = false) }
-                    _events.send(MovementEvent.Emergency(outcome.reasons))
-                }
                 is WorkoutOutcome.Personalized -> local.update {
                     it.copy(working = false, personal = Personal(date, outcome.status, outcome.session))
                 }

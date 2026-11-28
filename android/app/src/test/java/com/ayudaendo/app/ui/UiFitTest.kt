@@ -1,11 +1,9 @@
 package com.ayudaendo.app.ui
 
-import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -16,16 +14,13 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.workout.MovementDay
@@ -33,12 +28,11 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.pick
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
-import com.ayudaendo.app.ui.components.Labels
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.calendar.CalendarTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
-import com.ayudaendo.app.ui.screens.emergency.EmergencyScreen
-import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
+import com.ayudaendo.app.ui.screens.help.HelpScreen
+import com.ayudaendo.app.ui.screens.help.HelpTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementTags
@@ -54,7 +48,6 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.TrafficLight
@@ -65,7 +58,6 @@ import com.ayudaendo.shared.workout.SetTimerState
 import com.ayudaendo.shared.workout.TimerPhase
 import com.ayudaendo.shared.workout.TimerPlan
 import com.ayudaendo.shared.workout.toSession
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -159,10 +151,8 @@ class UiFitTest {
         rule.awaitTag(CheckInTags.SAVE)
 
         rule.onNodeWithText("10").performScrollTo().assertHorizontallyInside(rule).performClick()
-        rule.onNodeWithText("Poco a poco").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
         rule.onNodeWithText("Sin energía").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
         rule.onNodeWithText("Empapo una compresa o tampón en una hora").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
-        rule.onNodeWithText("Abdomen duro o rígido").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
         assertActionFits(CheckInTags.SAVE)
         assertButtonLabelFits("Guardar")
     }
@@ -438,66 +428,5 @@ private fun setNutrition(state: NutritionUiState) {
         assertTargetFits(MovementTags.TIMER_CLOSE)
         assertButtonLabelFits("Volver a la sesión")
     }
-
-    @Test
-    fun emergencyFitsWithLargeTextInDarkTheme() {
-        rule.setContent {
-            WithFontScale(LARGE_FONT_SCALE) {
-                MareaTheme(darkTheme = true) {
-                    EmergencyScreen(
-                        reasons = EmergencyReason.entries,
-                        dialerMissing = true,
-                        onCall = {},
-                        onInCare = {},
-                        contentPadding = PaddingValues(),
-                    )
-                }
-            }
-        }
-
-        assertActionFits(EmergencyTags.CALL)
-        assertButtonLabelFits("Llamar al 112")
-        rule.onNodeWithText("Ya estoy recibiendo atención").performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
-        assertButtonLabelFits("Ya estoy recibiendo atención")
-    }
-
-    /** Each reason's bullet sits on the middle of the letters of its first line, also at 200 %. */
-    @Test
-    fun emergencyBulletsSitOnTheFirstLineWithLargeText() {
-        rule.setContent {
-            WithFontScale(LARGE_FONT_SCALE) {
-                MareaTheme {
-                    EmergencyScreen(
-                        reasons = EmergencyReason.entries,
-                        dialerMissing = false,
-                        onCall = {},
-                        onInCare = {},
-                        contentPadding = PaddingValues(),
-                    )
-                }
-            }
-        }
-
-        val bullets = rule.onAllNodesWithTag(EmergencyTags.BULLET, useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals(EmergencyReason.entries.size, bullets.size)
-        val resources = ApplicationProvider.getApplicationContext<Context>().resources
-        EmergencyReason.entries.forEachIndexed { index, reason ->
-            val text = rule.onNode(hasText(resources.getString(Labels.reason(reason))), useUnmergedTree = true).fetchSemanticsNode()
-            val layouts = mutableListOf<TextLayoutResult>()
-            text.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-            val layout = layouts.single()
-            val fontPx = with(layout.layoutInput.density) { layout.layoutInput.style.fontSize.toPx() }
-            // Unclipped positions: the lower reasons lie below the visible part of the scrolling screen.
-            val lettersMiddle = text.positionInRoot.y + layout.firstBaseline - LETTERS_MIDDLE_EM * fontPx
-            val bulletMiddle = bullets[index].positionInRoot.y + bullets[index].size.height / 2f
-            assertTrue(
-                "bullet $index at $bulletMiddle px is off the first line's letters at $lettersMiddle px",
-                abs(bulletMiddle - lettersMiddle) <= BULLET_TOLERANCE_EM * fontPx,
-            )
-        }
-    }
 }
 
-// The middle of capitals and ascenders lies about 0.35 em above the baseline.
-private const val LETTERS_MIDDLE_EM = 0.35f
-private const val BULLET_TOLERANCE_EM = 0.1f

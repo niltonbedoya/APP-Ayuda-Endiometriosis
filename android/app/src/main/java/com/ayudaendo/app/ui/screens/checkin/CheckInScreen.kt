@@ -13,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.ayudaendo.app.R
-import com.ayudaendo.app.ui.components.CheckboxRow
 import com.ayudaendo.app.ui.components.ChoiceChips
 import com.ayudaendo.app.ui.components.ChoiceOption
 import com.ayudaendo.app.ui.components.DescribedChoiceList
@@ -29,17 +28,13 @@ import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.Symptom
 
 /** User intents of the check-in form; the ViewModel implements them, previews use no-ops. */
 interface CheckInActions {
     fun setPain(score: Int)
-    fun setOnset(onset: PainOnset)
     fun setEnergy(level: Int)
     fun setBloating(level: Int)
     fun setBleeding(level: BleedingLevel)
-    fun toggleSymptom(symptom: Symptom)
     fun setNote(note: String)
     fun save()
 }
@@ -48,7 +43,7 @@ object CheckInTags {
     const val SAVE = "checkin_save"
 }
 
-/** Four required answers by tapping (< 30 s), red-flag checkboxes, optional note. */
+/** Four required answers by tapping (< 30 s) and an optional note. Nothing here is evaluated (WEL-1). */
 @Composable
 fun CheckInScreen(
     state: CheckInUiState,
@@ -68,14 +63,6 @@ fun CheckInScreen(
                 selected = draft.painScore,
                 onSelect = actions::setPain,
             )
-            if (draft.asksOnset) {
-                QuestionTitle(stringResource(R.string.checkin_onset_question))
-                ChoiceChips(
-                    options = PainOnset.entries.map { ChoiceOption(it, stringResource(Labels.onset(it))) },
-                    selected = draft.painOnset,
-                    onSelect = actions::setOnset,
-                )
-            }
         }
 
         SectionCard {
@@ -107,18 +94,6 @@ fun CheckInScreen(
             )
         }
 
-        SectionCard {
-            QuestionTitle(stringResource(R.string.checkin_flags_question))
-            SupportingText(stringResource(R.string.checkin_flags_hint))
-            Symptom.entries.forEach { symptom ->
-                CheckboxRow(
-                    text = stringResource(Labels.symptom(symptom)),
-                    checked = symptom in draft.symptoms,
-                    onCheckedChange = { actions.toggleSymptom(symptom) },
-                )
-            }
-        }
-
         OutlinedTextField(
             value = draft.note,
             onValueChange = actions::setNote,
@@ -145,11 +120,9 @@ fun CheckInScreen(
 
 private object NoCheckInActions : CheckInActions {
     override fun setPain(score: Int) = Unit
-    override fun setOnset(onset: PainOnset) = Unit
     override fun setEnergy(level: Int) = Unit
     override fun setBloating(level: Int) = Unit
     override fun setBleeding(level: BleedingLevel) = Unit
-    override fun toggleSymptom(symptom: Symptom) = Unit
     override fun setNote(note: String) = Unit
     override fun save() = Unit
 }

@@ -5,10 +5,10 @@ import type {
   AgentResponse,
   AuditReport,
   NoticeCode,
-  TriageInput,
   WeeklyNutritionPlan,
 } from '../core/contracts/index.ts';
-import { classifyTrafficLight, evaluateTriage } from '../core/safety/index.ts';
+import { WELLNESS_NOTICE } from '../core/contracts/index.ts';
+import { classifyTrafficLight, requiredDisclaimers } from '../core/safety/index.ts';
 import {
   type LlmMessage,
   type LlmProvider,
@@ -36,12 +36,7 @@ const MAX_AUDIT_ATTEMPTS = 2;
 export type PipelineEvent = {
   readonly type: 'agent_pipeline';
   readonly request_type: AgentRequestType;
-  /**
-   * Absent for an emergency: a red flag is health data, so the emergency outcome and its notice are not logged
-   * (PRIV-1). The event shape still differs from other runs (no outcome, no attempts), so Workers Logs access and
-   * retention must stay restricted (docs/launch/dpia.md).
-   */
-  readonly outcome?: Exclude<AgentOutcome, 'EMERGENCY_REDIRECT'>;
+  readonly outcome: AgentOutcome;
   readonly attempts: number;
   readonly notice?: NoticeCode;
   readonly provider?: string;
@@ -52,7 +47,7 @@ export type PipelineEvent = {
 
 export interface PipelineDeps {
   readonly registry: SpecialistRegistry;
-  /** Lazy, so the emergency path never builds (or needs) a provider. May throw `ProviderConfigError`. */
+  /** Lazy, so an unsupported request type never builds (or needs) a provider. May throw `ProviderConfigError`. */
   readonly provider: () => LlmProvider;
   readonly signal?: AbortSignal;
   /** Absolute deadline (epoch ms) behind `signal`: attempts are sized to it and futile retries skipped. */
@@ -74,14 +69,6 @@ interface Served {
 function summary(report: AuditReport): NonNullable<AgentResponse['audit']> {
   const { payload: _payload, ...rest } = report;
   return rest;
-}
-
-function triageInput(request: AgentRequest): TriageInput {
-  return {
-    checkin: request.checkin,
-    ...(request.profile === undefined ? {} : { profile: request.profile }),
-    ...(request.message === undefined ? {} : { message: request.message }),
-  };
 }
 
 /** The plan a `NUTRITION_REPLACE` must keep; the contract guarantees both fields for that type. */
@@ -108,7 +95,7 @@ function isProviderFailure(error: unknown): error is ProviderError | ProviderExh
 class Pipeline {
   readonly #request: AgentRequest;
   readonly #deps: PipelineDeps;
-  /** Set after triage (SAF-1 runs first, whatever the request), before any provider work. */
+  /** Set once the request type has a specialist, before any provider work. */
   #replacement: MenuReplacement | undefined;
   #attempts = 0;
   #fallbackRejected = false;
@@ -119,21 +106,11 @@ class Pipeline {
   }
 
   async run(): Promise<PipelineResult> {
-    const safety = evaluateTriage(triageInput(this.#request));
-    if (safety.status === 'EMERGENCY_REDIRECT') {
-      return this.#respond({
-        outcome: 'EMERGENCY_REDIRECT',
-        request_type: this.#request.type,
-        safety,
-        notice: { code: 'EMERGENCY_REDIRECT', message: NOTICE_MESSAGES.EMERGENCY_REDIRECT },
-      });
-    }
     const agent = this.#deps.registry.get(this.#request.type);
     if (agent === undefined) return { kind: 'unsupported_request_type', type: this.#request.type };
     this.#replacement = menuReplacement(this.#request);
     const context: SpecialistContext = {
       request: this.#request,
-      safety,
       traffic_light_status: classifyTrafficLight(this.#request.checkin),
     };
     try {
@@ -144,10 +121,10 @@ class Pipeline {
     }
   }
 
-  #auditContext({ safety, traffic_light_status }: SpecialistContext): AuditContext {
+  #auditContext({ traffic_light_status }: SpecialistContext): AuditContext {
     return {
       traffic_light_status,
-      required_disclaimers: safety.required_disclaimers,
+      required_disclaimers: requiredDisclaimers(this.#request.profile),
       replacement: this.#replacement,
       day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
       pregnant: this.#request.profile?.pregnant ?? false,
@@ -163,7 +140,6 @@ class Pipeline {
 
   async #generate(agent: SpecialistAgent, context: SpecialistContext): Promise<PipelineResult> {
     const provider = this.#deps.provider();
-    const { safety } = context;
     const kind = REQUEST_ARTIFACTS[this.#request.type];
     const input: LlmMessage = { role: 'user', content: dataBlock('request', agent.buildInput(context)) };
     let feedback: readonly string[] = [];
@@ -197,7 +173,7 @@ class Pipeline {
         return this.#respond({
           outcome: 'COMPLETED',
           request_type: this.#request.type,
-          safety,
+          wellness_notice: WELLNESS_NOTICE,
           result: report.payload,
           audit: summary(report),
           ...served,
@@ -235,7 +211,7 @@ class Pipeline {
     return this.#respond({
       outcome: 'FALLBACK',
       request_type: this.#request.type,
-      safety: context.safety,
+      wellness_notice: WELLNESS_NOTICE,
       ...(result === undefined ? {} : { result }),
       ...(report === undefined ? {} : { audit: summary(report) }),
       notice: { code, message: NOTICE_MESSAGES[code] },
@@ -248,9 +224,9 @@ class Pipeline {
     this.#deps.onEvent?.({
       type: 'agent_pipeline',
       request_type: response.request_type,
-      ...(outcome === 'EMERGENCY_REDIRECT' ? {} : { outcome }),
+      outcome,
       attempts: this.#attempts,
-      ...(response.notice === undefined || outcome === 'EMERGENCY_REDIRECT' ? {} : { notice: response.notice.code }),
+      ...(response.notice === undefined ? {} : { notice: response.notice.code }),
       ...(response.provider === undefined ? {} : { provider: response.provider }),
       ...(response.model === undefined ? {} : { model: response.model }),
       ...(this.#fallbackRejected ? { fallback_rejected: true as const } : {}),
@@ -260,12 +236,11 @@ class Pipeline {
 }
 
 /**
- * orchestrator → deterministic triage (SAF-1: an emergency returns at once, with no LLM call) →
- * specialist → auditor (one retry with violations as data) → envelope. A provider failure or a second
+ * orchestrator → specialist (straight away: nothing the user entered is evaluated, WEL-1) → auditor (one retry with violations as data) → envelope. A provider failure or a second
  * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7); for
  * `NUTRITION_REPLACE` the fallback carries the current plan unchanged (menu consensus) when it passes the
  * dose audit. With `deadlineAt`, an audit retry with less than the agent's `minAttemptMs` left is skipped.
- * The free-text message is sanitized before triage and before it reaches any model, and so is every string
+ * The free-text message is sanitized before it reaches any model, and so is every string
  * of a client `current_plan` (`sanitizedPlan`).
  */
 export function runAgentPipeline(request: AgentRequest, deps: PipelineDeps): Promise<PipelineResult> {

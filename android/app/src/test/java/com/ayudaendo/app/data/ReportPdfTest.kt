@@ -44,17 +44,17 @@ class ReportPdfTest {
         MedicalReport("b", "Analítica de sangre", LocalDate.of(2026, 10, 20), privateText, Instant.EPOCH),
     )
 
-    private fun day(date: LocalDate, pain: Int, light: TrafficLight, emergency: Boolean = false) =
-        ReportDay(date.toEpochDay().toInt(), CheckIn(pain, null, 3, 0, BleedingLevel.NONE, emptySet()), light, emergency)
+    private fun day(date: LocalDate, pain: Int, light: TrafficLight) =
+        ReportDay(date.toEpochDay().toInt(), CheckIn(pain, 3, 0, BleedingLevel.NONE), light)
 
-    /** Two weeks: the first has no check-ins, the second has pains 4 and 6 (mean 5.0), one of them an emergency day. */
+    /** Two weeks: the first has no check-ins, the second has pains 4 and 6 (mean 5.0). */
     private fun document(): ReportDocument {
         val from = TODAY.minusDays(13)
         val summary = ReportRules.summarize(
             from = from.toEpochDay().toInt(),
             to = TODAY.toEpochDay().toInt(),
             lastPeriodStart = null,
-            days = listOf(day(TODAY.minusDays(2), 4, TrafficLight.YELLOW), day(TODAY.minusDays(1), 6, TrafficLight.RED, emergency = true)),
+            days = listOf(day(TODAY.minusDays(2), 4, TrafficLight.YELLOW), day(TODAY.minusDays(1), 6, TrafficLight.RED)),
         )!!
         return ReportDocument(summary, saved.map { it.entry() }, generatedOn = TODAY)
     }
@@ -105,13 +105,14 @@ class ReportPdfTest {
     }
 
     @Test
-    fun trafficLightCountsAreWordsAndTheEmergencyDayIsListed() {
+    fun trafficLightCountsAreWordsAndNoUrgentCareSectionIsDrawn() {
         val blocks = ReportContent.build(resources, document())
         val counts = blocks.filterIsInstance<ReportBlock.LightCount>()
 
         assertEquals(listOf(TrafficLight.RED, TrafficLight.YELLOW, TrafficLight.GREEN), counts.map { it.light })
         assertEquals(listOf("Día de crisis: 1 día", "Día de cuidado: 1 día", "Día tranquilo: 0 días"), counts.map { it.text })
-        assertTrue(drawnText(blocks).contains("27 de noviembre de 2026"))
+        // WEL-1: the app never evaluated a day, so the summary has no urgent-care section.
+        assertFalse(drawnText(blocks).contains("atención urgente"))
     }
 
     @Test

@@ -46,12 +46,12 @@ import com.ayudaendo.app.ui.components.StatusIcon
 import com.ayudaendo.app.ui.components.contentLocale
 import com.ayudaendo.app.ui.components.longDateFormatter
 import com.ayudaendo.app.ui.components.SupportingText
+import com.ayudaendo.app.ui.components.WellnessNotice
 import com.ayudaendo.app.ui.components.statusFill
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -81,6 +81,7 @@ fun CalendarScreen(state: CalendarUiState, actions: CalendarActions, contentPadd
     val dayFormatter = longDateFormatter()
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.nav_calendar))
+        WellnessNotice()
         MonthHeader(state, actions, locale)
         MonthGrid(state, actions, locale, dayFormatter)
         Legend()
@@ -211,18 +212,10 @@ private fun DayDetail(title: String, record: DailyCheckIn?) {
         StatusBadge(record.trafficLight)
         val checkIn = record.checkIn
         DetailLine(stringResource(R.string.detail_pain, checkIn.painScore))
-        checkIn.painOnset?.let { DetailLine(stringResource(R.string.detail_onset, stringResource(Labels.onset(it)))) }
         DetailLine(stringResource(R.string.detail_energy, stringResource(Labels.energy(checkIn.energy))))
         DetailLine(stringResource(R.string.detail_bloating, stringResource(Labels.bloating(checkIn.bloating))))
         DetailLine(stringResource(R.string.detail_bleeding, stringResource(Labels.bleeding(checkIn.bleedingLevel))))
-        if (checkIn.symptoms.isNotEmpty()) {
-            val names = checkIn.symptoms.sortedBy { it.name }.map { stringResource(Labels.symptom(it)) }
-            DetailLine(stringResource(R.string.detail_symptoms, names.joinToString(", ")))
-        }
         record.note?.let { DetailLine(stringResource(R.string.detail_note, it)) }
-        if (record.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) {
-            Text(stringResource(R.string.detail_emergency), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
-        }
     }
 }
 
@@ -243,11 +236,9 @@ private fun CalendarScreenPreview() {
     val today = LocalDate.of(2026, 11, 28)
     val record = DailyCheckIn(
         date = today.minusDays(2),
-        checkIn = CheckIn(6, null, 2, 2, BleedingLevel.MODERATE, emptySet()),
+        checkIn = CheckIn(6, 2, 2, BleedingLevel.MODERATE),
         note = null,
         trafficLight = TrafficLight.YELLOW,
-        safetyStatus = SafetyStatus.SAFE,
-        emergencyReasons = emptyList(),
     )
     MareaTheme {
         CalendarScreen(

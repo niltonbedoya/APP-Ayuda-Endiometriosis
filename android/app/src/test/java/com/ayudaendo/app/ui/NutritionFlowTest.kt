@@ -19,17 +19,14 @@ import com.ayudaendo.app.domain.assertGroceryParity
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.completed
-import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.replaceFallback
 import com.ayudaendo.app.fakes.replacing
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.NavTags
-import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.runBlocking
@@ -201,35 +198,22 @@ class NutritionFlowTest {
         assertEquals(samplePlan().days, stored()!!.days)
     }
 
+    /** WEL-1: a worrying message is not screened on the device; it is sent like any other and no other screen opens. */
     @Test
-    fun aRedFlagInTheMessageOpensTheEmergencyScreenAndSendsNothing() {
+    fun aWorryingMessageIsSentLikeAnyOther() {
         withActivePlan()
+        gateway.answer(completed(AgentRequestType.NUTRITION_REPLACE, samplePlan().replacing(2, 1, DAIRY_FREE_MEAL)))
         rule.setMareaApp(container)
         openNutrition()
         rule.awaitTag(NutritionTags.ACTIVE)
-        tapInScreen(NutritionTags.meal(1, 0))
+        tapInScreen(NutritionTags.meal(2, 1))
         tapInDialog(NutritionTags.CHANGE_MEAL)
         type(NutritionTags.MESSAGE, "me he desmayado, algo ligero")
         tapInDialog(NutritionTags.SEND)
 
-        rule.awaitTag(EmergencyTags.SCREEN)
-        assertTrue(gateway.requests.isEmpty())
-        // The same emergency route as the check-in: "Ya estoy recibiendo atención" returns to Hoy.
-        rule.onNodeWithText("Ya estoy recibiendo atención").performScrollTo().performClick()
-        rule.awaitTag(HomeTags.CHECK_IN)
-    }
-
-    @Test
-    fun theEdgeEmergencyRedirectOpensTheEmergencyScreen() {
-        gateway.answer(edgeEmergency(AgentRequestType.NUTRITION_PLAN, listOf(EmergencyReason.PERITONEAL_SIGNS)))
-        rule.setMareaApp(container)
-        openNutrition()
-        rule.awaitTag(NutritionTags.GENERATE)
-
-        tapInScreen(NutritionTags.GENERATE)
-
-        rule.awaitTag(EmergencyTags.SCREEN)
-        rule.onNodeWithText("El abdomen duro o rígido.", substring = true).assertIsDisplayed()
+        rule.awaitTag(NutritionTags.PROPOSAL)
+        assertEquals("me he desmayado, algo ligero", gateway.requests.single().message)
+        rule.onNodeWithTag(NavTags.BAR).assertIsDisplayed()
     }
 
     @Test

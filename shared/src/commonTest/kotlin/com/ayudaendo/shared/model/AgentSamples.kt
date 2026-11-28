@@ -36,13 +36,8 @@ object AgentSamples {
             """"suggested_bioavailability_notes":"Se absorbe mejor con grasa.","warnings":["Consulta si tomas anticoagulantes."],""" +
             """"mandatory_disclaimer":"Información general, no es consejo médico."}"""
 
-    const val SAFE: String =
-        """{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],""" +
-            """"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"""
-
-    const val EMERGENCY_SAFETY: String =
-        """{"status":"EMERGENCY_REDIRECT","alert_level":"CRITICAL","emergency_reasons":["FEVER"],"warning_reasons":[],""" +
-            """"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"""
+    /** WEL-1: every edge response carries this notice code. */
+    const val WELLNESS: String = """"wellness_notice":"WELLNESS_V1""""
 
     const val APPROVED_AUDIT: String =
         """{"status":"APPROVED","contract_violations":[],"safety_violations":[],"atomic_parity_verified":true}"""
@@ -53,38 +48,33 @@ object AgentSamples {
 
     private const val SERVED = """"provider":"gemini","model":"gemini-3-flash""""
 
-    const val EMERGENCY_RESPONSE: String =
-        """{"outcome":"EMERGENCY_REDIRECT","request_type":"NUTRITION_PLAN","safety":$EMERGENCY_SAFETY,""" +
-            """"notice":{"code":"EMERGENCY_REDIRECT","message":"Llama al 112 o acude a urgencias ahora."}}"""
-
     const val FALLBACK_PROVIDER_UNAVAILABLE: String =
-        """{"outcome":"FALLBACK","request_type":"WORKOUT_PLAN","safety":$SAFE,""" +
+        """{"outcome":"FALLBACK","request_type":"WORKOUT_PLAN",$WELLNESS,""" +
             """"notice":{"code":"PROVIDER_UNAVAILABLE","message":"El servicio no está disponible ahora mismo."}}"""
 
     const val FALLBACK_INVALID_MODEL_OUTPUT: String =
-        """{"outcome":"FALLBACK","request_type":"SUPPLEMENT_INFO","safety":$SAFE,""" +
+        """{"outcome":"FALLBACK","request_type":"SUPPLEMENT_INFO",$WELLNESS,""" +
             """"notice":{"code":"INVALID_MODEL_OUTPUT","message":"No hemos podido preparar tu recomendación."}}"""
 
     /** A replacement that cannot be completed carries the user's current plan unchanged. */
     const val FALLBACK_AUDIT_REJECTED: String =
-        """{"outcome":"FALLBACK","request_type":"NUTRITION_REPLACE","safety":$SAFE,"result":$PLAN,"audit":$REJECTED_AUDIT,""" +
+        """{"outcome":"FALLBACK","request_type":"NUTRITION_REPLACE",$WELLNESS,"result":$PLAN,"audit":$REJECTED_AUDIT,""" +
             """"notice":{"code":"AUDIT_REJECTED","message":"No hemos podido preparar una recomendación segura."},$SERVED}"""
 
     const val COMPLETED_NUTRITION_PLAN: String =
-        """{"outcome":"COMPLETED","request_type":"NUTRITION_PLAN","safety":$SAFE,"result":$PLAN,"audit":$APPROVED_AUDIT,$SERVED}"""
+        """{"outcome":"COMPLETED","request_type":"NUTRITION_PLAN",$WELLNESS,"result":$PLAN,"audit":$APPROVED_AUDIT,$SERVED}"""
 
     const val COMPLETED_NUTRITION_REPLACE: String =
-        """{"outcome":"COMPLETED","request_type":"NUTRITION_REPLACE","safety":$SAFE,"result":$PLAN,"audit":$APPROVED_AUDIT,$SERVED}"""
+        """{"outcome":"COMPLETED","request_type":"NUTRITION_REPLACE",$WELLNESS,"result":$PLAN,"audit":$APPROVED_AUDIT,$SERVED}"""
 
     const val COMPLETED_WORKOUT: String =
-        """{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN","safety":$SAFE,"result":$WORKOUT,"audit":$APPROVED_AUDIT,$SERVED}"""
+        """{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN",$WELLNESS,"result":$WORKOUT,"audit":$APPROVED_AUDIT,$SERVED}"""
 
     const val COMPLETED_SUPPLEMENT: String =
-        """{"outcome":"COMPLETED","request_type":"SUPPLEMENT_INFO","safety":$SAFE,"result":$SUPPLEMENT,"audit":$APPROVED_AUDIT,$SERVED}"""
+        """{"outcome":"COMPLETED","request_type":"SUPPLEMENT_INFO",$WELLNESS,"result":$SUPPLEMENT,"audit":$APPROVED_AUDIT,$SERVED}"""
 
     /** Every response sample, by name, so tests can cover each status the edge can return. */
     val RESPONSES: Map<String, String> = mapOf(
-        "EMERGENCY_REDIRECT" to EMERGENCY_RESPONSE,
         "FALLBACK/PROVIDER_UNAVAILABLE" to FALLBACK_PROVIDER_UNAVAILABLE,
         "FALLBACK/INVALID_MODEL_OUTPUT" to FALLBACK_INVALID_MODEL_OUTPUT,
         "FALLBACK/AUDIT_REJECTED" to FALLBACK_AUDIT_REJECTED,

@@ -385,7 +385,7 @@ describe('planner: NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     expect(response).toStrictEqual({
       outcome: 'FALLBACK',
       request_type: 'NUTRITION_REPLACE',
-      safety: expect.objectContaining({ status: 'SAFE' }) as unknown,
+      wellness_notice: 'WELLNESS_V1',
       result: unchangedPlan,
       audit: {
         status: 'REJECTED_WITH_RETRY',

@@ -31,8 +31,7 @@
             "mean_pain_tenths": null,
             "max_pain": null
           }
-        ],
-        "emergency_days": []
+        ]
       }
     },
     {
@@ -53,92 +52,71 @@
           "day": 20453,
           "checkin": {
             "pain_score": 9,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "RED",
-          "emergency": false
+          "traffic_light": "RED"
         },
         {
           "day": 20454,
           "checkin": {
             "pain_score": 3,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "YELLOW",
-          "emergency": false
+          "traffic_light": "YELLOW"
         },
         {
           "day": 20454,
           "checkin": {
             "pain_score": 10,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "RED",
-          "emergency": false
+          "traffic_light": "RED"
         },
         {
           "day": 20455,
           "checkin": {
             "pain_score": 4,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "YELLOW",
-          "emergency": false
+          "traffic_light": "YELLOW"
         },
         {
           "day": 20460,
           "checkin": {
             "pain_score": 8,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "RED",
-          "emergency": true
+          "traffic_light": "RED"
         },
         {
           "day": 20461,
           "checkin": {
             "pain_score": 1,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20464,
           "checkin": {
             "pain_score": 9,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "RED",
-          "emergency": false
+          "traffic_light": "RED"
         }
       ],
       "expected": {
@@ -165,9 +143,6 @@
             "mean_pain_tenths": 10,
             "max_pain": 1
           }
-        ],
-        "emergency_days": [
-          20460
         ]
       }
     },
@@ -181,53 +156,41 @@
           "day": 20454,
           "checkin": {
             "pain_score": 1,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20455,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20456,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20457,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "NONE",
-            "symptoms": []
+            "bleeding_level": "NONE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         }
       ],
       "expected": {
@@ -248,8 +211,7 @@
             "mean_pain_tenths": 18,
             "max_pain": 2
           }
-        ],
-        "emergency_days": []
+        ]
       }
     },
     {
@@ -262,53 +224,41 @@
           "day": 20456,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "MODERATE",
-            "symptoms": []
+            "bleeding_level": "MODERATE"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20457,
           "checkin": {
             "pain_score": 3,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "HEAVY",
-            "symptoms": []
+            "bleeding_level": "HEAVY"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20484,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "LIGHT",
-            "symptoms": []
+            "bleeding_level": "LIGHT"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20485,
           "checkin": {
             "pain_score": 1,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "SPOTTING",
-            "symptoms": []
+            "bleeding_level": "SPOTTING"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         }
       ],
       "expected": {
@@ -384,8 +334,7 @@
             "mean_pain_tenths": null,
             "max_pain": null
           }
-        ],
-        "emergency_days": []
+        ]
       }
     },
     {
@@ -398,40 +347,31 @@
           "day": 20455,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "HEAVY",
-            "symptoms": []
+            "bleeding_level": "HEAVY"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20457,
           "checkin": {
             "pain_score": 2,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "LIGHT",
-            "symptoms": []
+            "bleeding_level": "LIGHT"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         },
         {
           "day": 20472,
           "checkin": {
             "pain_score": 0,
-            "pain_onset": null,
             "energy": 3,
             "bloating": 0,
-            "bleeding_level": "LIGHT",
-            "symptoms": []
+            "bleeding_level": "LIGHT"
           },
-          "traffic_light": "GREEN",
-          "emergency": false
+          "traffic_light": "GREEN"
         }
       ],
       "expected": {
@@ -466,8 +406,7 @@
             "mean_pain_tenths": 0,
             "max_pain": 0
           }
-        ],
-        "emergency_days": []
+        ]
       }
     }
   ]

@@ -52,11 +52,5 @@ class TextNormalizerTest {
     @Test
     fun blankTextNormalizesToEmpty() {
         assertEquals("", TextNormalizer.normalize(" \t\n¿? "))
-        assertTrue(TextNormalizer.tokens(" \t ").isEmpty())
-    }
-
-    @Test
-    fun tokensSplitTheNormalizedText() {
-        assertEquals(listOf("tripa", "dura"), TextNormalizer.tokens("  Tripa,  DURA. "))
     }
 }

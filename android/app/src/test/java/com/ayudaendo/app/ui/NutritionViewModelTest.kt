@@ -24,18 +24,14 @@ import com.ayudaendo.app.fakes.replaceFallback
 import com.ayudaendo.app.fakes.replacing
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
-import com.ayudaendo.app.ui.screens.nutrition.NutritionEvent
 import com.ayudaendo.app.ui.screens.nutrition.NutritionViewModel
 import com.ayudaendo.app.ui.screens.nutrition.NutritionWork
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
@@ -145,20 +141,6 @@ class NutritionViewModelTest : MainDispatcherTest() {
         assertNull(vm.state.value.failure)
         assertTrue(vm.state.value.proposal != null)
         assertEquals(2, gateway.requests.size)
-    }
-
-    @Test
-    fun aRedFlagRoutesToTheEmergencyScreenAndSendsNothing() = runTest {
-        checkIns.records.value = mapOf(
-            TODAY to DailyCheckIn(TODAY, CheckIn(2, null, 3, 0, BleedingLevel.NONE, setOf(Symptom.FEVER)), null, TrafficLight.RED, SafetyStatus.EMERGENCY_REDIRECT, listOf(EmergencyReason.FEVER)),
-        )
-        val vm = viewModel()
-
-        vm.events.test {
-            vm.generate()
-            assertEquals(NutritionEvent.Emergency(listOf(EmergencyReason.FEVER)), awaitItem())
-        }
-        assertTrue(gateway.requests.isEmpty())
     }
 
     @Test

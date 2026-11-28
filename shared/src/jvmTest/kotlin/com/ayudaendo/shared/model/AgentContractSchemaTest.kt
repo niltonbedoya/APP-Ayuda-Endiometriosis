@@ -116,7 +116,7 @@ class AgentContractSchemaTest {
     fun existingRequestShapesMatchTheAgentRequestSchema() {
         val requests = listOf(
             nutritionPlanRequest(checkIn()),
-            nutritionPlanRequest(checkIn(pain = 6, onset = PainOnset.SUDDEN), profile = RiskProfile(anticoagulants = true), currentPhase = CyclePhase.MENSTRUAL, message = "Sin gluten"),
+            nutritionPlanRequest(checkIn(pain = 6), profile = RiskProfile(anticoagulants = true), currentPhase = CyclePhase.MENSTRUAL, message = "Sin gluten"),
             AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn()),
             AgentRequest(AgentRequestType.SUPPLEMENT_INFO, checkIn(), message = "a".repeat(1000)),
         )
@@ -187,7 +187,10 @@ class AgentContractSchemaTest {
         assertEquals(responseSchema.property("outcome").enumValues(), AgentOutcome.serializer().serialNames())
         assertEquals(responseSchema.property("notice", "code").enumValues(), NoticeCode.serializer().serialNames())
         assertEquals(responseSchema.property("audit", "status").enumValues(), AuditStatus.serializer().serialNames())
-        assertEquals(responseSchema.property("safety", "status").enumValues(), SafetyStatus.serializer().serialNames())
+        assertEquals(
+            setOf(responseSchema.property("wellness_notice").getValue("const").jsonPrimitive.content),
+            WellnessNotice.serializer().serialNames(),
+        )
         assertEquals(
             schema("SupplementFactSheet").property("evidence_level").enumValues(),
             EvidenceLevel.serializer().serialNames(),

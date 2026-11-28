@@ -7,7 +7,7 @@ import {
   CONTRACT_SCHEMAS,
   MAX_MESSAGE_CHARS,
 } from '../../src/core/contracts/index.ts';
-import { checkIn, safetyEvaluation, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
 
 const request: AgentRequest = {
   type: 'WORKOUT_PLAN',
@@ -20,24 +20,17 @@ const request: AgentRequest = {
 const completed: AgentResponse = {
   outcome: 'COMPLETED',
   request_type: 'WORKOUT_PLAN',
-  safety: safetyEvaluation,
+  wellness_notice: 'WELLNESS_V1',
   result: workoutPrescription,
   audit: { status: 'APPROVED', contract_violations: [], safety_violations: [], atomic_parity_verified: false },
   provider: 'gemini',
   model: 'gemini-flash-latest',
 };
 
-const emergency: AgentResponse = {
-  outcome: 'EMERGENCY_REDIRECT',
-  request_type: 'WORKOUT_PLAN',
-  safety: { ...safetyEvaluation, status: 'EMERGENCY_REDIRECT', alert_level: 'CRITICAL', emergency_reasons: ['FEVER'] },
-  notice: { code: 'EMERGENCY_REDIRECT', message: 'Llama al 112.' },
-};
-
 const fallback: AgentResponse = {
   outcome: 'FALLBACK',
   request_type: 'WORKOUT_PLAN',
-  safety: safetyEvaluation,
+  wellness_notice: 'WELLNESS_V1',
   audit: {
     status: 'REJECTED_WITH_RETRY',
     contract_violations: [],
@@ -88,7 +81,6 @@ describe('AgentRequest contract (PRIV-2: de-identified payload)', () => {
 describe('AgentResponse contract', () => {
   it.each([
     ['completed', completed],
-    ['emergency', emergency],
     ['fallback', fallback],
   ])('accepts a %s envelope', (_label, envelope) => {
     expect(issueCodes(envelope)).toEqual([]);
@@ -106,13 +98,9 @@ describe('AgentResponse contract', () => {
     ['a completed envelope with a rejected audit', { ...completed, audit: fallback.audit }],
     ['a completed envelope without provider', { ...completed, provider: undefined }],
     ['a completed envelope with a notice', { ...completed, notice: fallback.notice }],
-    ['an emergency with a result', { ...emergency, result: workoutPrescription }],
-    ['an emergency with a SAFE evaluation', { ...emergency, safety: safetyEvaluation }],
-    ['an emergency with a fallback notice', { ...emergency, notice: fallback.notice }],
     ['a plan fallback with a result', { ...fallback, request_type: 'NUTRITION_PLAN', result: weeklyNutritionPlan }],
-    ['a fallback with an emergency notice', { ...fallback, notice: emergency.notice }],
     ['a fallback without notice', { ...fallback, notice: undefined }],
-    ['a completed envelope with an emergency evaluation', { ...completed, safety: emergency.safety }],
+    ['a completed envelope without the wellness notice', { ...completed, wellness_notice: undefined }],
   ])('rejects %s', (_label, envelope) => {
     expect(issueCodes(envelope)).not.toEqual([]);
   });
@@ -156,16 +144,6 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
   it('requires a WORKOUT_PLAN fallback result to be a WorkoutPrescription', () => {
     expect(issueCodes({ ...fallback, result: weeklyNutritionPlan })).toEqual([
       'result:must be a WorkoutPrescription for WORKOUT_PLAN',
-    ]);
-  });
-
-  it('still forbids a result on a workout emergency', () => {
-    expect(issueCodes({ ...emergency, result: workoutPrescription })).toEqual(['result:must be absent']);
-  });
-
-  it('still forbids a result on a replace emergency', () => {
-    expect(issueCodes({ ...emergency, request_type: 'NUTRITION_REPLACE', result: weeklyNutritionPlan })).toEqual([
-      'result:must be absent',
     ]);
   });
 });

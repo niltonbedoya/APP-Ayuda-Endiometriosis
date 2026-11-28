@@ -1,11 +1,8 @@
 import type { CheckIn, TrafficLightStatus } from '../contracts/index.ts';
-import { evaluateTriage } from './triage.ts';
 
-/** rules-v1 §3: first match wins. Any triage emergency is RED. */
+/** rules-v1 §3: the day status from the user's own entries; first match wins. */
 export function classifyTrafficLight(checkin: CheckIn): TrafficLightStatus {
-  const emergency = evaluateTriage({ checkin }).status === 'EMERGENCY_REDIRECT';
   if (
-    emergency ||
     checkin.pain_score >= 7 ||
     checkin.bleeding_level === 'HEAVY' ||
     checkin.bleeding_level === 'VERY_HEAVY' ||

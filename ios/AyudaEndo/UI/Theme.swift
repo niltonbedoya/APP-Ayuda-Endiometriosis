@@ -71,7 +71,7 @@ extension Color {
     static let statusRed = marea(light: Palette.statusRed, dark: Palette.nightStatusRed)
     static let onStatusRed = marea(light: Palette.white, dark: Palette.nightBackground)
 
-    /// The emergency screen keeps the same high-contrast pair in both themes on purpose.
+    /// The destructive-action pair (erase), the same in both themes on purpose.
     static let alert = Color(uiColor: UIColor(hex: Palette.alert))
     static let onAlert = Color.white
 }

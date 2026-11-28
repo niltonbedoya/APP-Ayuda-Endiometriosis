@@ -6,7 +6,6 @@ import com.ayudaendo.app.domain.port.MedicalReportRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ScanImage
 import com.ayudaendo.app.domain.port.TextRecognizer
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.report.ReportDay
 import com.ayudaendo.shared.report.ReportRules
 import com.ayudaendo.shared.report.ReportSummary
@@ -104,7 +103,7 @@ class SaveMedicalReportUseCase(
 
 /**
  * The shared report summary ([ReportRules], P9-S4) over [from]..[to], fed from the stored check-ins: each day keeps the
- * light stored with it, and it counts as an emergency day when triage redirected it ([SafetyStatus.EMERGENCY_REDIRECT]).
+ * light stored with it.
  * Emits `null` when [from] is after [to].
  */
 class ObserveReportSummaryUseCase(private val checkIns: CheckInRepository, private val profiles: ProfileRepository) {
@@ -128,7 +127,6 @@ fun DailyCheckIn.toReportDay(): ReportDay = ReportDay(
     epochDay = date.epochDay(),
     checkIn = checkIn,
     trafficLight = trafficLight,
-    emergency = safetyStatus == SafetyStatus.EMERGENCY_REDIRECT,
 )
 
 private fun LocalDate.epochDay(): Int = Math.toIntExact(toEpochDay())

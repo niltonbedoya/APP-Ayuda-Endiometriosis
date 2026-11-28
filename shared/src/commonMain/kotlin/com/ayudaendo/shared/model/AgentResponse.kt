@@ -14,11 +14,18 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonEncoder
 
 @Serializable
-enum class AgentOutcome { COMPLETED, FALLBACK, EMERGENCY_REDIRECT }
+enum class AgentOutcome { COMPLETED, FALLBACK }
 
 /** Why the envelope carries a deterministic message instead of (or before) an artifact. */
 @Serializable
-enum class NoticeCode { EMERGENCY_REDIRECT, AUDIT_REJECTED, INVALID_MODEL_OUTPUT, PROVIDER_UNAVAILABLE }
+enum class NoticeCode { AUDIT_REJECTED, INVALID_MODEL_OUTPUT, PROVIDER_UNAVAILABLE }
+
+/**
+ * WEL-1: the wellness notice code every edge response carries. The apps show their own localized note for it
+ * (`wellness_notice`): Marea is a wellness and habits tool and does not replace a health professional.
+ */
+@Serializable
+enum class WellnessNotice { WELLNESS_V1 }
 
 /** Safe default copy from the edge (es-ES); the app may render its own localized text from [code]. */
 @Serializable
@@ -64,35 +71,22 @@ sealed interface AgentArtifact {
 sealed class AgentResponse {
     abstract val outcome: AgentOutcome
     abstract val requestType: AgentRequestType
-    abstract val safety: SafetyEvaluation
 
-    /** Triage found a red flag (SAF-1): no model was called and only the emergency notice may be shown. */
-    data class EmergencyRedirect(
-        override val requestType: AgentRequestType,
-        override val safety: SafetyEvaluation,
-        val notice: Notice,
-    ) : AgentResponse() {
-        override val outcome: AgentOutcome get() = AgentOutcome.EMERGENCY_REDIRECT
-
-        init {
-            require(safety.status == SafetyStatus.EMERGENCY_REDIRECT) { "EMERGENCY_REDIRECT: safety.status must be EMERGENCY_REDIRECT" }
-            require(notice.code == NoticeCode.EMERGENCY_REDIRECT) { "EMERGENCY_REDIRECT: notice.code must be EMERGENCY_REDIRECT" }
-        }
-    }
+    /** Required on every response (WEL-1); a response without it never decodes. */
+    abstract val wellnessNotice: WellnessNotice
 
     /** An artifact approved by the auditor. */
     data class Completed(
         override val requestType: AgentRequestType,
-        override val safety: SafetyEvaluation,
         val result: AgentArtifact,
         val audit: AuditSummary,
         val provider: String,
         val model: String,
+        override val wellnessNotice: WellnessNotice = WellnessNotice.WELLNESS_V1,
     ) : AgentResponse() {
         override val outcome: AgentOutcome get() = AgentOutcome.COMPLETED
 
         init {
-            require(safety.status == SafetyStatus.SAFE) { "COMPLETED: safety.status must be SAFE" }
             require(audit.status == AuditStatus.APPROVED) { "COMPLETED: audit.status must be APPROVED" }
             require(provider.isNonBlankForEdge()) { "COMPLETED: provider must not be blank" }
             require(model.isNonBlankForEdge()) { "COMPLETED: model must not be blank" }
@@ -108,18 +102,16 @@ sealed class AgentResponse {
      */
     data class Fallback(
         override val requestType: AgentRequestType,
-        override val safety: SafetyEvaluation,
         val notice: Notice,
         val result: AgentArtifact? = null,
         val audit: AuditSummary? = null,
         val provider: String? = null,
         val model: String? = null,
+        override val wellnessNotice: WellnessNotice = WellnessNotice.WELLNESS_V1,
     ) : AgentResponse() {
         override val outcome: AgentOutcome get() = AgentOutcome.FALLBACK
 
         init {
-            require(safety.status == SafetyStatus.SAFE) { "FALLBACK: safety.status must be SAFE" }
-            require(notice.code != NoticeCode.EMERGENCY_REDIRECT) { "FALLBACK: notice.code must be a fallback code" }
             when (requestType) {
                 AgentRequestType.NUTRITION_REPLACE -> require(result == null || result is AgentArtifact.NutritionPlan) {
                     "FALLBACK: result must be the unchanged current plan for NUTRITION_REPLACE"
@@ -146,7 +138,7 @@ private fun artifactMatches(type: AgentRequestType, artifact: AgentArtifact): Bo
 internal data class AgentResponseWire(
     @SerialName("outcome") val outcome: AgentOutcome,
     @SerialName("request_type") val requestType: AgentRequestType,
-    @SerialName("safety") val safety: SafetyEvaluation,
+    @SerialName("wellness_notice") val wellnessNotice: WellnessNotice,
     @SerialName("result") val result: JsonElement? = null,
     @SerialName("audit") val audit: AuditSummary? = null,
     @SerialName("notice") val notice: Notice? = null,
@@ -162,33 +154,27 @@ internal object AgentResponseSerializer : KSerializer<AgentResponse> {
         val wire = decoder.decodeSerializableValue(AgentResponseWire.serializer())
         val outcome = wire.outcome
         return when (outcome) {
-            AgentOutcome.EMERGENCY_REDIRECT -> {
-                require(wire.result == null) { "$outcome: result must be absent" }
-                require(wire.audit == null) { "$outcome: audit must be absent: no model was called" }
-                require(wire.provider == null && wire.model == null) { "$outcome: provider and model must be absent: no model was called" }
-                AgentResponse.EmergencyRedirect(wire.requestType, wire.safety, requireNotNull(wire.notice) { "$outcome: notice is required" })
-            }
             AgentOutcome.COMPLETED -> {
                 require(wire.notice == null) { "$outcome: notice must be absent" }
                 val result = requireNotNull(wire.result) { "$outcome: result is required" }
                 AgentResponse.Completed(
                     requestType = wire.requestType,
-                    safety = wire.safety,
                     result = decodeArtifact(json, wire.requestType, result),
                     audit = requireNotNull(wire.audit) { "$outcome: audit is required" },
                     provider = requireNotNull(wire.provider) { "$outcome: provider and model are required" },
                     model = requireNotNull(wire.model) { "$outcome: provider and model are required" },
+                    wellnessNotice = wire.wellnessNotice,
                 )
             }
             AgentOutcome.FALLBACK -> {
                 AgentResponse.Fallback(
                     requestType = wire.requestType,
-                    safety = wire.safety,
                     notice = requireNotNull(wire.notice) { "$outcome: notice is required" },
                     result = wire.result?.let { decodeArtifact(json, wire.requestType, it) },
                     audit = wire.audit,
                     provider = wire.provider,
                     model = wire.model,
+                    wellnessNotice = wire.wellnessNotice,
                 )
             }
         }
@@ -197,14 +183,12 @@ internal object AgentResponseSerializer : KSerializer<AgentResponse> {
     override fun serialize(encoder: Encoder, value: AgentResponse) {
         val json = (encoder as? JsonEncoder)?.json ?: throw SerializationException("AgentResponse can only be encoded to JSON")
         val wire = when (value) {
-            is AgentResponse.EmergencyRedirect ->
-                AgentResponseWire(value.outcome, value.requestType, value.safety, notice = value.notice)
             is AgentResponse.Completed -> AgentResponseWire(
-                value.outcome, value.requestType, value.safety,
+                value.outcome, value.requestType, value.wellnessNotice,
                 result = encodeArtifact(json, value.result), audit = value.audit, provider = value.provider, model = value.model,
             )
             is AgentResponse.Fallback -> AgentResponseWire(
-                value.outcome, value.requestType, value.safety,
+                value.outcome, value.requestType, value.wellnessNotice,
                 result = value.result?.let { encodeArtifact(json, it) },
                 audit = value.audit, notice = value.notice, provider = value.provider, model = value.model,
             )

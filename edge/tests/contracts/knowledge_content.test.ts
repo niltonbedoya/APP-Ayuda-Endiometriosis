@@ -3,13 +3,12 @@ import { auditArtifact, doseLanguageViolations } from '../../src/agents/auditor.
 import {
   type Disclaimer,
   DisclaimerSchema,
-  EmergencyReasonSchema,
   type KnowledgeContent,
   KnowledgeContentSchema,
 } from '../../src/core/contracts/index.ts';
-import { evaluateTriage, normalizeText } from '../../src/core/safety/index.ts';
+import { normalizeText } from '../../src/core/safety/index.ts';
 import { sortedUnique } from '../../src/core/safety/text.ts';
-import { checkIn, issues } from '../fixtures/contracts.ts';
+import { issues } from '../fixtures/contracts.ts';
 import { loadKnowledgeFile } from '../fixtures/knowledge.ts';
 
 const raw = loadKnowledgeFile('es-ES');
@@ -20,12 +19,6 @@ function edited(edit: (draft: KnowledgeContent) => void): KnowledgeContent {
   const draft = structuredClone(content);
   edit(draft);
   return draft;
-}
-
-function articleText(id: string): string {
-  const article = content.articles.find((entry) => entry.id === id);
-  if (article === undefined) throw new Error(`missing article ${id}`);
-  return [article.title, article.summary, ...article.paragraphs].join('\n');
 }
 
 describe('P7-S1 curated knowledge content (shared/contracts/catalog/knowledge/es-ES.json)', () => {
@@ -191,10 +184,5 @@ describe('P7-S3 safety gate: SAF-6 dose language and SAF-5 disclaimers', () => {
   it('flags the bleeding-risk compounds for anticoagulants', () => {
     const flagged = content.supplements.filter((entry) => entry.disclaimer_flags.includes('ANTICOAGULANTS')).map((entry) => entry.id);
     expect(flagged).toEqual(expect.arrayContaining(['turmeric_curcumin', 'omega_3', 'ginger', 'resveratrol']));
-  });
-
-  it('the urgent-care article names every red flag of rules-v1 §2.1, as triage reads it', () => {
-    const safety = evaluateTriage({ checkin: checkIn, message: articleText('when_to_seek_urgent_care') });
-    expect(safety.emergency_reasons).toStrictEqual(sortedUnique(EmergencyReasonSchema.options));
   });
 });

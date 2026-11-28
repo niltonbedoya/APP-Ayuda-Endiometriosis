@@ -250,8 +250,6 @@ struct GuideContent: Equatable, Sendable {
 // MARK: - Outcomes
 
 enum NutritionResult {
-    /// SAF-1: a red flag on the device (nothing was sent) or the edge triage.
-    case emergency([EmergencyReasonValue])
     /// A plan to review (HITL); [changed] is the replaced meal, or `nil` for a new weekly plan.
     case proposal(WeeklyNutritionPlan, changed: ReplaceTarget?)
     /// The replacement did not happen; the active plan stays as it was.
@@ -260,19 +258,16 @@ enum NutritionResult {
 }
 
 enum WorkoutResult: Equatable {
-    case emergency([EmergencyReasonValue])
     case personalized(TrafficLightValue, [SessionItem])
     case kept(PersonalizeNoticeValue)
     case unavailable
 }
 
-/// Today's check-in once triaged on the device (SAF-1/SAF-2), ready to store.
-struct CheckInEvaluation: Equatable, Sendable {
+/// Today's check-in with its traffic light, ready to store. Nothing else is derived from the answers (WEL-1).
+struct PreparedCheckIn: Equatable, Sendable {
     var values: CheckInValues
     var note: String?
     var trafficLight: TrafficLightValue
-    var safetyStatus: SafetyStatusValue
-    var emergencyReasons: [EmergencyReasonValue]
 }
 
 // MARK: - The shared rules
@@ -311,65 +306,34 @@ enum SharedRules {
     static func draft(_ form: CheckInForm) -> CheckInDraft {
         CheckInDraft(
             painScore: kotlinInt(form.painScore),
-            painOnset: form.painOnset?.asShared,
             energy: kotlinInt(form.energy),
             bloating: kotlinInt(form.bloating),
             bleedingLevel: form.bleedingLevel?.asShared,
-            symptoms: Set(form.symptoms.map { $0.asShared }),
             note: form.note
         )
     }
 
-    /// The onset question only matters, and is only shown, for severe pain (shared `CheckInDraft.asksOnset`).
-    static func asksOnset(_ form: CheckInForm) -> Bool { draft(form).asksOnset }
-
     static func isComplete(_ form: CheckInForm) -> Bool { draft(form).isComplete }
 
-    /// SAF-1/SAF-2: the shared triage on the answers and the note, then the shared traffic light. `nil` for an
-    /// incomplete or out-of-range form (nothing to save).
-    static func evaluate(_ form: CheckInForm, risk: RiskFlags) -> CheckInEvaluation? {
+    /// The answers and the note with the shared traffic light (WEL-1: the app never evaluates what is logged).
+    /// `nil` for an incomplete or out-of-range form (nothing to save).
+    static func prepare(_ form: CheckInForm) -> PreparedCheckIn? {
         let shared = draft(form)
         guard let checkIn = shared.toCheckInOrNull(), let values = CheckInValues(checkIn) else { return nil }
-        let note = shared.normalizedNote()
-        let evaluation = Triage.shared.evaluate(checkIn: checkIn, profile: risk.toShared(), message: note)
-        let light = TrafficLightClassifier.shared.classify(checkIn: checkIn, safety: evaluation)
-        return CheckInEvaluation(
-            values: values,
-            note: note,
-            trafficLight: TrafficLightValue(light) ?? .red,
-            safetyStatus: SafetyStatusValue(evaluation.status) ?? .emergencyRedirect,
-            emergencyReasons: reasons(evaluation.emergencyReasons)
-        )
+        let light = TrafficLightClassifier.shared.classify(checkIn: checkIn)
+        return PreparedCheckIn(values: values, note: shared.normalizedNote(), trafficLight: TrafficLightValue(light) ?? .red)
     }
 
-    // MARK: On-device safety (SAF-1, SAF-5)
+    // MARK: Wellness (WEL-1)
 
-    static var neutralCheckIn: CheckInValues {
-        CheckInValues(OnDeviceSafety.shared.NEUTRAL_CHECK_IN)
-            ?? CheckInValues(painScore: 0, painOnset: nil, energy: 3, bloating: 0, bleedingLevel: .none, symptoms: [])
-    }
+    /// `tel:112`: the help page opens the dialer with it and never calls directly.
+    static var helpDialURI: String { WellnessContent.shared.DIAL_URI }
 
-    /// The shared `OnDeviceSafety.redFlags` on today's check-in, its note, the stored emergency and an optional
-    /// new [message], before any network call.
-    static func redFlags(
-        checkIn: CheckInValues,
-        risk: RiskFlags,
-        note: String?,
-        stored: DailyCheckIn?,
-        message: String?
-    ) -> [EmergencyReasonValue] {
-        let storedEmergency = stored.map {
-            OnDeviceSafety.shared.storedEmergency(status: $0.safetyStatus.asShared, reasons: $0.emergencyReasons.map { $0.asShared })
-        } ?? []
-        let flags = OnDeviceSafety.shared.redFlags(
-            checkIn: checkIn.toShared() ?? OnDeviceSafety.shared.NEUTRAL_CHECK_IN,
-            risk: risk.toShared(),
-            note: note,
-            storedEmergency: storedEmergency,
-            message: message
-        )
-        return reasons(flags)
-    }
+    // MARK: Profile disclaimers (SAF-5)
+
+    /// Sent when there is no check-in today: no discomfort, middle energy, no bloating, no bleeding (Android
+    /// `LoadNutritionContextUseCase.NEUTRAL_CHECK_IN`).
+    static let neutralCheckIn = CheckInValues(painScore: 0, energy: 3, bloating: 0, bleedingLevel: .none)
 
     /// SAF-5: the pregnancy, breastfeeding and anticoagulant disclaimers the profile calls for (`nil` = no flags).
     static func profileDisclaimers(_ risk: RiskFlags?) -> [DisclaimerValue] {
@@ -484,7 +448,6 @@ enum SharedRules {
     }
 
     private static func nutritionResult(_ outcome: NutritionOutcome) -> NutritionResult {
-        if let emergency = outcome as? NutritionOutcomeEmergency { return .emergency(reasons(emergency.reasons)) }
         if let proposal = outcome as? NutritionOutcomeProposal { return .proposal(proposal.plan, changed: proposal.changed) }
         if outcome is NutritionOutcomeUnchanged { return .unchanged }
         if let failed = outcome as? NutritionOutcomeFailed { return .failed(gatewayFailure(failed.reason)) }
@@ -604,7 +567,6 @@ enum SharedRules {
     /// The shared client gate (`WorkoutGate.evaluate` inside `WorkoutRules.outcome`) decides what is shown.
     static func workoutOutcome(_ response: AgentResponse, status: TrafficLightValue, pregnant: Bool) -> WorkoutResult {
         let outcome = WorkoutRules.shared.outcome(response: response, status: status.asShared, pregnant: pregnant, catalog: catalog)
-        if let emergency = outcome as? WorkoutOutcomeEmergency { return .emergency(reasons(emergency.reasons)) }
         if let personalized = outcome as? WorkoutOutcomePersonalized {
             return .personalized(TrafficLightValue(personalized.status) ?? status, sessionItems(personalized.session))
         }
@@ -723,16 +685,15 @@ enum SharedRules {
         LocalDate(epochDay: Int(ReportRules.shared.defaultFrom(today: clamped(today.epochDay))))
     }
 
-    /// Each stored check-in as the report reads it: its stored light, and `emergency` when its stored safety status
-    /// is EMERGENCY_REDIRECT. A row out of the shared ranges is skipped (building it would fail a Kotlin `require`).
+    /// Each stored check-in as the report reads it, with its stored light. A row out of the shared ranges is skipped
+    /// (building it would fail a Kotlin `require`).
     static func reportDays(_ records: [DailyCheckIn]) -> [ReportDay] {
         records.compactMap { record -> ReportDay? in
             guard let checkIn = record.checkIn.toShared() else { return nil }
             return ReportDay(
                 epochDay: clamped(record.date.epochDay),
                 checkIn: checkIn,
-                trafficLight: record.trafficLight.asShared,
-                emergency: record.safetyStatus == .emergencyRedirect
+                trafficLight: record.trafficLight.asShared
             )
         }
     }
@@ -763,8 +724,7 @@ enum SharedRules {
                     meanPainTenths: week.meanPainTenths.map { tenths in Int(tenths.intValue) },
                     maxPain: week.maxPain.map { pain in Int(pain.intValue) }
                 )
-            },
-            emergencyDays: summary.emergencyDays.map { day in LocalDate(epochDay: Int(day.intValue)) }
+            }
         )
     }
 
@@ -778,10 +738,6 @@ enum SharedRules {
         case "UNAVAILABLE": return .unavailable
         default: return .malformed
         }
-    }
-
-    private static func reasons(_ list: [EmergencyReason]) -> [EmergencyReasonValue] {
-        list.compactMap { EmergencyReasonValue($0) }
     }
 
     private static func kotlinInt(_ value: Int?) -> KotlinInt? {

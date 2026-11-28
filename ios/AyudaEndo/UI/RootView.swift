@@ -2,7 +2,7 @@ import SwiftUI
 
 // The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v4, then
 // the profile), then five tabs. The guide, the reports, the check-in, the profile editor and the consent review are
-// pushed screens; the emergency screen (SAF-1) covers everything.
+// pushed screens, and so is "Cuándo consultar" (WEL-1).
 
 /// The root of the window. Keyed on [AppModel.generation], so after an erase every model is rebuilt on the fresh
 /// data stack and the gate starts over (the consent shows again).
@@ -74,34 +74,22 @@ enum AppRoute: Hashable {
     case reports
     case reportScan
     case gynecologistReport
+    case help
 }
 
-struct EmergencyPresentation: Identifiable {
-    let id = UUID()
-    let reasons: [EmergencyReasonValue]
-}
-
-/// Tab selection, one navigation path per tab and the emergency cover.
+/// Tab selection and one navigation path per tab.
 @MainActor
 @Observable
 final class AppRouter {
     var tab: AppTab = .home
     var homePath: [AppRoute] = []
     var settingsPath: [AppRoute] = []
-    var emergency: EmergencyPresentation?
 
-    /// SAF-1: the emergency screen comes before everything else.
-    func showEmergency(_ reasons: [EmergencyReasonValue]) {
-        emergency = EmergencyPresentation(reasons: reasons)
-    }
+    /// "Cuándo consultar" (WEL-1): a secondary entry on Home.
+    func openHelpFromHome() { homePath.append(.help) }
 
-    /// "Ya estoy recibiendo atención": back to Home, every stack at its root.
-    func leaveEmergency() {
-        emergency = nil
-        homePath = []
-        settingsPath = []
-        tab = .home
-    }
+    /// "Cuándo consultar" (WEL-1) from Settings.
+    func openHelpFromSettings() { settingsPath.append(.help) }
 }
 
 private struct MainTabView: View {
@@ -132,7 +120,8 @@ private struct MainTabView: View {
                     model: home,
                     onCheckIn: { router.homePath.append(.checkIn) },
                     onOpenGuide: { router.homePath.append(.guide) },
-                    onOpenReports: { router.homePath.append(.reports) }
+                    onOpenReports: { router.homePath.append(.reports) },
+                    onOpenHelp: { router.openHelpFromHome() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
@@ -172,7 +161,8 @@ private struct MainTabView: View {
                     onEditProfile: { router.settingsPath.append(.editProfile) },
                     onReadConsent: { router.settingsPath.append(.consentReview) },
                     onOpenGuide: { router.settingsPath.append(.guide) },
-                    onOpenReports: { router.settingsPath.append(.reports) }
+                    onOpenReports: { router.settingsPath.append(.reports) },
+                    onOpenHelp: { router.openHelpFromSettings() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
@@ -183,15 +173,6 @@ private struct MainTabView: View {
             .tag(AppTab.settings)
         }
         .tint(Color.mPrimary)
-        .onAppear {
-            let router = self.router
-            nutrition.onEmergency = { router.showEmergency($0) }
-            movement.onEmergency = { router.showEmergency($0) }
-        }
-        .fullScreenCover(item: $bindable.emergency) { emergency in
-            EmergencyScreen(reasons: emergency.reasons) { router.leaveEmergency() }
-                .interactiveDismissDisabled()
-        }
     }
 
     /// Pushed screens hide the tab bar, like Android's full-screen destinations.
@@ -234,17 +215,17 @@ private struct MainTabView: View {
                     ),
                     onBack: pop
                 )
+            case .help:
+                HelpScreen(onBack: pop)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
     }
 
-    /// SAF-1: a red flag opens the emergency screen before anything is saved; a saved check-in closes the screen.
+    /// A saved check-in closes the screen.
     private func checkInModel(pop: @escaping () -> Void) -> CheckInModel {
-        let model = CheckInModel(checkIns: dependencies.checkIns, profiles: dependencies.profiles, clock: dependencies.clock)
-        let router = self.router
-        model.onEmergency = { router.showEmergency($0) }
+        let model = CheckInModel(checkIns: dependencies.checkIns, clock: dependencies.clock)
         model.onSaved = { pop() }
         return model
     }

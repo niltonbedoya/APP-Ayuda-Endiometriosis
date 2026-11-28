@@ -5,7 +5,6 @@ import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.AgentSamples
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
@@ -84,8 +83,7 @@ class MovementRulesTest {
     }
 
     @Test
-    fun anEdgeEmergencyIsAnEmergencyAndAFallbackKeepsTheDefault() {
-        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.FEVER)), WorkoutRules.outcome(response(AgentSamples.EMERGENCY_RESPONSE), TrafficLight.RED, false, catalog))
+    fun aFallbackKeepsTheDefault() {
         assertEquals(
             WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT),
             WorkoutRules.outcome(response(AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE), TrafficLight.RED, false, catalog),

@@ -7,18 +7,14 @@ import com.ayudaendo.shared.model.Ingredient
 import com.ayudaendo.shared.model.Meal
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.Symptom
 
-/** A check-in that is GREEN and SAFE unless a test overrides a field. */
+/** A check-in that is GREEN unless a test overrides a field. */
 fun checkIn(
     pain: Int = 0,
-    onset: PainOnset? = null,
     energy: Int = 5,
     bloating: Int = 0,
     bleeding: BleedingLevel = BleedingLevel.NONE,
-    symptoms: Set<Symptom> = emptySet(),
-): CheckIn = CheckIn(pain, onset, energy, bloating, bleeding, symptoms)
+): CheckIn = CheckIn(pain, energy, bloating, bleeding)
 
 fun ingredient(
     name: String,

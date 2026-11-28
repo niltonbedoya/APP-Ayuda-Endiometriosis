@@ -11,9 +11,6 @@ import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.profile.ProfileError
@@ -58,12 +55,9 @@ object SwiftInterop {
     }
 
     // Enum entries in declaration order, for Swift forms and lists that iterate them.
-    val symptoms: List<Symptom> = Symptom.entries
     val bleedingLevels: List<BleedingLevel> = BleedingLevel.entries
-    val painOnsets: List<PainOnset> = PainOnset.entries
     val trafficLights: List<TrafficLight> = TrafficLight.entries
     val cyclePhases: List<CyclePhase> = CyclePhase.entries
-    val emergencyReasons: List<EmergencyReason> = EmergencyReason.entries
     val disclaimers: List<Disclaimer> = Disclaimer.entries
     val profileErrors: List<ProfileError> = ProfileError.entries
     val appGates: List<AppGate> = AppGate.entries

@@ -167,7 +167,7 @@ final class EncryptedDatabaseTests: XCTestCase {
 
     // MARK: Repositories
 
-    func testCheckInsRoundTripWithSortedSetsAndOrderedReasons() async throws {
+    func testCheckInsRoundTripWithTheirTrafficLight() async throws {
         let storage = TestStorage(directory: directory)
         let repository = SQLiteCheckInRepository(database: storage.database)
         let record = Fixtures.checkIn()
@@ -176,15 +176,14 @@ final class EncryptedDatabaseTests: XCTestCase {
         let loaded = try await repository.get(date: Fixtures.day)
         XCTAssertEqual(loaded, record)
         let raw: [String] = try await storage.database.read { connection in
-            try connection.query("SELECT symptoms, emergency_reasons, date, bleeding_level FROM check_ins") { row in
-                [row.text(0) ?? "", row.text(1) ?? "", row.text(2) ?? "", row.text(3) ?? ""]
+            try connection.query("SELECT date, bleeding_level, traffic_light FROM check_ins") { row in
+                [row.text(0) ?? "", row.text(1) ?? "", row.text(2) ?? ""]
             }.first ?? []
         }
-        XCTAssertEqual(raw, ["FEVER,SYNCOPE", "SYNCOPE,FEVER", "2026-11-28", "VERY_HEAVY"])
+        XCTAssertEqual(raw, ["2026-11-28", "VERY_HEAVY", "RED"])
 
-        // Same date replaces (upsert); a nil onset and note are stored as NULL.
-        var replaced = Fixtures.checkIn(pain: 8, symptoms: [], reasons: [], note: nil)
-        replaced.checkIn.painOnset = nil
+        // Same date replaces (upsert); a nil note is stored as NULL.
+        let replaced = Fixtures.checkIn(pain: 8, note: nil)
         try await repository.save(replaced)
         let reloaded = try await repository.get(date: Fixtures.day)
         XCTAssertEqual(reloaded, replaced)

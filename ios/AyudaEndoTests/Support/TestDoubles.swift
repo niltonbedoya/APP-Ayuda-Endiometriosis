@@ -120,24 +120,18 @@ enum Fixtures {
     static func checkIn(
         on date: LocalDate = Fixtures.day,
         pain: Int = 3,
-        symptoms: Set<SymptomValue> = [.syncope, .fever],
-        reasons: [EmergencyReasonValue] = [.syncope, .fever],
         note: String? = "nota sintética"
     ) -> DailyCheckIn {
         DailyCheckIn(
             date: date,
             checkIn: CheckInValues(
                 painScore: pain,
-                painOnset: .gradual,
                 energy: 4,
                 bloating: 1,
-                bleedingLevel: .veryHeavy,
-                symptoms: symptoms
+                bleedingLevel: .veryHeavy
             ),
             note: note,
-            trafficLight: .red,
-            safetyStatus: .emergencyRedirect,
-            emergencyReasons: reasons
+            trafficLight: .red
         )
     }
 
@@ -152,19 +146,28 @@ enum Fixtures {
         MedicalReport(id: id, title: title, reportDate: date, recognizedText: text, createdAtEpochMs: createdAt)
     }
 
-    static let safeEvaluation = #"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
+    /// A valid `FALLBACK` envelope for [type], with the WEL-1 notice (same shape as
+    /// `AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE`).
+    static func fallbackResponse(_ type: AgentRequestKind) -> String {
+        #"{"outcome":"FALLBACK","request_type":""# + type.rawValue + #"","wellness_notice":"WELLNESS_V1","#
+            + #""notice":{"code":"PROVIDER_UNAVAILABLE","message":"Ahora no se puede generar. Inténtalo más tarde."}}"#
+    }
 
-    static let emergencyEvaluation = #"{"status":"EMERGENCY_REDIRECT","alert_level":"CRITICAL","emergency_reasons":["FEVER"],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
+    /// Breaks WEL-1: the same envelope without `wellness_notice`.
+    static func fallbackWithoutWellnessNotice(_ type: AgentRequestKind) -> String {
+        #"{"outcome":"FALLBACK","request_type":""# + type.rawValue + #"","#
+            + #""notice":{"code":"PROVIDER_UNAVAILABLE","message":"Ahora no se puede generar. Inténtalo más tarde."}}"#
+    }
 
-    /// A valid `EMERGENCY_REDIRECT` envelope for [type] (same shape as `AgentSamples.EMERGENCY_RESPONSE`).
-    static func emergencyResponse(_ type: AgentRequestKind) -> String {
-        #"{"outcome":"EMERGENCY_REDIRECT","request_type":""# + type.rawValue + #"","safety":"# + emergencyEvaluation
-            + #","notice":{"code":"EMERGENCY_REDIRECT","message":"Llama al 112 o acude a urgencias ahora."}}"#
+    /// A retired envelope: the removed `EMERGENCY_REDIRECT` outcome is no longer part of the contract.
+    static func legacyEmergencyRedirect(_ type: AgentRequestKind) -> String {
+        #"{"outcome":"EMERGENCY_REDIRECT","request_type":""# + type.rawValue + #"","wellness_notice":"WELLNESS_V1","#
+            + #""notice":{"code":"EMERGENCY_REDIRECT","message":"Mensaje retirado."}}"#
     }
 
     /// Breaks the contract: COMPLETED without result, audit, provider or model.
     static func completedWithoutResult(_ type: AgentRequestKind) -> String {
-        #"{"outcome":"COMPLETED","request_type":""# + type.rawValue + #"","safety":"# + safeEvaluation + "}"
+        #"{"outcome":"COMPLETED","request_type":""# + type.rawValue + #"","wellness_notice":"WELLNESS_V1"}"#
     }
 
     /// A minimal valid weekly plan JSON (synthetic menu).

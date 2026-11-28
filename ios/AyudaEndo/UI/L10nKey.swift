@@ -93,9 +93,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case checkin_pain_question
     case checkin_pain_hint
     case checkin_pain_option
-    case checkin_onset_question
-    case checkin_onset_sudden
-    case checkin_onset_gradual
     case checkin_energy_question
     case energy_1
     case energy_2
@@ -120,29 +117,21 @@ enum L10nKey: String, CaseIterable, Sendable {
     case bleeding_heavy_desc
     case bleeding_very_heavy
     case bleeding_very_heavy_desc
-    case checkin_flags_question
-    case checkin_flags_hint
-    case symptom_fever
-    case symptom_syncope
-    case symptom_peritoneal
     case checkin_note_label
     case checkin_note_placeholder
     case checkin_save
     case checkin_incomplete
     case checkin_save_failed
-    case emergency_title
-    case emergency_intro
-    case emergency_reasons_title
-    case reason_sudden_severe_pain
-    case reason_abnormal_heavy_bleeding
-    case reason_peritoneal_signs
-    case reason_syncope
-    case reason_fever
-    case emergency_call
-    case emergency_in_care
-    case emergency_footer
-    case emergency_no_dialer
-    case emergency_number
+    case wellness_notice
+    case help_title
+    case help_intro
+    case help_concern
+    case help_emergency
+    case help_call
+    case help_no_dialer
+    case help_entry_home
+    case settings_help_body
+    case settings_help_open
     case calendar_previous_month
     case calendar_next_month
     case calendar_day_logged
@@ -151,13 +140,10 @@ enum L10nKey: String, CaseIterable, Sendable {
     case calendar_empty_month
     case calendar_detail_unlogged
     case detail_pain
-    case detail_onset
     case detail_energy
     case detail_bloating
     case detail_bleeding
-    case detail_symptoms
     case detail_note
-    case detail_emergency
     case settings_profile_title
     case settings_profile_body
     case settings_profile_edit
@@ -497,8 +483,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case report_pain_week_empty
     case report_pain_value
     case report_checkin_days
-    case report_section_emergency
-    case report_emergency_none
     case report_section_saved
     case report_saved_entry
     case report_saved_none

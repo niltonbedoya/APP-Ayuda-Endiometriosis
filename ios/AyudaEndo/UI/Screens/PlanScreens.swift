@@ -14,6 +14,7 @@ struct NutritionScreen: View {
     var body: some View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.nutrition_title))
+            WellnessNotice()
             SupportingText(text: L10n.string(.nutrition_disclaimer))
             if !model.loading {
                 content
@@ -358,6 +359,7 @@ struct MovementScreen: View {
     var body: some View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.movement_title))
+            WellnessNotice()
             SupportingText(text: L10n.string(.movement_disclaimer))
             if !model.loading, let day = model.day {
                 if let timer = model.shownTimer {

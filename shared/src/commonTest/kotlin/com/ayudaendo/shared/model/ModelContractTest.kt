@@ -49,41 +49,31 @@ class ModelContractTest {
     @Test
     fun decodingRejectsOutOfRangeValues() {
         val outOfRange =
-            """{"pain_score":11,"pain_onset":null,"energy":3,"bloating":0,"bleeding_level":"NONE","symptoms":[]}"""
+            """{"pain_score":11,"energy":3,"bloating":0,"bleeding_level":"NONE"}"""
         assertFailsWith<IllegalArgumentException> { json.decodeFromString<CheckIn>(outOfRange) }
     }
 
     @Test
     fun checkInUsesSnakeCaseWireNames() {
-        val wire =
-            """{"pain_score":10,"pain_onset":"SUDDEN","energy":2,"bloating":1,"bleeding_level":"VERY_HEAVY","symptoms":["FEVER"]}"""
+        val wire = """{"pain_score":10,"energy":2,"bloating":1,"bleeding_level":"VERY_HEAVY"}"""
         val decoded = json.decodeFromString<CheckIn>(wire)
-        assertEquals(
-            checkIn(10, PainOnset.SUDDEN, 2, 1, BleedingLevel.VERY_HEAVY, setOf(Symptom.FEVER)),
-            decoded,
-        )
+        assertEquals(checkIn(10, 2, 1, BleedingLevel.VERY_HEAVY), decoded)
         assertEquals(wire, json.encodeToString(CheckIn.serializer(), decoded))
+    }
+
+    @Test
+    fun checkInHasNoOnsetOrSymptoms() {
+        assertFailsWith<SerializationException> {
+            json.decodeFromString<CheckIn>("""{"pain_score":10,"pain_onset":"SUDDEN","energy":2,"bloating":1,"bleeding_level":"NONE"}""")
+        }
+        assertFailsWith<SerializationException> {
+            json.decodeFromString<CheckIn>("""{"pain_score":1,"energy":2,"bloating":1,"bleeding_level":"NONE","symptoms":[]}""")
+        }
     }
 
     @Test
     fun riskProfileFieldsDefaultToFalse() {
         assertEquals(RiskProfile(anticoagulants = true), json.decodeFromString<RiskProfile>("""{"anticoagulants":true}"""))
-    }
-
-    @Test
-    fun safetyEvaluationUsesSnakeCaseWireNames() {
-        val evaluation = SafetyEvaluation(
-            status = SafetyStatus.EMERGENCY_REDIRECT,
-            alertLevel = AlertLevel.CRITICAL,
-            emergencyReasons = listOf(EmergencyReason.FEVER),
-            warningReasons = emptyList(),
-            requiredDisclaimers = listOf(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE),
-        )
-        assertEquals(
-            """{"status":"EMERGENCY_REDIRECT","alert_level":"CRITICAL","emergency_reasons":["FEVER"],""" +
-                """"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}""",
-            json.encodeToString(SafetyEvaluation.serializer(), evaluation),
-        )
     }
 
     @Test

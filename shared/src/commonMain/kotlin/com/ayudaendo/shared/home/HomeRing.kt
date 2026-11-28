@@ -40,8 +40,7 @@ object HomeRing {
      * [stored] maps epoch days to the stored traffic light of that day's check-in. Never throws.
      *
      * An overdue cycle is longer than the estimate: the ring grows so today keeps its segment, but never past the
-     * longest plausible cycle (a stale last period must not draw hundreds of segments). The stored status also covers
-     * what the engine cannot see (e.g. a note-only emergency is RED).
+     * longest plausible cycle (a stale last period must not draw hundreds of segments).
      */
     fun state(forecast: CycleForecast, today: Int, stored: Map<Int, TrafficLight>): HomeRingState {
         val cycleDay = forecast.state.cycleDay

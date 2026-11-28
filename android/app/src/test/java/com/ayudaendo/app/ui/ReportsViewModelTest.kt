@@ -27,8 +27,6 @@ import com.ayudaendo.app.ui.screens.reports.ScanReportViewModel
 import com.ayudaendo.app.ui.screens.reports.ScanStep
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.report.ReportDay
 import com.ayudaendo.shared.report.ReportRules
@@ -270,24 +268,22 @@ class GynecologistReportViewModelTest : MainDispatcherTest() {
 
     private fun viewModel() = GynecologistReportViewModel(ObserveReportSummaryUseCase(checkIns, profiles), reports, exporter, clock)
 
-    private fun stored(date: LocalDate, pain: Int, light: TrafficLight, status: SafetyStatus) = DailyCheckIn(
+    private fun stored(date: LocalDate, pain: Int, light: TrafficLight) = DailyCheckIn(
         date = date,
-        checkIn = CheckIn(pain, null, 3, 0, BleedingLevel.NONE, emptySet()),
+        checkIn = CheckIn(pain, 3, 0, BleedingLevel.NONE),
         note = null,
         trafficLight = light,
-        safetyStatus = status,
-        emergencyReasons = if (status == SafetyStatus.EMERGENCY_REDIRECT) listOf(EmergencyReason.SUDDEN_SEVERE_PAIN) else emptyList(),
     )
 
     @Test
-    fun theDefaultPeriodIsTheLast90DaysBuiltFromTheStoredLightAndSafetyStatus() = runTest {
+    fun theDefaultPeriodIsTheLast90DaysBuiltFromTheStoredLight() = runTest {
         // The stored light is what counts: a pain of 2 stored as YELLOW stays YELLOW (it is never recomputed).
         val days = listOf(
-            stored(TODAY.minusDays(3), pain = 10, light = TrafficLight.RED, status = SafetyStatus.EMERGENCY_REDIRECT),
-            stored(TODAY.minusDays(2), pain = 2, light = TrafficLight.YELLOW, status = SafetyStatus.SAFE),
-            stored(TODAY.minusDays(1), pain = 1, light = TrafficLight.GREEN, status = SafetyStatus.SAFE),
+            stored(TODAY.minusDays(3), pain = 10, light = TrafficLight.RED),
+            stored(TODAY.minusDays(2), pain = 2, light = TrafficLight.YELLOW),
+            stored(TODAY.minusDays(1), pain = 1, light = TrafficLight.GREEN),
             // Outside the period: read only as history.
-            stored(TODAY.minusDays(120), pain = 6, light = TrafficLight.RED, status = SafetyStatus.SAFE),
+            stored(TODAY.minusDays(120), pain = 6, light = TrafficLight.RED),
         )
         days.forEach { checkIns.save(it) }
         val vm = viewModel()
@@ -299,13 +295,12 @@ class GynecologistReportViewModelTest : MainDispatcherTest() {
             from = ReportRules.defaultFrom(TODAY.toEpochDay().toInt()),
             to = TODAY.toEpochDay().toInt(),
             lastPeriodStart = TODAY.minusDays(60).toEpochDay().toInt(),
-            days = days.map { ReportDay(it.date.toEpochDay().toInt(), it.checkIn, it.trafficLight, it.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) },
+            days = days.map { ReportDay(it.date.toEpochDay().toInt(), it.checkIn, it.trafficLight) },
         )
         assertEquals(expected, state.summary)
         assertEquals(1, state.summary!!.red)
         assertEquals(1, state.summary!!.yellow)
         assertEquals(1, state.summary!!.green)
-        assertEquals(listOf(TODAY.minusDays(3).toEpochDay().toInt()), state.summary!!.emergencyDays)
     }
 
     @Test

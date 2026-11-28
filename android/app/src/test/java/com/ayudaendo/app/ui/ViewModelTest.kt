@@ -24,9 +24,6 @@ import com.ayudaendo.app.ui.state.EraseState
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,11 +53,9 @@ abstract class MainDispatcherTest {
 
 private fun stored(date: LocalDate, light: TrafficLight) = DailyCheckIn(
     date = date,
-    checkIn = CheckIn(2, null, 4, 0, BleedingLevel.NONE, emptySet()),
+    checkIn = CheckIn(2, 4, 0, BleedingLevel.NONE),
     note = null,
     trafficLight = light,
-    safetyStatus = SafetyStatus.SAFE,
-    emergencyReasons = emptyList(),
 )
 
 class CheckInViewModelTest : MainDispatcherTest() {
@@ -68,7 +63,7 @@ class CheckInViewModelTest : MainDispatcherTest() {
     private val profiles = FakeProfileRepository(sampleProfile())
     private val clock = fixedClock()
 
-    private fun viewModel() = CheckInViewModel(SubmitCheckInUseCase(checkIns, profiles, clock), checkIns, clock)
+    private fun viewModel() = CheckInViewModel(SubmitCheckInUseCase(checkIns, clock), checkIns, clock)
 
     private fun CheckInViewModel.answerCalm() {
         setPain(2)
@@ -77,15 +72,17 @@ class CheckInViewModelTest : MainDispatcherTest() {
         setBleeding(BleedingLevel.NONE)
     }
 
+    /** WEL-1: discomfort 10 with very heavy flow is saved as a RED day and only reports Saved. */
     @Test
-    fun emergencyCheckInEmitsEmergencyNavigationFirstAndOnly() = runTest {
+    fun aHardDayIsSavedAndOnlyReportsSaved() = runTest {
         val vm = viewModel()
         vm.answerCalm()
-        vm.toggleSymptom(Symptom.PERITONEAL_SIGNS)
+        vm.setPain(10)
+        vm.setBleeding(BleedingLevel.VERY_HEAVY)
 
         vm.events.test {
             vm.save()
-            assertEquals(CheckInEvent.Emergency(listOf(EmergencyReason.PERITONEAL_SIGNS)), awaitItem())
+            assertEquals(CheckInEvent.Saved, awaitItem())
             expectNoEvents()
         }
         assertEquals(TrafficLight.RED, checkIns.records.value.getValue(TODAY).trafficLight)
@@ -185,7 +182,7 @@ class HomeViewModelTest : MainDispatcherTest() {
     @Test
     fun theStoredStatusOfTodaysCheckInWinsOverTheProjection() = runTest {
         val profile = sampleProfile(lastPeriodStart = TODAY.minusDays(22))
-        // Calm answers stored as RED (as a note-only emergency is): Home shows what was recorded.
+        // Calm answers stored as RED: Home shows what was recorded, never a recomputed light.
         checkIns.records.value = mapOf(TODAY to stored(TODAY, TrafficLight.RED))
 
         val state = viewModel(profile).state.first { it != null }!!
@@ -232,7 +229,7 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         // Three complete 28-day cycles detected from bleeding check-ins: confidence 0.5, no longer low.
         val start = TODAY.minusDays(84 + 9)
-        val bleeding = CheckIn(2, null, 4, 0, BleedingLevel.MODERATE, emptySet())
+        val bleeding = CheckIn(2, 4, 0, BleedingLevel.MODERATE)
         checkIns.records.value = listOf(0L, 28L, 56L, 84L).associate { offset ->
             val date = start.plusDays(offset)
             date to stored(date, TrafficLight.YELLOW).copy(checkIn = bleeding)

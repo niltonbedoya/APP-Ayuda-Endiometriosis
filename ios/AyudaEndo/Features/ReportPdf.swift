@@ -41,12 +41,6 @@ enum ReportPdf {
             Line(style: .heading, text: L10n.string(.report_section_pain)),
         ]
         lines += summary.painWeeks.map { Line(style: .body, text: ReportText.painWeek($0)) }
-        lines.append(Line(style: .heading, text: L10n.string(.report_section_emergency)))
-        if summary.emergencyDays.isEmpty {
-            lines.append(Line(style: .body, text: L10n.string(.report_emergency_none)))
-        } else {
-            lines += summary.emergencyDays.map { Line(style: .body, text: L10n.longDate($0)) }
-        }
         lines.append(Line(style: .heading, text: L10n.string(.report_section_saved)))
         if reports.isEmpty {
             lines.append(Line(style: .body, text: L10n.string(.report_saved_none)))

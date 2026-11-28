@@ -20,6 +20,7 @@ import com.ayudaendo.shared.model.nutritionReplaceRequest
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,7 +64,7 @@ class ScriptedTransport(vararg replies: Any) : HttpTransport {
 
 private const val BASE = "http://10.0.2.2:8787"
 private val INSTALLED = HttpReply(201, """{"install_token":"tok-1"}""")
-private val CHECK_IN = CheckIn(3, null, 4, 1, BleedingLevel.LIGHT, emptySet())
+private val CHECK_IN = CheckIn(3, 4, 1, BleedingLevel.LIGHT)
 
 private fun okBody(type: AgentRequestType = AgentRequestType.NUTRITION_PLAN): String =
     AgentJson.json.encodeToString(AgentResponse.serializer(), completed(type, samplePlan()))
@@ -91,7 +92,7 @@ class HttpAgentGatewayTest {
         assertEquals("Bearer tok-1", agent.headers["Authorization"])
         assertEquals("application/json; charset=utf-8", agent.headers["Content-Type"])
         assertEquals(AgentJson.json.encodeToString(AgentRequest.serializer(), planRequest), agent.body)
-        assertTrue("the strict edge schema needs pain_onset even when null", agent.body!!.contains("\"pain_onset\":null"))
+        assertFalse("the check-in carries no onset nor checklist (WEL-1)", agent.body!!.contains("pain_onset") || agent.body!!.contains("symptoms"))
         assertNull("no Origin: the edge refuses browser requests", agent.headers.keys.firstOrNull { it.equals("origin", ignoreCase = true) })
         assertNull("install sends no body", transport.exchanges[0].body)
     }

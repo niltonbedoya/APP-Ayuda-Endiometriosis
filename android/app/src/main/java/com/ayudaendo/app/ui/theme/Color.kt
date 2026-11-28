@@ -44,7 +44,7 @@ object MareaPalette {
     val NightStatusRed = Color(0xFFF08A98)
 }
 
-/** Colors Material 3 has no slot for: traffic-light status and the emergency alert. */
+/** Colors Material 3 has no slot for: traffic-light status and the alert used by destructive actions. */
 @Immutable
 data class StatusColors(
     val green: Color,

@@ -4,7 +4,7 @@ Cloudflare Worker that holds the LLM keys and runs the agent pipeline. The nativ
 
 ```
 POST /v1/install  →  anonymous install token
-POST /v1/agent    →  triage → specialist → auditor → AgentResponse envelope (deadline 30 s; planner 120 s)
+POST /v1/agent    →  specialist → auditor → AgentResponse envelope (wellness_notice WELLNESS_V1) (deadline 30 s; planner 120 s)
 GET  /health
 ```
 

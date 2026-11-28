@@ -3,7 +3,6 @@ package com.ayudaendo.shared.workout
 import com.ayudaendo.shared.gateway.GatewayFailure
 import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
@@ -40,9 +39,6 @@ enum class PersonalizeNotice { OFFLINE, TIMEOUT, KEPT_DEFAULT }
 
 /** What "Personalizar" ended in, the same on both apps. */
 sealed interface WorkoutOutcome {
-    /** SAF-1: a red flag was found on the device (nothing was sent) or by the edge triage. */
-    data class Emergency(val reasons: List<EmergencyReason>) : WorkoutOutcome
-
     /** A session the client gate accepted for [status]. */
     data class Personalized(val status: TrafficLight, val session: List<SessionExercise>) : WorkoutOutcome
 
@@ -84,7 +80,6 @@ object WorkoutRules {
      */
     fun outcome(response: AgentResponse, status: TrafficLight, pregnant: Boolean, catalog: ExerciseCatalog): WorkoutOutcome =
         when (response) {
-            is AgentResponse.EmergencyRedirect -> WorkoutOutcome.Emergency(response.safety.emergencyReasons)
             is AgentResponse.Fallback -> WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
             is AgentResponse.Completed -> {
                 val prescription = (response.result as? AgentArtifact.Workout)?.prescription

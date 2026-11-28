@@ -41,7 +41,6 @@ struct ReportSummaryView: Equatable, Sendable {
     var periodStarts: [LocalDate]
     var cycleLengths: [Int]
     var painWeeks: [PainWeekView]
-    var emergencyDays: [LocalDate]
 
     func count(_ light: TrafficLightValue) -> Int {
         switch light {

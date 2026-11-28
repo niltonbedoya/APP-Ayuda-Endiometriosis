@@ -1,13 +1,12 @@
-import type { AgentRequest, AgentRequestType, SafetyEvaluation, TrafficLightStatus } from '../core/contracts/index.ts';
+import type { AgentRequest, AgentRequestType, TrafficLightStatus } from '../core/contracts/index.ts';
 import type { ZodType } from 'zod';
 import type { LlmTier } from '../providers/index.ts';
 import { NUTRITION_PLANNER, NUTRITION_REPLACER } from './planner.ts';
 import { WORKOUT_TRAINER } from './trainer.ts';
 
-/** What a specialist sees: the sanitized request plus deterministic server-side safety results. */
+/** What a specialist sees: the sanitized request plus the deterministic traffic light of its check-in. */
 export interface SpecialistContext {
   readonly request: AgentRequest;
-  readonly safety: SafetyEvaluation;
   readonly traffic_light_status: TrafficLightStatus;
 }
 

@@ -1,6 +1,7 @@
 package com.ayudaendo.shared.vectors
 
 import com.ayudaendo.shared.SharedInfo
+import com.ayudaendo.shared.checkin.TrafficLightClassifier
 import com.ayudaendo.shared.cycle.CycleEngine
 import com.ayudaendo.shared.cycle.CycleForecast
 import com.ayudaendo.shared.cycle.CycleInput
@@ -17,7 +18,6 @@ import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyEvaluation
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WorkoutPrescription
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
@@ -30,8 +30,6 @@ import com.ayudaendo.shared.scan.ReportTitle
 import com.ayudaendo.shared.scan.ScanResult
 import com.ayudaendo.shared.scan.ScanRules
 import com.ayudaendo.shared.text.TextNormalizer
-import com.ayudaendo.shared.triage.TrafficLightClassifier
-import com.ayudaendo.shared.triage.Triage
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.WorkoutGate
 import kotlinx.serialization.SerialName
@@ -78,15 +76,6 @@ class GoldenVectorTest {
 
     private fun <T> mismatch(expected: T, actual: T): String? =
         if (expected == actual) null else "expected <$expected> but was <$actual>"
-
-    @Test
-    fun triageVectors() {
-        val file = load<VectorFile<TriageCase>>("triage.json")
-        runAll("triage.json", file.rulesVersion, file.cases, { it.name }) { case ->
-            val input = case.input
-            mismatch(case.expected, Triage.evaluate(input.checkIn, input.profile, input.message))
-        }
-    }
 
     @Test
     fun trafficLightVectors() {
@@ -206,16 +195,6 @@ private data class ReportCase(
     val days: List<ReportDay>,
     val expected: ReportSummary?,
 )
-
-@Serializable
-private data class TriageInput(
-    @SerialName("checkin") val checkIn: CheckIn,
-    val message: String? = null,
-    val profile: RiskProfile = RiskProfile(),
-)
-
-@Serializable
-private data class TriageCase(val name: String, val input: TriageInput, val expected: SafetyEvaluation)
 
 @Serializable
 private data class TrafficLightCase(val name: String, val input: CheckIn, val expected: TrafficLight)

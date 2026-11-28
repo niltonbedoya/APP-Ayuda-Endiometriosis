@@ -27,9 +27,9 @@ extension MovementDay {
 }
 
 /// "Personalizar": asks the edge trainer to pick catalog exercises for today. Only today's check-in values, the risk
-/// flags and the current phase are sent (PRIV-2). Order: today's check-in, the on-device red-flag triage (SAF-1,
-/// whatever the consent), the consent, then the request. A failed read never throws: without the check-in or the
-/// consent nothing is sent, and without the profile nothing is sent either (the pregnancy gate needs it).
+/// flags and the current phase are sent (PRIV-2). Order: today's check-in, the consent, then the request. A failed
+/// read never throws: without the check-in or the consent nothing is sent, and without the profile nothing is sent
+/// either (the pregnancy gate needs it).
 @MainActor
 struct RequestWorkout {
     let checkIns: any CheckInRepository
@@ -50,8 +50,6 @@ struct RequestWorkout {
         }
         let storedRisk: RiskFlags? = storedProfile.map { $0?.risk ?? RiskFlags() }
         let risk = storedRisk ?? RiskFlags()
-        let flags = SharedRules.redFlags(checkIn: record.checkIn, risk: risk, note: record.note, stored: record, message: nil)
-        if !flags.isEmpty { return .emergency(flags) }
         let consent: ConsentRecord? = try? await consents.get()
         guard SharedRules.isCurrentConsent(consent) else { return .unavailable }
         // Without the pregnancy flag the client gate cannot be applied safely, so nothing is sent.
@@ -177,9 +175,6 @@ final class MovementModel {
     /// Follows the clock: the screen calls [refreshToday] when it becomes active and when the day changes.
     private(set) var today: LocalDate
     let timer: SetTimerController
-
-    /// SAF-1: the emergency screen replaces this one.
-    @ObservationIgnored var onEmergency: (@MainActor ([EmergencyReasonValue]) -> Void)?
 
     @ObservationIgnored private var personal: PersonalSession?
     @ObservationIgnored private var timerFor: TimerOwner?
@@ -310,8 +305,6 @@ final class MovementModel {
         }
         working = false
         switch outcome {
-        case let .emergency(reasons):
-            onEmergency?(reasons)
         case let .personalized(status, items):
             personal = PersonalSession(date: date, status: status, session: items)
             refreshSession()

@@ -21,11 +21,7 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -95,18 +91,11 @@ class AppDatabaseMigrationTest {
                 listOf(
                     DailyCheckIn(
                         date = TODAY.minusDays(1),
-                        checkIn = CheckIn(10, PainOnset.SUDDEN, 2, 1, BleedingLevel.VERY_HEAVY, setOf(Symptom.FEVER, Symptom.SYNCOPE)),
+                        checkIn = CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY),
                         note = "nota sintética",
                         trafficLight = TrafficLight.RED,
-                        safetyStatus = SafetyStatus.EMERGENCY_REDIRECT,
-                        emergencyReasons = listOf(
-                            EmergencyReason.ABNORMAL_HEAVY_BLEEDING,
-                            EmergencyReason.FEVER,
-                            EmergencyReason.SUDDEN_SEVERE_PAIN,
-                            EmergencyReason.SYNCOPE,
-                        ),
                     ),
-                    DailyCheckIn(TODAY, CheckIn(2, null, 4, 0, BleedingLevel.NONE, emptySet()), null, TrafficLight.GREEN, SafetyStatus.SAFE, emptyList()),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.GREEN),
                 ),
                 checkIns,
             )
@@ -148,7 +137,7 @@ class AppDatabaseMigrationTest {
         try {
             val checkIns = RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first()
             assertEquals(listOf(TODAY.minusDays(1), TODAY), checkIns.map { it.date })
-            assertEquals(SafetyStatus.EMERGENCY_REDIRECT, checkIns.first().safetyStatus)
+            assertEquals(TrafficLight.RED, checkIns.first().trafficLight)
             assertEquals(
                 UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
                 RoomProfileRepository(db.profileDao()).get(),

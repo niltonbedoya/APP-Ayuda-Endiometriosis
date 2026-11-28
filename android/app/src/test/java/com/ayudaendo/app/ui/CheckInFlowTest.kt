@@ -13,12 +13,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
-import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -48,33 +45,31 @@ class CheckInFlowTest {
         rule.awaitTag(CheckInTags.SAVE)
     }
 
+    /** WEL-1: no checklist and no onset question; discomfort 10 with heavy flow is a RED day and nothing else happens. */
     @Test
-    fun suddenMaximumPainRoutesStraightToTheEmergencyScreen() {
+    fun theCheckInHasNoSymptomChecklistNorOnsetQuestionAndATenIsJustARedDay() {
         container.onboarded()
         rule.setMareaApp(container)
         openCheckIn()
 
         rule.onNodeWithContentDescription("Dolor 10 de 10").performScrollTo().performClick()
-        tap("De golpe")
+        listOf(
+            "¿Cómo ha empezado este dolor?",
+            "De golpe",
+            "Poco a poco",
+            "¿Tienes ahora alguno de estos síntomas?",
+            "Fiebre",
+            "Me he desmayado",
+            "Abdomen duro o rígido",
+        ).forEach { rule.onNodeWithText(it).assertDoesNotExist() }
         tap("Algo")
         tap("Nada")
-        tap("Sin sangrado")
+        tap("Abundante")
         rule.onNodeWithTag(CheckInTags.SAVE).performScrollTo().assertIsEnabled().performClick()
 
-        rule.awaitTag(EmergencyTags.SCREEN)
-        rule.onNodeWithText("Necesitas atención médica ahora").assertIsDisplayed()
-        rule.onNodeWithText("Un dolor muy intenso que ha empezado de golpe.").assertIsDisplayed()
-        rule.onNodeWithTag(EmergencyTags.CALL).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Ya estoy recibiendo atención").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithTag(NavTags.BAR).assertDoesNotExist()
-
-        val stored = runBlocking { container.checkIns.observe(TODAY).first() }!!
-        assertEquals(SafetyStatus.EMERGENCY_REDIRECT, stored.safetyStatus)
-        assertEquals(listOf(EmergencyReason.SUDDEN_SEVERE_PAIN), stored.emergencyReasons)
-
-        tap("Ya estoy recibiendo atención")
-        rule.awaitTag(HomeTags.CHECK_IN)
+        rule.awaitText("Registrado hoy")
         rule.onNodeWithTag(NavTags.BAR).assertIsDisplayed()
+        assertEquals(TrafficLight.RED, runBlocking { container.checkIns.observe(TODAY).first() }!!.trafficLight)
     }
 
     @Test

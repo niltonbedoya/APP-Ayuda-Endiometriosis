@@ -10,16 +10,6 @@ enum Labels {
         }
     }
 
-    static func reason(_ reason: EmergencyReasonValue) -> String {
-        switch reason {
-        case .suddenSeverePain: return L10n.string(.reason_sudden_severe_pain)
-        case .abnormalHeavyBleeding: return L10n.string(.reason_abnormal_heavy_bleeding)
-        case .peritonealSigns: return L10n.string(.reason_peritoneal_signs)
-        case .syncope: return L10n.string(.reason_syncope)
-        case .fever: return L10n.string(.reason_fever)
-        }
-    }
-
     static func bleeding(_ level: BleedingLevelValue) -> String {
         switch level {
         case .none: return L10n.string(.bleeding_none)
@@ -39,21 +29,6 @@ enum Labels {
         case .moderate: return L10n.string(.bleeding_moderate_desc)
         case .heavy: return L10n.string(.bleeding_heavy_desc)
         case .veryHeavy: return L10n.string(.bleeding_very_heavy_desc)
-        }
-    }
-
-    static func symptom(_ symptom: SymptomValue) -> String {
-        switch symptom {
-        case .fever: return L10n.string(.symptom_fever)
-        case .syncope: return L10n.string(.symptom_syncope)
-        case .peritonealSigns: return L10n.string(.symptom_peritoneal)
-        }
-    }
-
-    static func onset(_ onset: PainOnsetValue) -> String {
-        switch onset {
-        case .sudden: return L10n.string(.checkin_onset_sudden)
-        case .gradual: return L10n.string(.checkin_onset_gradual)
         }
     }
 

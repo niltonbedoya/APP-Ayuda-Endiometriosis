@@ -47,16 +47,25 @@ object HomeTags {
     const val LONG_OVERDUE = "home_long_overdue"
     const val GUIDE = "home_guide"
     const val REPORTS = "home_reports"
+    const val HELP = "home_help"
 }
 
 /**
  * "Hoy": cycle day and phase, the cycle ring, today's status (recorded, or "previsto" from the
  * on-device forecast), the next risk window and the single primary action. The forecast is an
  * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to the "Guía"
- * (P7-S6) and one to "Informes" (P9) sit below the primary action, so they never compete with it.
+ * (P7-S6), one to "Informes" (P9) and one to "Cuándo consultar" (WEL-1) sit below the primary action, so they never
+ * compete with it.
  */
 @Composable
-fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Unit, onOpenReports: () -> Unit, contentPadding: PaddingValues) {
+fun HomeScreen(
+    state: HomeUiState,
+    onCheckIn: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenHelp: () -> Unit,
+    contentPadding: PaddingValues,
+) {
     ScreenColumn(contentPadding) {
         Text(
             text = stringResource(R.string.home_cycle_day, state.dayOfCycle),
@@ -133,6 +142,15 @@ fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Uni
         ) {
             Text(stringResource(R.string.reports_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
+        TextButton(
+            onClick = onOpenHelp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Marea.spacing.touchTarget)
+                .testTag(HomeTags.HELP),
+        ) {
+            Text(stringResource(R.string.help_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -204,6 +222,7 @@ private fun HomeScreenPreview() {
             onCheckIn = {},
             onOpenGuide = {},
             onOpenReports = {},
+            onOpenHelp = {},
             contentPadding = PaddingValues(),
         )
     }

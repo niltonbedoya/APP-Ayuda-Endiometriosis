@@ -142,7 +142,7 @@ class ReportsFitTest {
     fun theGynecologistReportPreviewFitsWithLargeText() {
         val from = TODAY.minusDays(20)
         val day = { offset: Long, pain: Int, light: TrafficLight ->
-            ReportDay(TODAY.minusDays(offset).toEpochDay().toInt(), CheckIn(pain, null, 3, 0, BleedingLevel.MODERATE, emptySet()), light, false)
+            ReportDay(TODAY.minusDays(offset).toEpochDay().toInt(), CheckIn(pain, 3, 0, BleedingLevel.MODERATE), light)
         }
         val summary = ReportRules.summarize(
             from.toEpochDay().toInt(),
