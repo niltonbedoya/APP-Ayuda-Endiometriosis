@@ -97,7 +97,12 @@ fun ConsentScreen(record: ConsentRecord?, mode: ConsentMode, contentPadding: Pad
         SupportingText(stringResource(R.string.consent_intro))
         ConsentSection(R.string.consent_section_medical_title, R.string.consent_section_medical_body)
         ConsentSection(R.string.consent_section_emergency_title, R.string.consent_section_emergency_body)
-        ConsentSection(R.string.consent_section_data_title, R.string.consent_section_data_body)
+        ConsentSection(
+            R.string.consent_section_data_title,
+            R.string.consent_section_data_body,
+            R.string.consent_section_data_menu_body,
+            R.string.consent_section_data_offline_body,
+        )
         ConsentSection(R.string.consent_section_rights_title, R.string.consent_section_rights_body)
         SupportingText(stringResource(R.string.consent_version, ConsentPolicy.CURRENT_VERSION))
 
@@ -131,10 +136,12 @@ private fun formatInstant(instant: Instant): String =
     instant.atZone(ZoneId.systemDefault()).toLocalDate().format(longDateFormatter())
 
 @Composable
-private fun ConsentSection(title: Int, body: Int) {
+private fun ConsentSection(title: Int, vararg bodies: Int) {
     SectionCard {
         QuestionTitle(stringResource(title))
-        Text(stringResource(body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        bodies.forEach { body ->
+            Text(stringResource(body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
 

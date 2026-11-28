@@ -75,7 +75,21 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 └──────────────────────────┘
 ```
 
-The bottom navigation only lists destinations that exist: **Hoy · Calendario · Ajustes** today; Comida / Movimiento arrive with their phases.
+The bottom navigation only lists destinations that exist: **Hoy · Calendario · Comida · Ajustes** since Phase 5; Movimiento arrives with its phase.
+
+## Comida (Phase 5)
+
+A weekly anti-inflammatory menu, always framed as ideas, never as medical advice.
+
+- **Proposal first (HITL).** "Crear mi menú de 7 días" (optional "Cocinar por lotes") asks the edge planner for one plan with a projected phase per day: day 1 is today, days 2–7 come from the on-device cycle projection. The answer is shown as "Propuesta de menú". It becomes the active menu only after "Usar este menú"; "Descartar" drops it. A new proposal never replaces the active menu until it is chosen.
+- **Meals.** Each meal shows its name, ingredients and five digestive-tolerance chips, always icon + label: gluten, lácteos/caseína, legumbres/lectinas ("Con …" with a dot, "Sin …" with a check) and histamina / FODMAP levels ("baja/media/alta", a check only for low). They inform; they never block a meal. Seasonality notes follow the days.
+- **Grocery list.** Derived on the device from the enabled days of the active menu (SAF-4), grouped by aisle, with checkboxes that persist. The server's list is never shown.
+- **Replacing a meal.** Tap a meal (1), "Cambiar este plato" (2), type one message such as "sin lácteos" (the field takes focus by itself), "Enviar" (3). The answer comes back as a proposal showing only the changed day, with the new meal marked "Plato nuevo" (star icon + label, thicker outline), plus "Usar este menú" or "Mantener mi menú actual". If the edge falls back, the copy is "No hemos podido cambiar el plato ahora. Tu menú sigue igual."
+- **Waiting and failures.** No spinner: a calm line says what is happening ("Puede tardar hasta dos minutos"). Offline, timeout and unavailable each get their own plain sentence and "Reintentar". No server or model text is ever shown.
+- **Safety.** On-device triage runs on today's check-in, its note and the message before anything is sent; a red flag, or the edge's emergency redirect, opens the same emergency screen as the check-in.
+- **Disclaimers (SAF-5).** When the local profile has pregnancy, breastfeeding or anticoagulants set, a card above the proposal or the active menu shows one plain sentence per flag (text, never color alone). It comes from the shared triage rule on the device, so it shows offline and before anything is sent.
+- **Privacy copy.** The generate card says what leaves the phone: today's check-in values, the cycle phases and whether pregnancy, breastfeeding or anticoagulants were set (plus the menu and the message when replacing a meal), never the name, notes or history; our server keeps nothing and passes the summary to an external AI service (currently Google Gemini) to prepare the menu, and the menu itself is stored only on the phone. The consent screen (version 2, whose explicit consent covers this sending) and Ajustes > Privacidad say the same, and the storage-recovery screen says no copy of the records exists on the server; everything else works offline. Anyone who accepted consent version 1 is asked again on the next launch.
+- **Fit.** The meal dialog body scrolls; chips wrap in a `FlowRow`; grocery rows and meals are at least 48 dp tall. Tested at 320 dp and 200 % text by `UiFitTest` (intro, proposal with disclaimers, active menu, grocery list, notices) and `DialogFitTest` (meal dialog and message field).
 
 Home reads the on-device cycle engine (`docs/architecture/cycle-engine-v1.md`) through `ObserveCycleForecastUseCase`, fed with the profile and the last 180 days of check-ins:
 

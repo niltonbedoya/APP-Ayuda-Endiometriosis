@@ -7,6 +7,7 @@
       "type": "string",
       "enum": [
         "NUTRITION_PLAN",
+        "NUTRITION_REPLACE",
         "WORKOUT_PLAN",
         "SUPPLEMENT_INFO"
       ]
@@ -106,6 +107,287 @@
     "message": {
       "type": "string",
       "maxLength": 1000
+    },
+    "projected_phases": {
+      "minItems": 1,
+      "maxItems": 7,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "MENSTRUAL",
+          "FOLLICULAR",
+          "OVULATORY",
+          "LUTEAL"
+        ]
+      }
+    },
+    "batch_cooking": {
+      "type": "boolean"
+    },
+    "current_plan": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day_index": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "meals": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "pattern": "\\S"
+                    },
+                    "ingredients": {
+                      "maxItems": 25,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "quantity": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "g",
+                              "kg",
+                              "ml",
+                              "l",
+                              "unit",
+                              "tbsp",
+                              "tsp",
+                              "clove",
+                              "bunch",
+                              "pinch"
+                            ]
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "PRODUCE",
+                              "FRUIT",
+                              "FISH",
+                              "MEAT",
+                              "EGGS",
+                              "DAIRY",
+                              "DAIRY_ALT",
+                              "LEGUMES",
+                              "GRAINS",
+                              "NUTS",
+                              "SPICES",
+                              "PANTRY",
+                              "FROZEN",
+                              "OTHER"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "quantity",
+                          "unit",
+                          "category"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "microbiota_tags": {
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "pattern": "\\S"
+                      }
+                    },
+                    "digestive_tags": {
+                      "type": "object",
+                      "properties": {
+                        "gluten": {
+                          "type": "boolean"
+                        },
+                        "dairy_casein": {
+                          "type": "boolean"
+                        },
+                        "histamine": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                          ]
+                        },
+                        "legumes_lectins": {
+                          "type": "boolean"
+                        },
+                        "fodmap": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "gluten",
+                        "dairy_casein",
+                        "histamine",
+                        "legumes_lectins",
+                        "fodmap"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "ingredients",
+                    "microbiota_tags",
+                    "digestive_tags"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "batch_cooking_flag": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "day_index",
+              "enabled",
+              "meals"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "grocery_list": {
+          "maxItems": 1050,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "display_name": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "g",
+                  "ml",
+                  "unit",
+                  "tbsp",
+                  "tsp",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ]
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "PRODUCE",
+                  "FRUIT",
+                  "FISH",
+                  "MEAT",
+                  "EGGS",
+                  "DAIRY",
+                  "DAIRY_ALT",
+                  "LEGUMES",
+                  "GRAINS",
+                  "NUTS",
+                  "SPICES",
+                  "PANTRY",
+                  "FROZEN",
+                  "OTHER"
+                ]
+              },
+              "checked": {
+                "type": "boolean"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "required": [
+              "item",
+              "display_name",
+              "quantity",
+              "unit",
+              "category",
+              "checked",
+              "sources"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "seasonality_notes": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "required": [
+        "days",
+        "grocery_list",
+        "seasonality_notes"
+      ],
+      "additionalProperties": false
+    },
+    "replace_target": {
+      "type": "object",
+      "properties": {
+        "day_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "meal_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "day_index",
+        "meal_index"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -183,6 +183,64 @@ describe('FallbackProvider', () => {
     });
   });
 
+  it('uses the per-request timeout instead of the configured one', async () => {
+    const primary = scripted('gemini', 'hang', 'ok');
+    const promise = new FallbackProvider([primary], options).generateStructured({ ...request, timeoutMs: 5_000 });
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(primary.signals[0]?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(primary.signals[0]?.aborted).toBe(true);
+    await vi.runAllTimersAsync();
+    await expect(promise).resolves.toMatchObject({ provider: 'gemini' });
+  });
+
+  it('starts no attempt after the caller aborts during the backoff', async () => {
+    const primary = scripted('gemini', 'server_error', 'ok');
+    const controller = new AbortController();
+    const promise = new FallbackProvider([primary], options)
+      .generateStructured({ ...request, signal: controller.signal })
+      .catch((caught: unknown) => caught);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(primary.calls()).toBe(1);
+    controller.abort();
+    await vi.runAllTimersAsync();
+    expect(await promise).toMatchObject({ kind: 'aborted' });
+    expect(primary.calls()).toBe(1);
+  });
+
+  it('caps each attempt timeout at the time left before the deadline', async () => {
+    const primary = scripted('gemini', 'hang', 'ok');
+    const timeouts: number[] = [];
+    const chain = new FallbackProvider([primary], { ...options, timeoutSignal: (ms) => (timeouts.push(ms), fakeTimeoutSignal(ms)) });
+    const promise = chain.generateStructured({ ...request, timeoutMs: 5_000, deadlineAt: Date.now() + 8_000, minAttemptMs: 1_000 });
+    await vi.runAllTimersAsync();
+    await expect(promise).resolves.toMatchObject({ provider: 'gemini' });
+    // 8 s - 5 s - 125 ms backoff = 2875 ms left for the retry.
+    expect(timeouts).toStrictEqual([5_000, 2_875]);
+  });
+
+  it('starts no retry, and moves to no other provider, when less than the minimum is left', async () => {
+    const primary = scripted('gemini', 'hang', 'ok');
+    const fallback = scripted('anthropic', 'ok');
+    const promise = new FallbackProvider([primary, fallback], options)
+      .generateStructured({ ...request, timeoutMs: 5_000, deadlineAt: Date.now() + 6_000, minAttemptMs: 1_000 })
+      .catch((caught: unknown) => caught);
+    await vi.runAllTimersAsync();
+    const error = await promise;
+    expect(error).toBeInstanceOf(ProviderExhaustedError);
+    expect(error).toMatchObject({ lastKind: 'timeout' });
+    expect(primary.calls()).toBe(1);
+    expect(fallback.calls()).toBe(0);
+  });
+
+  it('always starts the first attempt, with the time left as its timeout', async () => {
+    const primary = scripted('gemini', 'ok');
+    const timeouts: number[] = [];
+    const chain = new FallbackProvider([primary], { ...options, timeoutSignal: (ms) => (timeouts.push(ms), fakeTimeoutSignal(ms)) });
+    await chain.generateStructured({ ...request, deadlineAt: Date.now() + 300, minAttemptMs: 1_000 });
+    expect(timeouts).toStrictEqual([300]);
+  });
+
   it('rejects an empty provider list', () => {
     expect(() => new FallbackProvider([], options)).toThrow(TypeError);
   });

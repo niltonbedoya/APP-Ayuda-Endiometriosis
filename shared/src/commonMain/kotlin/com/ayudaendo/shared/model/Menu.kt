@@ -54,18 +54,39 @@ data class Ingredient(
     }
 }
 
+/** Digestive-tolerance level. The entry name is the wire code. */
+@Serializable
+enum class DigestiveLevel { LOW, MEDIUM, HIGH }
+
+/** Informational digestive-tolerance tags; they never block a meal on their own. */
+@Serializable
+data class DigestiveTags(
+    @SerialName("gluten") val gluten: Boolean,
+    @SerialName("dairy_casein") val dairyCasein: Boolean,
+    @SerialName("histamine") val histamine: DigestiveLevel,
+    @SerialName("legumes_lectins") val legumesLectins: Boolean,
+    @SerialName("fodmap") val fodmap: DigestiveLevel,
+)
+
+/**
+ * One meal. [microbiotaTags] and [digestiveTags] are required inside a [WeeklyNutritionPlan] (checked there);
+ * they are optional here so grocery inputs, which carry only ingredients, keep decoding. Absent tags are omitted.
+ */
 @Serializable
 data class Meal(
     @SerialName("name") val name: String,
     @SerialName("ingredients") val ingredients: List<Ingredient>,
+    @SerialName("microbiota_tags") val microbiotaTags: List<String>? = null,
+    @SerialName("digestive_tags") val digestiveTags: DigestiveTags? = null,
 )
 
-/** One menu day; disabled days are excluded from the grocery list. */
+/** One menu day; disabled days are excluded from the grocery list. [batchCookingFlag] is omitted when absent. */
 @Serializable
 data class MenuDay(
     @SerialName("day_index") val dayIndex: Int,
     @SerialName("enabled") val enabled: Boolean,
     @SerialName("meals") val meals: List<Meal>,
+    @SerialName("batch_cooking_flag") val batchCookingFlag: Boolean? = null,
 )
 
 /** One consolidated grocery line (rules-v1 §4 output item). */

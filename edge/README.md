@@ -4,7 +4,7 @@ Cloudflare Worker that holds the LLM keys and runs the agent pipeline. The nativ
 
 ```
 POST /v1/install  →  anonymous install token
-POST /v1/agent    →  triage → specialist → auditor → AgentResponse envelope
+POST /v1/agent    →  triage → specialist → auditor → AgentResponse envelope (deadline 30 s; planner 120 s)
 GET  /health
 ```
 
@@ -15,7 +15,7 @@ GET  /health
 | `src/core/contracts/` | Zod contracts, exported as JSON Schema to `shared/contracts/schemas/` |
 | `src/core/safety/` | Deterministic rules (rules-v1), mirrored by the Kotlin shared domain |
 | `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
-| `src/agents/` | Orchestrator, auditor (SAF-3..7), specialist registry, sanitization, user-facing notices |
+| `src/agents/` | Orchestrator, auditor (SAF-3..7, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode; receives the three risk-profile flags), user-facing notices |
 | `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
 
 Security design and threat model: `docs/architecture/adr-0005-edge-gateway-security.md`. Providers: ADR-0002.

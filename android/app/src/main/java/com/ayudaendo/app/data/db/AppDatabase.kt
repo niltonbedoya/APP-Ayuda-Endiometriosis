@@ -1,6 +1,7 @@
 package com.ayudaendo.app.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Query
@@ -45,7 +46,48 @@ interface ConsentDao {
     fun observe(): Flow<ConsentEntity?>
 }
 
-@Database(entities = [CheckInEntity::class, ProfileEntity::class, ConsentEntity::class], version = 1, exportSchema = true)
+@Dao
+interface NutritionPlanDao {
+    @Upsert
+    suspend fun upsert(entity: NutritionPlanEntity)
+
+    @Query("SELECT * FROM nutrition_plan WHERE id = $SINGLETON_ID")
+    fun observe(): Flow<NutritionPlanEntity?>
+
+    @Query("SELECT * FROM nutrition_plan WHERE id = $SINGLETON_ID")
+    suspend fun get(): NutritionPlanEntity?
+}
+
+@Dao
+interface InstallTokenDao {
+    @Upsert
+    suspend fun upsert(entity: InstallTokenEntity)
+
+    @Query("SELECT * FROM install_token WHERE id = $SINGLETON_ID")
+    suspend fun get(): InstallTokenEntity?
+
+    @Query("DELETE FROM install_token")
+    suspend fun clear()
+}
+
+/**
+ * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
+ * 1. Phase 2: check-ins, profile, consent.
+ * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
+ *    auto-migration adds them and every existing row is kept.
+ */
+@Database(
+    entities = [
+        CheckInEntity::class,
+        ProfileEntity::class,
+        ConsentEntity::class,
+        NutritionPlanEntity::class,
+        InstallTokenEntity::class,
+    ],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun checkInDao(): CheckInDao
@@ -53,6 +95,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
 
     abstract fun consentDao(): ConsentDao
+
+    abstract fun nutritionPlanDao(): NutritionPlanDao
+
+    abstract fun installTokenDao(): InstallTokenDao
 
     companion object {
         const val NAME: String = "marea.db"

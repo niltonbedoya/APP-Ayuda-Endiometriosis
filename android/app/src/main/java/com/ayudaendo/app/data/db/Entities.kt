@@ -74,3 +74,21 @@ class Converters {
         const val SEPARATOR = ","
     }
 }
+
+/**
+ * The active weekly menu as the shared `WeeklyNutritionPlan` JSON ([com.ayudaendo.shared.model.AgentJson]), in one
+ * row. [schemaVersion] names the JSON shape so a later app version can migrate or drop it instead of misreading it.
+ */
+@Entity(tableName = "nutrition_plan")
+data class NutritionPlanEntity(
+    @PrimaryKey val id: Int = SINGLETON_ID,
+    @ColumnInfo(name = "schema_version") val schemaVersion: Int,
+    @ColumnInfo(name = "plan_json") val planJson: String,
+)
+
+/** The anonymous edge install token (`/v1/install`). Not health data, but kept encrypted and erased with everything else. */
+@Entity(tableName = "install_token")
+data class InstallTokenEntity(
+    @PrimaryKey val id: Int = SINGLETON_ID,
+    val token: String,
+)

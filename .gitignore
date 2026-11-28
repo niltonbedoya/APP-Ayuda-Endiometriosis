@@ -71,3 +71,6 @@ Thumbs.db
 
 # Agent worktrees
 .claude/worktrees/
+
+# Kotlin Gradle plugin session data
+.kotlin/

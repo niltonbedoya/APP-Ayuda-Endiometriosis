@@ -100,12 +100,29 @@ class HomeScreenTest {
     }
 
     @Test
+    fun aLowIntensityWindowSaysNoHigherRiskDaysAreExpected() {
+        show(base.copy(riskWindow = RiskWindow(startDay = 1, endDay = 14, riskIntensity = RiskIntensity.LOW)))
+        assertShown("No se prevén días de más riesgo en las próximas dos semanas.")
+        rule.onNodeWithText("Días con más riesgo", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aVeryLongOverdueCycleAsksToUpdateTheLastPeriod() {
+        show(base.copy(dayOfCycle = 201, days = List(45) { null }, overdue = true, longOverdue = true))
+        assertShown(LONG_OVERDUE_COPY)
+        rule.onNodeWithTag(HomeTags.OVERDUE).assertDoesNotExist()
+    }
+
+    @Test
     fun aCycleOnTimeHasNoOverdueCopy() {
         show(base)
         rule.onNodeWithTag(HomeTags.OVERDUE).assertDoesNotExist()
     }
 
     companion object {
+        const val LONG_OVERDUE_COPY =
+            "Han pasado más de 45 días desde la última regla registrada. Si ya empezó otra, actualiza la fecha en " +
+                "Ajustes, en Editar perfil, y la estimación se ajustará."
         const val OVERDUE_COPY =
             "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, " +
                 "marca el sangrado en tu registro y la estimación se ajustará."

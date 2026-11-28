@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.BuildConfig
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,15 +19,22 @@ import java.time.ZonedDateTime
 @RunWith(AndroidJUnit4::class)
 class PlatformConfigTest {
     @Test
-    fun mergedManifestRequestsNoNetworkAccess() {
+    fun mergedManifestRequestsOnlyTheNetworkTheEdgeGatewayNeeds() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val permissions = context.packageManager
             .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions.orEmpty().toList()
 
-        assertFalse("PRIV-1: the app must work fully offline", Manifest.permission.INTERNET in permissions)
+        // PRIV-2: the menu is requested from the edge gateway; health data stays on the device (PRIV-1).
+        assertTrue(Manifest.permission.INTERNET in permissions)
         assertFalse(Manifest.permission.CALL_PHONE in permissions)
         assertTrue(Manifest.permission.POST_NOTIFICATIONS in permissions)
+    }
+
+    @Test
+    fun debugBuildsTalkToAnHttpOriginWithoutATrailingSlash() {
+        // The default (the local wrangler dev server) can be overridden with -Pmarea.edgeBaseUrl, so only the shape is pinned.
+        assertTrue(BuildConfig.EDGE_BASE_URL, Regex("""https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*[^/])?""").matches(BuildConfig.EDGE_BASE_URL))
     }
 
     @Test

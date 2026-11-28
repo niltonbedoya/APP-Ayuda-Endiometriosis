@@ -17,10 +17,17 @@ import {
   ProviderExhaustedError,
 } from '../providers/index.ts';
 import { ARTIFACT_SCHEMAS, REQUEST_ARTIFACTS } from './artifacts.ts';
-import { auditArtifact } from './auditor.ts';
+import { auditArtifact, auditedEcho } from './auditor.ts';
+import type { MenuReplacement } from './menu-consensus.ts';
 import { NOTICE_MESSAGES } from './messages.ts';
+import { planDayCount } from './planner.ts';
 import { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
-import type { SpecialistAgent, SpecialistContext, SpecialistRegistry } from './registry.ts';
+import {
+  DEFAULT_MIN_ATTEMPT_MS,
+  type SpecialistAgent,
+  type SpecialistContext,
+  type SpecialistRegistry,
+} from './registry.ts';
 
 /** Audit attempts per request: the first answer plus one retry with the violations fed back (SAF-7). */
 const MAX_AUDIT_ATTEMPTS = 2;
@@ -41,6 +48,10 @@ export interface PipelineDeps {
   /** Lazy, so the emergency path never builds (or needs) a provider. May throw `ProviderConfigError`. */
   readonly provider: () => LlmProvider;
   readonly signal?: AbortSignal;
+  /** Absolute deadline (epoch ms) behind `signal`: attempts are sized to it and futile retries skipped. */
+  readonly deadlineAt?: number;
+  /** Clock for `deadlineAt`; defaults to `Date.now`. */
+  readonly now?: () => number;
   readonly onEvent?: (event: PipelineEvent) => void;
 }
 
@@ -66,6 +77,16 @@ function triageInput(request: AgentRequest): TriageInput {
   };
 }
 
+/** The plan a `NUTRITION_REPLACE` must keep; the contract guarantees both fields for that type. */
+function menuReplacement(request: AgentRequest): MenuReplacement | undefined {
+  if (request.type !== 'NUTRITION_REPLACE') return undefined;
+  const { current_plan, replace_target } = request;
+  if (current_plan === undefined || replace_target === undefined) {
+    throw new TypeError('NUTRITION_REPLACE needs current_plan and replace_target (AgentRequestSchema)');
+  }
+  return { current_plan, target: replace_target };
+}
+
 function fallbackCode(error: ProviderError | ProviderExhaustedError | ProviderConfigError): NoticeCode {
   if (error instanceof ProviderExhaustedError) {
     return error.lastKind === 'invalid_output' ? 'INVALID_MODEL_OUTPUT' : 'PROVIDER_UNAVAILABLE';
@@ -80,6 +101,8 @@ function isProviderFailure(error: unknown): error is ProviderError | ProviderExh
 class Pipeline {
   readonly #request: AgentRequest;
   readonly #deps: PipelineDeps;
+  /** Set after triage (SAF-1 runs first, whatever the request), before any provider work. */
+  #replacement: MenuReplacement | undefined;
   #attempts = 0;
 
   constructor(request: AgentRequest, deps: PipelineDeps) {
@@ -99,6 +122,7 @@ class Pipeline {
     }
     const agent = this.#deps.registry.get(this.#request.type);
     if (agent === undefined) return { kind: 'unsupported_request_type', type: this.#request.type };
+    this.#replacement = menuReplacement(this.#request);
     try {
       return await this.#generate(agent, safety);
     } catch (error) {
@@ -116,7 +140,13 @@ class Pipeline {
     let feedback: readonly string[] = [];
     let last: { readonly report: AuditReport; readonly served: Served } | undefined;
 
+    const { deadlineAt } = this.#deps;
+    const now = this.#deps.now ?? (() => Date.now());
+    const minAttemptMs = agent.minAttemptMs ?? DEFAULT_MIN_ATTEMPT_MS;
+
     while (this.#attempts < MAX_AUDIT_ATTEMPTS) {
+      // An audit retry that cannot finish before the deadline is skipped: straight to the safe fallback.
+      if (this.#attempts > 0 && deadlineAt !== undefined && deadlineAt - now() < minAttemptMs) break;
       this.#attempts += 1;
       const messages: LlmMessage[] =
         feedback.length === 0 ? [input] : [input, { role: 'user', content: dataBlock('audit_feedback', { violations: feedback }) }];
@@ -128,11 +158,15 @@ class Pipeline {
         schemaName: kind.toLowerCase(),
         ...(agent.temperature === undefined ? {} : { temperature: agent.temperature }),
         ...(agent.maxOutputTokens === undefined ? {} : { maxOutputTokens: agent.maxOutputTokens }),
+        ...(agent.callTimeoutMs === undefined ? {} : { timeoutMs: agent.callTimeoutMs }),
+        ...(deadlineAt === undefined ? {} : { deadlineAt, minAttemptMs }),
         ...(this.#deps.signal === undefined ? {} : { signal: this.#deps.signal }),
       });
       const report = auditArtifact(kind, generated.data, {
         traffic_light_status,
         required_disclaimers: safety.required_disclaimers,
+        replacement: this.#replacement,
+        day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
       });
       const served = { provider: generated.provider, model: generated.model };
       if (report.status === 'APPROVED') {
@@ -157,10 +191,14 @@ class Pipeline {
     report: AuditReport | undefined,
     served: Served | undefined,
   ): PipelineResult {
+    // A replace that cannot be completed keeps the user's plan (nothing changes but the recomputed list),
+    // unless that plan fails the edge's own contract or dose audit (SAF-6): then nothing is echoed.
+    const current = this.#replacement === undefined ? undefined : auditedEcho(this.#replacement.current_plan);
     return this.#respond({
       outcome: 'FALLBACK',
       request_type: this.#request.type,
       safety,
+      ...(current === undefined ? {} : { result: current }),
       ...(report === undefined ? {} : { audit: summary(report) }),
       notice: { code, message: NOTICE_MESSAGES[code] },
       ...served,
@@ -184,7 +222,9 @@ class Pipeline {
 /**
  * orchestrator → deterministic triage (SAF-1: an emergency returns at once, with no LLM call) →
  * specialist → auditor (one retry with violations as data) → envelope. A provider failure or a second
- * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7).
+ * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7); for
+ * `NUTRITION_REPLACE` the fallback carries the current plan unchanged (menu consensus) when it passes the
+ * dose audit. With `deadlineAt`, an audit retry with less than the agent's `minAttemptMs` left is skipped.
  * The free-text message is sanitized before triage and before it reaches any model.
  */
 export function runAgentPipeline(request: AgentRequest, deps: PipelineDeps): Promise<PipelineResult> {
