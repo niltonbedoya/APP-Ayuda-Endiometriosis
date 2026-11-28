@@ -26,7 +26,7 @@ object AgentSamples {
             """],"seasonality_notes":["La calabaza está en temporada en otoño."]}"""
 
     const val WORKOUT: String =
-        """{"modality":"RESTORATIVE","exercises":[{"name":"Respiración diafragmática",""" +
+        """{"modality":"RESTORATIVE","exercises":[{"exercise_id":"diaphragmatic_breathing","name":"Respiración diafragmática",""" +
             """"biomechanical_target":"Diafragma y suelo pélvico","sets":2,"reps_or_duration":"5 min",""" +
             """"video_ref":"diaphragmatic-breathing","safety_notes":"Para si notas dolor.","load_tags":[]}],""" +
             """"contraindicated_movements":["Abdominales tipo crunch"]}"""

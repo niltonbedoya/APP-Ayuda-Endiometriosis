@@ -67,6 +67,15 @@ class AgentResponseTest {
     }
 
     @Test
+    fun aWorkoutFallbackMayCarryTheCatalogDefaultSession() {
+        val fallback = AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE
+        assertNull(assertIs<AgentResponse.Fallback>(decode(fallback)).result)
+        val withSession = assertIs<AgentResponse.Fallback>(decode(fallback.dropLast(1) + ""","result":${AgentSamples.WORKOUT}}"""))
+        assertIs<AgentArtifact.Workout>(withSession.result)
+        rejected(fallback.dropLast(1) + ""","result":${AgentSamples.PLAN}}""")
+    }
+
+    @Test
     fun decodesACompletedNutritionPlanAndReplacement() {
         val expected = json.decodeFromString(WeeklyNutritionPlan.serializer(), AgentSamples.PLAN)
         for (wire in listOf(AgentSamples.COMPLETED_NUTRITION_PLAN, AgentSamples.COMPLETED_NUTRITION_REPLACE)) {
@@ -86,6 +95,7 @@ class AgentResponseTest {
         assertEquals(listOf("Abdominales tipo crunch"), workout.contraindicatedMovements)
         assertEquals(
             Exercise(
+                exerciseId = "diaphragmatic_breathing",
                 name = "Respiración diafragmática",
                 loadTags = emptyList(),
                 biomechanicalTarget = "Diafragma y suelo pélvico",
@@ -170,7 +180,8 @@ class AgentResponseTest {
     @Test
     fun fallbackMustBeSafeWithAFallbackNoticeAndNoResult() {
         val fallback = AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE
-        assertTrue("result" in rejected(fallback.dropLast(1) + ""","result":${AgentSamples.WORKOUT}}"""))
+        val supplement = AgentSamples.FALLBACK_INVALID_MODEL_OUTPUT
+        assertTrue("result" in rejected(supplement.dropLast(1) + ""","result":${AgentSamples.SUPPLEMENT}}"""))
         assertTrue("notice" in rejected(fallback.replace(Regex(""","notice":\{[^}]*\}"""), "")))
         assertTrue("notice.code" in rejected(fallback.replace("PROVIDER_UNAVAILABLE", "EMERGENCY_REDIRECT")))
         assertTrue("safety.status" in rejected(fallback.replace(AgentSamples.SAFE, AgentSamples.EMERGENCY_SAFETY)))
@@ -187,7 +198,7 @@ class AgentResponseTest {
         val envelope = json.parseToJsonElement(AgentSamples.COMPLETED_WORKOUT).jsonObject
         val result = envelope.getValue("result").jsonObject
         val exercise = result.getValue("exercises").jsonArray.single().jsonObject
-        for (field in listOf("biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "name")) {
+        for (field in listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "name")) {
             val trimmed = JsonObject(result + ("exercises" to JsonArray(listOf(JsonObject(exercise - field)))))
             val missing = JsonObject(envelope + ("result" to trimmed)).toString()
             assertTrue(field in rejected(missing), "missing $field")
@@ -206,23 +217,24 @@ class AgentResponseTest {
             .replace("\"Diafragma y suelo pélvico\"", "\"\"")
             .replace("""["Abdominales tipo crunch"]""", "[]")
         val encoded = json.encodeToString(AgentResponse.serializer(), decode(sparse))
-        listOf("biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "contraindicated_movements")
+        listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "contraindicated_movements")
             .forEach { assertTrue(""""$it":""" in encoded, "$it missing from $encoded") }
         assertEquals(decode(sparse), decode(encoded))
     }
 
     @Test
     fun theGateShapedWorkoutStillDecodesOutsideTheEnvelope() {
-        // Golden workout_gate vectors carry only name and load tags; the lenient domain type keeps reading them.
-        val gate = """{"modality":"STRENGTH","exercises":[{"name":"Burpees","load_tags":["IMPACT"]}]}"""
+        // Gate inputs carry only id, name and load tags; the lenient domain type keeps reading them.
+        val gate = """{"modality":"STRENGTH","exercises":[{"exercise_id":"burpees","name":"Burpees","load_tags":["IMPACT"]}]}"""
         val workout = json.decodeFromString(WorkoutPrescription.serializer(), gate)
-        assertEquals(Exercise("Burpees", listOf(LoadTag.IMPACT)), workout.exercises.single())
+        assertEquals(Exercise("burpees", "Burpees", listOf(LoadTag.IMPACT)), workout.exercises.single())
         assertEquals(emptyList(), workout.contraindicatedMovements)
     }
 
     @Test
     fun artifactContractsAreEnforcedOnDecode() {
         rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"sets\":2", "\"sets\":0"))
+        assertTrue("exercise_id" in rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"diaphragmatic_breathing\"", "\"Diaphragmatic-Breathing\"")))
         rejected(AgentSamples.COMPLETED_SUPPLEMENT.replace("\"compound\":\"Cúrcuma\"", "\"compound\":\"\""))
         rejected(AgentSamples.COMPLETED_SUPPLEMENT.replace("\"mandatory_disclaimer\":\"Información general, no es consejo médico.\"", "\"mandatory_disclaimer\":\" \""))
         rejected(AgentSamples.COMPLETED_NUTRITION_PLAN.replace(""""digestive_tags":""", """"ignored_tags":"""))

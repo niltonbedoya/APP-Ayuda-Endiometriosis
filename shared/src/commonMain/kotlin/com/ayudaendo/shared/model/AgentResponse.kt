@@ -103,7 +103,8 @@ sealed class AgentResponse {
     /**
      * No new artifact: the app shows [notice] and keeps its current state. For `NUTRITION_REPLACE`, [result] may be
      * the request's current plan unchanged (grocery list recomputed by the edge); the edge omits it when that plan
-     * fails its own dose audit. For every other type it is null.
+     * fails its own dose audit. For `WORKOUT_PLAN`, [result] may be the catalog default session for the status
+     * (P6-S4), which the app still checks with its own catalog gate. For every other type it is null.
      */
     data class Fallback(
         override val requestType: AgentRequestType,
@@ -119,12 +120,14 @@ sealed class AgentResponse {
         init {
             require(safety.status == SafetyStatus.SAFE) { "FALLBACK: safety.status must be SAFE" }
             require(notice.code != NoticeCode.EMERGENCY_REDIRECT) { "FALLBACK: notice.code must be a fallback code" }
-            if (requestType == AgentRequestType.NUTRITION_REPLACE) {
-                require(result == null || result is AgentArtifact.NutritionPlan) {
+            when (requestType) {
+                AgentRequestType.NUTRITION_REPLACE -> require(result == null || result is AgentArtifact.NutritionPlan) {
                     "FALLBACK: result must be the unchanged current plan for NUTRITION_REPLACE"
                 }
-            } else {
-                require(result == null) { "FALLBACK: result must be absent" }
+                AgentRequestType.WORKOUT_PLAN -> require(result == null || result is AgentArtifact.Workout) {
+                    "FALLBACK: result must be the catalog default session for WORKOUT_PLAN"
+                }
+                else -> require(result == null) { "FALLBACK: result must be absent" }
             }
             require(provider == null || provider.isNonBlankForEdge()) { "FALLBACK: provider must not be blank" }
             require(model == null || model.isNonBlankForEdge()) { "FALLBACK: model must not be blank" }
@@ -247,6 +250,7 @@ internal data class WorkoutPrescriptionWire(
 
 @Serializable
 internal data class ExerciseWire(
+    @SerialName("exercise_id") val exerciseId: String,
     @SerialName("name") val name: String,
     @SerialName("biomechanical_target") val biomechanicalTarget: String,
     @SerialName("sets") val sets: Int? = null,
@@ -256,14 +260,15 @@ internal data class ExerciseWire(
     @SerialName("load_tags") val loadTags: List<LoadTag>,
 ) {
     init {
+        require(ExerciseId.isValid(exerciseId)) { "exercise_id must match ${ExerciseId.PATTERN}, was \"$exerciseId\"" }
         require(name.isNonBlankForEdge()) { "exercise name must not be blank" }
     }
 
-    fun toDomain(): Exercise = Exercise(name, loadTags, biomechanicalTarget, sets, repsOrDuration, videoRef, safetyNotes)
+    fun toDomain(): Exercise = Exercise(exerciseId, name, loadTags, biomechanicalTarget, sets, repsOrDuration, videoRef, safetyNotes)
 
     companion object {
         fun of(exercise: Exercise): ExerciseWire = ExerciseWire(
-            exercise.name, exercise.biomechanicalTarget, exercise.sets, exercise.repsOrDuration,
+            exercise.exerciseId, exercise.name, exercise.biomechanicalTarget, exercise.sets, exercise.repsOrDuration,
             exercise.videoRef, exercise.safetyNotes, exercise.loadTags,
         )
     }

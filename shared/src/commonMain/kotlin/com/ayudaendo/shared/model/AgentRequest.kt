@@ -35,7 +35,8 @@ data class ReplaceTarget(
  * Body of `POST /v1/agent` (`edge/src/core/contracts/agent-request.ts`, PRIV-2: the minimum de-identified payload).
  * The edge schema is strict, so every cross-field rule is checked here, including on decode. Encode with
  * [AgentJson.json]: absent optionals are omitted while the required `checkin.pain_onset: null` is kept.
- * Prefer [nutritionPlanRequest] and [nutritionReplaceRequest] for the nutrition flows.
+ * Prefer [nutritionPlanRequest] and [nutritionReplaceRequest] for the nutrition flows and [workoutPlanRequest]
+ * for the workout flow.
  */
 @Serializable
 data class AgentRequest(
@@ -107,6 +108,23 @@ fun nutritionPlanRequest(
     message = message,
     projectedPhases = projectedPhases,
     batchCooking = batchCooking,
+)
+
+/**
+ * A `WORKOUT_PLAN` request (Phase 6): only today's [checkIn], plus the three risk flags of [profile], the
+ * [currentPhase] and an optional [message]. Nothing else leaves the device (PRIV-2).
+ */
+fun workoutPlanRequest(
+    checkIn: CheckIn,
+    profile: RiskProfile? = null,
+    currentPhase: CyclePhase? = null,
+    message: String? = null,
+): AgentRequest = AgentRequest(
+    type = AgentRequestType.WORKOUT_PLAN,
+    checkIn = checkIn,
+    profile = profile,
+    currentPhase = currentPhase,
+    message = message,
 )
 
 /** A `NUTRITION_REPLACE` request: change meal [mealIndex] of day [dayIndex] in [currentPlan] as [message] asks. */
