@@ -31,10 +31,11 @@ Non-secret vars live in `wrangler.jsonc`. Secrets never go there.
 | `LLM_FALLBACKS` | var | no | Comma list tried in order on failure, e.g. `anthropic,openrouter` |
 | `LLM_TIMEOUT_MS` | var | no | Per-call timeout, 1000–120000 (default 25000) |
 | `GEMINI_API_KEY` | secret | for Gemini | Models default to `gemini-flash-lite-latest` / `gemini-flash-latest`; override with `GEMINI_MODEL_BASE` / `GEMINI_MODEL_PRO` |
-| `ANTHROPIC_API_KEY` | secret | for Anthropic | Models default to `claude-haiku-5-5` / `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL_BASE` / `ANTHROPIC_MODEL_PRO` |
+| `ANTHROPIC_API_KEY` | secret | for Anthropic | Models default to `claude-haiku-5-5` / `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL_BASE` / `ANTHROPIC_MODEL_PRO`. Uses structured outputs; `temperature` is not sent |
 | `OPENAI_API_KEY` | secret | for OpenAI | `OPENAI_MODEL_BASE` and `OPENAI_MODEL_PRO` are required |
 | `OPENROUTER_API_KEY` | secret | for OpenRouter | `OPENROUTER_MODEL_BASE` and `OPENROUTER_MODEL_PRO` are required |
 | `RATE_LIMITER` | binding | yes | Workers Rate Limiting, 30 requests / 60 s per install id |
+| `IP_RATE_LIMITER` | binding | yes | Workers Rate Limiting, 300 requests / 60 s per client IP (`/v1/install` and `/v1/agent`) |
 
 A provider is used only when its key is set; listed providers without a key are skipped. There is no Ollama adapter.
 

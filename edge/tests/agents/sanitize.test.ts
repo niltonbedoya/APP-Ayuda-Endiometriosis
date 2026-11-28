@@ -7,6 +7,7 @@ describe('sanitizeUserText', () => {
     ['format characters (zero-width, bidi overrides) are removed', 'fie\u200bbre \u202eesto\u202c', 'fiebre esto'],
     ['line and paragraph separators become spaces', 'uno\u2028dos\u2029tres', 'uno dos tres'],
     ['compatibility forms are folded (NFKC)', 'ｆｉｅｂｒｅ', 'fiebre'],
+    ['variation selectors are removed', 'fie️bre fie󠄀bre', 'fiebre fiebre'],
     ['whitespace runs collapse and the text is trimmed', '  muy \t\t cansada  ', 'muy cansada'],
     ['accents are kept', 'Mañana tendré revisión', 'Mañana tendré revisión'],
   ])('%s', (_label, input, expected) => {

@@ -39,6 +39,19 @@ describe('install tokens', () => {
     await expect(verifyInstallToken(SECRET, `${base64url(INSTALL_ID)}.${flipped}`)).resolves.toBeNull();
   });
 
+  it('accept only the canonical encoding of the signature', async () => {
+    const token = await issueInstallToken(SECRET, INSTALL_ID);
+    const [id = '', signature = ''] = token.split('.');
+    // 32 bytes need 43 base64url characters; the last one has 2 unused low bits.
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const last = alphabet.indexOf(signature.at(-1) ?? '');
+    for (const unusedBits of [1, 2, 3]) {
+      const variant = `${signature.slice(0, -1)}${alphabet[last ^ unusedBits]}`;
+      await expect(verifyInstallToken(SECRET, `${id}.${variant}`)).resolves.toBeNull();
+    }
+    await expect(verifyInstallToken(SECRET, `${id}=.${signature}`)).resolves.toBeNull();
+  });
+
   it.each([
     ['an empty token', ''],
     ['no separator', 'abc'],

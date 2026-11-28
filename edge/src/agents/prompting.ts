@@ -1,9 +1,18 @@
 import { MAX_MESSAGE_CHARS } from '../core/contracts/index.ts';
 
 const FORMAT_CHARS = /\p{Cf}/gu;
+const VARIATION_SELECTORS = /[\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/gu;
 const CONTROL_AND_SEPARATORS = /[\p{Cc}\p{Zl}\p{Zp}]/gu;
 const WHITESPACE_RUN = /\s+/gu;
 const LABEL = /^[a-z][a-z0-9_]{0,31}$/;
+
+/**
+ * Folds look-alike compatibility forms (NFKC) and removes invisible characters that can split or hide
+ * words: format characters (zero-width, bidi overrides) and variation selectors.
+ */
+export function foldLookalikes(text: string): string {
+  return text.normalize('NFKC').replace(FORMAT_CHARS, '').replace(VARIATION_SELECTORS, '');
+}
 
 /**
  * Input hygiene for user free text (OWASP LLM01): NFKC folds look-alike compatibility forms, format
@@ -12,9 +21,7 @@ const LABEL = /^[a-z][a-z0-9_]{0,31}$/;
  * points. Triage runs on this text, so a red flag hidden with zero-width characters is still found.
  */
 export function sanitizeUserText(text: string, maxChars: number = MAX_MESSAGE_CHARS): string {
-  const cleaned = text
-    .normalize('NFKC')
-    .replace(FORMAT_CHARS, '')
+  const cleaned = foldLookalikes(text)
     .replace(CONTROL_AND_SEPARATORS, ' ')
     .replace(WHITESPACE_RUN, ' ')
     .trim();

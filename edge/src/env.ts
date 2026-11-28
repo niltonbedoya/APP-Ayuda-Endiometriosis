@@ -8,6 +8,8 @@ import type { ProviderEnv } from './providers/index.ts';
 export interface Env extends ProviderEnv {
   /** HMAC key (>= 32 chars) for anonymous install tokens. */
   readonly INSTALL_SIGNING_SECRET?: string;
-  /** Workers Rate Limiting binding (`ratelimits` in `wrangler.jsonc`). */
+  /** Workers Rate Limiting binding per install id (`ratelimits` in `wrangler.jsonc`). */
   readonly RATE_LIMITER?: RateLimit;
+  /** Workers Rate Limiting binding per client IP, for `/v1/install` and `/v1/agent`. */
+  readonly IP_RATE_LIMITER?: RateLimit;
 }

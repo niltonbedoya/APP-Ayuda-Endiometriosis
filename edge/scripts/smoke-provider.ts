@@ -63,7 +63,7 @@ try {
     messages: [{ role: 'user', content: 'Return {"ok": true}.' }],
     schema: z.strictObject({ ok: z.boolean() }),
     schemaName: 'smoke_check',
-    maxOutputTokens: 64,
+    maxOutputTokens: 256,
   });
   console.log(JSON.stringify({ provider: result.provider, model: result.model, ok: result.data.ok }));
 } catch (error) {

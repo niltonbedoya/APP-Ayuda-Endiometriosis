@@ -3,7 +3,7 @@ import { createSpecialistRegistry } from '../../src/agents/index.ts';
 import { AgentResponseSchema } from '../../src/core/contracts/index.ts';
 import type { Env } from '../../src/env.ts';
 import { type GatewayDeps, handleRequest, issueInstallToken, MAX_BODY_BYTES, type RateLimiter } from '../../src/http/index.ts';
-import { ProviderError } from '../../src/providers/index.ts';
+import { type LlmProvider, ProviderError } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
 import { checkIn, workoutPrescription } from '../fixtures/contracts.ts';
 
@@ -20,6 +20,7 @@ function allowAll(): RateLimiter & { keys: string[] } {
 function gatewayDeps(overrides: Partial<GatewayDeps> = {}): GatewayDeps {
   return {
     rateLimiter: allowAll(),
+    ipRateLimiter: allowAll(),
     registry: createSpecialistRegistry([fakeSpecialist('WORKOUT_PLAN')]),
     provider: () => fakeProvider(workoutPrescription),
     log: () => undefined,
@@ -60,7 +61,7 @@ describe('gateway: install tokens', () => {
     const res = await handleRequest(
       new Request(`${BASE}/v1/install`, { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.7' } }),
       env,
-      gatewayDeps({ rateLimiter: limiter }),
+      gatewayDeps({ ipRateLimiter: limiter }),
     );
     expect(res.status).toBe(201);
     const { install_token } = (await res.json()) as { install_token: string };
@@ -83,6 +84,16 @@ describe('gateway: install tokens', () => {
     const res = await handleRequest(await agentRequest(validBody), env, { ...gatewayDeps(), rateLimiter: undefined });
     expect(res.status).toBe(503);
   });
+
+  it('fails closed when no per-IP rate limiter is bound', async () => {
+    const res = await handleRequest(await agentRequest(validBody), env, { ...gatewayDeps(), ipRateLimiter: undefined });
+    expect(res.status).toBe(503);
+    const install = await handleRequest(new Request(`${BASE}/v1/install`, { method: 'POST' }), env, {
+      ...gatewayDeps(),
+      ipRateLimiter: undefined,
+    });
+    expect(install.status).toBe(503);
+  });
 });
 
 describe('gateway: authentication and abuse limits', () => {
@@ -104,6 +115,21 @@ describe('gateway: authentication and abuse limits', () => {
     expect(res.status).toBe(429);
     expect(res.headers.get('retry-after')).toBe('60');
     expect(keys).toStrictEqual([`agent:${INSTALL_ID}`]);
+  });
+
+  it('also rate limits the agent route by client IP, so fresh install tokens do not reset the budget', async () => {
+    const perInstall = allowAll();
+    const keys: string[] = [];
+    const perIp: RateLimiter = { allow: (key) => (keys.push(key), Promise.resolve(false)) };
+    const res = await handleRequest(
+      await agentRequest(validBody, { headers: { 'cf-connecting-ip': '198.51.100.4' } }),
+      env,
+      gatewayDeps({ rateLimiter: perInstall, ipRateLimiter: perIp }),
+    );
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('60');
+    expect(keys).toStrictEqual(['agent:198.51.100.4']);
+    expect(perInstall.keys).toStrictEqual([`agent:${INSTALL_ID}`]);
   });
 
   it('rejects non-JSON content types', async () => {
@@ -230,7 +256,20 @@ describe('gateway: agent route', () => {
     const text = await res.text();
     expect(JSON.parse(text)).toStrictEqual({ error: 'internal_error' });
     expect(text).not.toContain('internal detail');
-    expect(log).toHaveBeenCalledWith({ type: 'unhandled_error', error: 'RangeError' });
+    expect(log).toHaveBeenCalledWith({ type: 'unhandled_error', route: '/v1/agent', error: 'RangeError' });
+  });
+
+  it('returns the deterministic fallback when the pipeline exceeds the gateway deadline', async () => {
+    const hanging: LlmProvider = {
+      id: 'hanging',
+      generateStructured: ({ signal }) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new ProviderError('gemini', 'aborted')));
+        }),
+    };
+    const res = await handleRequest(await agentRequest(validBody), env, gatewayDeps({ provider: () => hanging, deadlineMs: 20 }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'PROVIDER_UNAVAILABLE' } });
   });
 
   it('answers 405 for a known path with the wrong method', async () => {

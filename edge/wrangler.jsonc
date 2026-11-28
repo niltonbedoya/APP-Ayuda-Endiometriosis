@@ -13,12 +13,18 @@
     "LLM_PROVIDER": "gemini",
     "LLM_FALLBACKS": ""
   },
-  // Abuse limit per install id (and per IP for /v1/install). namespace_id is unique per account.
+  // Abuse limits: per install id, and per client IP (sized for shared NAT egress and for every app
+  // re-installing after a signing-secret rotation). namespace_id is unique per account.
   "ratelimits": [
     {
       "name": "RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "IP_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 300, "period": 60 }
     }
   ]
 }

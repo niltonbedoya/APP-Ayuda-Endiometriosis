@@ -162,6 +162,22 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
     ['3 veces por día', 'TIMES_PER_DAY'],
     ['twice a day', 'TIMES_PER_DAY'],
     ['3 times per day', 'TIMES_PER_DAY'],
+    ['cada ocho horas', 'EVERY_N_HOURS'],
+    ['cada doce horas', 'EVERY_N_HOURS'],
+    ['cada 12 h', 'EVERY_N_HOURS'],
+    ['every eight hours', 'EVERY_N_HOURS'],
+    ['diez gotas antes de dormir', 'DOSAGE_FORM_COUNT'],
+    ['twelve drops', 'DOSAGE_FORM_COUNT'],
+    ['dos veces diarias', 'TIMES_PER_DAY'],
+    ['three times a day', 'TIMES_PER_DAY'],
+    ['2 times daily', 'TIMES_PER_DAY'],
+    ['twice daily', 'TIMES_PER_DAY'],
+    ['400 micrograms of folate', 'AMOUNT_WITH_UNIT'],
+    ['3 grams per day', 'AMOUNT_WITH_UNIT'],
+    ['250 milligrams', 'AMOUNT_WITH_UNIT'],
+    ['500 ｍｇ de magnesio', 'AMOUNT_WITH_UNIT'],
+    ['５００ mg de magnesio', 'AMOUNT_WITH_UNIT'],
+    ['500 m​g de magnesio', 'AMOUNT_WITH_UNIT'],
   ])('flags %j as %s', (text, rule) => {
     expect(doseLanguageViolations({ text })).toContain(`DOSE_LANGUAGE:${rule}:text`);
   });
@@ -175,6 +191,10 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
     'Toma una infusión templada si te apetece.',
     'Consulta con tu equipo médico.',
     'Hoy es el día 3 del ciclo.',
+    'Come legumbres tres veces por semana.',
+    'Entrena tres veces por semana.',
+    'Once you feel better, walk a little.',
+    'Duerme ocho horas si puedes.',
   ])('does not flag informational text %j', (text) => {
     expect(doseLanguageViolations({ text })).toEqual([]);
   });

@@ -9,6 +9,7 @@ import type {
 import { consolidateGroceries, groceryParityViolations, workoutViolations } from '../core/safety/index.ts';
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
 import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
+import { foldLookalikes } from './prompting.ts';
 import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
 
 /** What the auditor needs besides the artifact; both come from deterministic server-side rules. */
@@ -31,7 +32,7 @@ function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<
 export function doseLanguageViolations(value: unknown): string[] {
   const violations: string[] = [];
   for (const [path, text] of stringLeaves(value)) {
-    const normalized = normalizeText(text);
+    const normalized = normalizeText(foldLookalikes(text));
     for (const [rule, pattern] of DOSE_PATTERNS) {
       if (pattern.test(normalized)) violations.push(`DOSE_LANGUAGE:${rule}:${path}`);
     }

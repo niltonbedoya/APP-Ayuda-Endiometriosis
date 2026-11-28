@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   createAnthropicProvider,
   createGeminiProvider,
@@ -8,6 +9,7 @@ import {
   type LlmProvider,
   ProviderError,
   type ProviderId,
+  toAnthropicJsonSchema,
   toProviderJsonSchema,
 } from '../../src/providers/index.ts';
 import { type FixtureCase, ProbeSchema, providerFixture, recordingFetch } from '../fixtures/providers.ts';
@@ -89,7 +91,7 @@ describe('gemini adapter', () => {
 });
 
 describe('anthropic adapter', () => {
-  it('forces a single tool whose input_schema is the JSON schema', async () => {
+  it('asks for JSON output constrained by output_config.format, never forcing a tool', async () => {
     const { fetch, calls } = recordingFetch(providerFixture('anthropic', 'success'));
     const result = await FACTORIES.anthropic(fetch).generateStructured(
       probeRequest({ temperature: 0.2, maxOutputTokens: 512 }),
@@ -99,26 +101,21 @@ describe('anthropic adapter', () => {
     expect(call?.url).toBe('https://api.anthropic.com/v1/messages');
     expect(call?.headers).toMatchObject({
       'x-api-key': KEY,
-      'anthropic-version': '2023-06-01',
+      'anthropic-version': '2026-10-21',
       'content-type': 'application/json',
     });
     expect(call?.body).toStrictEqual({
       model: 'claude-haiku-5-5',
       max_tokens: 512,
-      temperature: 0.2,
       system: 'SYSTEM-INSTRUCTIONS',
       messages: [
         { role: 'user', content: 'first' },
         { role: 'assistant', content: 'second' },
       ],
-      tools: [
-        {
-          name: 'probe',
-          description: 'Return the structured result as the tool input.',
-          input_schema: toProviderJsonSchema(ProbeSchema),
-        },
-      ],
-      tool_choice: { type: 'tool', name: 'probe' },
+      output_config: {
+        effort: 'low',
+        format: { type: 'json_schema', schema: toAnthropicJsonSchema(ProbeSchema) },
+      },
     });
     expect(result).toStrictEqual({
       data: { answer: 'hola', score: 3 },
@@ -128,11 +125,31 @@ describe('anthropic adapter', () => {
     });
   });
 
-  it('defaults max_tokens and uses the pro model for the pro tier', async () => {
+  it('defaults max_tokens, uses the pro model for the pro tier and never sends sampling parameters', async () => {
     const { fetch, calls } = recordingFetch(providerFixture('anthropic', 'success'));
-    await FACTORIES.anthropic(fetch).generateStructured(probeRequest({ tier: 'pro' }));
+    await FACTORIES.anthropic(fetch).generateStructured(probeRequest({ tier: 'pro', temperature: 0.7 }));
     expect(calls[0]?.body).toMatchObject({ model: 'claude-sonnet-5-5', max_tokens: 4096 });
     expect(calls[0]?.body).not.toHaveProperty('temperature');
+    expect(calls[0]?.body).not.toHaveProperty('tool_choice');
+    expect(calls[0]?.body).not.toHaveProperty('tools');
+  });
+
+  it('sends a schema without the keywords structured outputs reject, and closes every object', () => {
+    const schema = z.strictObject({
+      n: z.int().min(1).max(10),
+      tags: z.array(z.string().min(2).max(5).regex(/^[a-z]+$/)).max(3),
+      inner: z.object({ x: z.number().gt(0) }),
+    });
+    expect(toAnthropicJsonSchema(schema)).toStrictEqual({
+      type: 'object',
+      properties: {
+        n: { type: 'integer' },
+        tags: { type: 'array', items: { type: 'string' } },
+        inner: { type: 'object', properties: { x: { type: 'number' } }, required: ['x'], additionalProperties: false },
+      },
+      required: ['n', 'tags', 'inner'],
+      additionalProperties: false,
+    });
   });
 });
 
