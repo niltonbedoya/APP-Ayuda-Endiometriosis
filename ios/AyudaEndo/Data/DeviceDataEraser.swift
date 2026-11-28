@@ -8,7 +8,8 @@ import Foundation
 ///    the file fails. Best effort: a database that cannot be opened or cleared (locked, corrupt) holds only
 ///    unreadable ciphertext once its key is gone, so its failure is never reported and never stops the deletions.
 /// 3. The database files are deleted, then the Keychain item.
-/// 4. The preferences (UserDefaults) are cleared.
+/// 4. Cached files are deleted: a gynecologist PDF left by an interrupted share (P9-S5), as Android does.
+/// 5. The preferences (UserDefaults) are cleared.
 ///
 /// Only a failed removal is reported: the first one is thrown after every step ran. Cancellation always
 /// propagates. Errors are never logged: their messages could name files or carry stored content (PRIV-1).
@@ -17,6 +18,7 @@ struct DeviceDataEraser: LocalDataEraser {
     let clearDatabase: @Sendable () async throws -> Void
     let deleteDatabaseFiles: @Sendable () throws -> Void
     let wipePassphrase: @Sendable () throws -> Void
+    let deleteCachedFiles: @Sendable () throws -> Void
     let clearPreferences: @Sendable () throws -> Void
 
     func eraseAll() async throws {
@@ -26,6 +28,7 @@ struct DeviceDataEraser: LocalDataEraser {
         try await attempt(&ignored) { try await clearDatabase() }
         try await attempt(&failures) { try deleteDatabaseFiles() }
         try await attempt(&failures) { try wipePassphrase() }
+        try await attempt(&failures) { try deleteCachedFiles() }
         try await attempt(&failures) { try clearPreferences() }
         if let first = failures.first { throw first }
     }

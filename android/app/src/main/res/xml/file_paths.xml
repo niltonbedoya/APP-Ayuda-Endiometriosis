@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ADR-0008: only these two cache folders are ever shared, the camera capture and the PDF. Both are temporary. -->
+<paths>
+    <cache-path name="scans" path="scans/" />
+    <cache-path name="reports" path="reports/" />
+</paths>

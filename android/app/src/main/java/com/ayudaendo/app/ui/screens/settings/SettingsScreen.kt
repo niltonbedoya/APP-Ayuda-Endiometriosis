@@ -56,6 +56,7 @@ object SettingsTags {
     const val ERASE_CONFIRM = "settings_erase_confirm"
     const val ERASE_CANCEL = "settings_erase_cancel"
     const val GUIDE = "settings_guide"
+    const val REPORTS = "settings_reports"
 }
 
 /** Requests POST_NOTIFICATIONS (API 33+) only when the user turns the reminder on. */
@@ -67,6 +68,7 @@ fun SettingsRoute(
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenReports: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -91,6 +93,7 @@ fun SettingsRoute(
         onEditProfile = onEditProfile,
         onReadConsent = onReadConsent,
         onOpenGuide = onOpenGuide,
+        onOpenReports = onOpenReports,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
     )
@@ -105,6 +108,7 @@ fun SettingsScreen(
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenReports: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -136,6 +140,12 @@ fun SettingsScreen(
             QuestionTitle(stringResource(R.string.settings_guide_title))
             SupportingText(stringResource(R.string.settings_guide_body))
             SecondaryButton(stringResource(R.string.settings_guide_open), onOpenGuide, modifier = Modifier.testTag(SettingsTags.GUIDE))
+        }
+
+        SectionCard {
+            QuestionTitle(stringResource(R.string.settings_reports_title))
+            SupportingText(stringResource(R.string.settings_reports_body))
+            SecondaryButton(stringResource(R.string.settings_reports_open), onOpenReports, modifier = Modifier.testTag(SettingsTags.REPORTS))
         }
 
         SectionCard {
@@ -213,6 +223,7 @@ private fun SettingsScreenPreview() {
             onEditProfile = {},
             onReadConsent = {},
             onOpenGuide = {},
+            onOpenReports = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),
         )

@@ -29,11 +29,12 @@ final class DeviceDataEraserTests: XCTestCase {
             clearDatabase: { try step("clearDatabase") },
             deleteDatabaseFiles: { try step("deleteDatabaseFiles") },
             wipePassphrase: { try step("wipePassphrase") },
+            deleteCachedFiles: { try step("deleteCachedFiles") },
             clearPreferences: { try step("clearPreferences") }
         )
     }
 
-    private let order = ["cancelReminder", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "clearPreferences"]
+    private let order = ["cancelReminder", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "clearPreferences"]
 
     func testStepsRunInAndroidOrder() async throws {
         let log = StepLog()
@@ -44,7 +45,7 @@ final class DeviceDataEraserTests: XCTestCase {
     func testEveryStepRunsAndTheFirstRemovalFailureIsThrown() async {
         let log = StepLog()
         do {
-            try await eraser(log, failing: ["cancelReminder", "deleteDatabaseFiles", "wipePassphrase"]).eraseAll()
+            try await eraser(log, failing: ["cancelReminder", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles"]).eraseAll()
             XCTFail("a failed removal was not reported")
         } catch {
             XCTAssertEqual(error as? StepFailure, StepFailure(step: "cancelReminder"))
@@ -84,16 +85,24 @@ final class DeviceDataEraserTests: XCTestCase {
         try await SQLiteCheckInRepository(database: database).save(Fixtures.checkIn())
         try await SQLiteNutritionPlanRepository(database: database).saveActive(XCTUnwrap(StoredNutritionPlan(validating: Fixtures.planJson)))
         try await SQLiteInstallTokenStore(database: database).save("install-token")
+        try await SQLiteMedicalReportRepository(database: database).save(Fixtures.report())
         let oldKey = try XCTUnwrap(storage.keychain.item())
+        // A PDF left by an interrupted share.
+        let pdfs = ReportPdfFiles(directory: directory.url.appendingPathComponent("reports", isDirectory: true))
+        let leftover = try pdfs.write(Data("%PDF-1.7".utf8), name: "leftover.pdf")
 
         let eraser = DeviceDataEraser(
             cancelReminder: {},
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
+            deleteCachedFiles: { try pdfs.deleteAll() },
             clearPreferences: { try settings.clear() }
         )
         try await eraser.eraseAll()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: leftover.path), "no report PDF survives the erase")
+        XCTAssertNoThrow(try pdfs.deleteAll(), "deleting an absent directory is not a failure")
 
         XCTAssertFalse(location.allFileURLs.contains { FileManager.default.fileExists(atPath: $0.path) })
         XCTAssertNil(storage.keychain.item())
@@ -109,10 +118,27 @@ final class DeviceDataEraserTests: XCTestCase {
         let checkIn = try await SQLiteCheckInRepository(database: rebuilt.database).get(date: Fixtures.day)
         let plan = try await SQLiteNutritionPlanRepository(database: rebuilt.database).getActive()
         let token = try await SQLiteInstallTokenStore(database: rebuilt.database).get()
+        let reports = try await SQLiteMedicalReportRepository(database: rebuilt.database).all()
         XCTAssertNil(checkIn)
         XCTAssertNil(plan)
         XCTAssertNil(token)
+        XCTAssertEqual(reports, [])
         XCTAssertNotEqual(storage.keychain.item(), oldKey)
+    }
+
+    /// P9-S3: erase step 2 deletes the saved reports too, before the files go, so no report row survives even if
+    /// deleting the file fails.
+    func testClearAndCloseDeletesTheSavedReportsRows() async throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let storage = TestStorage(directory: directory)
+        try await SQLiteMedicalReportRepository(database: storage.database).save(Fixtures.report())
+        try await storage.database.clearAndClose()
+
+        // Same files and key, as if deleting the file had failed: the table is there and empty.
+        let reopened = storage.reopened()
+        let reports = try await SQLiteMedicalReportRepository(database: reopened.database).all()
+        XCTAssertEqual(reports, [])
     }
 
     func testClearAndCloseClosesEvenWhenTheDatabaseCannotOpen() async throws {

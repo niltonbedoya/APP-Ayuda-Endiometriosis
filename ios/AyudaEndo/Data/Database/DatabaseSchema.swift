@@ -1,16 +1,16 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 2 (`android/app/schemas/.../2.json`): same tables,
+/// The schema, identical to Android's Room schema version 3 (`android/app/schemas/.../3.json`): same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 2
+    static let currentVersion = 3
 
     /// Every table, in creation order. Erase clears all of them.
-    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token"]
+    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"]
 
     /// `steps[n - 1]` migrates version `n - 1` to `n`.
     static let steps: [[String]] = [
@@ -32,6 +32,12 @@ enum DatabaseSchema {
             "CREATE TABLE IF NOT EXISTS `nutrition_plan` (`id` INTEGER NOT NULL, `schema_version` INTEGER NOT NULL, "
                 + "`plan_json` TEXT NOT NULL, PRIMARY KEY(`id`))",
             "CREATE TABLE IF NOT EXISTS `install_token` (`id` INTEGER NOT NULL, `token` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        ],
+        // 3. Phase 9 (ADR-0008): saved report scans, the same statement as Android's `MIGRATION_2_3`. Additive only.
+        [
+            "CREATE TABLE IF NOT EXISTS `medical_report` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, "
+                + "`report_date` INTEGER NOT NULL, `recognized_text` TEXT NOT NULL, `created_at` INTEGER NOT NULL, "
+                + "PRIMARY KEY(`id`))",
         ],
     ]
 

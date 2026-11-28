@@ -1883,7 +1883,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia."
+            "value": "Se eliminarán para siempre tus registros, tus informes guardados, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia."
           }
         }
       }
@@ -4846,6 +4846,876 @@
           "stringUnit": {
             "state": "translated",
             "value": "Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento."
+          }
+        }
+      }
+    },
+    "reports_entry_home": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes: escanear y resumen para tu ginecóloga"
+          }
+        }
+      }
+    },
+    "settings_reports_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes"
+          }
+        }
+      }
+    },
+    "settings_reports_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda el texto de tus informes médicos y prepara un resumen para tu ginecóloga. Todo se queda en este móvil."
+          }
+        }
+      }
+    },
+    "settings_reports_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir informes"
+          }
+        }
+      }
+    },
+    "reports_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes"
+          }
+        }
+      }
+    },
+    "reports_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo se lee y se guarda en este móvil. La app no interpreta los valores de tus informes."
+          }
+        }
+      }
+    },
+    "reports_scan_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear informe"
+          }
+        }
+      }
+    },
+    "reports_pdf_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe para tu ginecóloga"
+          }
+        }
+      }
+    },
+    "reports_saved_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes guardados"
+          }
+        }
+      }
+    },
+    "reports_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has guardado ningún informe."
+          }
+        }
+      }
+    },
+    "reports_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se pueden mostrar tus informes. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
+    "reports_item_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "reports_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar"
+          }
+        }
+      }
+    },
+    "reports_delete_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar el informe %1$@"
+          }
+        }
+      }
+    },
+    "reports_delete_dialog_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar este informe?"
+          }
+        }
+      }
+    },
+    "reports_delete_dialog_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrará «%1$@» de este móvil. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "reports_delete_dialog_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar informe"
+          }
+        }
+      }
+    },
+    "reports_delete_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido borrar el informe. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "scan_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear informe"
+          }
+        }
+      }
+    },
+    "scan_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz una foto al informe o elige una de tu galería. El texto se lee en este móvil y la foto no se guarda."
+          }
+        }
+      }
+    },
+    "scan_camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer una foto"
+          }
+        }
+      }
+    },
+    "scan_pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir de la galería"
+          }
+        }
+      }
+    },
+    "scan_camera_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin permiso de cámara, puedes elegir una foto de la galería."
+          }
+        }
+      }
+    },
+    "scan_camera_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna app de cámara disponible. Puedes elegir una foto de la galería."
+          }
+        }
+      }
+    },
+    "scan_reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo el texto…"
+          }
+        }
+      }
+    },
+    "scan_illegible_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer bien"
+          }
+        }
+      }
+    },
+    "scan_illegible_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con una foto más nítida y con buena luz, con el informe plano y entero. No se ha guardado nada."
+          }
+        }
+      }
+    },
+    "scan_retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar con otra foto"
+          }
+        }
+      }
+    },
+    "scan_text_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto reconocido"
+          }
+        }
+      }
+    },
+    "scan_text_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa el texto antes de guardarlo. La app no interpreta los valores ni dice si son altos o bajos."
+          }
+        }
+      }
+    },
+    "scan_title_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título del informe"
+          }
+        }
+      }
+    },
+    "scan_title_error": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un título para poder guardarlo."
+          }
+        }
+      }
+    },
+    "scan_date_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha del informe"
+          }
+        }
+      }
+    },
+    "scan_date_suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es la fecha que aparece en el texto. Puedes cambiarla."
+          }
+        }
+      }
+    },
+    "scan_date_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir la fecha"
+          }
+        }
+      }
+    },
+    "scan_date_change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Cambiar"
+          }
+        }
+      }
+    },
+    "scan_date_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la fecha del informe."
+          }
+        }
+      }
+    },
+    "scan_date_future": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fecha no puede ser posterior a hoy."
+          }
+        }
+      }
+    },
+    "scan_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar informe"
+          }
+        }
+      }
+    },
+    "scan_save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "report_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe para tu ginecóloga"
+          }
+        }
+      }
+    },
+    "report_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un resumen de tus registros para llevar a la consulta. Se crea en este móvil y solo se comparte si tú lo decides."
+          }
+        }
+      }
+    },
+    "report_from_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde"
+          }
+        }
+      }
+    },
+    "report_to_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta"
+          }
+        }
+      }
+    },
+    "report_range_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "report_range_invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fecha de inicio tiene que ser anterior a la final, o la misma."
+          }
+        }
+      }
+    },
+    "report_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se puede preparar el resumen. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
+    "report_preview_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa"
+          }
+        }
+      }
+    },
+    "report_share": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir PDF"
+          }
+        }
+      }
+    },
+    "report_share_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abrirá el menú de compartir de tu móvil. El archivo se borra al volver."
+          }
+        }
+      }
+    },
+    "report_exporting": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando el PDF…"
+          }
+        }
+      }
+    },
+    "report_export_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido crear el PDF. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "report_share_chooser": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir el informe"
+          }
+        }
+      }
+    },
+    "report_pdf_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen para tu ginecóloga"
+          }
+        }
+      }
+    },
+    "report_pdf_period": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo: del %1$@ al %2$@"
+          }
+        }
+      }
+    },
+    "report_pdf_generated": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generado el %1$@ en el propio móvil con la app Marea."
+          }
+        }
+      }
+    },
+    "report_pdf_disclaimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es un resumen de autoseguimiento hecho a partir de los registros diarios de la propia persona. No es un diagnóstico ni un informe médico."
+          }
+        }
+      }
+    },
+    "report_section_adherence": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro diario"
+          }
+        }
+      }
+    },
+    "report_adherence": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días con registro: %1$lld de %2$lld (%3$lld %%)"
+          }
+        }
+      }
+    },
+    "report_section_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo fueron los días"
+          }
+        }
+      }
+    },
+    "report_light_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "report_section_cycles": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclos"
+          }
+        }
+      }
+    },
+    "report_period_starts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicios de regla: %1$@"
+          }
+        }
+      }
+    },
+    "report_period_starts_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay inicios de regla en este periodo."
+          }
+        }
+      }
+    },
+    "report_cycle_lengths": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de los ciclos completos: %1$@"
+          }
+        }
+      }
+    },
+    "report_cycle_lengths_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ciclos completos en este periodo."
+          }
+        }
+      }
+    },
+    "report_section_pain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor por semana (escala de 0 a 10)"
+          }
+        }
+      }
+    },
+    "report_pain_week": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del %1$@: media %2$@, máximo %3$@, %4$@"
+          }
+        }
+      }
+    },
+    "report_pain_week_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana del %1$@: —"
+          }
+        }
+      }
+    },
+    "report_pain_value": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / 10"
+          }
+        }
+      }
+    },
+    "report_checkin_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día con registro"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días con registro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "report_section_emergency": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días en que la app indicó buscar atención urgente"
+          }
+        }
+      }
+    },
+    "report_emergency_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno en este periodo."
+          }
+        }
+      }
+    },
+    "report_section_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes guardados"
+          }
+        }
+      }
+    },
+    "report_saved_entry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "report_saved_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay informes guardados."
+          }
+        }
+      }
+    },
+    "report_pdf_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página %1$lld"
+          }
+        }
+      }
+    },
+    "list_separator": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", "
           }
         }
       }

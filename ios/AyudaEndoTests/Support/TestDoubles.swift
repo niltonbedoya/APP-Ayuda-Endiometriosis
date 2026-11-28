@@ -141,6 +141,17 @@ enum Fixtures {
         )
     }
 
+    /// Synthetic saved report (no real report text).
+    static func report(
+        id: String = "report-1",
+        title: String = "Ecografía de control",
+        on date: LocalDate = Fixtures.day,
+        text: String = "Texto sintético del informe",
+        createdAt: Int64 = 1_790_000_000_000
+    ) -> MedicalReport {
+        MedicalReport(id: id, title: title, reportDate: date, recognizedText: text, createdAtEpochMs: createdAt)
+    }
+
     static let safeEvaluation = #"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
 
     static let emergencyEvaluation = #"{"status":"EMERGENCY_REDIRECT","alert_level":"CRITICAL","emergency_reasons":["FEVER"],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#

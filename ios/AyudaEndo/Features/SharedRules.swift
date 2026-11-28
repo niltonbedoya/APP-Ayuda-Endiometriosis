@@ -699,6 +699,71 @@ enum SharedRules {
     /// The shared text normalizer (accents and case folded), as red-flag matching and grocery keys use it.
     static func normalize(_ text: String) -> String { TextNormalizer.shared.normalize(text: text) }
 
+    // MARK: Report scan (P9-S1)
+
+    /// The shared `isLegible` contract on the Vision lines. An illegible result carries no text and no date.
+    static func evaluateScan(_ lines: [RecognizedTextLine], today: LocalDate) -> ScanOutcome {
+        let result = ScanRules.shared.evaluate(
+            lines: lines.map { RecognizedLine(text: $0.text, confidence: $0.confidence) },
+            today: clamped(today.epochDay)
+        )
+        guard result.isLegible else { return .illegible }
+        let detected = result.detectedDate.map { LocalDate(epochDay: Int($0.intValue)) }
+        return ScanOutcome(isLegible: true, text: result.text, detectedDate: detected)
+    }
+
+    // MARK: Gynecologist report (P9-S4)
+
+    /// The first day of the default period: the last 90 days, today included.
+    static func reportDefaultFrom(today: LocalDate) -> LocalDate {
+        LocalDate(epochDay: Int(ReportRules.shared.defaultFrom(today: clamped(today.epochDay))))
+    }
+
+    /// Each stored check-in as the report reads it: its stored light, and `emergency` when its stored safety status
+    /// is EMERGENCY_REDIRECT. A row out of the shared ranges is skipped (building it would fail a Kotlin `require`).
+    static func reportDays(_ records: [DailyCheckIn]) -> [ReportDay] {
+        records.compactMap { record -> ReportDay? in
+            guard let checkIn = record.checkIn.toShared() else { return nil }
+            return ReportDay(
+                epochDay: clamped(record.date.epochDay),
+                checkIn: checkIn,
+                trafficLight: record.trafficLight.asShared,
+                emergency: record.safetyStatus == .emergencyRedirect
+            )
+        }
+    }
+
+    /// The shared summary of [records] over [from]...[to]; `nil` when [from] is after [to].
+    static func reportSummary(from: LocalDate, to: LocalDate, lastPeriodStart: LocalDate?, records: [DailyCheckIn]) -> ReportSummaryView? {
+        guard let summary = ReportRules.shared.summarize(
+            from: clamped(from.epochDay),
+            to: clamped(to.epochDay),
+            lastPeriodStart: kotlinInt(lastPeriodStart?.epochDay),
+            days: reportDays(records)
+        ) else { return nil }
+        return ReportSummaryView(
+            from: LocalDate(epochDay: Int(summary.from)),
+            to: LocalDate(epochDay: Int(summary.to)),
+            totalDays: Int(summary.totalDays),
+            checkInDays: Int(summary.checkInDays),
+            adherencePercent: Int(summary.adherencePercent),
+            red: Int(summary.red),
+            yellow: Int(summary.yellow),
+            green: Int(summary.green),
+            periodStarts: summary.periodStarts.map { day in LocalDate(epochDay: Int(day.intValue)) },
+            cycleLengths: summary.cycleLengths.map { length in Int(length.intValue) },
+            painWeeks: summary.painWeeks.map { week in
+                PainWeekView(
+                    start: LocalDate(epochDay: Int(week.start)),
+                    days: Int(week.days),
+                    meanPainTenths: week.meanPainTenths.map { tenths in Int(tenths.intValue) },
+                    maxPain: week.maxPain.map { pain in Int(pain.intValue) }
+                )
+            },
+            emergencyDays: summary.emergencyDays.map { day in LocalDate(epochDay: Int(day.intValue)) }
+        )
+    }
+
     // MARK: Helpers
 
     static func gatewayFailure(_ shared: Shared.GatewayFailure) -> GatewayFailure {

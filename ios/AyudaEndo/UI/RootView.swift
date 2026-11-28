@@ -1,8 +1,8 @@
 import SwiftUI
 
 // The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v4, then
-// the profile), then five tabs. The guide, the check-in, the profile editor and the consent review are pushed
-// screens; the emergency screen (SAF-1) covers everything.
+// the profile), then five tabs. The guide, the reports, the check-in, the profile editor and the consent review are
+// pushed screens; the emergency screen (SAF-1) covers everything.
 
 /// The root of the window. Keyed on [AppModel.generation], so after an erase every model is rebuilt on the fresh
 /// data stack and the gate starts over (the consent shows again).
@@ -71,6 +71,9 @@ enum AppRoute: Hashable {
     case guide
     case guideSheet(String)
     case guideArticle(String)
+    case reports
+    case reportScan
+    case gynecologistReport
 }
 
 struct EmergencyPresentation: Identifiable {
@@ -125,11 +128,16 @@ private struct MainTabView: View {
         @Bindable var bindable = router
         TabView(selection: $bindable.tab) {
             NavigationStack(path: $bindable.homePath) {
-                HomeScreen(model: home, onCheckIn: { router.homePath.append(.checkIn) }, onOpenGuide: { router.homePath.append(.guide) })
-                    .toolbar(.hidden, for: .navigationBar)
-                    .navigationDestination(for: AppRoute.self) { route in
-                        destination(route, pop: { if !router.homePath.isEmpty { router.homePath.removeLast() } }, push: { router.homePath.append($0) })
-                    }
+                HomeScreen(
+                    model: home,
+                    onCheckIn: { router.homePath.append(.checkIn) },
+                    onOpenGuide: { router.homePath.append(.guide) },
+                    onOpenReports: { router.homePath.append(.reports) }
+                )
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: AppRoute.self) { route in
+                    destination(route, pop: { if !router.homePath.isEmpty { router.homePath.removeLast() } }, push: { router.homePath.append($0) })
+                }
             }
             .tabItem { Label(L10n.string(.nav_home), systemImage: "sun.horizon") }
             .tag(AppTab.home)
@@ -163,7 +171,8 @@ private struct MainTabView: View {
                     model: settings,
                     onEditProfile: { router.settingsPath.append(.editProfile) },
                     onReadConsent: { router.settingsPath.append(.consentReview) },
-                    onOpenGuide: { router.settingsPath.append(.guide) }
+                    onOpenGuide: { router.settingsPath.append(.guide) },
+                    onOpenReports: { router.settingsPath.append(.reports) }
                 )
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
@@ -206,6 +215,25 @@ private struct MainTabView: View {
                 GuideSheetScreen(model: GuideSheetModel(library: dependencies.guide, profiles: dependencies.profiles, id: id), onBack: pop)
             case let .guideArticle(id):
                 GuideArticleScreen(model: GuideArticleModel(library: dependencies.guide, id: id), onBack: pop)
+            case .reports:
+                ReportsScreen(
+                    model: ReportsModel(reports: dependencies.medicalReports),
+                    onBack: pop,
+                    onScan: { push(.reportScan) },
+                    onGynecologistReport: { push(.gynecologistReport) }
+                )
+            case .reportScan:
+                ReportScanScreen(model: reportScanModel(pop: pop), onBack: pop)
+            case .gynecologistReport:
+                GynecologistReportScreen(
+                    model: GynecologistReportModel(
+                        checkIns: dependencies.checkIns,
+                        profiles: dependencies.profiles,
+                        reports: dependencies.medicalReports,
+                        clock: dependencies.clock
+                    ),
+                    onBack: pop
+                )
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -217,6 +245,13 @@ private struct MainTabView: View {
         let model = CheckInModel(checkIns: dependencies.checkIns, profiles: dependencies.profiles, clock: dependencies.clock)
         let router = self.router
         model.onEmergency = { router.showEmergency($0) }
+        model.onSaved = { pop() }
+        return model
+    }
+
+    /// A saved report closes the scan screen, back to the list.
+    private func reportScanModel(pop: @escaping () -> Void) -> ReportScanModel {
+        let model = ReportScanModel(reports: dependencies.medicalReports, recognizer: dependencies.textRecognizer, clock: dependencies.clock)
         model.onSaved = { pop() }
         return model
     }

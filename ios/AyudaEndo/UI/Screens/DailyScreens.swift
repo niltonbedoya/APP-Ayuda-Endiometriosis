@@ -35,6 +35,7 @@ struct HomeScreen: View {
     @State var model: HomeModel
     let onCheckIn: () -> Void
     let onOpenGuide: () -> Void
+    let onOpenReports: () -> Void
 
     var body: some View {
         ScreenScroll {
@@ -82,6 +83,15 @@ struct HomeScreen: View {
                 PrimaryButton(text: L10n.string(.home_cta), action: onCheckIn)
                 Button(action: onOpenGuide) {
                     Text(L10n.string(.guide_entry_home))
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: Targets.minimum)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Color.mPrimary)
+                Button(action: onOpenReports) {
+                    Text(L10n.string(.reports_entry_home))
                         .font(.headline)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -418,6 +428,7 @@ struct SettingsScreen: View {
     let onEditProfile: () -> Void
     let onReadConsent: () -> Void
     let onOpenGuide: () -> Void
+    let onOpenReports: () -> Void
     @State private var confirmErase = false
 
     var body: some View {
@@ -443,6 +454,11 @@ struct SettingsScreen: View {
                 QuestionTitle(text: L10n.string(.settings_guide_title))
                 SupportingText(text: L10n.string(.settings_guide_body))
                 SecondaryButton(text: L10n.string(.settings_guide_open), action: onOpenGuide)
+            }
+            SectionCard {
+                QuestionTitle(text: L10n.string(.settings_reports_title))
+                SupportingText(text: L10n.string(.settings_reports_body))
+                SecondaryButton(text: L10n.string(.settings_reports_open), action: onOpenReports)
             }
             SectionCard {
                 Toggle(isOn: Binding(get: { model.reminderEnabled }, set: { value in Task { await model.setReminder(value) } })) {

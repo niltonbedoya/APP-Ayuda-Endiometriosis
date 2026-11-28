@@ -16,7 +16,7 @@ final class EncryptedDatabaseTests: XCTestCase {
 
     // MARK: Schema and migrations
 
-    func testAnEmptyDatabaseMigratesToTheAndroidVersion2Schema() async throws {
+    func testAnEmptyDatabaseMigratesToTheAndroidVersion3Schema() async throws {
         let storage = TestStorage(directory: directory)
         let schema: [String: [String]] = try await storage.database.read { connection in
             var tables: [String: [String]] = [:]
@@ -34,10 +34,12 @@ final class EncryptedDatabaseTests: XCTestCase {
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
             "install_token": ["id", "token"],
+            "medical_report": ["id", "title", "report_date", "recognized_text", "created_at"],
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 2)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 3)
+        XCTAssertEqual(DatabaseSchema.tables.last, "medical_report")
     }
 
     func testAVersion1DatabaseKeepsItsRowsWhenMigrated() throws {
@@ -54,17 +56,49 @@ final class EncryptedDatabaseTests: XCTestCase {
         }
         let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
         try DatabaseSchema.migrate(connection)
-        XCTAssertEqual(try connection.userVersion(), 2)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
         XCTAssertEqual(try connection.scalar("SELECT count(*) FROM nutrition_plan"), .integer(0))
+        XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
+    }
+
+    func testAVersion2DatabaseKeepsEveryRowWhenMigratedToVersion3() throws {
+        // P9-S3: Android's version 2 (steps 1 and 2), with a row in each table, then the additive step 3.
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 7, count: 32)
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps[0] + DatabaseSchema.steps[1] { try connection.execute(statement) }
+            try connection.setUserVersion(2)
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            try connection.run("INSERT INTO install_token (id, token) VALUES (0, 'token-v2')")
+            connection.close()
+        }
+        let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+        defer { connection.close() }
+        try DatabaseSchema.migrate(connection)
+        XCTAssertEqual(try connection.userVersion(), 3)
+        XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+        XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v2"))
+        XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
+        let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('medical_report') ORDER BY cid") { row -> String in
+            let name = row.text(0) ?? ""
+            let type = row.text(1) ?? ""
+            return "\(name) \(type) \(row.int(2)) \(row.int(3))"
+        }
+        // The same columns, types and primary key as Android's Room `MedicalReportEntity` (schema 3.json).
+        XCTAssertEqual(columns, [
+            "id TEXT 1 1", "title TEXT 1 0", "report_date INTEGER 1 0", "recognized_text TEXT 1 0", "created_at INTEGER 1 0",
+        ])
     }
 
     func testANewerSchemaIsRefusedInsteadOfMisread() throws {
         let path = directory.url.appendingPathComponent("newer.db").path
         let connection = try SQLiteConnection(path: path, key: Data(repeating: 1, count: 32))
-        try connection.setUserVersion(3)
+        try connection.setUserVersion(DatabaseSchema.currentVersion + 1)
         XCTAssertThrowsError(try DatabaseSchema.migrate(connection)) { error in
-            XCTAssertEqual(error as? DatabaseSchema.NewerSchemaError, DatabaseSchema.NewerSchemaError(version: 3))
+            XCTAssertEqual(error as? DatabaseSchema.NewerSchemaError, DatabaseSchema.NewerSchemaError(version: DatabaseSchema.currentVersion + 1))
         }
     }
 
@@ -230,6 +264,55 @@ final class EncryptedDatabaseTests: XCTestCase {
         }
         let unknownVersion = try await plans.getActive()
         XCTAssertNil(unknownVersion)
+    }
+
+    func testMedicalReportsRoundTripNewestFirstAndDelete() async throws {
+        let database = TestStorage(directory: directory).database
+        let reports = SQLiteMedicalReportRepository(database: database)
+        let none = try await reports.all()
+        XCTAssertEqual(none, [])
+
+        let older = Fixtures.report(id: "a", title: "Ecografía", on: Fixtures.day.adding(days: -30), createdAt: 3_000)
+        let newerEarlier = Fixtures.report(id: "b", title: "Analítica", on: Fixtures.day, createdAt: 1_000)
+        let newerLater = Fixtures.report(id: "c", title: "Resonancia", on: Fixtures.day, createdAt: 2_000)
+        for report in [older, newerEarlier, newerLater] { try await reports.save(report) }
+
+        let loaded = try await reports.all()
+        // Newest report date first; the same date, the most recently saved first (Android `observeAll`).
+        XCTAssertEqual(loaded, [newerLater, newerEarlier, older])
+        let raw: [SQLiteValue] = try await database.read { connection in
+            try connection.query("SELECT report_date, created_at FROM medical_report WHERE id = 'a'") { [$0.value(0), $0.value(1)] }.first ?? []
+        }
+        XCTAssertEqual(raw, [.integer(Int64(Fixtures.day.adding(days: -30).epochDay)), .integer(3_000)], "epoch day and epoch millis, like Android")
+
+        // Saving the same id replaces the row.
+        var renamed = older
+        renamed.title = "Ecografía transvaginal"
+        try await reports.save(renamed)
+        try await reports.delete(id: "b")
+        let afterDelete = try await reports.all()
+        XCTAssertEqual(afterDelete, [newerLater, renamed])
+    }
+
+    func testMedicalReportObservationFollowsSavesAndDeletes() async throws {
+        let reports = SQLiteMedicalReportRepository(database: TestStorage(directory: directory).database)
+        var iterator = reports.observeAll().makeAsyncIterator()
+        let first = try await iterator.next()
+        XCTAssertEqual(first, [])
+        let report = Fixtures.report()
+        try await reports.save(report)
+        let second = try await iterator.next()
+        XCTAssertEqual(second, [report])
+        try await reports.delete(id: report.id)
+        let third = try await iterator.next()
+        XCTAssertEqual(third, [])
+    }
+
+    func testTheRecognizedTextIsEncryptedAtRest() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteMedicalReportRepository(database: storage.database).save(Fixtures.report(text: "MARKER-REPORT-TEXT-5e1c"))
+        let bytes = try Data(contentsOf: directory.location.databaseURL)
+        XCTAssertNil(bytes.range(of: Data("MARKER-REPORT-TEXT-5e1c".utf8)))
     }
 
     func testACorruptEnumNameFailsInsteadOfGuessing() async throws {

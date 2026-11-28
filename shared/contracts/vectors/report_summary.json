@@ -1,0 +1,474 @@
+{
+  "rules_version": "1",
+  "cases": [
+    {
+      "name": "an empty period has zero adherence and empty weeks",
+      "from": 20454,
+      "to": 20463,
+      "last_period_start": null,
+      "days": [],
+      "expected": {
+        "from": 20454,
+        "to": 20463,
+        "total_days": 10,
+        "checkin_days": 0,
+        "adherence_percent": 0,
+        "red": 0,
+        "yellow": 0,
+        "green": 0,
+        "period_starts": [],
+        "cycle_lengths": [],
+        "pain_weeks": [
+          {
+            "start": 20454,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20461,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          }
+        ],
+        "emergency_days": []
+      }
+    },
+    {
+      "name": "a reversed period has no summary",
+      "from": 20454,
+      "to": 20453,
+      "last_period_start": null,
+      "days": [],
+      "expected": null
+    },
+    {
+      "name": "only days inside the period count and the first entry per day wins",
+      "from": 20454,
+      "to": 20463,
+      "last_period_start": null,
+      "days": [
+        {
+          "day": 20453,
+          "checkin": {
+            "pain_score": 9,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "RED",
+          "emergency": false
+        },
+        {
+          "day": 20454,
+          "checkin": {
+            "pain_score": 3,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "YELLOW",
+          "emergency": false
+        },
+        {
+          "day": 20454,
+          "checkin": {
+            "pain_score": 10,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "RED",
+          "emergency": false
+        },
+        {
+          "day": 20455,
+          "checkin": {
+            "pain_score": 4,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "YELLOW",
+          "emergency": false
+        },
+        {
+          "day": 20460,
+          "checkin": {
+            "pain_score": 8,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "RED",
+          "emergency": true
+        },
+        {
+          "day": 20461,
+          "checkin": {
+            "pain_score": 1,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20464,
+          "checkin": {
+            "pain_score": 9,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "RED",
+          "emergency": false
+        }
+      ],
+      "expected": {
+        "from": 20454,
+        "to": 20463,
+        "total_days": 10,
+        "checkin_days": 4,
+        "adherence_percent": 40,
+        "red": 1,
+        "yellow": 2,
+        "green": 1,
+        "period_starts": [],
+        "cycle_lengths": [],
+        "pain_weeks": [
+          {
+            "start": 20454,
+            "days": 3,
+            "mean_pain_tenths": 50,
+            "max_pain": 8
+          },
+          {
+            "start": 20461,
+            "days": 1,
+            "mean_pain_tenths": 10,
+            "max_pain": 1
+          }
+        ],
+        "emergency_days": [
+          20460
+        ]
+      }
+    },
+    {
+      "name": "the weekly mean rounds half up to tenths",
+      "from": 20454,
+      "to": 20460,
+      "last_period_start": null,
+      "days": [
+        {
+          "day": 20454,
+          "checkin": {
+            "pain_score": 1,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20455,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20456,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20457,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "NONE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        }
+      ],
+      "expected": {
+        "from": 20454,
+        "to": 20460,
+        "total_days": 7,
+        "checkin_days": 4,
+        "adherence_percent": 57,
+        "red": 0,
+        "yellow": 0,
+        "green": 4,
+        "period_starts": [],
+        "cycle_lengths": [],
+        "pain_weeks": [
+          {
+            "start": 20454,
+            "days": 4,
+            "mean_pain_tenths": 18,
+            "max_pain": 2
+          }
+        ],
+        "emergency_days": []
+      }
+    },
+    {
+      "name": "period starts from bleeding and the profile give the cycle lengths",
+      "from": 20454,
+      "to": 20513,
+      "last_period_start": 20512,
+      "days": [
+        {
+          "day": 20456,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "MODERATE",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20457,
+          "checkin": {
+            "pain_score": 3,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "HEAVY",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20484,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "LIGHT",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20485,
+          "checkin": {
+            "pain_score": 1,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "SPOTTING",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        }
+      ],
+      "expected": {
+        "from": 20454,
+        "to": 20513,
+        "total_days": 60,
+        "checkin_days": 4,
+        "adherence_percent": 6,
+        "red": 0,
+        "yellow": 0,
+        "green": 4,
+        "period_starts": [
+          20456,
+          20484,
+          20512
+        ],
+        "cycle_lengths": [
+          28,
+          28
+        ],
+        "pain_weeks": [
+          {
+            "start": 20454,
+            "days": 2,
+            "mean_pain_tenths": 25,
+            "max_pain": 3
+          },
+          {
+            "start": 20461,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20468,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20475,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20482,
+            "days": 2,
+            "mean_pain_tenths": 15,
+            "max_pain": 2
+          },
+          {
+            "start": 20489,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20496,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20503,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20510,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          }
+        ],
+        "emergency_days": []
+      }
+    },
+    {
+      "name": "bleeding just before the period means its first bleeding day is no start, a later dry-gap one is",
+      "from": 20457,
+      "to": 20474,
+      "last_period_start": 20494,
+      "days": [
+        {
+          "day": 20455,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "HEAVY",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20457,
+          "checkin": {
+            "pain_score": 2,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "LIGHT",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        },
+        {
+          "day": 20472,
+          "checkin": {
+            "pain_score": 0,
+            "pain_onset": null,
+            "energy": 3,
+            "bloating": 0,
+            "bleeding_level": "LIGHT",
+            "symptoms": []
+          },
+          "traffic_light": "GREEN",
+          "emergency": false
+        }
+      ],
+      "expected": {
+        "from": 20457,
+        "to": 20474,
+        "total_days": 18,
+        "checkin_days": 2,
+        "adherence_percent": 11,
+        "red": 0,
+        "yellow": 0,
+        "green": 2,
+        "period_starts": [
+          20472
+        ],
+        "cycle_lengths": [],
+        "pain_weeks": [
+          {
+            "start": 20457,
+            "days": 1,
+            "mean_pain_tenths": 20,
+            "max_pain": 2
+          },
+          {
+            "start": 20464,
+            "days": 0,
+            "mean_pain_tenths": null,
+            "max_pain": null
+          },
+          {
+            "start": 20471,
+            "days": 1,
+            "mean_pain_tenths": 0,
+            "max_pain": 0
+          }
+        ],
+        "emergency_days": []
+      }
+    }
+  ]
+}

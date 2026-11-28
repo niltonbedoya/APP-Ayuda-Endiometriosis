@@ -67,6 +67,9 @@ import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
+import com.ayudaendo.app.domain.report.ObserveReportSummaryUseCase
+import com.ayudaendo.app.domain.report.SaveMedicalReportUseCase
+import com.ayudaendo.app.domain.report.ScanReportUseCase
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
@@ -101,6 +104,14 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.recovery.StorageProblem
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
+import com.ayudaendo.app.ui.screens.reports.GynecologistReportRoute
+import com.ayudaendo.app.ui.screens.reports.GynecologistReportViewModel
+import com.ayudaendo.app.ui.screens.reports.ReportsActions
+import com.ayudaendo.app.ui.screens.reports.ReportsScreen
+import com.ayudaendo.app.ui.screens.reports.ReportsViewModel
+import com.ayudaendo.app.ui.screens.reports.ScanEvent
+import com.ayudaendo.app.ui.screens.reports.ScanReportRoute
+import com.ayudaendo.app.ui.screens.reports.ScanReportViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
@@ -142,6 +153,13 @@ import kotlinx.serialization.Serializable
 @Serializable data class GuideSheetDestination(val id: String)
 
 @Serializable data class GuideArticleDestination(val id: String)
+
+/** "Informes" (P9): reached from Home and Settings like the guide, never a tab. */
+@Serializable data object ReportsDestination
+
+@Serializable data object ScanReportDestination
+
+@Serializable data object GynecologistReportDestination
 
 private data class TopLevel(val route: Any, @StringRes val label: Int, @DrawableRes val icon: Int, val tag: String)
 
@@ -251,7 +269,13 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
                 state?.let {
-                    HomeScreen(it, onCheckIn = { nav.navigate(CheckInDestination) }, onOpenGuide = { nav.navigate(GuideDestination) }, contentPadding = padding)
+                    HomeScreen(
+                        it,
+                        onCheckIn = { nav.navigate(CheckInDestination) },
+                        onOpenGuide = { nav.navigate(GuideDestination) },
+                        onOpenReports = { nav.navigate(ReportsDestination) },
+                        contentPadding = padding,
+                    )
                 }
             }
             composable<CheckInDestination> {
@@ -330,6 +354,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onEditProfile = { nav.navigate(EditProfileDestination) },
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
                     onOpenGuide = { nav.navigate(GuideDestination) },
+                    onOpenReports = { nav.navigate(ReportsDestination) },
                     contentPadding = padding,
                 )
             }
@@ -376,6 +401,48 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val vm = viewModel { GuideArticleViewModel(FindKnowledgeItemUseCase(container.knowledge), id) }
                 val state by vm.state.collectAsStateWithLifecycle()
                 GuideArticleScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
+            composable<ReportsDestination> {
+                val vm = viewModel { ReportsViewModel(container.medicalReports) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                val actions = remember(vm, nav) {
+                    object : ReportsActions {
+                        override fun scan() = nav.navigate(ScanReportDestination)
+
+                        override fun openGynecologistReport() = nav.navigate(GynecologistReportDestination)
+
+                        override fun delete(id: String) = vm.delete(id)
+
+                        override fun back() {
+                            nav.popBackStack()
+                        }
+                    }
+                }
+                ReportsScreen(state, actions, contentPadding = padding)
+            }
+            composable<ScanReportDestination> {
+                val vm = viewModel {
+                    ScanReportViewModel(
+                        scan = ScanReportUseCase(container.textRecognizer, container.clock),
+                        save = SaveMedicalReportUseCase(container.medicalReports, container.clock),
+                        clock = container.clock,
+                    )
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) { vm.events.collect { if (it == ScanEvent.Saved) nav.popBackStack() } }
+                ScanReportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
+            composable<GynecologistReportDestination> {
+                val vm = viewModel {
+                    GynecologistReportViewModel(
+                        ObserveReportSummaryUseCase(container.checkIns, container.profiles),
+                        container.medicalReports,
+                        container.reportExporter,
+                        container.clock,
+                    )
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                GynecologistReportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
         }
     }
