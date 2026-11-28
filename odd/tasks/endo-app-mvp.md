@@ -140,3 +140,18 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - P8-S6 copy: es-ES strings in `Localizable.xcstrings`, mirrored from `strings.xml`, never hardcoded.
   - P8-S7 accessibility and fit: Dynamic Type, VoiceOver labels, 44 pt targets, traffic light always icon + word.
   - Deferred: HealthKit cycle import (beyond Android parity, adds an entitlement and a consent topic).
+- L22 (2026-11-28): Phase 8 built. T8a moved the pure app rules to shared commonMain (cbb0e49) and rewired Android (ff44f3b), with plan helpers for Swift (dd8ccba, 3480911). T8b built the iOS data layer: SQLCipher wrapper, Keychain passphrase, migrations, erase, edge client, and the golden vectors on iOS. T8c built the SwiftUI screens, 421 es-ES keys in `Localizable.xcstrings`, Dynamic Type and VoiceOver labels.
+  - Review: storage commits reviewed and acknowledged. Fixes landed in 7347061, d8b8902 and 35c56a5: transient SQLite codes, invalid schema version, real Keychain tests, a busy database at open, and a file in the way.
+  - The view-model review (p8e) was acknowledged with 4 warnings. All were fixed in 397ddc3:
+    - a menu request now re-checks the current consent on Android and iOS;
+    - a cancelled request shows no notice;
+    - reminder toggles apply in tap order;
+    - the older-consent gate test now discriminates.
+  - The fix was assessed medium and under budget, so no review was due.
+  - Build fix 0454f39: Swift 6 rejects `@MainActor [weak self]` task-group children. The stream observers now hop to the main actor per element.
+  - Advisories, kept as info:
+    - CANTOPEN is treated as LOCKED, not TEMPORARY. Before it can happen, the Keychain AfterFirstUnlock read already fails as TEMPORARY.
+    - The full-disk branch of `prepareDirectory` has no test.
+    - Some view models have no tests of their own.
+  - Whole-branch reviews hit `lens_context_budget_exceeded`, which is terminal, so the branch was reviewed per commit.
+  - Deferred: HealthKit.
