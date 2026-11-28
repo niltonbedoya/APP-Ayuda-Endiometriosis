@@ -34,6 +34,7 @@ final class NutritionFlowTests: XCTestCase {
         let app = FakeApp()
         let stored = try XCTUnwrap(StoredNutritionPlan(validating: Self.plan([Self.pumpkin, Self.oats])))
         app.plans.store.set(stored)
+        app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: app.clock.now()))
         return app
     }
 
@@ -101,6 +102,21 @@ final class NutritionFlowTests: XCTestCase {
         await replaceFirstMeal(model)
         XCTAssertNil(model.proposal)
         XCTAssertTrue(model.replaceUnchanged)
+    }
+
+    func testWithoutTheCurrentConsentNothingIsSent() async throws {
+        let app = try activeApp()
+        app.consents.store.set(nil)
+        let model = NutritionModel(dependencies: app.dependencies)
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("active plan") { model.active != nil }
+        await replaceFirstMeal(model)
+        await model.generate()
+
+        XCTAssertTrue(app.gateway.requests.current.isEmpty, "no summary leaves the device without the current consent")
+        XCTAssertEqual(model.failure, .unavailable)
+        XCTAssertNil(model.proposal)
     }
 
     func testARedFlagInTheMessageRoutesToEmergencyAndSendsNothing() async throws {

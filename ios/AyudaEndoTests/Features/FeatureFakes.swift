@@ -162,6 +162,25 @@ struct FakeReminderPermission: ReminderPermission {
     func request() async -> Bool { granted }
 }
 
+/// A permission prompt that stays open until the test answers it, to order toggles around it.
+final class GatedReminderPermission: ReminderPermission, @unchecked Sendable {
+    let asked = ValueStore<Int>(0)
+    private let answers: AsyncStream<Bool>
+    private let answering: AsyncStream<Bool>.Continuation
+
+    init() {
+        (answers, answering) = AsyncStream.makeStream(of: Bool.self)
+    }
+
+    func request() async -> Bool {
+        asked.set(asked.current + 1)
+        for await granted in answers { return granted }
+        return false
+    }
+
+    func answer(_ granted: Bool) { answering.yield(granted) }
+}
+
 final class FakeEraser: LocalDataEraser {
     let erasures = ValueStore<Int>(0)
     func eraseAll() async throws { erasures.set(erasures.current + 1) }
@@ -198,6 +217,7 @@ final class FakeApp {
     let scheduler = FakeReminderScheduler()
     let eraser = FakeEraser()
     let clock = FixedClock()
+    var reminderPermission: any ReminderPermission = FakeReminderPermission()
 
     var dependencies: AppDependencies {
         AppDependencies(
@@ -208,7 +228,7 @@ final class FakeApp {
             gateway: gateway,
             reminderSettings: reminderSettings,
             reminderScheduler: scheduler,
-            reminderPermission: FakeReminderPermission(),
+            reminderPermission: reminderPermission,
             eraser: eraser,
             clock: clock,
             guide: GuideLibrary(source: MemoryKnowledge(text: nil)),

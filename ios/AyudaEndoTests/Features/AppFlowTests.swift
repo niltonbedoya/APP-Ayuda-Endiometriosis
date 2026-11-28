@@ -18,15 +18,15 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(gate.gate, .consentRequired)
         app.profiles.store.set(nil)
 
-        // An older consent version is not enough (consent v4).
-        app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion - 1, acceptedAt: app.clock.now()))
-        await waitUntil("still consent") { gate.gate == .consentRequired }
-
         app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: app.clock.now()))
         await waitUntil("profile gate") { gate.gate == .profileRequired }
 
         app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5, risk: RiskFlags()))
         await waitUntil("ready") { gate.gate == .ready }
+
+        // An older consent version is not enough (consent v4): from READY, the gate goes back to the consent.
+        app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion - 1, acceptedAt: app.clock.now()))
+        await waitUntil("older consent asks again") { gate.gate == .consentRequired }
     }
 
     func testStorageFailuresBecomeRecoveryGatesAndRetryOpensAgain() async {

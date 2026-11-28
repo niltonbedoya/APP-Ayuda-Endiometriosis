@@ -49,16 +49,21 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.ayudaendo.app.fakes.FakeConsentRepository
+import com.ayudaendo.app.domain.consent.ConsentPolicy
+import com.ayudaendo.app.domain.model.ConsentRecord
+import java.time.Instant
 
 class NutritionViewModelTest : MainDispatcherTest() {
     private val checkIns = FakeCheckInRepository()
     private val profiles = FakeProfileRepository(sampleProfile())
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
+    private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
     private val planLock = Mutex()
 
     private fun viewModel(): NutritionViewModel {
-        val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock())
+        val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
         return NutritionViewModel(
             ObserveActivePlanUseCase(plans),
             RequestNutritionPlanUseCase(context, gateway),

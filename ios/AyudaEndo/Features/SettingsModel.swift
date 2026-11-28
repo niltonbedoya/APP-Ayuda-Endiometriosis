@@ -18,6 +18,9 @@ final class SettingsModel {
     @ObservationIgnored private let reminderScheduler: any ReminderScheduler
     @ObservationIgnored private let permission: any ReminderPermission
     @ObservationIgnored private let onErased: @MainActor @Sendable () -> Void
+    /// Toggles run one after another, so the last one the user made always wins (an "off" made while the
+    /// permission prompt of an "on" is still open is applied after it).
+    @ObservationIgnored private var reminderChain: Task<Void, Never>?
 
     init(dependencies: AppDependencies, onErased: @escaping @MainActor @Sendable () -> Void) {
         profiles = dependencies.profiles
@@ -42,6 +45,22 @@ final class SettingsModel {
 
     /// Asks for notification permission only when the user turns the reminder on.
     func setReminder(_ enabled: Bool) async {
+        await queueReminder(enabled).value
+    }
+
+    /// Queues the toggle behind the earlier ones, synchronously, so the order is the order of the taps.
+    @discardableResult
+    func queueReminder(_ enabled: Bool) -> Task<Void, Never> {
+        let previous = reminderChain
+        let next = Task { @MainActor in
+            await previous?.value
+            await self.applyReminder(enabled)
+        }
+        reminderChain = next
+        return next
+    }
+
+    private func applyReminder(_ enabled: Bool) async {
         permissionDenied = false
         if enabled {
             guard await permission.request() else {

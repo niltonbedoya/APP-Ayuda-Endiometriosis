@@ -387,6 +387,7 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
         container.checkIns,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.clock,
+        container.consents,
     )
     return NutritionViewModel(
         observeActive = ObserveActivePlanUseCase(container.nutritionPlans),

@@ -1,8 +1,11 @@
 package com.ayudaendo.app.domain.nutrition
 
+import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
+import com.ayudaendo.app.domain.port.ConsentRepository
+import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
@@ -21,6 +24,7 @@ import com.ayudaendo.shared.nutrition.NutritionOutcome
 import com.ayudaendo.shared.nutrition.NutritionRules
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import com.ayudaendo.shared.safety.OnDeviceSafety
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -31,7 +35,8 @@ import java.time.LocalDate
 
 /**
  * Everything a menu request may use. Only [checkIn], [risk], [currentPhase] and [projectedPhases] are sent
- * (PRIV-2); [note] and [storedEmergency] stay on the device and only feed the on-device triage.
+ * (PRIV-2); [note] and [storedEmergency] stay on the device and only feed the on-device triage. [aiConsent] is the
+ * current consent to send that summary: the app gate already requires it, and each request checks it again.
  */
 data class NutritionContext(
     val checkIn: CheckIn,
@@ -40,6 +45,7 @@ data class NutritionContext(
     val risk: RiskProfile,
     val currentPhase: CyclePhase?,
     val projectedPhases: List<CyclePhase>?,
+    val aiConsent: Boolean,
 )
 
 /** Today's check-in (or a neutral one), the risk profile and the on-device cycle projection for plan days 1–7. */
@@ -48,6 +54,7 @@ class LoadNutritionContextUseCase(
     private val checkIns: CheckInRepository,
     private val observeForecast: ObserveCycleForecastUseCase,
     private val clock: Clock,
+    private val consents: ConsentRepository,
 ) {
     suspend operator fun invoke(): NutritionContext {
         val today = LocalDate.now(clock)
@@ -61,7 +68,17 @@ class LoadNutritionContextUseCase(
             risk = profiles.riskOrDefault(),
             currentPhase = phases?.first(),
             projectedPhases = phases,
+            aiConsent = hasCurrentConsent(),
         )
+    }
+
+    /** A failed read counts as no consent: nothing is sent (the same safe side as the movement day). */
+    private suspend fun hasCurrentConsent(): Boolean = try {
+        ConsentPolicy.isCurrent(consents.observe().first())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
     }
 
     companion object {
@@ -87,6 +104,7 @@ class RequestNutritionPlanUseCase(
     suspend operator fun invoke(batchCooking: Boolean): NutritionOutcome {
         val context = loadContext()
         context.redFlags(message = null).takeIf { it.isNotEmpty() }?.let { return NutritionOutcome.Emergency(it) }
+        if (!context.aiConsent) return NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         val request = nutritionPlanRequest(
             checkIn = context.checkIn,
             projectedPhases = context.projectedPhases,
@@ -115,6 +133,7 @@ class ReplaceMealUseCase(
         val current = plans.getActive()?.let { it.withDeviceGroceryList(it.groceryList) } ?: return NutritionOutcome.Unchanged
         val context = loadContext()
         context.redFlags(message).takeIf { it.isNotEmpty() }?.let { return NutritionOutcome.Emergency(it) }
+        if (!context.aiConsent) return NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         // A blank or overlong message, or a target that no longer exists: nothing to send.
         val request = NutritionRules.replaceRequest(current, target, message, context.checkIn, context.risk, context.currentPhase)
             ?: return NutritionOutcome.Unchanged

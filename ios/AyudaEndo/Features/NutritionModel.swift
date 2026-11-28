@@ -8,7 +8,8 @@ import Observation
 // device from the menu. SAF-1: the on-device triage runs before any request.
 
 /// Everything a menu request may use. Only [checkIn], [risk] and the phases are sent (PRIV-2); [note] and [stored]
-/// stay on the device and only feed the on-device triage.
+/// stay on the device and only feed the on-device triage. [aiConsent] is the current consent to send that summary:
+/// the app gate already requires it, and each request checks it again (as Android does).
 @MainActor
 struct NutritionContext {
     let checkIn: CheckInValues
@@ -17,6 +18,7 @@ struct NutritionContext {
     let risk: RiskFlags
     let currentPhase: CyclePhase?
     let projectedPhases: [CyclePhase]?
+    let aiConsent: Bool
 
     /// SAF-1/SAF-2: the shared triage on today's check-in, its note and the new [message], before any network call.
     func redFlags(message: String?) -> [EmergencyReasonValue] {
@@ -30,6 +32,7 @@ struct LoadNutritionContext {
     let profiles: any ProfileRepository
     let checkIns: any CheckInRepository
     let clock: any AppClock
+    let consents: any ConsentRepository
 
     func callAsFunction() async throws -> NutritionContext {
         let today = clock.today()
@@ -48,7 +51,9 @@ struct LoadNutritionContext {
             stored: record,
             risk: profile?.risk ?? RiskFlags(),
             currentPhase: phases?.first,
-            projectedPhases: phases
+            projectedPhases: phases,
+            // A failed read counts as no consent: nothing is sent (the same safe side as the movement day).
+            aiConsent: SharedRules.isCurrentConsent(try? await consents.get())
         )
     }
 }
@@ -63,6 +68,7 @@ struct RequestNutritionPlan {
         let context = try await loadContext()
         let flags = context.redFlags(message: nil)
         if !flags.isEmpty { return .emergency(flags) }
+        guard context.aiConsent else { return .failed(.unavailable) }
         guard let request = SharedRules.planRequest(
             checkIn: context.checkIn,
             risk: context.risk,
@@ -95,6 +101,7 @@ struct ReplaceMeal {
         let context = try await loadContext()
         let flags = context.redFlags(message: message)
         if !flags.isEmpty { return .emergency(flags) }
+        guard context.aiConsent else { return .failed(.unavailable) }
         // A blank or overlong message, or a target that no longer exists: nothing to send.
         guard let request = SharedRules.replaceRequest(
             current: current,
@@ -203,7 +210,12 @@ final class NutritionModel {
     @ObservationIgnored private let toggleGrocery: ToggleGroceryItem
 
     init(dependencies: AppDependencies) {
-        let context = LoadNutritionContext(profiles: dependencies.profiles, checkIns: dependencies.checkIns, clock: dependencies.clock)
+        let context = LoadNutritionContext(
+            profiles: dependencies.profiles,
+            checkIns: dependencies.checkIns,
+            clock: dependencies.clock,
+            consents: dependencies.consents
+        )
         plans = dependencies.nutritionPlans
         profiles = dependencies.profiles
         requestPlan = RequestNutritionPlan(loadContext: context, gateway: dependencies.gateway)
@@ -222,26 +234,32 @@ final class NutritionModel {
         let planStream = plans.observeActive()
         let profileStream = profiles.observe()
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor [weak self] in
+            // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
+            // `@MainActor [weak self]` group child).
+            group.addTask { [weak self] in
                 do {
                     for try await stored in planStream {
-                        self?.receive(active: stored)
+                        await self?.receive(active: stored)
                     }
                 } catch {
-                    self?.receive(active: nil)
+                    await self?.receive(active: nil)
                 }
             }
-            group.addTask { @MainActor [weak self] in
+            group.addTask { [weak self] in
                 do {
                     for try await profile in profileStream {
-                        self?.disclaimers = SharedRules.profileDisclaimers(profile?.risk)
+                        await self?.receive(profile: profile)
                     }
                 } catch {
                     // A failed profile read is treated like an empty profile, the same rule as the request itself.
-                    self?.disclaimers = []
+                    await self?.receive(profile: nil)
                 }
             }
         }
+    }
+
+    private func receive(profile: UserProfile?) {
+        disclaimers = SharedRules.profileDisclaimers(profile?.risk)
     }
 
     private func receive(active stored: StoredNutritionPlan?) {
@@ -334,9 +352,13 @@ final class NutritionModel {
         let outcome: NutritionResult
         do {
             outcome = try await call()
+        } catch is CancellationError {
+            // Leaving the screen cancelled the request: no notice, nothing changed.
+            working = nil
+            return
         } catch {
             // E.g. storage could not be read. Not logged (PRIV-1); shown as a calm failure with a retry.
-            outcome = error is CancellationError ? .unchanged : .failed(.unavailable)
+            outcome = .failed(.unavailable)
         }
         working = nil
         switch outcome {
