@@ -228,6 +228,23 @@ final class GoldenVectorTests: XCTestCase {
         }
     }
 
+    /// P10-S2: the report title as typed: one line, at most `ReportTitle.MAX_LENGTH` UTF-16 units, no half emoji.
+    func testReportTitleVectors() throws {
+        let file = try load("report_title.json")
+        XCTAssertEqual(ReportTitle.shared.MAX_LENGTH, 120)
+        runAll(
+            "report_title.json",
+            rulesVersion: file["rules_version"],
+            expectedVersion: ReportTitle.shared.RULES_VERSION,
+            cases: file["cases"],
+            name: Self.caseName
+        ) { item in
+            let entry = try K.object(item)
+            let actual = ReportTitle.shared.input(raw: try K.string(entry["raw"]))
+            return Self.mismatch(try K.string(entry["expected"]), actual)
+        }
+    }
+
     /// `ExpectedForecast.of` in Kotlin: the forecast flattened, positions 0–13 are offsets 1–14.
     private static func compare(_ forecast: CycleForecast, _ expected: [String: Any]) throws -> String? {
         let days = forecast.projection

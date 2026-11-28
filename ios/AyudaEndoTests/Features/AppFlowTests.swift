@@ -1,4 +1,5 @@
 @testable import AyudaEndo
+import SwiftUI
 import XCTest
 
 /// The gate in front of the app (P8-S1, Android `AppGateViewModelTest`) and the rebuild after an erase.
@@ -121,5 +122,13 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(restarted.current, 1)
         // Still running: nothing can be tapped while the app restarts.
         XCTAssertTrue(recovery.erase.running)
+    }
+
+    /// P10-S4 (PRIV-1): the neutral cover hides the screens from the app-switcher snapshot whenever the scene is not
+    /// active, and is gone again once it is active.
+    func testThePrivacyCoverShowsOnlyWhileTheSceneIsNotActive() {
+        XCTAssertTrue(PrivacyCover.isShown(for: .inactive), "the app switcher snapshots an inactive scene")
+        XCTAssertTrue(PrivacyCover.isShown(for: .background))
+        XCTAssertFalse(PrivacyCover.isShown(for: .active), "the cover is removed when the scene is active again")
     }
 }

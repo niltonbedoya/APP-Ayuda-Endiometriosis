@@ -275,8 +275,15 @@ struct CheckboxRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(text)
-        // VoiceOver says "selected" for a ticked row; the state is never only the icon.
-        .accessibilityAddTraits(checked ? [.isSelected] : [])
+        // P10-S3: VoiceOver reads the row as a toggle with its state ("Marcada" / "Sin marcar"), so the state is never
+        // only the icon. `.isToggle` needs iOS 17, the deployment target.
+        .accessibilityValue(Self.stateDescription(checked: checked))
+        .accessibilityAddTraits(.isToggle)
+    }
+
+    /// The spoken state of a row, from the string catalog.
+    static func stateDescription(checked: Bool) -> String {
+        L10n.string(checked ? .checkbox_checked : .checkbox_unchecked)
     }
 }
 

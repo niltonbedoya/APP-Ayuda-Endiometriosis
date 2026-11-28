@@ -1,4 +1,5 @@
 @testable import AyudaEndo
+import AVFoundation
 import PDFKit
 import XCTest
 
@@ -121,6 +122,59 @@ final class ReportFlowTests: XCTestCase {
 
         model.setTitle("Ecografía")
         XCTAssertFalse(model.titleMissing, "typing a title clears the message")
+    }
+
+    /// P10-S2: a pasted title with line breaks or tabs becomes one line while the user types, and is saved trimmed.
+    func testAPastedTitleWithLineBreaksBecomesOneLine() async {
+        let app = FakeApp()
+        app.recognizer.lines.set(Self.legibleLines)
+        let model = scanModel(app)
+        await model.recognize(Data([1]))
+
+        model.setTitle("Ecografía\nmarzo\t2026\n")
+
+        XCTAssertEqual(model.title, "Ecografía marzo 2026 ", "line breaks and tabs become spaces while typing")
+        await model.save()
+        XCTAssertFalse(model.titleMissing)
+        XCTAssertEqual(app.reports.store.current.map(\.title), ["Ecografía marzo 2026"], "saving still trims the ends")
+    }
+
+    /// P10-S2: a title is at most `ReportTitle.MAX_LENGTH` (120) characters, cut while the user types.
+    func testALongTitleIsCutAt120Characters() async {
+        let app = FakeApp()
+        app.recognizer.lines.set(Self.legibleLines)
+        let model = scanModel(app)
+        await model.recognize(Data([1]))
+
+        model.setTitle(String(repeating: "a", count: 200))
+
+        XCTAssertEqual(model.title, String(repeating: "a", count: 120))
+        await model.save()
+        XCTAssertEqual(app.reports.store.current.map(\.title), [String(repeating: "a", count: 120)])
+    }
+
+    /// P10-S3: a restricted camera is handled like a refused one; an allowed or not-yet-asked camera stays offered.
+    func testARestrictedCameraIsHandledLikeARefusedOne() {
+        XCTAssertTrue(CameraAccess.isBlocked(.denied))
+        XCTAssertTrue(CameraAccess.isBlocked(.restricted))
+        XCTAssertFalse(CameraAccess.isBlocked(.authorized))
+        XCTAssertFalse(CameraAccess.isBlocked(.notDetermined))
+    }
+
+    /// P10-S2: a title made only of line breaks and spaces is still blank, so it still blocks saving.
+    func testATitleOfOnlyLineBreaksStillBlocksSaving() async {
+        let app = FakeApp()
+        app.recognizer.lines.set(Self.legibleLines)
+        let model = scanModel(app)
+        await model.recognize(Data([1]))
+
+        model.setTitle("\n\r\n\t ")
+        await model.save()
+
+        XCTAssertEqual(model.title, "     ", "each control character became a space")
+        XCTAssertTrue(model.titleMissing)
+        XCTAssertEqual(model.step, .review)
+        XCTAssertEqual(app.reports.store.current, [])
     }
 
     func testAFutureDateIsRejected() async {

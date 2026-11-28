@@ -712,6 +712,10 @@ enum SharedRules {
         return ScanOutcome(isLegible: true, text: result.text, detectedDate: detected)
     }
 
+    /// P10-S2: the report title as the user types it: one line (control characters become spaces), at most
+    /// `ReportTitle.MAX_LENGTH` UTF-16 units, never a half emoji. The ends are not trimmed here; saving trims them.
+    static func reportTitleInput(_ raw: String) -> String { ReportTitle.shared.input(raw: raw) }
+
     // MARK: Gynecologist report (P9-S4)
 
     /// The first day of the default period: the last 90 days, today included.

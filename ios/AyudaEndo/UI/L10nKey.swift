@@ -504,4 +504,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case report_saved_none
     case report_pdf_page
     case list_separator
+    case checkbox_checked
+    case checkbox_unchecked
 }

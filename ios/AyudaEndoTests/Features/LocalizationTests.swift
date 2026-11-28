@@ -24,6 +24,13 @@ final class LocalizationTests: XCTestCase {
         XCTAssertTrue(L10n.plural(.movement_sets, 3).contains("3"))
     }
 
+    /// P10-S3: a checkbox row reads as a toggle with its state in words, from the catalog.
+    @MainActor
+    func testACheckboxRowSpeaksItsState() {
+        XCTAssertEqual(CheckboxRow.stateDescription(checked: true), "Marcada")
+        XCTAssertEqual(CheckboxRow.stateDescription(checked: false), "Sin marcar")
+    }
+
     func testCopyIsSpanish() {
         XCTAssertEqual(L10n.string(.nav_home), "Hoy")
         XCTAssertEqual(L10n.format(.timer_set, 1, 3), "Serie 1 de 3")
