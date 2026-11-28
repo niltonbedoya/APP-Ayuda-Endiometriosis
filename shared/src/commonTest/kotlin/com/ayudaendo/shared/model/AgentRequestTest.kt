@@ -103,6 +103,7 @@ class AgentRequestTest {
 
     @Test
     fun projectedPhasesHaveOneToSevenEntries() {
+        assertEquals(1..WeeklyNutritionPlan.MAX_DAYS, AgentRequest.PROJECTED_PHASES_RANGE)
         nutritionPlanRequest(checkIn(), projectedPhases = List(7) { CyclePhase.FOLLICULAR })
         assertTrue("1..7" in rejected { nutritionPlanRequest(checkIn(), projectedPhases = emptyList()) })
         assertTrue("1..7" in rejected { nutritionPlanRequest(checkIn(), projectedPhases = List(8) { CyclePhase.FOLLICULAR }) })
@@ -134,10 +135,10 @@ class AgentRequestTest {
         assertTrue("must not be blank" in rejected { replace(message = "   ") })
         // Blank means empty after the edge's sanitizeUserText: whitespace, controls, format characters
         // (zero-width, BOM, tags), separators and variation selectors are all removed there.
-        assertTrue("must not be blank" in rejected { replace(message = " ﻿　") })
-        assertTrue("must not be blank" in rejected { replace(message = "​‌‍⁠") })
-        assertTrue("must not be blank" in rejected { replace(message = "​\u0007 ️󠀁") })
-        replace(message = "​sin pescado")
+        assertTrue("must not be blank" in rejected { replace(message = "\u00A0\uFEFF\u3000") })
+        assertTrue("must not be blank" in rejected { replace(message = "\u200B\u200C\u200D\u2060") })
+        assertTrue("must not be blank" in rejected { replace(message = "\u200B\u0007\u2028\uFE0F\uDB40\uDC01") })
+        replace(message = "\u200Bsin pescado")
         replace(message = "😀")
     }
 

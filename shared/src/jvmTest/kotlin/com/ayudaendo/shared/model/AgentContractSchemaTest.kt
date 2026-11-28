@@ -8,6 +8,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -59,9 +60,17 @@ class AgentContractSchemaTest {
         assertTrue(validator.validate(JsonObject(sample - "grocery_list")).any { "missing required" in it })
         val unsupported = JsonSchemaSubset(JsonObject(mapOf("uniqueItems" to json.parseToJsonElement("true"))))
         assertTrue(unsupported.validate(sample).any { "unsupported schema keyword" in it })
+
+        // Patterns follow ECMAScript: a value made only of Unicode spaces does not match `\S`.
+        val nonBlank = JsonSchemaSubset(json.parseToJsonElement("""{"type":"string","pattern":"\\S"}""").jsonObject)
+        assertTrue(nonBlank.validate(JsonPrimitive("\u0020\u00A0\u2007\u3000\uFEFF")).any { "does not match" in it })
+        assertTrue(nonBlank.validate(JsonPrimitive("\u0085")).isEmpty(), "U+0085 is not ECMAScript whitespace")
+        assertTrue(nonBlank.validate(JsonPrimitive("a")).isEmpty())
+        val inClass = JsonSchemaSubset(json.parseToJsonElement("""{"type":"string","pattern":"[\\S]"}""").jsonObject)
+        assertTrue(inClass.validate(JsonPrimitive("a")).any { "unsupported pattern" in it })
     }
 
-    /** Passes against the current schema: the plan contract itself did not change in Phase 5. */
+    /** The plan as the edge sends it and as Kotlin re-encodes it. */
     @Test
     fun planSampleAndKotlinEncodedPlansMatchTheWeeklyNutritionPlanSchema() {
         assertValid(planSchema, json.parseToJsonElement(AgentSamples.PLAN), "sample plan")
@@ -78,7 +87,31 @@ class AgentContractSchemaTest {
         assertEquals(tags.property("fodmap").enumValues(), DigestiveLevel.serializer().serialNames())
     }
 
-    /** Pre-Phase-5 request shapes: valid against both the current and the regenerated schema. */
+    /** Size bounds of the committed WeeklyNutritionPlan schema equal the Kotlin constants. */
+    @Test
+    fun planBoundsMatchTheSchema() {
+        fun JsonObject.items(): JsonObject = getValue("items").jsonObject
+        fun JsonObject.intOf(keyword: String): Int = getValue(keyword).jsonPrimitive.int
+        val days = planSchema.property("days")
+        val meals = days.items().property("meals")
+        val meal = meals.items()
+        val ingredients = meal.property("ingredients")
+        val microbiota = meal.property("microbiota_tags")
+        val notes = planSchema.property("seasonality_notes")
+
+        assertEquals(WeeklyNutritionPlan.MAX_DAYS, days.intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_MEALS_PER_DAY, meals.intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_INGREDIENTS_PER_MEAL, ingredients.intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_MICROBIOTA_TAGS, microbiota.intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_SEASONALITY_NOTES, notes.intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_GROCERY_LINES, planSchema.property("grocery_list").intOf("maxItems"))
+        assertEquals(WeeklyNutritionPlan.MAX_NAME_CHARS, meal.property("name").intOf("maxLength"))
+        assertEquals(WeeklyNutritionPlan.MAX_NAME_CHARS, ingredients.items().property("name").intOf("maxLength"))
+        assertEquals(WeeklyNutritionPlan.MAX_TEXT_CHARS, microbiota.items().intOf("maxLength"))
+        assertEquals(WeeklyNutritionPlan.MAX_TEXT_CHARS, notes.items().intOf("maxLength"))
+    }
+
+    /** Request shapes that predate Phase 5 keep matching the committed schema. */
     @Test
     fun existingRequestShapesMatchTheAgentRequestSchema() {
         val requests = listOf(
@@ -90,7 +123,7 @@ class AgentContractSchemaTest {
         requests.forEach { assertValid(requestSchema, json.encodeToJsonElement(AgentRequest.serializer(), it), it.type.name) }
     }
 
-    /** DEPENDS ON THE REGENERATED AgentRequest schema (projected_phases, batch_cooking, NUTRITION_REPLACE). */
+    /** Phase 5 options (projected_phases, batch_cooking, NUTRITION_REPLACE) as exported in the committed AgentRequest schema. */
     @Test
     fun phaseFiveRequestShapesMatchTheAgentRequestSchema() {
         val requests = mapOf(
@@ -100,7 +133,7 @@ class AgentContractSchemaTest {
         requests.forEach { (label, request) -> assertValid(requestSchema, json.encodeToJsonElement(AgentRequest.serializer(), request), label) }
     }
 
-    /** DEPENDS ON THE REGENERATED AgentRequest schema. */
+    /** Enums and bounds of the committed AgentRequest schema; regenerate it (`npm run export:schemas` in edge/) after a Zod change. */
     @Test
     fun requestEnumsAndBoundsMatchTheSchema() {
         assertEquals(requestSchema.property("type").enumValues(), AgentRequestType.serializer().serialNames())
@@ -116,13 +149,13 @@ class AgentContractSchemaTest {
         assertEquals(planSchema.getValue("properties"), requestSchema.property("current_plan").getValue("properties"))
     }
 
-    /** Samples without NUTRITION_REPLACE pass against the current schema; the replace samples need the regenerated one. */
+    /** Every edge sample, NUTRITION_REPLACE included, against the committed AgentResponse schema. */
     @Test
     fun edgeResponseSamplesMatchTheAgentResponseSchema() {
         AgentSamples.RESPONSES.forEach { (name, wire) -> assertValid(responseSchema, json.parseToJsonElement(wire), name) }
     }
 
-/** Samples without NUTRITION_REPLACE pass against the current schema; the replace samples need the regenerated one. */
+    /** What Kotlin re-encodes must stay valid against the committed AgentResponse schema. */
     @Test
     fun kotlinEncodedResponsesMatchTheAgentResponseSchema() {
         AgentSamples.RESPONSES.forEach { (name, wire) ->
@@ -153,7 +186,7 @@ class AgentContractSchemaTest {
         )
     }
 
-    /** DEPENDS ON THE REGENERATED AgentResponse schema (request_type gains NUTRITION_REPLACE). */
+    /** request_type in the committed AgentResponse schema, NUTRITION_REPLACE included. */
     @Test
     fun responseRequestTypesMatchTheSchema() {
         assertEquals(responseSchema.property("request_type").enumValues(), AgentRequestType.serializer().serialNames())

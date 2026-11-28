@@ -82,12 +82,16 @@ data class AgentRequest(
         /** Longest free-text message the gateway accepts, in UTF-16 code units (`String.length`). */
         const val MAX_MESSAGE_CHARS: Int = 1000
 
-        /** Allowed number of projected phases: one per planned day, day 1 first. */
-        val PROJECTED_PHASES_RANGE: IntRange = 1..7
+        /** Allowed number of projected phases: one per planned day, day 1 first, so at most one week. */
+        val PROJECTED_PHASES_RANGE: IntRange = 1..WeeklyNutritionPlan.MAX_DAYS
     }
 }
 
-/** A `NUTRITION_PLAN` request: a 7-day plan for [projectedPhases] (day 1 first), optionally with batch cooking. */
+/**
+ * A `NUTRITION_PLAN` request, optionally with batch cooking. Without [projectedPhases] the edge plans
+ * [WeeklyNutritionPlan.MAX_DAYS] days; with them it plans one day per phase (1 to [WeeklyNutritionPlan.MAX_DAYS],
+ * index 0 is day 1).
+ */
 fun nutritionPlanRequest(
     checkIn: CheckIn,
     projectedPhases: List<CyclePhase>? = null,

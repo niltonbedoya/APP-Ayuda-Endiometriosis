@@ -1,5 +1,9 @@
 package com.ayudaendo.shared.model
 
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -49,14 +53,15 @@ class AgentResponseTest {
     }
 
     @Test
-    fun aReplaceFallbackCarriesTheUnchangedCurrentPlan() {
+    fun aReplaceFallbackMayCarryTheUnchangedCurrentPlan() {
         val fallback = assertIs<AgentResponse.Fallback>(decode(AgentSamples.FALLBACK_AUDIT_REJECTED))
         assertEquals(
             json.decodeFromString(WeeklyNutritionPlan.serializer(), AgentSamples.PLAN),
             assertIs<AgentArtifact.NutritionPlan>(fallback.result).plan,
         )
+        // The edge omits the echo when the current plan fails its own dose audit.
         val withoutPlan = AgentSamples.FALLBACK_AUDIT_REJECTED.replace(""""result":${AgentSamples.PLAN},""", "")
-        assertTrue("current plan" in rejected(withoutPlan))
+        assertNull(assertIs<AgentResponse.Fallback>(decode(withoutPlan)).result)
         val withWorkout = AgentSamples.FALLBACK_AUDIT_REJECTED.replace(AgentSamples.PLAN, AgentSamples.WORKOUT)
         rejected(withWorkout)
     }
@@ -175,6 +180,44 @@ class AgentResponseTest {
     fun noticeAndServedNamesMustNotBeBlank() {
         assertTrue("message" in rejected(AgentSamples.FALLBACK_INVALID_MODEL_OUTPUT.replace("No hemos podido preparar tu recomendación.", " ")))
         assertTrue("provider" in rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"gemini\"", "\" \"")))
+    }
+
+    @Test
+    fun aCompletedWorkoutMustCarryEveryFieldTheEdgeRequires() {
+        val envelope = json.parseToJsonElement(AgentSamples.COMPLETED_WORKOUT).jsonObject
+        val result = envelope.getValue("result").jsonObject
+        val exercise = result.getValue("exercises").jsonArray.single().jsonObject
+        for (field in listOf("biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "name")) {
+            val trimmed = JsonObject(result + ("exercises" to JsonArray(listOf(JsonObject(exercise - field)))))
+            val missing = JsonObject(envelope + ("result" to trimmed)).toString()
+            assertTrue(field in rejected(missing), "missing $field")
+        }
+        val noContraindications = AgentSamples.COMPLETED_WORKOUT.replace(""","contraindicated_movements":["Abdominales tipo crunch"]""", "")
+        assertTrue("contraindicated_movements" in rejected(noContraindications))
+        assertTrue("name" in rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"Respiración diafragmática\"", "\" \"")))
+
+        val noSets = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_WORKOUT.replace("\"sets\":2,", "")))
+        assertNull(assertIs<AgentArtifact.Workout>(noSets.result).prescription.exercises.single().sets)
+    }
+
+    @Test
+    fun anEncodedWorkoutArtifactKeepsTheRequiredFieldsEvenWhenEmpty() {
+        val sparse = AgentSamples.COMPLETED_WORKOUT
+            .replace("\"Diafragma y suelo pélvico\"", "\"\"")
+            .replace("""["Abdominales tipo crunch"]""", "[]")
+        val encoded = json.encodeToString(AgentResponse.serializer(), decode(sparse))
+        listOf("biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "contraindicated_movements")
+            .forEach { assertTrue(""""$it":""" in encoded, "$it missing from $encoded") }
+        assertEquals(decode(sparse), decode(encoded))
+    }
+
+    @Test
+    fun theGateShapedWorkoutStillDecodesOutsideTheEnvelope() {
+        // Golden workout_gate vectors carry only name and load tags; the lenient domain type keeps reading them.
+        val gate = """{"modality":"STRENGTH","exercises":[{"name":"Burpees","load_tags":["IMPACT"]}]}"""
+        val workout = json.decodeFromString(WorkoutPrescription.serializer(), gate)
+        assertEquals(Exercise("Burpees", listOf(LoadTag.IMPACT)), workout.exercises.single())
+        assertEquals(emptyList(), workout.contraindicatedMovements)
     }
 
     @Test

@@ -74,10 +74,18 @@ class JsonSchemaSubset(private val root: JsonObject) {
 
     private fun checkPrimitive(schema: JsonObject, value: JsonPrimitive, path: String, errors: MutableList<String>) {
         if (value.isString) {
+            // JSON Schema counts string length in Unicode code points, so a surrogate pair is 1 here; Zod's
+            // `.max()` and Kotlin's `String.length` count UTF-16 code units, where the same pair is 2.
             val length = value.content.codePointCount(0, value.content.length)
             schema["minLength"]?.let { if (length < it.jsonPrimitive.int) errors += "$path: shorter than $it" }
             schema["maxLength"]?.let { if (length > it.jsonPrimitive.int) errors += "$path: longer than $it" }
-            schema["pattern"]?.let { if (!Regex(it.jsonPrimitive.content).containsMatchIn(value.content)) errors += "$path: does not match $it" }
+            schema["pattern"]?.let { pattern ->
+                val regex = ecmaPattern(pattern.jsonPrimitive.content)
+                when {
+                    regex == null -> errors += "$path: unsupported pattern $pattern (\\s or \\S inside a character class)"
+                    !regex.containsMatchIn(value.content) -> errors += "$path: does not match $pattern"
+                }
+            }
             return
         }
         val number = value.doubleOrNull?.takeIf { value !is JsonNull && value.booleanOrNull == null } ?: return
@@ -85,6 +93,36 @@ class JsonSchemaSubset(private val root: JsonObject) {
         schema["maximum"]?.let { if (number > it.jsonPrimitive.double) errors += "$path: above maximum $it" }
         schema["exclusiveMinimum"]?.let { if (number <= it.jsonPrimitive.double) errors += "$path: not above $it" }
         schema["exclusiveMaximum"]?.let { if (number >= it.jsonPrimitive.double) errors += "$path: not below $it" }
+    }
+
+    /**
+     * Translates an ECMAScript pattern to a JVM regex. Only `\s` and `\S` differ between the two in the
+     * patterns the export emits: ECMAScript `\s` is Unicode whitespace plus U+FEFF, while the JVM default is ASCII.
+     * `\w`, `\d` and `\b` are ASCII in both. Returns null for `\s`/`\S` inside a character class,
+     * which this subset does not translate.
+     */
+    private fun ecmaPattern(source: String): Regex? {
+        val out = StringBuilder()
+        var inClass = false
+        var i = 0
+        while (i < source.length) {
+            val c = source[i]
+            if (c == '\\' && i + 1 < source.length) {
+                val next = source[i + 1]
+                when {
+                    (next == 's' || next == 'S') && inClass -> return null
+                    next == 's' -> out.append("[").append(ECMA_WHITESPACE).append("]")
+                    next == 'S' -> out.append("[^").append(ECMA_WHITESPACE).append("]")
+                    else -> out.append(c).append(next)
+                }
+                i += 2
+                continue
+            }
+            if (c == '[') inClass = true else if (c == ']') inClass = false
+            out.append(c)
+            i += 1
+        }
+        return Regex(out.toString())
     }
 
     private fun branchErrors(schema: JsonObject, value: JsonElement, path: String): List<String> =
@@ -112,6 +150,11 @@ class JsonSchemaSubset(private val root: JsonObject) {
         value is JsonPrimitive && !value.isString && value !is JsonNull && value.booleanOrNull == null && value.doubleOrNull != null
 
     private companion object {
+        /** ECMAScript WhiteSpace and LineTerminator code points, as JVM regex class content (escapes, no literals). */
+        const val ECMA_WHITESPACE =
+            "\\t\\n\\x{0B}\\f\\r\\x{20}\\x{A0}\\x{1680}\\x{2000}-\\x{200A}" +
+                "\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}\\x{FEFF}"
+
         val ANNOTATIONS = setOf("\$schema", "\$id", "\$defs", "definitions", "title", "description", "default", "examples", "deprecated")
         val SUPPORTED = setOf(
             "\$ref", "type", "enum", "const", "anyOf", "oneOf", "allOf", "not",

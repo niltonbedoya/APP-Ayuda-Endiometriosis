@@ -72,8 +72,8 @@ class WeeklyNutritionPlanTest {
 
     @Test
     fun mealNamesAndMicrobiotaTagsMustNotBeBlank() {
-        val blankName = taggedMeal().copy(name = "  ")
-        val blankTag = taggedMeal().copy(microbiotaTags = listOf("fibra", "﻿"))
+        val blankName = taggedMeal().copy(name = " \u00A0")
+        val blankTag = taggedMeal().copy(microbiotaTags = listOf("fibra", "\uFEFF"))
 
         assertTrue("name" in rejected { plan(days = listOf(MenuDay(1, true, listOf(blankName)))) })
         assertTrue("microbiota_tags" in rejected { plan(days = listOf(MenuDay(1, true, listOf(blankTag)))) })
@@ -89,6 +89,38 @@ class WeeklyNutritionPlanTest {
         assertTrue("quantity" in rejected { plan(grocery = listOf(line.copy(quantity = -0.5))) })
         assertTrue("sources" in rejected { plan(grocery = listOf(line.copy(sources = listOf("\t")))) })
         assertTrue("base unit" in rejected { plan(grocery = listOf(line.copy(unit = MeasureUnit.KG))) })
+    }
+
+    @Test
+    fun sizeBoundsMatchTheEdgePlanContract() {
+        val rice = ingredient("Arroz", 80.0, MeasureUnit.G, GroceryCategory.GRAINS)
+        val line = GroceryItem("arroz", "Arroz", 80.0, MeasureUnit.G, GroceryCategory.GRAINS, false, listOf("Arroz"))
+        fun oneMeal(meal: Meal) = plan(days = listOf(MenuDay(1, true, listOf(meal))))
+
+        plan(days = listOf(tagged(1, *Array(6) { taggedMeal() })))
+        assertTrue("meals" in rejected { plan(days = listOf(tagged(1, *Array(7) { taggedMeal() }))) })
+
+        oneMeal(taggedMeal().copy(ingredients = List(25) { rice }))
+        assertTrue("ingredients" in rejected { oneMeal(taggedMeal().copy(ingredients = List(26) { rice })) })
+
+        oneMeal(taggedMeal().copy(microbiotaTags = List(10) { "fibra" }))
+        assertTrue("microbiota_tags" in rejected { oneMeal(taggedMeal().copy(microbiotaTags = List(11) { "fibra" })) })
+
+        plan(notes = List(10) { "Otoño" })
+        assertTrue("seasonality_notes" in rejected { plan(notes = List(11) { "Otoño" }) })
+
+        oneMeal(taggedMeal("a".repeat(120)))
+        assertTrue("name" in rejected { oneMeal(taggedMeal("a".repeat(121))) })
+        oneMeal(taggedMeal().copy(ingredients = listOf(rice.copy(name = "a".repeat(120)))))
+        assertTrue("ingredients[0].name" in rejected { oneMeal(taggedMeal().copy(ingredients = listOf(rice.copy(name = "a".repeat(121))))) })
+
+        oneMeal(taggedMeal().copy(microbiotaTags = listOf("a".repeat(300))))
+        assertTrue("microbiota_tags[0]" in rejected { oneMeal(taggedMeal().copy(microbiotaTags = listOf("a".repeat(301)))) })
+        plan(notes = listOf("a".repeat(300)))
+        assertTrue("seasonality_notes[0]" in rejected { plan(notes = listOf("a".repeat(301))) })
+
+        plan(grocery = List(200) { line })
+        assertTrue("grocery_list" in rejected { plan(grocery = List(201) { line }) })
     }
 
     @Test
