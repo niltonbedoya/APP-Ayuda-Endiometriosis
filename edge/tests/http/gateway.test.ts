@@ -30,8 +30,8 @@ import {
   ProviderError,
 } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
-import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
-import { fullWeekPlan, replacedPlan, replacementMeal, replaceRequest } from '../fixtures/nutrition.ts';
+import { checkIn, workoutPrescription } from '../fixtures/contracts.ts';
+import { fullWeekPlan, replacedPlan, replacementMeal, replaceRequest, weekPlan } from '../fixtures/nutrition.ts';
 
 const SECRET = 'a-test-signing-secret-of-at-least-32-chars';
 const INSTALL_ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
@@ -534,7 +534,7 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
   /** The planner with a longer per-call timeout, to place a first answer late in the deadline. */
   const slowPlanner = (callTimeoutMs: number) => createSpecialistRegistry([{ ...NUTRITION_PLANNER, callTimeoutMs }]);
   const planBody = { type: 'NUTRITION_PLAN', checkin: checkIn } as const;
-  const dosingPlan = { ...weeklyNutritionPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
+  const dosingPlan = { ...weekPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
 
   it('gives one slow planner call most of the deadline and keeps the retry minimum inside it', () => {
     expect(PLANNER_DEADLINE_MS).toBe(120_000);
@@ -548,7 +548,7 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
   // 99 s is a slow Anthropic plan with thinking: it must finish, not be cut and replaced by a fallback.
   it.each([31_000, 99_000])('completes a planner request whose provider answers after %i ms', async (afterMs) => {
     const perCall: number[] = [];
-    const script = geminiFetch({ afterMs, reply: weeklyNutritionPlan });
+    const script = geminiFetch({ afterMs, reply: weekPlan });
     const { state, response } = await start(planBody, script.fetch, perCall, planners);
     await script.started;
     await vi.advanceTimersByTimeAsync(afterMs - 1);
@@ -562,7 +562,7 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
 
   it('runs the audit retry with enough time left, its timeout capped by the time left', async () => {
     const perCall: number[] = [];
-    const script = geminiFetch({ afterMs: 70_000, reply: dosingPlan }, { afterMs: 40_000, reply: weeklyNutritionPlan });
+    const script = geminiFetch({ afterMs: 70_000, reply: dosingPlan }, { afterMs: 40_000, reply: weekPlan });
     const { state, response } = await start(planBody, script.fetch, perCall, slowPlanner(75_000));
     await script.started;
     await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS);
@@ -590,7 +590,7 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
 
   it('skips the provider retry when less than the planner minimum is left', async () => {
     const perCall: number[] = [];
-    const script = geminiFetch({ afterMs: 101_000, status: 500 }, { afterMs: 1_000, reply: weeklyNutritionPlan });
+    const script = geminiFetch({ afterMs: 101_000, status: 500 }, { afterMs: 1_000, reply: weekPlan });
     const { state, response } = await start(planBody, script.fetch, perCall, slowPlanner(110_000));
     await script.started;
     await vi.advanceTimersByTimeAsync(101_125);

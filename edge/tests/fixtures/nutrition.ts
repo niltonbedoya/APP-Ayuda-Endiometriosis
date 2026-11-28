@@ -114,3 +114,25 @@ export function fullWeekPlan(): WeeklyNutritionPlan {
     ],
   };
 }
+
+/**
+ * A well-formed `n`-day plan, day_index 1..n in order, one meal a day, with its grocery list consolidated:
+ * what a well-behaved planner returns for a `day_count` of `n` (7 without `projected_phases`).
+ */
+export function planOfDays(n: number): WeeklyNutritionPlan {
+  const meals = [breakfast, lunch, dinner, replacementMeal];
+  const planDays: MenuDay[] = Array.from({ length: n }, (_, d) => ({
+    day_index: d + 1,
+    enabled: true,
+    meals: [meals[d % meals.length]!],
+    batch_cooking_flag: false,
+  }));
+  return {
+    days: planDays,
+    grocery_list: consolidateGroceries(planDays),
+    seasonality_notes: ['La calabaza está en temporada en otoño.'],
+  };
+}
+
+/** The 7-day plan a `NUTRITION_PLAN` without `projected_phases` asks for. */
+export const weekPlan = planOfDays(7);

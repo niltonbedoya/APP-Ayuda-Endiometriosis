@@ -2,6 +2,7 @@ export { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifa
 export { type AuditContext, auditArtifact, auditedEcho, doseLanguageViolations } from './auditor.ts';
 export { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 export { NOTICE_MESSAGES } from './messages.ts';
+export { planStructureViolations } from './plan-structure.ts';
 export {
   type PipelineDeps,
   type PipelineEvent,
@@ -16,6 +17,7 @@ export {
   PLANNER_MAX_OUTPUT_TOKENS,
   PLANNER_MIN_ATTEMPT_MS,
   PLANNER_REQUEST_TYPES,
+  planDayCount,
 } from './planner.ts';
 export { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 export {

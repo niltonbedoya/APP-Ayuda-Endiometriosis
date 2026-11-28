@@ -20,6 +20,7 @@ import { ARTIFACT_SCHEMAS, REQUEST_ARTIFACTS } from './artifacts.ts';
 import { auditArtifact, auditedEcho } from './auditor.ts';
 import type { MenuReplacement } from './menu-consensus.ts';
 import { NOTICE_MESSAGES } from './messages.ts';
+import { planDayCount } from './planner.ts';
 import { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 import {
   DEFAULT_MIN_ATTEMPT_MS,
@@ -165,6 +166,7 @@ class Pipeline {
         traffic_light_status,
         required_disclaimers: safety.required_disclaimers,
         replacement: this.#replacement,
+        day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
       });
       const served = { provider: generated.provider, model: generated.model };
       if (report.status === 'APPROVED') {

@@ -15,7 +15,7 @@ GET  /health
 | `src/core/contracts/` | Zod contracts, exported as JSON Schema to `shared/contracts/schemas/` |
 | `src/core/safety/` | Deterministic rules (rules-v1), mirrored by the Kotlin shared domain |
 | `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
-| `src/agents/` | Orchestrator, auditor (SAF-3..7, menu consensus), specialist registry, nutrition planner (plan and replace mode), user-facing notices |
+| `src/agents/` | Orchestrator, auditor (SAF-3..7, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode; receives the three risk-profile flags), user-facing notices |
 | `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
 
 Security design and threat model: `docs/architecture/adr-0005-edge-gateway-security.md`. Providers: ADR-0002.

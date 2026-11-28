@@ -128,6 +128,23 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days.1.meals.0']);
   });
 
+  it.each([
+    ['changed', ['Las setas están en temporada en otoño.']],
+    ['dropped', []],
+    ['extended', [...currentPlan.seasonality_notes, 'Las setas están en temporada en otoño.']],
+  ])('rejects seasonality_notes %s instead of copied unchanged', (_label, notes) => {
+    expect(audit({ ...replacedPlan, seasonality_notes: notes })).toMatchObject({
+      status: 'REJECTED_WITH_RETRY',
+      contract_violations: ['MENU_CONSENSUS:seasonality_notes'],
+      payload: null,
+    });
+  });
+
+  it('reports changed seasonality_notes alongside a changed day count', () => {
+    const candidate = { ...replacedPlan, days: replacedPlan.days.slice(0, 1), seasonality_notes: [] };
+    expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days', 'MENU_CONSENSUS:seasonality_notes']);
+  });
+
   it('still applies SAF-6 dose language to the replacement meal', () => {
     const candidate = withMeal(currentPlan, 0, 1, { ...replacementMeal, microbiota_tags: ['Toma 2 cápsulas de omega-3'] });
     const report = audit(candidate);

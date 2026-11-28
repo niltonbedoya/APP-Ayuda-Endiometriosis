@@ -10,6 +10,7 @@ import { groceryParityViolations, workoutViolations } from '../core/safety/index
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
 import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
 import { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
+import { planStructureViolations } from './plan-structure.ts';
 import { foldLookalikes } from './prompting.ts';
 import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
 
@@ -19,6 +20,11 @@ export interface AuditContext {
   readonly required_disclaimers: readonly Disclaimer[];
   /** Present for `NUTRITION_REPLACE`: the plan the candidate must keep, except for the target meal. */
   readonly replacement?: MenuReplacement | undefined;
+  /**
+   * Present for `NUTRITION_PLAN`: the day count the planner was asked for (`planDayCount`). The plan must
+   * match it, with `day_index` 1..day_count each once and no day without meals (`PLAN_STRUCTURE:<path>`).
+   */
+  readonly day_count?: number | undefined;
 }
 
 function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<readonly [string, string]> {
@@ -63,18 +69,20 @@ interface KindAudit {
 
 /**
  * Kind-specific rules. Nutrition plans get their grocery list recomputed (SAF-4): an LLM list is never kept;
- * on a replacement the app's list only carries `checked` over, and menu consensus applies.
+ * on a replacement the app's list only carries `checked` over, and menu consensus applies; on a new plan
+ * the requested day structure applies.
  */
 function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): KindAudit {
   switch (kind) {
     case 'WEEKLY_NUTRITION_PLAN': {
       const plan = data as WeeklyNutritionPlan;
-      const { replacement } = context;
+      const { replacement, day_count } = context;
       const artifact = withRecomputedGroceries(plan, replacement?.current_plan.grocery_list);
       return {
         artifact,
         contract: [
           ...(replacement === undefined ? [] : menuConsensusViolations(replacement, plan)),
+          ...(day_count === undefined ? [] : planStructureViolations(plan, day_count)),
           // The recomputed list is checked too; MAX_GROCERY_ITEMS fits the largest plan the other bounds allow.
           ...contractViolations('WEEKLY_NUTRITION_PLAN', artifact),
         ],
@@ -102,7 +110,8 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
 /**
  * The auditor gate (SAF-7), pure and deterministic: Zod contract, then dose language (SAF-6) on every
  * string, then the kind's rules (SAF-3 workout gate, SAF-4 grocery recomputation, SAF-5 disclaimers) and,
- * for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract violations).
+ * for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract violations) or, for a new plan, its
+ * day structure (`PLAN_STRUCTURE:<path>` contract violations).
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
  * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
  */
