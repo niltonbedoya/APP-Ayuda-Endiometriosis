@@ -40,6 +40,8 @@ Non-secret vars live in `wrangler.jsonc`. Secrets never go there.
 
 A provider is used only when its key is set; listed providers without a key are skipped. There is no Ollama adapter.
 
+`GEMINI_THINKING_LEVEL` (`minimal`, `low`, `medium`, `high`; unset leaves the model default) sets Gemini's thinking level; `wrangler.jsonc` uses `low`. Gemini receives the schema without numeric bounds, lengths, patterns or item counts (`toGeminiJsonSchema`), because the full weekly-plan schema is otherwise refused as "too many states for serving". Zod and the auditor still enforce every constraint.
+
 ### Local development
 
 Put the secrets in the git-ignored root `.env` (never commit or print it):

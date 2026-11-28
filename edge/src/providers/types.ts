@@ -63,4 +63,9 @@ export interface AdapterSettings {
   readonly apiKey: string;
   readonly models: TierModels;
   readonly fetch: FetchLike;
+  /** Gemini only: `generationConfig.thinkingConfig.thinkingLevel`; unset leaves the model default. */
+  readonly thinkingLevel?: GeminiThinkingLevel;
 }
+
+export const GEMINI_THINKING_LEVELS = ['minimal', 'low', 'medium', 'high'] as const;
+export type GeminiThinkingLevel = (typeof GEMINI_THINKING_LEVELS)[number];

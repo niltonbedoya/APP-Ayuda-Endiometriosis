@@ -41,8 +41,11 @@ export function isStrictCompatible(node: unknown): boolean {
   return Object.values(node).every(isStrictCompatible);
 }
 
-/** Keywords Anthropic structured outputs reject; Zod still enforces them when parsing the output. */
-const ANTHROPIC_UNSUPPORTED = new Set([
+/**
+ * Constraint keywords that Anthropic structured outputs reject and that make Gemini serving refuse a large schema
+ * ("too many states"). Zod still enforces every one of them when parsing the output.
+ */
+const CONSTRAINT_KEYWORDS = new Set([
   'minimum',
   'maximum',
   'exclusiveMinimum',
@@ -56,19 +59,21 @@ const ANTHROPIC_UNSUPPORTED = new Set([
   'uniqueItems',
 ]);
 
-function anthropicNode(node: unknown): unknown {
-  if (Array.isArray(node)) return node.map(anthropicNode);
+function withoutConstraints(node: unknown, closeObjects: boolean): unknown {
+  if (Array.isArray(node)) return node.map((item) => withoutConstraints(item, closeObjects));
   if (!isRecord(node)) return node;
   const out: JsonSchema = {};
   for (const [key, value] of Object.entries(node)) {
-    if (ANTHROPIC_UNSUPPORTED.has(key)) continue;
+    if (CONSTRAINT_KEYWORDS.has(key)) continue;
     // `properties` maps names to schemas; never drop a property just because its name is a keyword.
     out[key] =
       key === 'properties' && isRecord(value)
-        ? Object.fromEntries(Object.entries(value).map(([name, schema]) => [name, anthropicNode(schema)]))
-        : anthropicNode(value);
+        ? Object.fromEntries(
+            Object.entries(value).map(([name, schema]) => [name, withoutConstraints(schema, closeObjects)]),
+          )
+        : withoutConstraints(value, closeObjects);
   }
-  if (out.type === 'object') out.additionalProperties = false;
+  if (closeObjects && out.type === 'object') out.additionalProperties = false;
   return out;
 }
 
@@ -77,5 +82,14 @@ function anthropicNode(node: unknown): unknown {
  * constraints are removed and every object is closed (`additionalProperties: false`, required there).
  */
 export function toAnthropicJsonSchema(schema: ZodType): JsonSchema {
-  return anthropicNode(toProviderJsonSchema(schema)) as JsonSchema;
+  return withoutConstraints(toProviderJsonSchema(schema), true) as JsonSchema;
+}
+
+/**
+ * The provider schema adapted to Gemini `responseJsonSchema`: the same constraint keywords are removed, because the
+ * full weekly-plan schema otherwise fails with "too many states for serving". Structure, enums and required fields
+ * still guide decoding; the Zod parse and the auditor reject anything out of bounds (SAF-7).
+ */
+export function toGeminiJsonSchema(schema: ZodType): JsonSchema {
+  return withoutConstraints(toProviderJsonSchema(schema), false) as JsonSchema;
 }
