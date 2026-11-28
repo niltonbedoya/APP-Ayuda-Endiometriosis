@@ -8,6 +8,7 @@ import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.domain.profile.ProfileSaveResult
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
 import com.ayudaendo.shared.model.RiskProfile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,9 @@ data class ProfileUiState(
     val input: ProfileInput = ProfileInput(),
     val errors: Set<ProfileError> = emptySet(),
     val today: LocalDate,
+    /** True from the tap until the result; it stays true after a successful save, while the screen closes. */
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
 )
 
 interface ProfileActions {
@@ -44,13 +48,26 @@ class ProfileViewModel(
     private val _saved = Channel<Unit>(Channel.CONFLATED)
     val saved: Flow<Unit> = _saved.receiveAsFlow()
 
+    private var edited = false
+
     init {
         viewModelScope.launch {
-            profiles.get()?.let { existing -> _state.update { it.copy(input = ProfileInput.from(existing)) } }
+            val existing = try {
+                profiles.get()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null // An unreadable profile leaves the form at its defaults.
+            }
+            // A late read never overwrites what the user already changed.
+            if (existing != null && !edited) _state.update { it.copy(input = ProfileInput.from(existing)) }
         }
     }
 
-    private fun edit(change: (ProfileInput) -> ProfileInput) = _state.update { it.copy(input = change(it.input), errors = emptySet()) }
+    private fun edit(change: (ProfileInput) -> ProfileInput) {
+        edited = true
+        _state.update { it.copy(input = change(it.input), errors = emptySet(), saveFailed = false) }
+    }
 
     override fun setLastPeriodStart(date: LocalDate) = edit { it.copy(lastPeriodStart = date) }
 
@@ -60,10 +77,21 @@ class ProfileViewModel(
 
     override fun setRisk(risk: RiskProfile) = edit { it.copy(risk = risk) }
 
+    /** Ignored while a save is in flight, so a double tap can never close the screen twice. */
     override fun save() {
+        if (_state.value.saving) return
+        _state.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            when (val result = saveProfile(_state.value.input)) {
-                is ProfileSaveResult.Invalid -> _state.update { it.copy(errors = result.errors) }
+            val result = try {
+                saveProfile(_state.value.input)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _state.update { it.copy(saving = false, saveFailed = true) }
+                return@launch
+            }
+            when (result) {
+                is ProfileSaveResult.Invalid -> _state.update { it.copy(saving = false, errors = result.errors) }
                 is ProfileSaveResult.Saved -> _saved.send(Unit)
             }
         }

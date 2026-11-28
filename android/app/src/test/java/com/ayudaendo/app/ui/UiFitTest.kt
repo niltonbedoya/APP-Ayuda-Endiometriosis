@@ -1,7 +1,13 @@
 package com.ayudaendo.app.ui
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.unit.dp
+import com.ayudaendo.app.fakes.TODAY
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -92,6 +98,21 @@ class UiFitTest {
         rule.onNodeWithText("Abdomen duro o rígido").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
         assertActionFits(CheckInTags.SAVE)
         assertButtonLabelFits("Guardar")
+    }
+
+    @Test
+    fun calendarDayCellsAreTaggedLabelledAndAtLeast48dpTall() {
+        container.onboarded()
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.CALENDAR)
+        rule.onNodeWithTag(NavTags.CALENDAR).performClick()
+        rule.awaitTag(CalendarTags.GRID)
+
+        // Seven columns at 320 dp cannot all be 48 dp wide: width is the documented exception, height is not.
+        val cell = rule.onNodeWithTag(CalendarTags.day(TODAY)).assertIsDisplayed().assertHorizontallyInside(rule)
+        cell.assertHeightIsAtLeast(48.dp)
+        cell.assert(hasContentDescription("sin registro", substring = true))
+        cell.assertHasClickAction()
     }
 
     @Test

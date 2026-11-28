@@ -10,6 +10,9 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,9 +112,18 @@ fun ProfileScreen(
             CheckboxRow(stringResource(R.string.profile_risk_anticoagulants), risk.anticoagulants, { actions.setRisk(risk.copy(anticoagulants = it)) })
         }
 
+        if (state.saveFailed) {
+            Text(
+                text = stringResource(R.string.profile_save_failed),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         PrimaryButton(
             text = stringResource(if (editing) R.string.profile_save_edit else R.string.profile_save_onboarding),
             onClick = actions::save,
+            enabled = !state.saving,
             modifier = Modifier.testTag(ProfileTags.SAVE),
         )
     }

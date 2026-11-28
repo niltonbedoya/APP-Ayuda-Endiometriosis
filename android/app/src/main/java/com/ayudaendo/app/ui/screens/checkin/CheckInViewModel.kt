@@ -11,6 +11,7 @@ import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.Symptom
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,7 +83,20 @@ class CheckInViewModel(
         if (current.saving || !current.draft.isComplete) return
         _state.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            val result = submit(current.draft) { reasons -> _events.send(CheckInEvent.Emergency(reasons)) }
+            var routedToEmergency = false
+            val result = try {
+                submit(current.draft) { reasons ->
+                    // SAF-1: the emergency route goes out before anything that could fail afterwards.
+                    _events.send(CheckInEvent.Emergency(reasons))
+                    routedToEmergency = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Not logged: the failure may carry the draft (PRIV-1). The emergency screen, if any, already took over.
+                _state.update { it.copy(saving = false, saveFailed = !routedToEmergency) }
+                return@launch
+            }
             val emergency = result.evaluation.status == SafetyStatus.EMERGENCY_REDIRECT
             _state.update { it.copy(saving = false, saveFailed = !emergency && result is SubmitResult.NotSaved) }
             if (!emergency && result is SubmitResult.Saved) _events.send(CheckInEvent.Saved)

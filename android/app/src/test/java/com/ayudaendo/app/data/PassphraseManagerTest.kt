@@ -12,6 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
+import javax.crypto.AEADBadTagException
 import kotlin.test.assertFailsWith
 
 /** XORs with a per-key byte; `deleteKey` rotates it, so old blobs no longer unwrap. */
@@ -23,7 +25,8 @@ private class FakeKeyWrapper : KeyWrapper {
     override fun wrap(plain: ByteArray): ByteArray = byteArrayOf(generation.toByte()) + plain.map { (it.toInt() xor keyByte.toInt()).toByte() }
 
     override fun unwrap(wrapped: ByteArray): ByteArray {
-        if (wrapped.first().toInt() != generation) throw IllegalStateException("key mismatch")
+        // What GCM reports when the blob was sealed with another key: a permanent failure.
+        if (wrapped.first().toInt() != generation) throw AEADBadTagException("key mismatch")
         return wrapped.drop(1).map { (it.toInt() xor keyByte.toInt()).toByte() }.toByteArray()
     }
 
@@ -65,6 +68,26 @@ class PassphraseManagerTest {
         assertFalse(tmp.root.resolve("db_passphrase.bin").exists())
         assertEquals(1, wrapper.deletions)
         assertNotEquals(first.toList(), manager.getOrCreate().toList())
+    }
+
+    @Test
+    fun wipeFailsWhenTheWrappedPassphraseSurvivesButStillDeletesTheKey() {
+        val file = tmp.root.resolve("db_passphrase.bin")
+        // A non-empty directory at the passphrase path cannot be deleted: File.delete() returns false.
+        file.mkdirs()
+        file.resolve("blocker").writeText("x")
+
+        assertFailsWith<IOException> { manager().wipe() }
+
+        assertTrue(file.exists())
+        assertEquals("the key is destroyed anyway, so the surviving blob is unreadable", 1, wrapper.deletions)
+    }
+
+    @Test
+    fun wipeWithoutAStoredPassphraseSucceeds() {
+        manager().wipe()
+
+        assertEquals(1, wrapper.deletions)
     }
 
     @Test

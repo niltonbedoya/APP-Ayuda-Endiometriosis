@@ -7,8 +7,10 @@ import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -26,13 +28,14 @@ data class HomeUiState(
 class HomeViewModel(
     profiles: ProfileRepository,
     checkIns: CheckInRepository,
-    clock: Clock,
+    private val clock: Clock,
 ) : ViewModel() {
-    private val today: LocalDate = LocalDate.now(clock)
+    /** Follows the clock: the screen calls [refreshToday] when it resumes and when the date changes. */
+    private val today = MutableStateFlow(LocalDate.now(clock))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<HomeUiState?> = profiles.observe()
-        .flatMapLatest { profile ->
+    val state: StateFlow<HomeUiState?> = combine(profiles.observe(), today, ::Pair)
+        .flatMapLatest { (profile, today) ->
             val window = profile?.let { CycleCalculator.windowFor(it, today) } ?: return@flatMapLatest flowOf(null)
             checkIns.observeRange(window.start, window.end).map { records ->
                 val byDate = records.associateBy { it.date }
@@ -44,6 +47,12 @@ class HomeViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Re-reads the date; a no-op unless the day changed. */
+    fun refreshToday() {
+        today.value = LocalDate.now(clock)
+    }
+
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

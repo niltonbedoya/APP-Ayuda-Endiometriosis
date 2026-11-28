@@ -29,9 +29,11 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The signature cycle ring: one segment per cycle day, filled with that day's traffic light,
- * today marked with a dot outside the ring. It scales with the available width (capped so it
- * never dominates a tablet) and is announced as one summary sentence ([description]).
+ * The signature cycle ring: one segment per cycle day, filled with that day's traffic light and
+ * drawn thicker the more severe the day was ([ringSegmentWeight]), so it never relies on color
+ * alone; today is marked with a dot outside the ring. It scales with the available width (capped
+ * so it never dominates a tablet) and is announced as one summary sentence ([description]). The
+ * screen also shows today's status as icon + label next to it, which stays the primary source.
  */
 @Composable
 fun CycleRing(
@@ -71,7 +73,7 @@ fun CycleRing(
                     useCenter = false,
                     topLeft = topLeft,
                     size = Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = stroke),
+                    style = Stroke(width = stroke * ringSegmentWeight(light)),
                 )
             }
 
@@ -102,6 +104,18 @@ fun CycleRing(
             )
         }
     }
+}
+
+/**
+ * Share of the full stroke a segment is drawn with. Severity is encoded twice, by color and by
+ * thickness, so the ring never relies on color alone: crisis days are the thickest, unlogged days
+ * a hairline. Exact values are a design choice; the order and the visible steps are the contract.
+ */
+fun ringSegmentWeight(light: TrafficLight?): Float = when (light) {
+    TrafficLight.RED -> 1f
+    TrafficLight.YELLOW -> 0.72f
+    TrafficLight.GREEN -> 0.5f
+    null -> 0.3f
 }
 
 internal val previewRingDays: List<TrafficLight?> = List(28) { day ->

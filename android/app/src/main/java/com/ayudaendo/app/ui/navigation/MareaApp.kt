@@ -29,7 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,21 +58,28 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
 import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
 import com.ayudaendo.app.ui.screens.emergency.EmergencyRoute
 import com.ayudaendo.app.ui.screens.home.HomeScreen
+import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ConsentMode
 import com.ayudaendo.app.ui.screens.onboarding.ConsentScreen
 import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ProfileScreen
 import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
+import com.ayudaendo.app.ui.screens.recovery.StorageProblem
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.shared.model.EmergencyReason
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
 @Serializable data object HomeDestination
@@ -103,8 +112,19 @@ object NavTags {
     const val BAR = "nav_bar"
 }
 
-class AppGateViewModel(gate: ObserveAppGateUseCase) : ViewModel() {
-    val gate: StateFlow<AppGate?> = gate().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+class AppGateViewModel(private val observeGate: ObserveAppGateUseCase) : ViewModel() {
+    private val attempts = MutableStateFlow(0)
+
+    /** `null` while the gate is being (re)checked. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val gate: StateFlow<AppGate?> = attempts
+        .flatMapLatest { attempt -> observeGate().onStart<AppGate?> { if (attempt > 0) emit(null) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Opens the storage again, e.g. after a temporary Keystore failure. */
+    fun retry() {
+        attempts.update { it + 1 }
+    }
 }
 
 /** Root: locked-storage recovery → consent gate → profile gate → main destinations. */
@@ -117,14 +137,21 @@ fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> U
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         when (gate) {
             null -> Box(Modifier.fillMaxSize())
-            AppGate.STORAGE_LOCKED -> {
+            AppGate.STORAGE_LOCKED, AppGate.STORAGE_UNAVAILABLE -> {
                 val vm = viewModel { StorageRecoveryViewModel(container.dataEraser) }
-                StorageRecoveryRoute(vm, onRestart = onDataErased, contentPadding = insets)
+                StorageRecoveryRoute(
+                    viewModel = vm,
+                    problem = if (gate == AppGate.STORAGE_LOCKED) StorageProblem.LOCKED else StorageProblem.TEMPORARY,
+                    onRetry = gateViewModel::retry,
+                    onRestart = onDataErased,
+                    contentPadding = insets,
+                )
             }
             AppGate.CONSENT_REQUIRED -> {
                 val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
                 val record by vm.record.collectAsStateWithLifecycle()
-                ConsentScreen(record, ConsentMode.Gate(onAccept = vm::accept), insets)
+                val acceptState by vm.acceptState.collectAsStateWithLifecycle()
+                ConsentScreen(record, ConsentMode.Gate(onAccept = vm::accept, state = acceptState), insets)
             }
             AppGate.PROFILE_REQUIRED -> {
                 val vm = profileViewModel(container, key = "onboarding")
@@ -169,6 +196,9 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
         NavHost(nav, startDestination = HomeDestination, modifier = Modifier.fillMaxSize()) {
             composable<HomeDestination> {
                 val vm = viewModel { HomeViewModel(container.profiles, container.checkIns, container.clock) }
+                // "Today" follows the clock: on every return to the screen and when the date changes while it is open.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
+                DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
                 state?.let { HomeScreen(it, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding) }
             }

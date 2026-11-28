@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Marea</string>
     <!-- Language of this resource set; dates are formatted with it so they match the copy. -->
     <string name="content_locale" translatable="false">es-ES</string>
@@ -38,6 +38,7 @@
     <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo (artículo 9.2.a del RGPD).</string>
     <string name="consent_accept">Aceptar y continuar</string>
     <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
+    <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
     <string name="consent_version" tools:ignore="PluralsCandidate">Versión %1$d del consentimiento</string>
     <string name="consent_accepted_on">Lo aceptaste el %1$s.</string>
 
@@ -61,6 +62,7 @@
     <string name="profile_risk_anticoagulants">Tomo anticoagulantes</string>
     <string name="profile_save_onboarding">Empezar</string>
     <string name="profile_save_edit">Guardar cambios</string>
+    <string name="profile_save_failed">No hemos podido guardar tus datos. Inténtalo de nuevo.</string>
     <string name="profile_error_last_period_missing">Elige la fecha en que empezó tu última regla.</string>
     <string name="profile_error_last_period_future">La fecha no puede ser posterior a hoy.</string>
     <string name="profile_error_cycle_length">La duración del ciclo tiene que estar entre %1$d y %2$s.</string>
@@ -197,4 +199,11 @@
     <string name="recovery_privacy">Tus datos nunca han salido de este teléfono y nadie puede leerlos.</string>
     <string name="recovery_next">Para seguir usando Marea, empieza de nuevo: se borrará lo que queda guardado en este teléfono y volverás al principio.</string>
     <string name="recovery_action">Empezar de nuevo</string>
+    <string name="recovery_retry">Reintentar</string>
+    <string name="recovery_temporary_title">Ahora mismo no podemos abrir tus datos</string>
+    <string name="recovery_temporary_body">Puede ser algo pasajero del teléfono. Tus datos siguen guardados aquí; vuelve a intentarlo en un momento.</string>
+    <string name="recovery_temporary_next">Si sigue sin funcionar, también puedes empezar de nuevo: se borrará lo que hay guardado en este teléfono.</string>
+    <string name="recovery_dialog_title">¿Empezar de nuevo?</string>
+    <string name="recovery_dialog_body">Se borrará para siempre todo lo que Marea guarda en este teléfono: registros, perfil, consentimiento y la clave de cifrado. No existe ninguna copia.</string>
+    <string name="recovery_dialog_confirm">Sí, empezar de nuevo</string>
 </resources>

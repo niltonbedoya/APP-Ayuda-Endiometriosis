@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -22,6 +23,21 @@ val TODAY: LocalDate = LocalDate.of(2026, 11, 28)
 
 fun fixedClock(date: LocalDate = TODAY): Clock =
     Clock.fixed(date.atTime(10, 0).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"))
+
+/** A clock the test moves forward, e.g. past midnight while a screen stays open. */
+class MutableClock(date: LocalDate = TODAY) : Clock() {
+    var current: Instant = date.atTime(10, 0).toInstant(ZoneOffset.UTC)
+
+    fun advanceDays(days: Long) {
+        current = current.plus(java.time.Duration.ofDays(days))
+    }
+
+    override fun getZone(): ZoneId = ZoneId.of("UTC")
+
+    override fun withZone(zone: ZoneId?): Clock = this
+
+    override fun instant(): Instant = current
+}
 
 fun sampleProfile(
     lastPeriodStart: LocalDate = TODAY.minusDays(22),

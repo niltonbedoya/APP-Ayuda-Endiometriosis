@@ -9,6 +9,7 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import com.ayudaendo.app.data.settings.DataStoreReminderSettings
 import com.ayudaendo.app.domain.port.CheckInRepository
@@ -65,8 +66,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(
-            // Resolved only while erasing; when the storage is locked the eraser skips it.
-            database = { database },
+            // Opened only while erasing; if it cannot be opened or cleared, the files are still deleted.
+            clearDatabase = { database.clearAndClose() },
             passphrases = passphrases,
             reminderSettings = reminderSettings,
             reminderScheduler = reminderScheduler,

@@ -21,7 +21,6 @@ import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.model.ConsentRecord
-import com.ayudaendo.app.domain.port.StorageLockedException
 import com.ayudaendo.app.fakes.FakeEraser
 import com.ayudaendo.app.fakes.FakeReminderScheduler
 import com.ayudaendo.app.fakes.FakeReminderSettings
@@ -42,13 +41,16 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     private val roomProfiles = RoomProfileRepository(database.profileDao())
     private val roomConsents = RoomConsentRepository(database.consentDao())
 
-    /** Simulates an invalidated Keystore key: opening the encrypted storage fails like production does. */
-    var storageLocked = false
+    /**
+     * Simulates a Keystore failure: opening the encrypted storage throws this, like production does
+     * ([com.ayudaendo.app.domain.port.StorageLockedException] when the key is gone, or a temporary one).
+     */
+    var storageError: Exception? = null
 
     override val profiles: RoomProfileRepository
-        get() = if (storageLocked) throw StorageLockedException() else roomProfiles
+        get() = storageError?.let { throw it } ?: roomProfiles
     override val consents: RoomConsentRepository
-        get() = if (storageLocked) throw StorageLockedException() else roomConsents
+        get() = storageError?.let { throw it } ?: roomConsents
     override val reminderSettings = FakeReminderSettings()
     override val reminderScheduler = FakeReminderScheduler()
     override val dataEraser = FakeEraser()

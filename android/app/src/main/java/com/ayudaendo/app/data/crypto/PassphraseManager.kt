@@ -1,7 +1,13 @@
 package com.ayudaendo.app.data.crypto
 
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import com.ayudaendo.app.domain.port.StorageLockedException
+import com.ayudaendo.app.domain.port.StorageTemporarilyUnavailableException
 import java.io.File
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.security.UnrecoverableKeyException
+import javax.crypto.BadPaddingException
 
 /** Encrypts small secrets with a key that never leaves secure hardware (Android Keystore in production). */
 interface KeyWrapper {
@@ -16,12 +22,17 @@ interface KeyWrapper {
 /** The stored passphrase exists but cannot be decrypted (for example, the Keystore key was lost). */
 class PassphraseUnavailableException(cause: Throwable) : StorageLockedException(cause)
 
+/** The wrapping key is gone while a wrapped passphrase still exists: it can never be unwrapped again. */
+class WrappingKeyMissingException : GeneralSecurityException("wrapping key is missing")
+
 /**
  * Owns the database passphrase: [PASSPHRASE_BYTES] random bytes generated once, stored only in
  * wrapped form in [file] (inside `noBackupFilesDir`, so it is never part of a backup).
  *
  * An existing but unreadable file is never replaced silently: that would orphan the encrypted
- * database. The app gate reports it as locked storage and the user can start over from there.
+ * database. A failure that can never succeed again is [PassphraseUnavailableException] (locked:
+ * the user may start over); anything else is [StorageTemporarilyUnavailableException], so a passing
+ * Keystore hiccup never leads to erasing data.
  */
 class PassphraseManager(
     private val file: File,
@@ -35,7 +46,7 @@ class PassphraseManager(
             return try {
                 keyWrapper.unwrap(file.readBytes())
             } catch (e: Exception) {
-                throw PassphraseUnavailableException(e)
+                throw if (isPermanent(e)) PassphraseUnavailableException(e) else StorageTemporarilyUnavailableException(e)
             }
         }
         val passphrase = randomBytes(PASSPHRASE_BYTES)
@@ -44,11 +55,15 @@ class PassphraseManager(
         return passphrase
     }
 
-    /** Removes the stored passphrase and its wrapping key. */
+    /**
+     * Removes the stored passphrase and its wrapping key. The key is deleted even if the file
+     * survives (which makes the surviving blob unreadable), and then the failure is reported.
+     */
     @Synchronized
     fun wipe() {
-        file.delete()
+        val fileSurvived = file.exists() && !file.delete()
         keyWrapper.deleteKey()
+        if (fileSurvived) throw IOException("the wrapped database passphrase could not be deleted")
     }
 
     private fun writeAtomically(bytes: ByteArray) {
@@ -60,5 +75,15 @@ class PassphraseManager(
 
     companion object {
         const val PASSPHRASE_BYTES: Int = 32
+
+        /**
+         * Failures that retrying can never fix: the key is gone or was invalidated by the OS, or the
+         * blob does not authenticate under it (GCM tag mismatch is a [BadPaddingException]).
+         */
+        private fun isPermanent(e: Exception): Boolean =
+            e is WrappingKeyMissingException ||
+                e is KeyPermanentlyInvalidatedException ||
+                e is UnrecoverableKeyException ||
+                e is BadPaddingException
     }
 }

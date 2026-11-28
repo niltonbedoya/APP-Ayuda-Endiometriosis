@@ -18,7 +18,7 @@ import com.ayudaendo.app.ui.screens.home.HomeViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryEvent
-import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryUiState
+import com.ayudaendo.app.ui.state.EraseState
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
@@ -243,7 +243,7 @@ class StorageRecoveryViewModelTest : MainDispatcherTest() {
         val vm = StorageRecoveryViewModel(eraser)
 
         vm.startOver()
-        assertEquals(StorageRecoveryUiState(working = false, failed = true), vm.state.value)
+        assertEquals(EraseState(running = false, failed = true), vm.state.value)
 
         eraser.failing = false
         vm.events.test {

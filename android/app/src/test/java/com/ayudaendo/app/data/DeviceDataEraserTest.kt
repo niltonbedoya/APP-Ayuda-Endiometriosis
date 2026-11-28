@@ -1,0 +1,97 @@
+package com.ayudaendo.app.data
+
+import android.database.sqlite.SQLiteException
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.data.crypto.KeyWrapper
+import com.ayudaendo.app.data.crypto.PassphraseManager
+import com.ayudaendo.app.fakes.FakeReminderScheduler
+import com.ayudaendo.app.fakes.FakeReminderSettings
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import java.io.IOException
+import kotlin.test.assertFailsWith
+
+/** Erasing is fail-safe: a database that cannot be opened or cleared never stops the deletions. */
+@RunWith(AndroidJUnit4::class)
+class DeviceDataEraserTest {
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val wrapper = CountingKeyWrapper()
+    private val passphraseFile by lazy { tmp.root.resolve("db_passphrase.bin") }
+    private val passphrases by lazy { PassphraseManager(passphraseFile, wrapper, { ByteArray(it) }).also { it.getOrCreate() } }
+    private val settings = FakeReminderSettings()
+    private val scheduler = FakeReminderScheduler()
+    private var databaseDeletions = 0
+
+    private suspend fun eraser(
+        clearDatabase: () -> Unit,
+        deleteDatabaseFiles: () -> Unit = { databaseDeletions++ },
+    ): DeviceDataEraser {
+        settings.setEnabled(true)
+        scheduler.schedule()
+        return DeviceDataEraser(clearDatabase, passphrases, settings, scheduler, deleteDatabaseFiles)
+    }
+
+    private suspend fun assertEverythingElseWasRemoved() {
+        assertEquals(1, databaseDeletions)
+        assertFalse(passphraseFile.exists())
+        assertEquals(1, wrapper.deletions)
+        assertFalse(settings.enabled.first())
+        assertFalse(scheduler.scheduled)
+    }
+
+    @Test
+    fun aCorruptDatabaseDoesNotStopTheDeletions() = runTest {
+        eraser(clearDatabase = { throw SQLiteException("file is not a database") }).eraseAll()
+
+        assertEverythingElseWasRemoved()
+    }
+
+    @Test
+    fun anUnexpectedFailureWhileClearingDoesNotStopTheDeletions() = runTest {
+        eraser(clearDatabase = { throw IllegalStateException("connection pool closed") }).eraseAll()
+
+        assertEverythingElseWasRemoved()
+    }
+
+    @Test
+    fun aFailedDeletionIsReportedAfterEveryOtherStepRan() = runTest {
+        val eraser = eraser(clearDatabase = {}, deleteDatabaseFiles = {
+            databaseDeletions++
+            throw IOException("database file survived")
+        })
+
+        assertFailsWith<IOException> { eraser.eraseAll() }
+
+        assertEverythingElseWasRemoved()
+    }
+
+    @Test
+    fun cancellationIsNotSwallowed() = runTest {
+        val eraser = eraser(clearDatabase = { throw CancellationException("left the screen") })
+
+        assertFailsWith<CancellationException> { eraser.eraseAll() }
+        assertTrue(passphraseFile.exists())
+    }
+}
+
+private class CountingKeyWrapper : KeyWrapper {
+    var deletions = 0
+
+    override fun wrap(plain: ByteArray) = plain.copyOf()
+
+    override fun unwrap(wrapped: ByteArray) = wrapped.copyOf()
+
+    override fun deleteKey() {
+        deletions++
+    }
+}

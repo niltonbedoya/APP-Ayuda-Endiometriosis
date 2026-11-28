@@ -4,6 +4,7 @@ import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.StorageLockedException
+import com.ayudaendo.app.domain.port.StorageTemporarilyUnavailableException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -21,13 +22,15 @@ object ConsentPolicy {
 
 /**
  * What the app must show before the main destinations become usable. [STORAGE_LOCKED] means the
- * encrypted data on this device can no longer be opened; the only way forward is starting over.
+ * encrypted data on this device can no longer be opened; [STORAGE_UNAVAILABLE] means opening it
+ * failed in a way that may pass, so retrying comes first.
  */
-enum class AppGate { STORAGE_LOCKED, CONSENT_REQUIRED, PROFILE_REQUIRED, READY }
+enum class AppGate { STORAGE_LOCKED, STORAGE_UNAVAILABLE, CONSENT_REQUIRED, PROFILE_REQUIRED, READY }
 
 /**
- * Repositories are resolved inside the flow, because opening the encrypted storage is what fails
- * when it is locked; that failure becomes [AppGate.STORAGE_LOCKED] instead of a crash.
+ * Repositories are resolved inside the flow, because opening the encrypted storage is what fails;
+ * that failure becomes [AppGate.STORAGE_LOCKED] or [AppGate.STORAGE_UNAVAILABLE] instead of a crash.
+ * Collecting the flow again (retry) opens the storage again.
  */
 class ObserveAppGateUseCase(
     private val consents: () -> ConsentRepository,
@@ -44,7 +47,11 @@ class ObserveAppGateUseCase(
             }
             emitAll(gates)
         }.catch { e ->
-            if (e is StorageLockedException) emit(AppGate.STORAGE_LOCKED) else throw e
+            when (e) {
+                is StorageLockedException -> emit(AppGate.STORAGE_LOCKED)
+                is StorageTemporarilyUnavailableException -> emit(AppGate.STORAGE_UNAVAILABLE)
+                else -> throw e
+            }
         }.distinctUntilChanged()
 }
 

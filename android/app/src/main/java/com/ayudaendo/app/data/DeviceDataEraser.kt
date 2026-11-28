@@ -1,45 +1,57 @@
 package com.ayudaendo.app.data
 
 import com.ayudaendo.app.data.crypto.PassphraseManager
-import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
-import com.ayudaendo.app.domain.port.StorageLockedException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * "Borrar todos mis datos" and "Empezar de nuevo": rows are cleared first (so nothing survives even
- * if file deletion fails), then the database is closed and its files deleted, then the passphrase and
- * its Keystore key are destroyed, then preferences and scheduled reminders are removed.
+ * "Borrar todos mis datos" and "Empezar de nuevo". Fail-safe: every step runs even if an earlier
+ * one failed.
  *
- * [database] is opened on demand. When the storage is locked it cannot be opened at all: its rows
- * are unreadable ciphertext, so the files are deleted without clearing them first.
+ * 1. Reminders are cancelled.
+ * 2. [clearDatabase] opens the database, deletes every row and closes it, so no row survives even
+ *    if deleting the file fails. This is best effort: a database that cannot be opened or cleared
+ *    (locked, corrupt) holds only unreadable ciphertext once its key is gone, so it never stops
+ *    the deletions.
+ * 3. The database files, the wrapped passphrase and its Keystore key, and the preferences are deleted.
+ *
+ * Only a failed removal is reported (the first one is thrown after every step ran, the others are
+ * attached as suppressed). Cancellation always propagates.
  */
 class DeviceDataEraser(
-    private val database: () -> AppDatabase,
+    private val clearDatabase: () -> Unit,
     private val passphrases: PassphraseManager,
     private val reminderSettings: ReminderSettings,
     private val reminderScheduler: ReminderScheduler,
     private val deleteDatabaseFiles: () -> Unit,
 ) : LocalDataEraser {
     override suspend fun eraseAll() {
-        reminderScheduler.cancel()
+        val failures = mutableListOf<Exception>()
+        attempt(failures) { reminderScheduler.cancel() }
         withContext(Dispatchers.IO) {
-            openOrNull()?.let { db ->
-                db.clearAllTables()
-                db.close()
-            }
-            deleteDatabaseFiles()
-            passphrases.wipe()
+            attempt(mutableListOf()) { clearDatabase() }
+            attempt(failures) { deleteDatabaseFiles() }
+            attempt(failures) { passphrases.wipe() }
         }
-        reminderSettings.clear()
+        attempt(failures) { reminderSettings.clear() }
+        failures.firstOrNull()?.let { first ->
+            failures.drop(1).forEach(first::addSuppressed)
+            throw first
+        }
     }
 
-    private fun openOrNull(): AppDatabase? = try {
-        database()
-    } catch (_: StorageLockedException) {
-        null
+    // Messages are never logged: they could name files or carry stored content (PRIV-1).
+    private suspend fun attempt(failures: MutableList<Exception>, step: suspend () -> Unit) {
+        try {
+            step()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failures += e
+        }
     }
 }

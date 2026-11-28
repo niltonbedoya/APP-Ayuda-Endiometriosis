@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -169,12 +170,13 @@ private fun DayCell(date: LocalDate, state: CalendarUiState, actions: CalendarAc
             .fillMaxWidth()
             .heightIn(min = Marea.spacing.touchTarget)
             .selectable(selected = isSelected, onClick = { actions.select(date) })
+            // The tag lives inside the cleared semantics: a testTag modifier after it would be cleared too.
             .clearAndSetSemantics {
                 contentDescription = description
                 selected = isSelected
                 role = Role.Button
-            }
-            .testTag(CalendarTags.day(date)),
+                testTag = CalendarTags.day(date)
+            },
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

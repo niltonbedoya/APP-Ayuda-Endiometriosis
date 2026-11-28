@@ -25,7 +25,7 @@ The cycle as a tide: it rises and falls, it can be read ahead. Calm and warm, ne
 | `status.red` | `#B83A4B` | Red day — always with icon + "Día de crisis" |
 | `alert` | `#9E1B2F` on `#FFFFFF` | Red-flag emergency screen only |
 
-Status colors never appear as decoration and are never the only signal (icon + label always). Dark theme derives from `ink` surfaces with `mist` text; contrast checked to WCAG 2.2 AA.
+Status colors never appear as decoration and are never the only signal (icon + label always). The cycle ring is the one place without room for an icon per day, so its segments also encode severity by thickness: crisis days are drawn at the full stroke, care days at 72 %, calm days at 50 % and unlogged days as a 30 % hairline (`ringSegmentWeight`). The ring is announced as one summary sentence, and today's status is always shown next to it as icon + label, which stays the primary source. Calendar cells carry the status icon inside the cell and say the status in their accessibility label. Dark theme derives from `ink` surfaces with `mist` text; contrast checked to WCAG 2.2 AA.
 
 ### Derived tokens (Android `ui/theme/Color.kt`, iOS must mirror)
 
@@ -42,11 +42,14 @@ Corner radius grows with the element's importance and shrinks with how often it 
 Nothing overflows its container and nothing is oversized:
 
 - No fixed heights on anything that holds text; only minimums (48 dp touch targets, 56 dp primary buttons). Text wraps; buttons grow with their label.
+- One documented exception to the 48 dp width: calendar day cells. Seven columns across a 320 dp phone leave about 40 dp each, so cells take an equal share of the width and keep a height of at least 48 dp. This still meets WCAG 2.2 SC 2.5.8 Target Size (Minimum), which asks for 24 × 24 CSS px or enough spacing, and the cells sit in a fixed grid with gaps, so no two targets overlap. Tested by `UiFitTest.calendarDayCellsAreTaggedLabelledAndAtLeast48dpTall`.
 - Every screen body scrolls; the scaffold insets are applied outside the scroll so content can never hide under the bottom bar.
 - Option sets wrap onto new rows (`FlowRow`), never scroll sideways.
 - The cycle ring scales with the available width (capped at 320 dp).
 - Bottom-navigation labels stay on one line inside their item, shrinking only as much as needed at large font scales (never below 11 dp).
 - Every screen has previews at font scale 1.0 and 2.0 and in dark theme, and Robolectric tests at 320 × 568 dp and 200 % font scale assert that primary actions are reachable and inside the screen and that labels are laid out without clipping.
+- Dialogs are separate windows, so a density override in the test does not reach them. Dialog fit tests raise the device font scale instead (`RuntimeEnvironment.setFontScale(2f)`), and they check that the text really renders at 200 %. Confirmation bodies scroll (`EraseConfirmDialog`), so long copy never clips.
+- Destructive actions always ask first in a dialog. The destructive button is never the default and is colored as an error. "Cancelar" is always present.
 
 ## Type
 

@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +33,7 @@ import com.ayudaendo.app.R
 import com.ayudaendo.app.data.reminder.ReminderNotifications
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import com.ayudaendo.app.domain.model.UserProfile
+import com.ayudaendo.app.ui.components.EraseConfirmDialog
 import com.ayudaendo.app.ui.components.MareaPreviews
 import com.ayudaendo.app.ui.components.QuestionTitle
 import com.ayudaendo.app.ui.components.ScreenColumn
@@ -55,6 +54,7 @@ object SettingsTags {
     const val REMINDER = "settings_reminder"
     const val ERASE = "settings_erase"
     const val ERASE_CONFIRM = "settings_erase_confirm"
+    const val ERASE_CANCEL = "settings_erase_cancel"
 }
 
 /** Requests POST_NOTIFICATIONS (API 33+) only when the user turns the reminder on. */
@@ -173,23 +173,17 @@ fun SettingsScreen(
     }
 
     if (confirmErase) {
-        AlertDialog(
-            onDismissRequest = { confirmErase = false },
-            title = { Text(stringResource(R.string.erase_dialog_title)) },
-            text = { Text(stringResource(R.string.erase_dialog_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmErase = false
-                        onEraseConfirmed()
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.testTag(SettingsTags.ERASE_CONFIRM),
-                ) { Text(stringResource(R.string.erase_dialog_confirm)) }
+        EraseConfirmDialog(
+            title = stringResource(R.string.erase_dialog_title),
+            body = stringResource(R.string.erase_dialog_body),
+            confirmLabel = stringResource(R.string.erase_dialog_confirm),
+            onConfirm = {
+                confirmErase = false
+                onEraseConfirmed()
             },
-            dismissButton = {
-                TextButton(onClick = { confirmErase = false }) { Text(stringResource(R.string.erase_dialog_cancel)) }
-            },
+            onDismiss = { confirmErase = false },
+            confirmTag = SettingsTags.ERASE_CONFIRM,
+            cancelTag = SettingsTags.ERASE_CANCEL,
         )
     }
 }

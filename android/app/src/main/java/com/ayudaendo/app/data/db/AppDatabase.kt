@@ -71,3 +71,12 @@ abstract class AppDatabase : RoomDatabase() {
         }
     }
 }
+
+/** Erase step: deletes every row, then closes the database, even when clearing failed. */
+fun AppDatabase.clearAndClose() {
+    try {
+        clearAllTables()
+    } finally {
+        close()
+    }
+}

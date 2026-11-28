@@ -8,6 +8,7 @@ import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.StorageLockedException
+import com.ayudaendo.app.domain.port.StorageTemporarilyUnavailableException
 import com.ayudaendo.app.domain.profile.ProfileError
 import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.domain.profile.ProfileSaveResult
@@ -64,6 +65,14 @@ class ConsentGateTest {
 
         ObserveAppGateUseCase({ failing }, { profiles })().test {
             assertEquals(AppGate.STORAGE_LOCKED, awaitItem())
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun temporarilyUnavailableStorageIsNotReportedAsLocked() = runTest {
+        ObserveAppGateUseCase({ throw StorageTemporarilyUnavailableException() }, { profiles })().test {
+            assertEquals(AppGate.STORAGE_UNAVAILABLE, awaitItem())
             awaitComplete()
         }
     }

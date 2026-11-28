@@ -28,18 +28,42 @@ import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.longDateFormatter
 import com.ayudaendo.app.ui.theme.MareaTheme
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
+data class ConsentAcceptState(val accepting: Boolean = false, val failed: Boolean = false)
+
 class ConsentViewModel(consents: ConsentRepository, private val accept: AcceptConsentUseCase) : ViewModel() {
     val record: StateFlow<ConsentRecord?> = consents.observe().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    private val _acceptState = MutableStateFlow(ConsentAcceptState())
+    val acceptState: StateFlow<ConsentAcceptState> = _acceptState.asStateFlow()
+
+    /** Ignored while an accept is in flight; a failure is shown and the user can try again. */
     fun accept() {
-        viewModelScope.launch { accept.invoke() }
+        if (_acceptState.value.accepting) return
+        _acceptState.value = ConsentAcceptState(accepting = true)
+        viewModelScope.launch {
+            _acceptState.value = try {
+                accept.invoke()
+                // The gate moves on by itself once the stored consent is observed.
+                ConsentAcceptState()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ConsentAcceptState(failed = true)
+            }
+        }
     }
 }
 
@@ -49,7 +73,7 @@ object ConsentTags {
 
 /** Mode of the consent screen: the blocking gate, or a read-only review from Settings. */
 sealed interface ConsentMode {
-    data class Gate(val onAccept: () -> Unit) : ConsentMode
+    data class Gate(val onAccept: () -> Unit, val state: ConsentAcceptState = ConsentAcceptState()) : ConsentMode
 
     data class Review(val onBack: () -> Unit) : ConsentMode
 }
@@ -82,10 +106,18 @@ fun ConsentScreen(record: ConsentRecord?, mode: ConsentMode, contentPadding: Pad
                 CheckboxRow(stringResource(R.string.consent_check_medical), medical, { medical = it })
                 CheckboxRow(stringResource(R.string.consent_check_data), data, { data = it })
                 if (!(medical && data)) SupportingText(stringResource(R.string.consent_accept_hint))
+                if (mode.state.failed) {
+                    Text(
+                        text = stringResource(R.string.consent_accept_failed),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 PrimaryButton(
                     text = stringResource(R.string.consent_accept),
                     onClick = mode.onAccept,
-                    enabled = medical && data,
+                    enabled = medical && data && !mode.state.accepting,
                     modifier = Modifier.testTag(ConsentTags.ACCEPT),
                 )
             }
@@ -111,5 +143,13 @@ private fun ConsentSection(title: Int, body: Int) {
 private fun ConsentScreenPreview() {
     MareaTheme {
         ConsentScreen(record = null, mode = ConsentMode.Gate(onAccept = {}), contentPadding = PaddingValues())
+    }
+}
+
+@MareaPreviews
+@Composable
+private fun ConsentScreenFailedPreview() {
+    MareaTheme {
+        ConsentScreen(record = null, mode = ConsentMode.Gate(onAccept = {}, state = ConsentAcceptState(failed = true)), contentPadding = PaddingValues())
     }
 }

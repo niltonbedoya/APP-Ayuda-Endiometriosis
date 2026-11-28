@@ -7,6 +7,7 @@ import app.cash.turbine.test
 import com.ayudaendo.app.data.crypto.KeyWrapper
 import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.db.AppDatabase
+import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
@@ -38,6 +39,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import java.time.Instant
+import javax.crypto.AEADBadTagException
 
 @RunWith(AndroidJUnit4::class)
 class RoomRepositoriesTest {
@@ -134,7 +136,7 @@ class RoomRepositoriesTest {
         val scheduler = FakeReminderScheduler().apply { schedule() }
         var deleteRequested = false
 
-        DeviceDataEraser({ fileDb }, passphrases, settings, scheduler, deleteDatabaseFiles = { deleteRequested = true }).eraseAll()
+        DeviceDataEraser({ fileDb.clearAndClose() }, passphrases, settings, scheduler, deleteDatabaseFiles = { deleteRequested = true }).eraseAll()
 
         assertFalse(fileDb.isOpen)
         assertTrue(deleteRequested)
@@ -165,7 +167,7 @@ class RoomRepositoriesTest {
         var deleteRequested = false
 
         DeviceDataEraser(
-            database = { AppDatabase.create(ApplicationProvider.getApplicationContext(), "locked.db", SupportOpenHelperFactory(passphrases.getOrCreate())) },
+            clearDatabase = { AppDatabase.create(ApplicationProvider.getApplicationContext(), "locked.db", SupportOpenHelperFactory(passphrases.getOrCreate())).clearAndClose() },
             passphrases = passphrases,
             reminderSettings = settings,
             reminderScheduler = scheduler,
@@ -189,7 +191,7 @@ private class LostKeyWrapper : KeyWrapper {
 
     override fun wrap(plain: ByteArray) = plain.copyOf()
 
-    override fun unwrap(wrapped: ByteArray): ByteArray = if (lost) throw IllegalStateException("key invalidated") else wrapped.copyOf()
+    override fun unwrap(wrapped: ByteArray): ByteArray = if (lost) throw AEADBadTagException("key invalidated") else wrapped.copyOf()
 
     override fun deleteKey() {
         deletions++

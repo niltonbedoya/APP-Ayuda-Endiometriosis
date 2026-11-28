@@ -20,12 +20,22 @@ Phase 2 ships the Android MVP fully offline. Check-ins, the cycle profile and th
 
 - 32 random bytes from `SecureRandom`, generated once by `PassphraseManager`.
 - Stored only wrapped with an AES-256-GCM key in the Android Keystore (`KeystoreKeyWrapper`, format `iv(12) || ciphertext+tag`), in `noBackupFilesDir/db_passphrase.bin`. Backups and device transfer are already disabled (`allowBackup=false`, `data_extraction_rules.xml`).
-- If the file exists but cannot be unwrapped, `PassphraseUnavailableException` is thrown; a new passphrase is never created silently, because that would orphan the encrypted database.
+- If the file exists but cannot be unwrapped, a new passphrase is never created silently, because that would orphan the encrypted database. The failure is classified.
+  - Permanent failures become `PassphraseUnavailableException`, a domain `StorageLockedException`. These are: the key is missing (`WrappingKeyMissingException`), `KeyPermanentlyInvalidatedException`, `UnrecoverableKeyException`, or the blob does not authenticate (`AEADBadTagException` and the rest of the `BadPaddingException` family).
+  - Anything else (a busy Keystore, an I/O error, an unauthenticated user) becomes `StorageTemporarilyUnavailableException`. It is never a reason to erase.
+- `wipe()` deletes the Keystore key even when the passphrase file cannot be deleted, which leaves the surviving blob unreadable, and then throws. It never reports success while the file survives.
 - `KeyWrapper` is an interface so the manager's logic is unit-tested with a fake.
 
 **Erase ("Borrar todos mis datos")**
 
-`DeviceDataEraser` cancels reminders, clears all tables (so no row survives a failed file deletion), closes and deletes the database, deletes the passphrase file and the Keystore key, and clears preferences. The activity then rebuilds the object graph and restarts at the consent gate. The database is opened on demand; when the storage is locked (see Consequences), the eraser skips the table clearing, because those rows are unreadable ciphertext, and deletes everything else.
+`DeviceDataEraser` runs these steps in order:
+
+1. Cancels reminders.
+2. Clears all tables, then closes the database (`AppDatabase.clearAndClose`), so no row survives a failed file deletion.
+3. Deletes the database files, the passphrase file and the Keystore key.
+4. Clears preferences.
+
+It is fail-safe: every step runs even if an earlier one failed. Clearing is best effort, because a database that cannot be opened or cleared (locked, corrupt, `SQLiteException`) holds only ciphertext that becomes unreadable once its key is gone. Only a failed removal is reported: the first failure is thrown after all steps ran. Cancellation still propagates. After a complete erase, the activity rebuilds the object graph and restarts at the consent gate. Both "Borrar todos mis datos" and "Empezar de nuevo" share one `EraseRunner` (one erase at a time, a visible failure that can be retried) and the same confirmation dialog.
 
 **Preferences**
 
@@ -40,5 +50,13 @@ DataStore (`marea_settings`) holds only the reminder toggle: nothing clinical li
 ## Consequences
 
 - JVM tests cover DAOs, repositories, erase and the passphrase logic without a device; only `KeystoreKeyWrapper` and the real SQLCipher open need an instrumented test (not in CI yet).
-- If the OS ever invalidates the Keystore key, the database becomes unreadable by design. This is handled, not a crash: `PassphraseUnavailableException` extends the domain's `StorageLockedException`, `ObserveAppGateUseCase` resolves the repositories inside its flow and maps that failure to `AppGate.STORAGE_LOCKED`, and the app shows a calm recovery screen ("No podemos abrir tus datos") with one action, "Empezar de nuevo". That action runs the same `DeviceDataEraser`, which skips clearing tables it cannot open, deletes the database files, the passphrase and the key, and then restarts the app at the consent gate. Nothing is sent anywhere. Other storage errors are not reported as locked; they still fail loudly.
+- If the OS ever invalidates the Keystore key, the database becomes unreadable by design. This is handled, not a crash:
+  - `ObserveAppGateUseCase` resolves the repositories inside its flow. It maps `StorageLockedException` to `AppGate.STORAGE_LOCKED` and `StorageTemporarilyUnavailableException` to `AppGate.STORAGE_UNAVAILABLE`.
+  - Both states show a calm recovery screen with "Reintentar" and "Empezar de nuevo".
+  - The copy is honest about which case it is. "No podemos abrir tus datos" leads with starting over; "Ahora mismo no podemos abrir tus datos" leads with retrying.
+  - "Reintentar" collects the gate again, which reopens the storage.
+  - "Empezar de nuevo" always asks for confirmation in a dialog before it runs `DeviceDataEraser`, so a passing Keystore hiccup can never cost data in one tap.
+  - Nothing is sent anywhere.
+  - Other storage errors are reported as neither state; they still fail loudly.
+- `KeystoreKeyWrapper` (it throws `WrappingKeyMissingException`) and the classification of real Keystore exceptions on a device still need an instrumented test. JVM tests cover the classification with the same exception types.
 - Adding a dependency means adding one property to `AppContainer` and its test double.
