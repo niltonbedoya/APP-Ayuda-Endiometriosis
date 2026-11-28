@@ -8,10 +8,7 @@ import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
-import com.ayudaendo.app.domain.workout.PersonalizeNotice
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
-import com.ayudaendo.app.domain.workout.SessionExercise
-import com.ayudaendo.app.domain.workout.TimerPhase
 import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeConsentRepository
@@ -35,6 +32,9 @@ import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.ExerciseCatalog
+import com.ayudaendo.shared.workout.PersonalizeNotice
+import com.ayudaendo.shared.workout.SessionExercise
+import com.ayudaendo.shared.workout.TimerPhase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

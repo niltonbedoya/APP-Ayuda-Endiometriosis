@@ -5,23 +5,8 @@ import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import kotlinx.coroutines.flow.Flow
 
-/** Why the edge gateway gave no usable envelope. It never carries server or model text. */
-enum class GatewayFailure {
-    /** No connection (no network, host unreachable, connection refused). */
-    OFFLINE,
-
-    /** The gateway did not answer in time. */
-    TIMEOUT,
-
-    /** The gateway refused the request (4xx other than 429), even after a fresh install token. */
-    REJECTED,
-
-    /** The gateway is busy or failing (429, 5xx), or the app has no gateway configured. */
-    UNAVAILABLE,
-
-    /** The body was not a valid `AgentResponse` for the request. */
-    MALFORMED,
-}
+/** Why the edge gateway gave no usable envelope: the shared enum, so both apps map the same failures. */
+typealias GatewayFailure = com.ayudaendo.shared.gateway.GatewayFailure
 
 sealed interface GatewayResult {
     /** A response envelope that passed the shared contract checks. */

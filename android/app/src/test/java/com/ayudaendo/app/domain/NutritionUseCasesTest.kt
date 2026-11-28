@@ -8,12 +8,10 @@ import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
-import com.ayudaendo.app.domain.nutrition.NutritionOutcome
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.FakeAgentGateway
@@ -44,6 +42,8 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
+import com.ayudaendo.shared.nutrition.NutritionOutcome
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

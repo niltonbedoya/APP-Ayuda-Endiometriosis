@@ -4,7 +4,6 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
-import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
@@ -31,6 +30,7 @@ import com.ayudaendo.app.ui.screens.home.HomeViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
+import com.ayudaendo.shared.consent.AppGate
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Symptom

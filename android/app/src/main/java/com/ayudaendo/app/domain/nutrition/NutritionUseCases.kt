@@ -3,28 +3,24 @@ package com.ayudaendo.app.domain.nutrition
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
-import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.safety.onDeviceRedFlags
 import com.ayudaendo.app.domain.safety.riskOrDefault
-import com.ayudaendo.shared.model.AgentArtifact
-import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
-import com.ayudaendo.shared.model.nutritionReplaceRequest
-import com.ayudaendo.shared.nutrition.GroceryConsolidator
+import com.ayudaendo.shared.nutrition.NutritionOutcome
+import com.ayudaendo.shared.nutrition.NutritionRules
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
+import com.ayudaendo.shared.safety.OnDeviceSafety
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -46,27 +42,6 @@ data class NutritionContext(
     val projectedPhases: List<CyclePhase>?,
 )
 
-sealed interface NutritionOutcome {
-    /** SAF-1: a red flag was found on the device (nothing was sent) or by the edge triage. */
-    data class Emergency(val reasons: List<EmergencyReason>) : NutritionOutcome
-
-    /** A plan to review (HITL). [changed] is the replaced meal, or null for a new weekly plan. */
-    data class Proposal(val plan: WeeklyNutritionPlan, val changed: ReplaceTarget?) : NutritionOutcome
-
-    /** The replacement did not happen; the active plan stays exactly as it was. */
-    data object Unchanged : NutritionOutcome
-
-    /** No answer could be used; the screen offers a retry. */
-    data class Failed(val reason: GatewayFailure) : NutritionOutcome
-}
-
-/**
- * SAF-4: the grocery list is always rebuilt on the device from the enabled days. `checked` is carried over from
- * [previous] by item + unit; whatever list the plan carried (e.g. the server's) is discarded.
- */
-fun WeeklyNutritionPlan.withDeviceGroceryList(previous: List<GroceryItem> = emptyList()): WeeklyNutritionPlan =
-    copy(groceryList = GroceryConsolidator.consolidate(days, previous))
-
 /** Today's check-in (or a neutral one), the risk profile and the on-device cycle projection for plan days 1–7. */
 class LoadNutritionContextUseCase(
     private val profiles: ProfileRepository,
@@ -78,19 +53,19 @@ class LoadNutritionContextUseCase(
         val today = LocalDate.now(clock)
         val record = checkIns.observe(today).first()
         // Plan day 1 is today: offset 0 of the projection, then the next six days.
-        val days = observeForecast(today).first()?.let { listOf(it.today) + it.projection }?.take(PLAN_DAYS)
+        val phases = NutritionRules.projectedPhases(observeForecast(today).first())
         return NutritionContext(
             checkIn = record?.checkIn ?: NEUTRAL_CHECK_IN,
             note = record?.note,
-            storedEmergency = if (record?.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) record.emergencyReasons else emptyList(),
+            storedEmergency = record?.let { OnDeviceSafety.storedEmergency(it.safetyStatus, it.emergencyReasons) }.orEmpty(),
             risk = profiles.riskOrDefault(),
-            currentPhase = days?.first()?.phase,
-            projectedPhases = days?.map { it.phase },
+            currentPhase = phases?.first(),
+            projectedPhases = phases,
         )
     }
 
     companion object {
-        const val PLAN_DAYS: Int = 7
+        const val PLAN_DAYS: Int = NutritionRules.PLAN_DAYS
 
         /** Sent when there is no check-in today: no pain, middle energy, no bloating, no bleeding, no symptoms. */
         val NEUTRAL_CHECK_IN: CheckIn = com.ayudaendo.app.domain.safety.NEUTRAL_CHECK_IN
@@ -121,18 +96,7 @@ class RequestNutritionPlanUseCase(
         )
         return when (val result = gateway.send(request)) {
             is GatewayResult.Failure -> NutritionOutcome.Failed(result.reason)
-            is GatewayResult.Success -> when (val response = result.response) {
-                is AgentResponse.EmergencyRedirect -> NutritionOutcome.Emergency(response.safety.emergencyReasons)
-                is AgentResponse.Fallback -> NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
-                is AgentResponse.Completed -> {
-                    val plan = (response.result as? AgentArtifact.NutritionPlan)?.plan
-                    if (plan == null || plan.days.isEmpty()) {
-                        NutritionOutcome.Failed(GatewayFailure.MALFORMED)
-                    } else {
-                        NutritionOutcome.Proposal(plan.withDeviceGroceryList(), changed = null)
-                    }
-                }
-            }
+            is GatewayResult.Success -> NutritionRules.planOutcome(result.response)
         }
     }
 }
@@ -151,45 +115,13 @@ class ReplaceMealUseCase(
         val current = plans.getActive()?.let { it.withDeviceGroceryList(it.groceryList) } ?: return NutritionOutcome.Unchanged
         val context = loadContext()
         context.redFlags(message).takeIf { it.isNotEmpty() }?.let { return NutritionOutcome.Emergency(it) }
-        val request = try {
-            nutritionReplaceRequest(current, target.dayIndex, target.mealIndex, message.trim(), context.checkIn, context.risk, context.currentPhase)
-        } catch (_: IllegalArgumentException) {
-            // A blank or overlong message, or a target that no longer exists: nothing to send.
-            return NutritionOutcome.Unchanged
-        }
+        // A blank or overlong message, or a target that no longer exists: nothing to send.
+        val request = NutritionRules.replaceRequest(current, target, message, context.checkIn, context.risk, context.currentPhase)
+            ?: return NutritionOutcome.Unchanged
         return when (val result = gateway.send(request)) {
             is GatewayResult.Failure -> NutritionOutcome.Failed(result.reason)
-            is GatewayResult.Success -> when (val response = result.response) {
-                is AgentResponse.EmergencyRedirect -> NutritionOutcome.Emergency(response.safety.emergencyReasons)
-                is AgentResponse.Fallback -> NutritionOutcome.Unchanged
-                is AgentResponse.Completed -> {
-                    val candidate = (response.result as? AgentArtifact.NutritionPlan)?.plan
-                    if (response.requestType == AgentRequestType.NUTRITION_REPLACE && candidate != null && onlyTargetChanged(current, candidate, target)) {
-                        NutritionOutcome.Proposal(candidate.withDeviceGroceryList(current.groceryList), target)
-                    } else {
-                        NutritionOutcome.Unchanged
-                    }
-                }
-            }
+            is GatewayResult.Success -> NutritionRules.replaceOutcome(result.response, current, target)
         }
-    }
-
-    /**
-     * The same rule the edge auditor applies, checked again on the device: only [target] may differ, and it must.
-     * The seasonality notes are part of the plan too, so a candidate that rewrites them is not trusted either.
-     */
-    private fun onlyTargetChanged(current: WeeklyNutritionPlan, candidate: WeeklyNutritionPlan, target: ReplaceTarget): Boolean {
-        if (current.days.size != candidate.days.size || current.seasonalityNotes != candidate.seasonalityNotes) return false
-        val sameShape = current.days.zip(candidate.days).all { (before, after) ->
-            before.dayIndex == after.dayIndex &&
-                before.enabled == after.enabled &&
-                before.batchCookingFlag == after.batchCookingFlag &&
-                before.meals.size == after.meals.size &&
-                before.meals.indices.all { m ->
-                    (before.dayIndex == target.dayIndex && m == target.mealIndex) || before.meals[m] == after.meals[m]
-                }
-        }
-        return sameShape && current.mealAt(target.dayIndex, target.mealIndex) != candidate.mealAt(target.dayIndex, target.mealIndex)
     }
 }
 

@@ -4,10 +4,8 @@ import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
-import com.ayudaendo.shared.cycle.CycleEngine
 import com.ayudaendo.shared.cycle.CycleForecast
-import com.ayudaendo.shared.cycle.CycleInput
-import com.ayudaendo.shared.cycle.CycleProfile
+import com.ayudaendo.shared.cycle.CycleInputs
 import com.ayudaendo.shared.cycle.DatedCheckIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -18,8 +16,8 @@ import java.time.LocalDate
 
 /**
  * The shared, deterministic cycle forecast (`docs/architecture/cycle-engine-v1.md`) for [today], fed
- * with the profile and the check-ins of the last [LOOKBACK_DAYS] days. Emits `null` without a profile
- * or without a known period start on or before [today].
+ * with the profile and the check-ins of the last [LOOKBACK_DAYS] days through the shared [CycleInputs]
+ * mapping. Emits `null` without a profile or without a known period start on or before [today].
  */
 class ObserveCycleForecastUseCase(
     private val profiles: ProfileRepository,
@@ -35,25 +33,19 @@ class ObserveCycleForecastUseCase(
             }
         }
 
+    // DailyCheckIn.checkIn is the shared CheckIn SubmitCheckInUseCase built from the draft and stored as is.
     private fun forecast(profile: UserProfile, records: List<DailyCheckIn>, today: LocalDate): CycleForecast? =
-        CycleEngine.forecast(
-            CycleInput(
-                today = today.epochDay(),
-                profile = CycleProfile(
-                    // The engine rejects values outside its ranges; a stored profile must never crash Home.
-                    averageCycleLength = profile.cycleLength.coerceIn(CycleProfile.CYCLE_LENGTH_RANGE),
-                    periodLength = profile.periodLength.coerceIn(CycleProfile.PERIOD_LENGTH_RANGE),
-                ),
-                periodStarts = listOf(profile.lastPeriodStart.epochDay()),
-                // DailyCheckIn.checkIn is the shared CheckIn SubmitCheckInUseCase built from the draft and stored as is.
-                // Storage keys check-ins by date; distinctBy only guards the engine's uniqueness check (first wins).
-                checkIns = records.distinctBy { it.date }.map { DatedCheckIn(it.date.epochDay(), it.checkIn) },
-            ),
+        CycleInputs.forecast(
+            today = today.epochDay(),
+            lastPeriodStart = profile.lastPeriodStart.epochDay(),
+            cycleLength = profile.cycleLength,
+            periodLength = profile.periodLength,
+            checkIns = records.map { DatedCheckIn(it.date.epochDay(), it.checkIn) },
         )
 
     companion object {
-        /** Days of history, today included, the engine reads (about six cycles). */
-        const val LOOKBACK_DAYS: Long = 180
+        /** Days of history, today included, the engine reads ([CycleInputs.LOOKBACK_DAYS]). */
+        const val LOOKBACK_DAYS: Long = CycleInputs.LOOKBACK_DAYS.toLong()
     }
 }
 

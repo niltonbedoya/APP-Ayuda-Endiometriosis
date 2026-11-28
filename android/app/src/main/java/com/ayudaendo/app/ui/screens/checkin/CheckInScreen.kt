@@ -1,6 +1,8 @@
 package com.ayudaendo.app.ui.screens.checkin
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -9,11 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.ayudaendo.app.R
-import com.ayudaendo.app.domain.model.CheckInDraft
 import com.ayudaendo.app.ui.components.CheckboxRow
 import com.ayudaendo.app.ui.components.ChoiceChips
 import com.ayudaendo.app.ui.components.ChoiceOption
@@ -27,6 +26,7 @@ import com.ayudaendo.app.ui.components.ScreenTitle
 import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.PainOnset

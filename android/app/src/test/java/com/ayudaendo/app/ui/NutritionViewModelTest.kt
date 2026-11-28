@@ -11,7 +11,6 @@ import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.FakeAgentGateway
@@ -38,6 +37,7 @@ import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex

@@ -3,11 +3,11 @@ package com.ayudaendo.app.ui.screens.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.domain.port.ProfileRepository
-import com.ayudaendo.app.domain.profile.ProfileError
 import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.domain.profile.ProfileSaveResult
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
 import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.profile.ProfileError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

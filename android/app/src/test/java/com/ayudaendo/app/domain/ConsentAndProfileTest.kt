@@ -2,14 +2,12 @@ package com.ayudaendo.app.domain
 
 import app.cash.turbine.test
 import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
-import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.StorageLockedException
 import com.ayudaendo.app.domain.port.StorageTemporarilyUnavailableException
-import com.ayudaendo.app.domain.profile.ProfileError
 import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.domain.profile.ProfileSaveResult
 import com.ayudaendo.app.domain.profile.ProfileValidator
@@ -19,7 +17,9 @@ import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.sampleProfile
+import com.ayudaendo.shared.consent.AppGate
 import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.profile.ProfileError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -28,6 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDate
 
 class ConsentGateTest {
     private val consents = FakeConsentRepository()
@@ -154,6 +155,12 @@ class ProfileValidationTest {
             setOf(ProfileError.LAST_PERIOD_IN_FUTURE),
             ProfileValidator.validate(valid.copy(lastPeriodStart = TODAY.plusDays(1)), TODAY),
         )
+    }
+
+    @Test
+    fun datesBeyondTheSharedEpochDayRangeKeepTheirSideOfTodayInsteadOfThrowing() {
+        assertEquals(setOf(ProfileError.LAST_PERIOD_IN_FUTURE), ProfileValidator.validate(valid.copy(lastPeriodStart = LocalDate.MAX), TODAY))
+        assertEquals(emptySet<ProfileError>(), ProfileValidator.validate(valid.copy(lastPeriodStart = LocalDate.MIN), TODAY))
     }
 
     @Test

@@ -3,6 +3,8 @@ package com.ayudaendo.app.domain.profile
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.profile.ProfileError
+import com.ayudaendo.shared.profile.ProfileRules
 import java.time.Clock
 import java.time.LocalDate
 
@@ -19,18 +21,19 @@ data class ProfileInput(
     }
 }
 
-enum class ProfileError { LAST_PERIOD_MISSING, LAST_PERIOD_IN_FUTURE, CYCLE_LENGTH_OUT_OF_RANGE, PERIOD_LENGTH_OUT_OF_RANGE }
-
+/**
+ * Android adapter over the shared [ProfileRules]: local dates become epoch days. A date beyond the `Int` epoch-day
+ * range is clamped, so it keeps its side of today instead of throwing.
+ */
 object ProfileValidator {
-    fun validate(input: ProfileInput, today: LocalDate): Set<ProfileError> = buildSet {
-        val lastPeriodStart = input.lastPeriodStart
-        when {
-            lastPeriodStart == null -> add(ProfileError.LAST_PERIOD_MISSING)
-            lastPeriodStart.isAfter(today) -> add(ProfileError.LAST_PERIOD_IN_FUTURE)
-        }
-        if (input.cycleLength !in UserProfile.CYCLE_LENGTH_RANGE) add(ProfileError.CYCLE_LENGTH_OUT_OF_RANGE)
-        if (input.periodLength !in UserProfile.PERIOD_LENGTH_RANGE) add(ProfileError.PERIOD_LENGTH_OUT_OF_RANGE)
-    }
+    fun validate(input: ProfileInput, today: LocalDate): Set<ProfileError> = ProfileRules.validate(
+        lastPeriodStart = input.lastPeriodStart?.clampedEpochDay(),
+        cycleLength = input.cycleLength,
+        periodLength = input.periodLength,
+        today = today.clampedEpochDay(),
+    )
+
+    private fun LocalDate.clampedEpochDay(): Int = toEpochDay().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
 }
 
 sealed interface ProfileSaveResult {

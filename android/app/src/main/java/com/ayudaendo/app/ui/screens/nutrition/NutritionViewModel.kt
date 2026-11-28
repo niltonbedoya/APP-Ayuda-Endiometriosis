@@ -3,7 +3,6 @@ package com.ayudaendo.app.ui.screens.nutrition
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
-import com.ayudaendo.app.domain.nutrition.NutritionOutcome
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
@@ -15,6 +14,7 @@ import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
+import com.ayudaendo.shared.nutrition.NutritionOutcome
 import com.ayudaendo.shared.text.isBlankAfterEdgeSanitizing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel

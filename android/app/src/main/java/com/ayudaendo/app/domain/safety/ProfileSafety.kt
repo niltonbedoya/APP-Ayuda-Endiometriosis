@@ -1,55 +1,31 @@
 package com.ayudaendo.app.domain.safety
 
 import com.ayudaendo.app.domain.port.ProfileRepository
-import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.triage.Triage
+import com.ayudaendo.shared.safety.OnDeviceSafety
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Neutral values for rules that only need the profile: no pain, middle energy, no bloating, no bleeding. */
-val NEUTRAL_CHECK_IN: CheckIn = CheckIn(
-    painScore = 0,
-    painOnset = null,
-    energy = 3,
-    bloating = 0,
-    bleedingLevel = BleedingLevel.NONE,
-    symptoms = emptySet(),
-)
+/** Neutral values for rules that only need the profile ([OnDeviceSafety.NEUTRAL_CHECK_IN]). */
+val NEUTRAL_CHECK_IN: CheckIn = OnDeviceSafety.NEUTRAL_CHECK_IN
 
-/**
- * SAF-5 on any screen: the pregnancy, breastfeeding and anticoagulant disclaimers the local profile calls for, from
- * the same shared triage rule as every request. Deterministic, on the device and offline. The general "not medical
- * advice" line is left out: every screen shows its own.
- */
+/** SAF-5 on any screen: the shared [OnDeviceSafety.profileDisclaimers] of the local profile. */
 class ObserveProfileDisclaimersUseCase(private val profiles: ProfileRepository) {
-    operator fun invoke(): Flow<List<Disclaimer>> = profiles.observe().map { profile ->
-        Triage.evaluate(NEUTRAL_CHECK_IN, profile?.risk ?: RiskProfile())
-            .requiredDisclaimers
-            .filter { it != Disclaimer.GENERAL_NOT_MEDICAL_ADVICE }
-    }
+    operator fun invoke(): Flow<List<Disclaimer>> = profiles.observe().map { profile -> OnDeviceSafety.profileDisclaimers(profile?.risk) }
 }
 
-/**
- * SAF-1/SAF-2: the shared deterministic triage on today's check-in, its note and an optional new [message], all on the
- * device and before any network call. A check-in already stored as an emergency stays one.
- */
+/** SAF-1/SAF-2: the shared [OnDeviceSafety.redFlags], on the device and before any network call. */
 fun onDeviceRedFlags(
     checkIn: CheckIn,
     risk: RiskProfile,
     note: String?,
     storedEmergency: List<EmergencyReason>,
     message: String? = null,
-): List<EmergencyReason> {
-    val found = storedEmergency +
-        Triage.evaluate(checkIn, risk, note).emergencyReasons +
-        Triage.evaluate(checkIn, risk, message).emergencyReasons
-    return found.distinct().sortedBy { it.name }
-}
+): List<EmergencyReason> = OnDeviceSafety.redFlags(checkIn, risk, note, storedEmergency, message)
 
 /** The profile only adds disclaimers and exclusions; a failed read must never block triage (same rule as the check-in). */
 suspend fun ProfileRepository.riskOrDefault(): RiskProfile = riskOrNull() ?: RiskProfile()

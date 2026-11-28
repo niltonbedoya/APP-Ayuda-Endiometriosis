@@ -2,7 +2,6 @@ package com.ayudaendo.app.domain
 
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.checkin.SubmitResult
-import com.ayudaendo.app.domain.model.CheckInDraft
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.fakes.EventLog
@@ -11,6 +10,7 @@ import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.sampleProfile
+import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason

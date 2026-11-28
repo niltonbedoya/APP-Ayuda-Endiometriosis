@@ -8,10 +8,10 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.NutritionPlanEntity
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals

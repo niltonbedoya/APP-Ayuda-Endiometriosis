@@ -10,9 +10,6 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.ayudaendo.app.R
 import com.ayudaendo.app.domain.model.UserProfile
-import com.ayudaendo.app.domain.profile.ProfileError
 import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.ui.components.CheckboxRow
 import com.ayudaendo.app.ui.components.DayStepper
@@ -39,6 +38,7 @@ import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.longDateFormatter
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.profile.ProfileError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
