@@ -4,20 +4,22 @@ These documents prepare the human sign-offs that a launch needs. None of them is
 
 The app is not a medical device and does not diagnose. Clinical data stays on the device (PRIV-1). Only a minimum, de-identified payload reaches the edge (PRIV-2).
 
+> **Changed by the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)).** No clinical or MDR sign-off is planned. What remains is GDPR, security, accessibility and the store forms.
+
 ## Sign-offs
 
 | Area | Document | Status | Who signs |
 |------|----------|--------|-----------|
-| Data protection (GDPR art. 9) | [dpia.md](dpia.md) | Draft | DPO or privacy counsel |
-| Regulatory (EU MDR) | [mdr-positioning.md](mdr-positioning.md) | Draft for the expert opinion | Regulatory expert |
+| Intended purpose (EU MDR) | [mdr-positioning.md](mdr-positioning.md) | Engineering position | Product owner; a consultant opinion is optional |
+| Data protection (GDPR art. 9) | [dpia.md](dpia.md) | Redone in M6 with the AEPD's Gestiona EIPD | Product owner, as controller. Counsel review of the privacy policy is advised |
+| Privacy policy, terms, wellness disclaimer | Written in M6 | Not started | Product owner |
 | Security | [security-review.md](security-review.md) | Engineering review done | Independent pentest before public launch |
 | Accessibility (WCAG 2.2 AA) | [accessibility-audit.md](accessibility-audit.md) | Engineering audit done | Manual audit with TalkBack and VoiceOver users |
-| Clinical content | [clinical-review-checklist.md](clinical-review-checklist.md) | Everything ships as `DRAFT` | Gynecologist, dietitian, pelvic floor physiotherapist |
+| Clinical content | [clinical-review-checklist.md](clinical-review-checklist.md) | Superseded: the content is removed in M1–M3 | — |
 | Launch | [launch-checklist.md](launch-checklist.md) | Not started | Product owner |
 
 ## Order
 
-1. The MDR opinion comes first. If it says the predictive engine or triage is a medical device, the copy, the scope or the plan changes before anything else.
-2. Then the DPIA and the consent text (v4) with counsel.
-3. Then the clinical review, which moves content from `DRAFT` to `REVIEWED`.
-4. Then the closed beta.
+1. Milestones M1 to M5 remove the clinical features and the disease framing.
+2. M6 writes the privacy policy, the terms and the disclaimer, collects consent v5, and does the light DPIA and the store forms.
+3. Then the closed beta.

@@ -1,3 +1,5 @@
+> **Historical.** This is the original bootstrap prompt. Its clinical scope (triage, supplements, report OCR, disease focus) is superseded by [ADR-0009](adr-0009-wellness-positioning.md).
+
 # ==============================================================================
 # PROMPT MAESTRO DE INICIO (BOOTSTRAP PROMPT)
 # PROYECTO: Asistente Adaptativo y Predictivo para Calidad de Vida en Endometriosis

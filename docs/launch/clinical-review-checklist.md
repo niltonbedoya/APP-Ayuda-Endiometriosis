@@ -1,5 +1,7 @@
 # Clinical review checklist
 
+> **Superseded (ADR-0009).** The clinical content this checklist covers (supplement sheets, articles, red-flag copy) is removed in M1–M3. No clinical review is planned. This file is deleted in M3.
+
 Everything clinical ships as `DRAFT`, and the apps show a visible "pending clinical review" label (P7-S2). A qualified reviewer moves an item to `REVIEWED`; the item then needs `reviewed_by` and `reviewed_on`, and the CI dose and disclaimer gates run again on that change.
 
 ## Reviewers needed

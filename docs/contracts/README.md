@@ -1,5 +1,7 @@
 # Contracts
 
+> **Contracts change with the repositioning.** The proposed shapes are in [ADR-0009](../architecture/adr-0009-wellness-positioning.md#contracts-zod-source-of-truth). They land in milestones M1, M3 and M4; this file is updated with each one.
+
 Zod schemas in `edge/src/core/contracts/` are the single source of truth for every payload exchanged between the apps, the edge and the agents. Field names are snake_case on the wire and enum values are the exact strings below.
 
 ## Where things live

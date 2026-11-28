@@ -1,5 +1,7 @@
 # DPIA draft: health data under GDPR art. 9
 
+> **To be redone in M6 (ADR-0009).** The repositioning removes the scanner, the risk profile and the red-flag events from the data inventory. M6 replaces this draft with a light DPIA made with the AEPD's Gestiona EIPD tool.
+
 > **Draft.** This is the engineering input to a Data Protection Impact Assessment (art. 35). It is not legal advice and is not approved. A DPO or privacy counsel must review and sign it before launch.
 
 ## Why a DPIA is needed

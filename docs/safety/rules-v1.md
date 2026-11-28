@@ -1,5 +1,7 @@
 # Deterministic safety rules — v1
 
+> **Being retired (ADR-0009).** The red-flag rules are removed in M1. The traffic-light, workout and grocery rules move to `docs/wellness/rules-v2.md` in M4. Until then, this file stays normative.
+
 Normative source for the shared domain (`shared/`) and the edge (`edge/`). Golden vectors in `shared/contracts/vectors/` pin every rule; both implementations must pass all of them. Changing a rule means changing this file, the vectors and both implementations in one change.
 
 Field names are snake_case on the wire (JSON). Kotlin and TypeScript map them 1:1.

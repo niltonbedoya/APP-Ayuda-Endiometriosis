@@ -1,6 +1,8 @@
-# Roadmap — APP Ayuda Endometriosis
+# Roadmap — Marea
 
 Status: proposal v0 (2026-11-28), pending owner decision on where to start.
+
+> **Repositioning (2026-11-28).** After Phase 10, Marea becomes a non-medical wellness app ([ADR-0009](architecture/adr-0009-wellness-positioning.md)). The next work is milestones M0–M7 in [`openspec/changes/wellness-repositioning/tasks.md`](../openspec/changes/wellness-repositioning/tasks.md). The phases below are the history of how the app was built.
 
 ## Key constraints
 

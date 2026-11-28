@@ -4,9 +4,11 @@ Instructions for any AI coding agent working in this repository. `AGENTS.md` poi
 
 ## 1. Product
 
-A predictive, preventive quality-of-life assistant for people living with endometriosis and associated conditions. It crosses the menstrual cycle with the user's symptom history to anticipate inflammatory flares and pain peaks, then adapts nutrition, movement and information to the projected state.
+A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
 
-Core features (full spec: `docs/architecture/bootstrap-spec.md`, living specs: `openspec/specs/`):
+> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage, the report scanner, supplements or disease-specific copy.
+
+Core features as they stand today (original spec: `docs/architecture/bootstrap-spec.md`; target: `spec-delta.md`):
 
 1. **Daily check-in (< 30 s)** — pain VAS 0–10, energy 1–5, abdominal/digestive bloating, bleeding.
 2. **Traffic-light calendar (pattern heatmap)** — RED crisis / YELLOW moderate / GREEN asymptomatic.
