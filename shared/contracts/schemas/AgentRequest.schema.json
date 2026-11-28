@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentRequest",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "NUTRITION_PLAN",
+        "WORKOUT_PLAN",
+        "SUPPLEMENT_INFO"
+      ]
+    },
+    "checkin": {
+      "type": "object",
+      "properties": {
+        "pain_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "pain_onset": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "SUDDEN",
+                "GRADUAL"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "bloating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "bleeding_level": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "SPOTTING",
+            "LIGHT",
+            "MODERATE",
+            "HEAVY",
+            "VERY_HEAVY"
+          ]
+        },
+        "symptoms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "FEVER",
+              "SYNCOPE",
+              "PERITONEAL_SIGNS"
+            ]
+          }
+        }
+      },
+      "required": [
+        "pain_score",
+        "pain_onset",
+        "energy",
+        "bloating",
+        "bleeding_level",
+        "symptoms"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "pregnant": {
+          "default": false,
+          "type": "boolean"
+        },
+        "breastfeeding": {
+          "default": false,
+          "type": "boolean"
+        },
+        "anticoagulants": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "current_phase": {
+      "type": "string",
+      "enum": [
+        "MENSTRUAL",
+        "FOLLICULAR",
+        "OVULATORY",
+        "LUTEAL"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "type",
+    "checkin"
+  ],
+  "additionalProperties": false
+}
