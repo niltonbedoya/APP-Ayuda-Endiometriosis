@@ -1,45 +1,23 @@
-import Shared
 import SwiftUI
 
 @main
 struct AyudaEndoApp: App {
-    private let container = DataContainer()
+    /// The data stack lives in an observable model, never in an immutable `let`: an erase shuts the database down
+    /// for good, so [AppModel.dataErased] replaces the container with a fresh one and the gate starts over.
+    /// Unit tests run inside this app: then nothing is built, so tests never touch the real database or Keychain.
+    @State private var model: AppModel? = AyudaEndoApp.runningTests ? nil : AppModel()
 
     var body: some Scene {
         WindowGroup {
-            LaunchPlaceholderView(container: container)
-        }
-    }
-}
-
-/// Developer placeholder until the SwiftUI screens land (T8c): it proves the stack opens (Shared framework linked,
-/// SQLCipher database keyed and migrated). Not user copy, so it is not localized.
-private struct LaunchPlaceholderView: View {
-    let container: DataContainer
-    @State private var storage = "…"
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(verbatim: "Marea \(SharedBridge.contractsVersion)")
-            Text(verbatim: storage)
-                .font(.footnote)
-        }
-        .task {
-            storage = await Self.probe(container.database)
+            if let model {
+                RootView(app: model)
+            } else {
+                Color.clear
+            }
         }
     }
 
-    private static func probe(_ database: EncryptedDatabase) async -> String {
-        // Unit tests run inside this app: leave the simulator's real database and Keychain alone then.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return "tests" }
-        do {
-            return "SQLCipher \(try await database.cipherVersion())"
-        } catch StorageUnavailableError.locked {
-            return "storage locked"
-        } catch StorageUnavailableError.temporarilyUnavailable {
-            return "storage temporarily unavailable"
-        } catch {
-            return "storage error"
-        }
+    private static var runningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 }
