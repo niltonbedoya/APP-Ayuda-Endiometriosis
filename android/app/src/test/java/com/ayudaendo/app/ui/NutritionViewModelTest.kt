@@ -11,7 +11,6 @@ import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.FakeAgentGateway
@@ -38,6 +37,7 @@ import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -49,16 +49,21 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.ayudaendo.app.fakes.FakeConsentRepository
+import com.ayudaendo.app.domain.consent.ConsentPolicy
+import com.ayudaendo.app.domain.model.ConsentRecord
+import java.time.Instant
 
 class NutritionViewModelTest : MainDispatcherTest() {
     private val checkIns = FakeCheckInRepository()
     private val profiles = FakeProfileRepository(sampleProfile())
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
+    private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
     private val planLock = Mutex()
 
     private fun viewModel(): NutritionViewModel {
-        val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock())
+        val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
         return NutritionViewModel(
             ObserveActivePlanUseCase(plans),
             RequestNutritionPlanUseCase(context, gateway),

@@ -7,8 +7,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isOn
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.assertGroceryParity
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.completed
@@ -32,6 +31,7 @@ import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

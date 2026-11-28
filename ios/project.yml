@@ -2,6 +2,8 @@
 name: AyudaEndo
 options:
   bundleIdPrefix: com.ayudaendo
+  # P8-S6: Spanish is the source language of Localizable.xcstrings (es.lproj).
+  developmentLanguage: es
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -10,12 +12,26 @@ settings:
     SWIFT_VERSION: "6.0"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     CODE_SIGNING_ALLOWED: NO
+# ADR-0007: SQLCipher through SPM, pinned to the same version as Android (4.20.0).
+packages:
+  SQLCipher:
+    url: https://github.com/sqlcipher/SQLCipher.swift
+    exactVersion: 4.20.0
 targets:
   AyudaEndo:
     type: application
     platform: iOS
     sources:
       - path: AyudaEndo
+        excludes:
+          - "Config/*.plist"
+      # P7-S1: the curated guide content, bundled as `knowledge/<locale>.json` like the Android asset.
+      - path: ../shared/contracts/catalog/knowledge
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: SQLCipher
+        product: SQLCipher
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ayudaendo.app
@@ -28,6 +44,19 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
         OTHER_LDFLAGS: "$(inherited) -framework Shared"
+        # SQLCipher README: consumers define SQLITE_HAS_CODEC. The wrapper keys with `PRAGMA key`, so it does not
+        # depend on the codec declarations being visible, but the define keeps the headers in SQLCipher mode.
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SQLITE_HAS_CODEC=1"
+      configs:
+        # The edge gateway base URL reaches the app through Info.plist (`EdgeBaseURL`). Debug talks to the local
+        # `wrangler dev` server and is the only configuration with an ATS exception, for localhost only.
+        # Release has no default: set EDGE_BASE_URL (https only) when building a release.
+        Debug:
+          INFOPLIST_FILE: AyudaEndo/Config/Info-Debug.plist
+          EDGE_BASE_URL: "http://localhost:8787"
+        Release:
+          INFOPLIST_FILE: AyudaEndo/Config/Info.plist
+          EDGE_BASE_URL: ""
     preBuildScripts:
       - name: Build KMP shared framework
         basedOnDependencyAnalysis: false
@@ -39,12 +68,21 @@ targets:
     platform: iOS
     sources:
       - path: AyudaEndoTests
+      # P8-S3: the cross-language golden vectors and catalogs, copied into the test bundle as folders
+      # (`vectors/…`, `catalog/…`) so Swift runs the same files as Kotlin and TypeScript.
+      - path: ../shared/contracts/vectors
+        type: folder
+        buildPhase: resources
+      - path: ../shared/contracts/catalog
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: AyudaEndo
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SQLITE_HAS_CODEC=1"
 schemes:
   AyudaEndo:
     build:

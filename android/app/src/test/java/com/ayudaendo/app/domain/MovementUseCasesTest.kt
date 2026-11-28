@@ -1,16 +1,14 @@
 package com.ayudaendo.app.domain
 
+import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
-import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
-import com.ayudaendo.app.domain.workout.PersonalizeNotice
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
-import com.ayudaendo.app.domain.workout.WorkoutOutcome
 import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeConsentRepository
@@ -32,7 +30,9 @@ import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.ExerciseCatalog
+import com.ayudaendo.shared.workout.PersonalizeNotice
 import com.ayudaendo.shared.workout.WorkoutGate
+import com.ayudaendo.shared.workout.WorkoutOutcome
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

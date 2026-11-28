@@ -1,10 +1,10 @@
 package com.ayudaendo.app.domain
 
 import com.ayudaendo.app.domain.workout.SetTimerController
-import com.ayudaendo.app.domain.workout.SetTimerState
-import com.ayudaendo.app.domain.workout.TimerPhase
-import com.ayudaendo.app.domain.workout.TimerPlan
 import com.ayudaendo.shared.workout.DoseKind
+import com.ayudaendo.shared.workout.SetTimerState
+import com.ayudaendo.shared.workout.TimerPhase
+import com.ayudaendo.shared.workout.TimerPlan
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy

@@ -112,3 +112,22 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 - `groceryParityViolations` returns sorted unique codes `<CODE>:<item>:<unit>` with CODE ∈ `MISSING_ITEM`, `EXTRA_ITEM`, `WRONG_QUANTITY`, `DUPLICATE_ITEM`. Quantities are compared exactly against the rounded sum, and a duplicated line is still quantity-checked.
 - `workoutViolations` returns `STRENGTH_ON_RED` and `FORBIDDEN_LOAD_ON_RED:<raw exercise name>`; YELLOW and GREEN always return an empty list.
 - `catalogGate(prescription, status, pregnant, catalog)` (P6-S3, vectors in `shared/contracts/vectors/catalog_gate.json`) returns sorted unique codes plus the normalized exercises in order. `MODALITY_MISMATCH` when the prescription modality differs from `modalityFor(status)`. Per exercise, an id not in the catalog gives `UNKNOWN_EXERCISE:<id>`, keeps its own `load_tags` and `video_ref` and skips the other checks. Otherwise: `CATALOG_MODALITY:<id>` when the catalog modality differs from the prescription's; `SETS_ABOVE_CATALOG:<id>` when `sets` is present and above `max_sets`; `PREGNANCY_LOAD:<id>` when pregnant and the catalog tags include `HEAVY_LOAD` or `HIGH_INTRA_ABDOMINAL_PRESSURE`; `DUPLICATE_EXERCISE:<id>` for an id already seen; and `load_tags` and `video_ref` are replaced by the catalog values. `workoutViolations` then runs on the normalized exercises, so `FORBIDDEN_LOAD_ON_RED` uses the catalog tags and the exercise's own `name`.
+
+## Shared app rules (Phase 8)
+
+The pure rules both apps apply on the device live in `shared/src/commonMain` (P8-S2), so Android and iOS run the same code; the apps keep only storage, network, coroutines and UI. Dates are `Int` epoch days (days since 1970-01-01 in the user's local calendar); the apps convert their own date types. Shared code returns enums and codes, never user copy.
+
+| Rule | Shared entry point |
+|------|--------------------|
+| Check-in form | `checkin.CheckInDraft` (`toCheckIn`, `toCheckInOrNull`, `normalizedNote`, `CheckInDraft.from`) |
+| Profile form | `profile.ProfileRules.validate` → `Set<ProfileError>`; ranges are the cycle engine's |
+| Consent and app gate | `consent.ConsentRules` (`CURRENT_VERSION`, `isCurrent`, `gate`) and `consent.AppGate` |
+| On-device safety (SAF-1/2/5) | `safety.OnDeviceSafety` (`NEUTRAL_CHECK_IN`, `redFlags`, `storedEmergency`, `profileDisclaimers`) |
+| Forecast input | `cycle.CycleInputs` (`fromProfile`, `forecast`, `LOOKBACK_DAYS`) |
+| Menu (SAF-4, P5-S3) | `nutrition.withDeviceGroceryList`, `nutrition.NutritionRules` (`projectedPhases`, `replaceRequest`, `planOutcome`, `replaceOutcome`, `onlyTargetChanged`), `nutrition.NutritionOutcome` |
+| Movement (SAF-3, P6-S5) | `workout.MovementRules`, `workout.WorkoutRules` (`notice`, `outcome`), `workout.toSession`, `workout.SessionExercise`, `workout.WorkoutOutcome` |
+| Set timer | `workout.SetTimerState` state machine with `TimerPlan`; each app only drives `tick()` once a second |
+| Home ring | `home.HomeRing.state` → `home.HomeRingState` |
+| Gateway failures | `gateway.GatewayFailure` |
+
+Swift calls the module through `interop.SwiftInterop`: `encodeAgentRequest`, `decodeAgentResponse` / `decodeAgentResponseFor` and `decodeKnowledge` return `null` for malformed or contract-violating input and never throw, and enum `entries` lists are exposed for forms. An uncaught Kotlin exception crashes an iOS app, so every new entry point that takes user or edge input either returns `null` or declares `@Throws` (a Swift `throws`): `CheckInDraft.toCheckIn` and the `TimerPlan` constructor.

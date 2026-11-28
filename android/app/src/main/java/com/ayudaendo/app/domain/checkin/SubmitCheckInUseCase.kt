@@ -1,9 +1,9 @@
 package com.ayudaendo.app.domain.checkin
 
-import com.ayudaendo.app.domain.model.CheckInDraft
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
+import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyEvaluation

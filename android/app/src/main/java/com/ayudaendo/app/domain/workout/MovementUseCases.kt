@@ -5,25 +5,22 @@ import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
-import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.safety.onDeviceRedFlags
 import com.ayudaendo.app.domain.safety.riskOrNull
-import com.ayudaendo.shared.model.AgentArtifact
-import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.Exercise
-import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.workoutPlanRequest
+import com.ayudaendo.shared.safety.OnDeviceSafety
 import com.ayudaendo.shared.workout.ExerciseCatalog
-import com.ayudaendo.shared.workout.ExerciseDose
-import com.ayudaendo.shared.workout.WorkoutGate
+import com.ayudaendo.shared.workout.MovementRules
+import com.ayudaendo.shared.workout.PersonalizeNotice
+import com.ayudaendo.shared.workout.SessionExercise
+import com.ayudaendo.shared.workout.WorkoutOutcome
+import com.ayudaendo.shared.workout.WorkoutRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -44,35 +41,13 @@ data class MovementDay(
     val aiConsent: Boolean,
 ) {
     /** Without a check-in today the day counts as RED: the conservative restorative session (P6-S5). */
-    val status: TrafficLight get() = checkIn ?: TrafficLight.RED
+    val status: TrafficLight get() = MovementRules.status(checkIn)
 
     /** SAF-3: always the shared rule, never chosen here. */
-    val modality: Modality get() = WorkoutGate.modalityFor(status)
+    val modality: Modality get() = MovementRules.modality(checkIn)
 
     /** "Personalizar" sends today's check-in, so it needs one and the current AI-data consent. */
-    val canPersonalize: Boolean get() = checkIn != null && aiConsent
-}
-
-/** One exercise as the screen shows it: its catalog id, the sets, and the dose and rest from the catalog. */
-data class SessionExercise(
-    val exerciseId: String,
-    val sets: Int,
-    val dose: ExerciseDose,
-    val restSeconds: Int,
-    val modality: Modality,
-    val loadTags: List<LoadTag>,
-) {
-    val timerPlan: TimerPlan get() = TimerPlan(exerciseId, sets, dose.kind, dose.amount, restSeconds)
-}
-
-/**
- * Catalog data only: the model `name`, `safety_notes` and free text are never kept. An id the catalog does not
- * know is dropped (the gate has already rejected any answer that holds one).
- */
-fun List<Exercise>.toSession(catalog: ExerciseCatalog): List<SessionExercise> = mapNotNull { exercise ->
-    catalog.byId(exercise.exerciseId)?.let { entry ->
-        SessionExercise(entry.id, exercise.sets ?: entry.defaultSets, entry.dose, entry.restSeconds, entry.modality, entry.loadTags)
-    }
+    val canPersonalize: Boolean get() = MovementRules.canPersonalize(checkIn, aiConsent)
 }
 
 /**
@@ -103,24 +78,7 @@ class ObserveMovementDayUseCase(
 /** The offline default session for the day (P6-S5): no network and no consent needed. */
 class DefaultSessionUseCase(private val catalog: ExerciseCatalog = ExerciseCatalog.DEFAULT) {
     operator fun invoke(day: MovementDay): List<SessionExercise> =
-        catalog.defaultSession(day.modality, day.pregnant).toSession(catalog)
-}
-
-/** Why a personalized session was not shown; the default session stays. */
-enum class PersonalizeNotice { OFFLINE, TIMEOUT, KEPT_DEFAULT }
-
-sealed interface WorkoutOutcome {
-    /** SAF-1: a red flag was found on the device (nothing was sent) or by the edge triage. */
-    data class Emergency(val reasons: List<EmergencyReason>) : WorkoutOutcome
-
-    /** A session the client gate accepted for [status]. */
-    data class Personalized(val status: TrafficLight, val session: List<SessionExercise>) : WorkoutOutcome
-
-    /** Nothing usable came back; the default session stays. */
-    data class Kept(val notice: PersonalizeNotice) : WorkoutOutcome
-
-    /** No check-in today or no current consent, or one of them could not be read: nothing was sent. */
-    data object Unavailable : WorkoutOutcome
+        MovementRules.defaultSession(day.checkIn, day.pregnant, catalog)
 }
 
 /**
@@ -146,7 +104,7 @@ class RequestWorkoutUseCase(
         val record = orNullOnFailure { checkIns.observe(today).first() } ?: return WorkoutOutcome.Unavailable
         val storedRisk = profiles.riskOrNull()
         val risk = storedRisk ?: RiskProfile()
-        val stored = if (record.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) record.emergencyReasons else emptyList()
+        val stored = OnDeviceSafety.storedEmergency(record.safetyStatus, record.emergencyReasons)
         onDeviceRedFlags(record.checkIn, risk, record.note, stored).takeIf { it.isNotEmpty() }?.let { return WorkoutOutcome.Emergency(it) }
 
         if (!ConsentPolicy.isCurrent(orNullOnFailure { consents.observe().first() })) return WorkoutOutcome.Unavailable
@@ -155,22 +113,8 @@ class RequestWorkoutUseCase(
 
         val request = workoutPlanRequest(checkIn = record.checkIn, profile = risk, currentPhase = currentPhase(today))
         return when (val result = gateway.send(request)) {
-            is GatewayResult.Failure -> WorkoutOutcome.Kept(notice(result.reason))
-            is GatewayResult.Success -> when (val response = result.response) {
-                is AgentResponse.EmergencyRedirect -> WorkoutOutcome.Emergency(response.safety.emergencyReasons)
-                is AgentResponse.Fallback -> WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
-                is AgentResponse.Completed -> {
-                    val prescription = (response.result as? AgentArtifact.Workout)?.prescription
-                        ?: return WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
-                    val gate = WorkoutGate.evaluate(prescription, record.trafficLight, risk.pregnant, catalog)
-                    val session = gate.normalized.exercises.toSession(catalog)
-                    if (gate.violations.isEmpty() && session.isNotEmpty()) {
-                        WorkoutOutcome.Personalized(record.trafficLight, session)
-                    } else {
-                        WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
-                    }
-                }
-            }
+            is GatewayResult.Failure -> WorkoutOutcome.Kept(WorkoutRules.notice(result.reason))
+            is GatewayResult.Success -> WorkoutRules.outcome(result.response, record.trafficLight, risk.pregnant, catalog)
         }
     }
 
@@ -184,11 +128,5 @@ class RequestWorkoutUseCase(
         throw e
     } catch (e: Exception) {
         null
-    }
-
-    private fun notice(failure: GatewayFailure): PersonalizeNotice = when (failure) {
-        GatewayFailure.OFFLINE -> PersonalizeNotice.OFFLINE
-        GatewayFailure.TIMEOUT -> PersonalizeNotice.TIMEOUT
-        GatewayFailure.REJECTED, GatewayFailure.UNAVAILABLE, GatewayFailure.MALFORMED -> PersonalizeNotice.KEPT_DEFAULT
     }
 }

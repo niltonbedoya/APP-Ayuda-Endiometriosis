@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -27,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -55,7 +55,6 @@ import com.ayudaendo.app.AppContainer
 import com.ayudaendo.app.R
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
-import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.knowledge.FindKnowledgeItemUseCase
@@ -72,9 +71,6 @@ import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
-import com.ayudaendo.app.ui.screens.movement.MovementEvent
-import com.ayudaendo.app.ui.screens.movement.MovementScreen
-import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.app.ui.screens.calendar.CalendarScreen
 import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
 import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
@@ -88,9 +84,12 @@ import com.ayudaendo.app.ui.screens.guide.GuideScreen
 import com.ayudaendo.app.ui.screens.guide.GuideSheetScreen
 import com.ayudaendo.app.ui.screens.guide.GuideSheetViewModel
 import com.ayudaendo.app.ui.screens.guide.GuideViewModel
-import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
+import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
+import com.ayudaendo.app.ui.screens.movement.MovementEvent
+import com.ayudaendo.app.ui.screens.movement.MovementScreen
+import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.app.ui.screens.nutrition.NutritionEvent
 import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
 import com.ayudaendo.app.ui.screens.nutrition.NutritionViewModel
@@ -105,6 +104,7 @@ import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
+import com.ayudaendo.shared.consent.AppGate
 import com.ayudaendo.shared.model.EmergencyReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -387,6 +387,7 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
         container.checkIns,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.clock,
+        container.consents,
     )
     return NutritionViewModel(
         observeActive = ObserveActivePlanUseCase(container.nutritionPlans),

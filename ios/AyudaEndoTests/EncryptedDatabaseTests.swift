@@ -1,0 +1,326 @@
+@testable import AyudaEndo
+import Security
+import XCTest
+
+/// P8-S4: schema, migrations and repositories on a real SQLCipher database, with an in-memory Keychain.
+final class EncryptedDatabaseTests: XCTestCase {
+    private var directory: TemporaryDirectory!
+
+    override func setUpWithError() throws {
+        directory = try TemporaryDirectory()
+    }
+
+    override func tearDown() {
+        directory.remove()
+    }
+
+    // MARK: Schema and migrations
+
+    func testAnEmptyDatabaseMigratesToTheAndroidVersion2Schema() async throws {
+        let storage = TestStorage(directory: directory)
+        let schema: [String: [String]] = try await storage.database.read { connection in
+            var tables: [String: [String]] = [:]
+            for table in DatabaseSchema.tables {
+                tables[table] = try connection.query("SELECT name FROM pragma_table_info(?) ORDER BY cid", [.text(table)]) {
+                    $0.text(0) ?? ""
+                }
+            }
+            return tables
+        }
+        XCTAssertEqual(schema, [
+            "check_ins": ["date", "pain_score", "pain_onset", "energy", "bloating", "bleeding_level", "symptoms", "note",
+                          "traffic_light", "safety_status", "emergency_reasons"],
+            "profile": ["id", "last_period_start", "cycle_length", "period_length", "pregnant", "breastfeeding", "anticoagulants"],
+            "consent": ["id", "version", "accepted_at_epoch_ms"],
+            "nutrition_plan": ["id", "schema_version", "plan_json"],
+            "install_token": ["id", "token"],
+        ])
+        let version: Int = try await storage.database.read { try $0.userVersion() }
+        XCTAssertEqual(version, DatabaseSchema.currentVersion)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 2)
+    }
+
+    func testAVersion1DatabaseKeepsItsRowsWhenMigrated() throws {
+        // Build Android's version 1 by hand (step 1 only), then open it with the current schema.
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 9, count: 32)
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps[0] { try connection.execute(statement) }
+            try connection.setUserVersion(1)
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            connection.close()
+        }
+        let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+        try DatabaseSchema.migrate(connection)
+        XCTAssertEqual(try connection.userVersion(), 2)
+        XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+        XCTAssertEqual(try connection.scalar("SELECT count(*) FROM nutrition_plan"), .integer(0))
+    }
+
+    func testANewerSchemaIsRefusedInsteadOfMisread() throws {
+        let path = directory.url.appendingPathComponent("newer.db").path
+        let connection = try SQLiteConnection(path: path, key: Data(repeating: 1, count: 32))
+        try connection.setUserVersion(3)
+        XCTAssertThrowsError(try DatabaseSchema.migrate(connection)) { error in
+            XCTAssertEqual(error as? DatabaseSchema.NewerSchemaError, DatabaseSchema.NewerSchemaError(version: 3))
+        }
+    }
+
+    func testANegativeSchemaVersionIsRefusedWithATypedError() throws {
+        let path = directory.url.appendingPathComponent("negative.db").path
+        let connection = try SQLiteConnection(path: path, key: Data(repeating: 1, count: 32))
+        defer { connection.close() }
+        try connection.setUserVersion(-1)
+        XCTAssertThrowsError(try DatabaseSchema.migrate(connection)) { error in
+            XCTAssertEqual(error as? DatabaseSchema.InvalidSchemaVersionError, DatabaseSchema.InvalidSchemaVersionError(version: -1))
+        }
+    }
+
+    func testTransientSQLiteFailuresAreTemporaryAndAWrongKeyIsNot() {
+        // SQLITE_FULL 13, SQLITE_IOERR_READ 266 (extended), SQLITE_BUSY 5; SQLITE_NOTADB 26 is LOCKED instead.
+        XCTAssertTrue(SQLiteError(code: 13, message: "full").isTransient)
+        XCTAssertTrue(SQLiteError(code: 266, message: "read").isTransient)
+        XCTAssertTrue(SQLiteError(code: 5, message: "busy").isTransient)
+        XCTAssertFalse(SQLiteError(code: 26, message: "notadb").isTransient)
+        // SQLITE_CANTOPEN 14 and SQLITE_CANTOPEN_ISDIR 526: a bad path or read-only volume never passes by itself.
+        XCTAssertFalse(SQLiteError(code: 14, message: "cantopen").isTransient)
+        XCTAssertFalse(SQLiteError(code: 526, message: "isdir").isTransient)
+        XCTAssertFalse(SQLiteError(code: SQLiteError.notSQLCipherCode, message: "plain").isTransient)
+    }
+
+    func testADatabaseBusyAtOpenIsTemporarilyUnavailable() async throws {
+        let storage = TestStorage(directory: directory)
+        _ = try await storage.database.cipherVersion()
+        // Another connection holds an exclusive lock: the first read at open fails with SQLITE_BUSY. This needs the
+        // rollback journal (in WAL an exclusive transaction does not block readers) and no busy timeout, which is
+        // how the wrapper opens today; the journal mode is asserted so a change to WAL fails here first.
+        let locker = try SQLiteConnection(path: directory.location.databaseURL.path, key: try storage.passphrases.getOrCreate())
+        defer { locker.close() }
+        XCTAssertEqual(try locker.scalar("PRAGMA journal_mode"), .text("delete"))
+        try locker.execute("BEGIN EXCLUSIVE")
+        do {
+            _ = try await storage.reopened().database.cipherVersion()
+            XCTFail("a busy database must not open")
+        } catch {
+            XCTAssertEqual(error as? StorageUnavailableError, .temporarilyUnavailable, "\(error)")
+        }
+    }
+
+    func testAFileInTheWayOfTheDirectoryKeepsItsOwnErrorAndIsNotTemporary() async throws {
+        try Data("not a directory".utf8).write(to: directory.location.directory)
+        do {
+            _ = try await TestStorage(directory: directory).database.cipherVersion()
+            XCTFail("the directory cannot be prepared")
+        } catch {
+            // The FileManager error itself reaches the caller, not a reclassified storage state.
+            XCTAssertTrue(error is CocoaError, "a permanent misconfiguration must keep its cause: \(error)")
+        }
+    }
+
+    func testTheDatabaseFileIsEncryptedAndExcludedFromBackup() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn(note: "MARKER-NOTE-91b2"))
+        let url = directory.location.databaseURL
+        let bytes = try Data(contentsOf: url)
+        XCTAssertNil(bytes.range(of: Data("MARKER-NOTE-91b2".utf8)))
+        let values = try directory.location.directory.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertEqual(values.isExcludedFromBackup, true)
+        let version: String = try await storage.database.cipherVersion()
+        XCTAssertFalse(version.isEmpty)
+    }
+
+    // MARK: Repositories
+
+    func testCheckInsRoundTripWithSortedSetsAndOrderedReasons() async throws {
+        let storage = TestStorage(directory: directory)
+        let repository = SQLiteCheckInRepository(database: storage.database)
+        let record = Fixtures.checkIn()
+        try await repository.save(record)
+
+        let loaded = try await repository.get(date: Fixtures.day)
+        XCTAssertEqual(loaded, record)
+        let raw: [String] = try await storage.database.read { connection in
+            try connection.query("SELECT symptoms, emergency_reasons, date, bleeding_level FROM check_ins") { row in
+                [row.text(0) ?? "", row.text(1) ?? "", row.text(2) ?? "", row.text(3) ?? ""]
+            }.first ?? []
+        }
+        XCTAssertEqual(raw, ["FEVER,SYNCOPE", "SYNCOPE,FEVER", "2026-11-28", "VERY_HEAVY"])
+
+        // Same date replaces (upsert); a nil onset and note are stored as NULL.
+        var replaced = Fixtures.checkIn(pain: 8, symptoms: [], reasons: [], note: nil)
+        replaced.checkIn.painOnset = nil
+        try await repository.save(replaced)
+        let reloaded = try await repository.get(date: Fixtures.day)
+        XCTAssertEqual(reloaded, replaced)
+        let count: SQLiteValue = try await storage.database.read { try $0.scalar("SELECT count(*) FROM check_ins") }
+        XCTAssertEqual(count, .integer(1))
+    }
+
+    func testRangeIsInclusiveAndOrderedByDate() async throws {
+        let repository = SQLiteCheckInRepository(database: TestStorage(directory: directory).database)
+        for offset in [3, 0, 2, 5] {
+            try await repository.save(Fixtures.checkIn(on: Fixtures.day.adding(days: offset)))
+        }
+        let found = try await repository.range(from: Fixtures.day, to: Fixtures.day.adding(days: 3))
+        XCTAssertEqual(found.map(\.date), [0, 2, 3].map { Fixtures.day.adding(days: $0) })
+    }
+
+    func testProfileConsentAndTokenRoundTrip() async throws {
+        let database = TestStorage(directory: directory).database
+        let profiles = SQLiteProfileRepository(database: database)
+        let consents = SQLiteConsentRepository(database: database)
+        let tokens = SQLiteInstallTokenStore(database: database)
+
+        let noProfile = try await profiles.get()
+        XCTAssertNil(noProfile)
+        let profile = UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 30, periodLength: 6,
+                                  risk: RiskFlags(pregnant: true, breastfeeding: false, anticoagulants: true))
+        try await profiles.save(profile)
+        let loadedProfile = try await profiles.get()
+        XCTAssertEqual(loadedProfile, profile)
+
+        let record = ConsentRecord(version: 4, acceptedAt: Date(timeIntervalSince1970: 1_790_000_000.123_456))
+        try await consents.save(record)
+        let loadedConsent = try await consents.get()
+        XCTAssertEqual(loadedConsent, record)
+        XCTAssertEqual(loadedConsent?.acceptedAtEpochMs, 1_790_000_000_123)
+
+        try await tokens.save("token-a")
+        try await tokens.save("token-b")
+        let token = try await tokens.get()
+        XCTAssertEqual(token, "token-b")
+        try await tokens.clear()
+        let cleared = try await tokens.get()
+        XCTAssertNil(cleared)
+    }
+
+    func testThePlanRoundTripsAndAnUnreadableRowReadsAsNoPlan() async throws {
+        let database = TestStorage(directory: directory).database
+        let plans = SQLiteNutritionPlanRepository(database: database)
+        let none = try await plans.getActive()
+        XCTAssertNil(none)
+
+        let stored = try XCTUnwrap(StoredNutritionPlan(validating: Fixtures.planJson))
+        XCTAssertNotNil(stored.decode())
+        try await plans.saveActive(stored)
+        let loaded = try await plans.getActive()
+        XCTAssertEqual(loaded, stored)
+
+        // Broken JSON: no crash, no plan.
+        try await database.write(tables: [SQLiteNutritionPlanRepository.table]) { connection in
+            try connection.run("UPDATE nutrition_plan SET plan_json = ?", [.text("{\"days\":")])
+        }
+        let broken = try await plans.getActive()
+        XCTAssertNil(broken)
+
+        // JSON that breaks a contract rule (day_index 9): the shared decoder rejects it without crashing.
+        let invalid = Fixtures.planJson.replacingOccurrences(of: "\"day_index\":1", with: "\"day_index\":9")
+        XCTAssertNil(StoredNutritionPlan(validating: invalid))
+        try await database.write(tables: [SQLiteNutritionPlanRepository.table]) { connection in
+            try connection.run("UPDATE nutrition_plan SET plan_json = ?", [.text(invalid)])
+        }
+        let rejected = try await plans.getActive()
+        XCTAssertNil(rejected)
+
+        // A valid plan under an unknown schema version.
+        try await database.write(tables: [SQLiteNutritionPlanRepository.table]) { connection in
+            try connection.run("UPDATE nutrition_plan SET plan_json = ?, schema_version = 2", [.text(Fixtures.planJson)])
+        }
+        let unknownVersion = try await plans.getActive()
+        XCTAssertNil(unknownVersion)
+    }
+
+    func testACorruptEnumNameFailsInsteadOfGuessing() async throws {
+        let database = TestStorage(directory: directory).database
+        let repository = SQLiteCheckInRepository(database: database)
+        try await repository.save(Fixtures.checkIn())
+        try await database.write(tables: [SQLiteCheckInRepository.table]) { connection in
+            try connection.run("UPDATE check_ins SET traffic_light = 'PURPLE'")
+        }
+        do {
+            _ = try await repository.get(date: Fixtures.day)
+            XCTFail("a corrupt row was read")
+        } catch {
+            XCTAssertEqual(error as? CorruptRowError, CorruptRowError(table: "check_ins"))
+        }
+    }
+
+    // MARK: Observation
+
+    func testObservationYieldsTheCurrentValueThenEachDistinctChange() async throws {
+        let repository = SQLiteCheckInRepository(database: TestStorage(directory: directory).database)
+        var iterator = repository.observe(date: Fixtures.day).makeAsyncIterator()
+        let first = try await iterator.next()
+        XCTAssertEqual(first, .some(nil))
+
+        let record = Fixtures.checkIn()
+        try await repository.save(record)
+        let second = try await iterator.next()
+        XCTAssertEqual(second, .some(record))
+
+        // Saving the same values again is not a change; another date is not this observation's value.
+        try await repository.save(record)
+        try await repository.save(Fixtures.checkIn(on: Fixtures.day.adding(days: 1)))
+        let updated = Fixtures.checkIn(pain: 9)
+        try await repository.save(updated)
+        let third = try await iterator.next()
+        XCTAssertEqual(third, .some(updated))
+    }
+
+    // MARK: Lifecycle
+
+    func testDataSurvivesARelaunchWithTheSameKeychain() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn())
+        let relaunched = storage.reopened()
+        let loaded = try await SQLiteCheckInRepository(database: relaunched.database).get(date: Fixtures.day)
+        XCTAssertEqual(loaded, Fixtures.checkIn())
+    }
+
+    func testAMissingKeychainItemLocksAnExistingDatabaseAndNeverReplacesIt() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn())
+        storage.keychain.setItem(nil)
+
+        let relaunched = storage.reopened()
+        do {
+            _ = try await SQLiteCheckInRepository(database: relaunched.database).get(date: Fixtures.day)
+            XCTFail("opened without its key")
+        } catch {
+            XCTAssertEqual(error as? StorageUnavailableError, .locked)
+        }
+        XCTAssertNil(storage.keychain.item(), "a new passphrase was created for an existing database")
+        XCTAssertTrue(directory.location.databaseExists)
+    }
+
+    func testADifferentKeyForAnExistingDatabaseIsLocked() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn())
+        storage.keychain.setItem(Data(repeating: 0xAB, count: 32))
+        do {
+            _ = try await SQLiteCheckInRepository(database: storage.reopened().database).get(date: Fixtures.day)
+            XCTFail("opened with the wrong key")
+        } catch {
+            XCTAssertEqual(error as? StorageUnavailableError, .locked)
+        }
+    }
+
+    func testATransientKeychainFailureIsTemporaryAndRetryable() async throws {
+        let storage = TestStorage(directory: directory)
+        try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn())
+        storage.keychain.failReads(with: errSecInteractionNotAllowed)
+        let relaunched = storage.reopened()
+        let repository = SQLiteCheckInRepository(database: relaunched.database)
+        do {
+            _ = try await repository.get(date: Fixtures.day)
+            XCTFail("read the database while the Keychain was unavailable")
+        } catch {
+            XCTAssertEqual(error as? StorageUnavailableError, .temporarilyUnavailable)
+        }
+        storage.keychain.failReads(with: nil)
+        let loaded = try await repository.get(date: Fixtures.day)
+        XCTAssertEqual(loaded, Fixtures.checkIn())
+    }
+}

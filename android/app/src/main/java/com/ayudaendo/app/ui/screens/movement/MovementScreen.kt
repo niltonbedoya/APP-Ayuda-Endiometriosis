@@ -24,12 +24,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.ayudaendo.app.R
 import com.ayudaendo.app.domain.workout.MovementDay
-import com.ayudaendo.app.domain.workout.PersonalizeNotice
-import com.ayudaendo.app.domain.workout.SessionExercise
-import com.ayudaendo.app.domain.workout.SetTimerState
-import com.ayudaendo.app.domain.workout.TimerPhase
-import com.ayudaendo.app.domain.workout.TimerPlan
-import com.ayudaendo.app.domain.workout.toSession
 import com.ayudaendo.app.ui.components.MareaPreviews
 import com.ayudaendo.app.ui.components.PrimaryButton
 import com.ayudaendo.app.ui.components.QuestionTitle
@@ -47,6 +41,12 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.DoseKind
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.ExerciseDose
+import com.ayudaendo.shared.workout.PersonalizeNotice
+import com.ayudaendo.shared.workout.SessionExercise
+import com.ayudaendo.shared.workout.SetTimerState
+import com.ayudaendo.shared.workout.TimerPhase
+import com.ayudaendo.shared.workout.TimerPlan
+import com.ayudaendo.shared.workout.toSession
 import java.time.LocalDate
 
 object MovementTags {

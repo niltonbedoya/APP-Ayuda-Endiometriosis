@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.ayudaendo.app.R
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.ui.components.CheckboxRow
 import com.ayudaendo.app.ui.components.MareaPreviews
@@ -59,8 +58,8 @@ import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.DigestiveLevel
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.DigestiveTags
+import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.Ingredient
@@ -69,6 +68,7 @@ import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import java.text.NumberFormat
 
 object NutritionTags {

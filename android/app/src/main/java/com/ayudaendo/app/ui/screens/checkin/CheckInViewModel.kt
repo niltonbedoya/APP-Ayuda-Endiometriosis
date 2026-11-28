@@ -4,8 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.checkin.SubmitResult
-import com.ayudaendo.app.domain.model.CheckInDraft
+import com.ayudaendo.app.domain.model.toDraft
 import com.ayudaendo.app.domain.port.CheckInRepository
+import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.PainOnset
@@ -53,7 +54,7 @@ class CheckInViewModel(
     init {
         viewModelScope.launch {
             val existing = checkIns.observe(LocalDate.now(clock)).first()
-            if (existing != null && !edited) _state.update { it.copy(draft = CheckInDraft.from(existing)) }
+            if (existing != null && !edited) _state.update { it.copy(draft = existing.toDraft()) }
         }
     }
 

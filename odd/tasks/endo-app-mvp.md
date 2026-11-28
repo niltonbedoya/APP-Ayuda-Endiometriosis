@@ -25,8 +25,8 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
 | T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
 | T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done (PR #8, merge 3c20081) | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
-| T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
-| T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
+| T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done (PR #9, merge 0be4e90) | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
+| T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | done | PR #10; cbb0e49 ff44f3b dd8ccba 3480911 7347061 d8b8902 35c56a5 b402e4c 0b8f8a3 f2b8fea 0454f39 397ddc3 9555650 0f6a413 |
 | T9 | S2 S6 | 9 OCR + reports | pending | pending | |
 | T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
 
@@ -131,3 +131,29 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - Checks: edge 788/788, typecheck, schema export clean, :shared:jvmTest, Android unit 274/274, lint clean, assembleDebug (APK holds assets/knowledge/es-ES.json only).
   - Deviation: guide profile notes use three new guide_profile_note_* strings (menu/exercise sentences would be wrong on a sheet). UI tests were written before the screens but not run RED on their own.
   - Next: Phase 8 iOS (plan in Engram odd/endo-app-mvp/phase-8-plan): move pure app rules to shared commonMain first, then data layer, edge client, SwiftUI screens, vectors on iOS.
+- L21 (2026-11-28): Phase 8 plan. A read-only map found pure, safety-relevant rules in the Android app (set timer, replace-meal target check, on-device red flags, check-in draft, profile validation, outcome mapping, home ring). They move to shared commonMain so iOS reuses them instead of re-implementing. Storage decided in ADR-0007: SQLCipher.swift 4.20 over SPM with a thin wrapper, because GRDB needs a fork for SQLCipher over SPM. No Mac locally, so Swift is verified only on the iOS CI (macos-latest).
+  - P8-S1 parity: SwiftUI port of every Android feature: consent gate v4, profile, check-in, home ring and predictions, calendar, nutrition HITL and grocery list, movement with set timer, emergency (112), settings (reminder, erase, consent review), guide. Roadmap exit, verbatim: "feature parity with Android, same vectors green".
+  - P8-S2 shared rules: the pure app rules listed above live in shared commonMain; Android and iOS call the same code, and Android behaviour is unchanged (its tests stay green).
+  - P8-S3 vectors: `shared/contracts/vectors` and `catalog/` run on iOS through the Shared framework in Swift tests.
+  - P8-S4 storage per ADR-0007 (same schema as Android v2, Keychain passphrase, fail-safe erase, LOCKED vs TEMPORARY).
+  - P8-S5 edge client parity per ADR-0007.
+  - P8-S6 copy: es-ES strings in `Localizable.xcstrings`, mirrored from `strings.xml`, never hardcoded.
+  - P8-S7 accessibility and fit: Dynamic Type, VoiceOver labels, 44 pt targets, traffic light always icon + word.
+  - Deferred: HealthKit cycle import (beyond Android parity, adds an entitlement and a consent topic).
+- L22 (2026-11-28): Phase 8 built. T8a moved the pure app rules to shared commonMain (cbb0e49) and rewired Android (ff44f3b), with plan helpers for Swift (dd8ccba, 3480911). T8b built the iOS data layer: SQLCipher wrapper, Keychain passphrase, migrations, erase, edge client, and the golden vectors on iOS. T8c built the SwiftUI screens, 421 es-ES keys in `Localizable.xcstrings`, Dynamic Type and VoiceOver labels.
+  - Review: storage commits reviewed and acknowledged. Fixes landed in 7347061, d8b8902 and 35c56a5: transient SQLite codes, invalid schema version, real Keychain tests, a busy database at open, and a file in the way.
+  - The view-model review (p8e) was acknowledged with 4 warnings. All were fixed in 397ddc3:
+    - a menu request now re-checks the current consent on Android and iOS;
+    - a cancelled request shows no notice;
+    - reminder toggles apply in tap order;
+    - the older-consent gate test now discriminates.
+  - The fix was assessed medium and under budget, so no review was due.
+  - Build fix 0454f39: Swift 6 rejects `@MainActor [weak self]` task-group children. The stream observers now hop to the main actor per element.
+  - Advisories, kept as info:
+    - CANTOPEN is treated as LOCKED, not TEMPORARY. Before it can happen, the Keychain AfterFirstUnlock read already fails as TEMPORARY.
+    - The full-disk branch of `prepareDirectory` has no test.
+    - Some view models have no tests of their own.
+  - Whole-branch reviews hit `lens_context_budget_exceeded`, which is terminal, so the branch was reviewed per commit.
+  - Deferred: HealthKit.
+  - CI hardening 9555650: per-test time allowances on iOS. They exposed a real hang in 0f6a413: ThrowingTaskGroup.waitForAll() waits for every child before rethrowing, so a storage failure never reached the recovery gate. The group now stops at the first failure.
+  - Checks: Android and iOS CI green on 0f6a413.

@@ -8,16 +8,18 @@ import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
-import com.ayudaendo.app.domain.nutrition.NutritionOutcome
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
-import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeCheckInRepository
+import com.ayudaendo.app.fakes.FakeConsentRepository
+import com.ayudaendo.app.domain.consent.ConsentPolicy
+import com.ayudaendo.app.domain.model.ConsentRecord
+import java.time.Instant
 import com.ayudaendo.app.fakes.FakeNutritionPlanRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
@@ -44,6 +46,8 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
+import com.ayudaendo.shared.nutrition.NutritionOutcome
+import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -68,7 +72,8 @@ class NutritionUseCasesTest {
     private val profiles = FakeProfileRepository(sampleProfile(lastPeriodStart = TODAY.minusDays(25), risk = RiskProfile(breastfeeding = true)))
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
-    private val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock())
+    private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
+    private val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
     private val requestPlan = RequestNutritionPlanUseCase(context, gateway)
     private val replaceMeal = ReplaceMealUseCase(context, gateway, plans)
     private val planLock = Mutex()
@@ -99,6 +104,28 @@ class NutritionUseCasesTest {
         assertTrue("day 1..7 cross a phase change, so phases differ per day", expected.toSet().size > 1)
         assertEquals(true, request.batchCooking)
         assertNull("the note never leaves the device", request.message)
+    }
+
+    @Test
+    fun withoutTheCurrentConsentNoMenuRequestIsSent() = runTest {
+        storeToday(calm)
+        plans.active.value = samplePlan()
+        for (record in listOf(null, ConsentRecord(ConsentPolicy.CURRENT_VERSION - 1, Instant.EPOCH))) {
+            consents.record.value = record
+            assertEquals(NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE), requestPlan(batchCooking = false))
+            assertEquals(NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE), replaceMeal(ReplaceTarget(1, 0), "sin lácteos"))
+        }
+        assertEquals("nothing reaches the gateway without the current consent", emptyList<Any>(), gateway.requests)
+    }
+
+    @Test
+    fun aRedFlagIsAnEmergencyEvenWithoutConsent() = runTest {
+        consents.record.value = null
+        storeToday(calm, status = SafetyStatus.EMERGENCY_REDIRECT, reasons = listOf(EmergencyReason.FEVER))
+
+        // SAF-1: the on-device triage runs before the consent check, so the emergency is never hidden.
+        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), requestPlan(batchCooking = false))
+        assertEquals(emptyList<Any>(), gateway.requests)
     }
 
     @Test

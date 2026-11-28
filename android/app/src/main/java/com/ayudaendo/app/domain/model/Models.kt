@@ -1,13 +1,12 @@
 package com.ayudaendo.app.domain.model
 
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.profile.ProfileRules
 import java.time.Instant
 import java.time.LocalDate
 
@@ -18,11 +17,12 @@ data class UserProfile(
     val periodLength: Int,
     val risk: RiskProfile,
 ) {
+    /** The shared profile rules ([ProfileRules]), so both apps accept the same values. */
     companion object {
-        val CYCLE_LENGTH_RANGE: IntRange = 21..45
-        val PERIOD_LENGTH_RANGE: IntRange = 2..10
-        const val DEFAULT_CYCLE_LENGTH: Int = 28
-        const val DEFAULT_PERIOD_LENGTH: Int = 5
+        val CYCLE_LENGTH_RANGE: IntRange = ProfileRules.CYCLE_LENGTH_RANGE
+        val PERIOD_LENGTH_RANGE: IntRange = ProfileRules.PERIOD_LENGTH_RANGE
+        const val DEFAULT_CYCLE_LENGTH: Int = ProfileRules.DEFAULT_CYCLE_LENGTH
+        const val DEFAULT_PERIOD_LENGTH: Int = ProfileRules.DEFAULT_PERIOD_LENGTH
     }
 }
 
@@ -39,50 +39,5 @@ data class DailyCheckIn(
     val emergencyReasons: List<EmergencyReason>,
 )
 
-/** Check-in answers as the form collects them; `null` means "not answered yet". */
-data class CheckInDraft(
-    val painScore: Int? = null,
-    val painOnset: PainOnset? = null,
-    val energy: Int? = null,
-    val bloating: Int? = null,
-    val bleedingLevel: BleedingLevel? = null,
-    val symptoms: Set<Symptom> = emptySet(),
-    val note: String = "",
-) {
-    /** The onset question only matters, and is only shown, for severe pain. */
-    val asksOnset: Boolean get() = painScore != null && painScore >= ONSET_QUESTION_MIN_PAIN
-
-    val isComplete: Boolean
-        get() = painScore != null && energy != null && bloating != null && bleedingLevel != null
-
-    /** Builds the shared-domain [CheckIn]; the onset is dropped when the question was not asked. */
-    fun toCheckIn(): CheckIn {
-        check(isComplete) { "draft is incomplete" }
-        return CheckIn(
-            painScore = requireNotNull(painScore),
-            painOnset = if (asksOnset) painOnset else null,
-            energy = requireNotNull(energy),
-            bloating = requireNotNull(bloating),
-            bleedingLevel = requireNotNull(bleedingLevel),
-            symptoms = symptoms,
-        )
-    }
-
-    /** Trimmed note, or `null` when empty. */
-    fun normalizedNote(): String? = note.trim().take(NOTE_MAX_LENGTH).ifEmpty { null }
-
-    companion object {
-        const val ONSET_QUESTION_MIN_PAIN: Int = 7
-        const val NOTE_MAX_LENGTH: Int = 500
-
-        fun from(record: DailyCheckIn): CheckInDraft = CheckInDraft(
-            painScore = record.checkIn.painScore,
-            painOnset = record.checkIn.painOnset,
-            energy = record.checkIn.energy,
-            bloating = record.checkIn.bloating,
-            bleedingLevel = record.checkIn.bleedingLevel,
-            symptoms = record.checkIn.symptoms,
-            note = record.note.orEmpty(),
-        )
-    }
-}
+/** A stored check-in reopened as the shared form draft ([CheckInDraft.from]). */
+fun DailyCheckIn.toDraft(): CheckInDraft = CheckInDraft.from(checkIn, note)
