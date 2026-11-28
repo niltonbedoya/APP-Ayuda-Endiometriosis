@@ -8,7 +8,7 @@ An engineering review of both apps and the edge, done in Phase 10. It is not a p
 |------|---------|-----|
 | Edge, OWASP LLM01 | The client-supplied `current_plan` text in a menu replacement reached the planner prompt without the sanitizing that `message` gets. | Every string in `current_plan` is sanitized before it reaches a prompt. |
 | Edge, authentication | Install tokens never expired. The only revocation was rotating the signing secret. | Tokens carry an issue time and expire after 30 days. The apps re-install on a 401. |
-| Edge, logs | Each emergency outcome was logged per request, next to that request's metadata. | Emergency outcomes are not logged per request. |
+| Edge, logs | Each emergency outcome was logged per request, next to that request's metadata. | The pipeline event of an emergency carries no outcome or notice. Its shape still differs from other events, so Workers Logs retention and access must stay short and restricted (see the DPIA). |
 | Apps, PRIV-1 | The app-switcher snapshot showed health data. | Android disables the recents screenshot on API 33+. iOS shows a neutral cover while the scene is not active. |
 
 ## Checked and clean

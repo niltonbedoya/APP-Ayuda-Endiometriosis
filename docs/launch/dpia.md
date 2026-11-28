@@ -74,6 +74,6 @@ No account, name, email, phone or advertising identifier is collected.
 - [ ] Counsel reviews the consent text v4 and the privacy notice.
 - [ ] Confirm the processor DPAs (Cloudflare, the chosen LLM provider) and the transfer basis.
 - [ ] Decide on ML Kit telemetry and disclose it if accepted.
-- [ ] Confirm the Workers Logs retention.
+- [ ] Confirm the Workers Logs retention and who can read the logs: an emergency run logs no outcome, but its event shape differs from other runs.
 - [ ] Decide on a machine-readable data export.
 - [ ] Record the DPO or counsel sign-off with its date.

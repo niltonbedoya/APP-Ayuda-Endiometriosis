@@ -6,6 +6,7 @@ import type {
   AuditReport,
   NoticeCode,
   TriageInput,
+  WeeklyNutritionPlan,
 } from '../core/contracts/index.ts';
 import { classifyTrafficLight, evaluateTriage } from '../core/safety/index.ts';
 import {
@@ -35,7 +36,11 @@ const MAX_AUDIT_ATTEMPTS = 2;
 export type PipelineEvent = {
   readonly type: 'agent_pipeline';
   readonly request_type: AgentRequestType;
-  readonly outcome: AgentOutcome;
+  /**
+   * Absent for an emergency: a red flag is health data, so whether a request was triaged as an emergency
+   * is never logged (PRIV-1), and neither is its notice.
+   */
+  readonly outcome?: Exclude<AgentOutcome, 'EMERGENCY_REDIRECT'>;
   readonly attempts: number;
   readonly notice?: NoticeCode;
   readonly provider?: string;
@@ -238,12 +243,13 @@ class Pipeline {
   }
 
   #respond(response: AgentResponse): PipelineResult {
+    const { outcome } = response;
     this.#deps.onEvent?.({
       type: 'agent_pipeline',
       request_type: response.request_type,
-      outcome: response.outcome,
+      ...(outcome === 'EMERGENCY_REDIRECT' ? {} : { outcome }),
       attempts: this.#attempts,
-      ...(response.notice === undefined || response.outcome === 'EMERGENCY_REDIRECT' ? {} : { notice: response.notice.code }),
+      ...(response.notice === undefined || outcome === 'EMERGENCY_REDIRECT' ? {} : { notice: response.notice.code }),
       ...(response.provider === undefined ? {} : { provider: response.provider }),
       ...(response.model === undefined ? {} : { model: response.model }),
       ...(this.#fallbackRejected ? { fallback_rejected: true as const } : {}),
@@ -258,10 +264,47 @@ class Pipeline {
  * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7); for
  * `NUTRITION_REPLACE` the fallback carries the current plan unchanged (menu consensus) when it passes the
  * dose audit. With `deadlineAt`, an audit retry with less than the agent's `minAttemptMs` left is skipped.
- * The free-text message is sanitized before triage and before it reaches any model.
+ * The free-text message is sanitized before triage and before it reaches any model, and so is every string
+ * of a client `current_plan` (`sanitizedPlan`).
  */
 export function runAgentPipeline(request: AgentRequest, deps: PipelineDeps): Promise<PipelineResult> {
-  const sanitized: AgentRequest =
-    request.message === undefined ? request : { ...request, message: sanitizeUserText(request.message) };
+  const sanitized: AgentRequest = {
+    ...request,
+    ...(request.message === undefined ? {} : { message: sanitizeUserText(request.message) }),
+    ...(request.current_plan === undefined ? {} : { current_plan: sanitizedPlan(request.current_plan) }),
+  };
   return new Pipeline(sanitized, deps).run();
+}
+
+/** Plan strings are already bounded by the contract, so hygiene must not truncate them. */
+function planText(text: string): string {
+  return sanitizeUserText(text, Number.POSITIVE_INFINITY);
+}
+
+/**
+ * The app's plan with the message hygiene (OWASP LLM01) applied to every string it carries: meal and
+ * ingredient names, tags, seasonality notes and grocery lines. It reaches the planner prompt, the menu
+ * consensus audit and the fallback echo in this form, so all three agree. Clean text (NFC, no invisible or
+ * control characters, single spaces, trimmed) comes out unchanged, so the grocery keys and parity hold.
+ */
+function sanitizedPlan(plan: WeeklyNutritionPlan): WeeklyNutritionPlan {
+  return {
+    ...plan,
+    days: plan.days.map((day) => ({
+      ...day,
+      meals: day.meals.map((meal) => ({
+        ...meal,
+        name: planText(meal.name),
+        ingredients: meal.ingredients.map((ingredient) => ({ ...ingredient, name: planText(ingredient.name) })),
+        microbiota_tags: meal.microbiota_tags.map(planText),
+      })),
+    })),
+    grocery_list: plan.grocery_list.map((line) => ({
+      ...line,
+      item: planText(line.item),
+      display_name: planText(line.display_name),
+      sources: line.sources.map(planText),
+    })),
+    seasonality_notes: plan.seasonality_notes.map(planText),
+  };
 }

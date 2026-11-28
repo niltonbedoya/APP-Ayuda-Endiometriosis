@@ -30,7 +30,7 @@ export interface GatewayDeps {
   readonly plannerDeadlineMs?: number;
   /** Injected for tests; defaults to `AbortSignal.timeout`. */
   readonly timeoutSignal?: (ms: number) => AbortSignal;
-  /** Clock for deadline arithmetic; defaults to `Date.now`. */
+  /** Clock for deadline arithmetic and install-token issue and expiry; defaults to `Date.now`. */
   readonly now?: () => number;
   readonly registry?: SpecialistRegistry;
   /** Lazy provider factory; defaults to the chain configured in `env`. */
@@ -90,12 +90,13 @@ function rateLimited(): Response {
 async function install(request: Request, context: Context, secret: string, limiters: Limiters): Promise<Response> {
   if (!(await limiters.perIp.allow(`install:${clientIp(request)}`))) return rateLimited();
   context.log({ type: 'install_issued' });
-  return json({ install_token: await issueInstallToken(secret) }, 201);
+  return json({ install_token: await issueInstallToken(secret, crypto.randomUUID(), context.now()) }, 201);
 }
 
 async function agent(request: Request, context: Context, secret: string, limiters: Limiters): Promise<Response> {
   const token = bearerToken(request);
-  const installId = token === undefined ? null : await verifyInstallToken(secret, token);
+  // Expired, future-dated and pre-expiry (no issue time) tokens get the same 401: the apps install again, once.
+  const installId = token === undefined ? null : await verifyInstallToken(secret, token, context.now());
   if (installId === null) return errorResponse('unauthorized', { 'www-authenticate': 'Bearer' });
   if (!(await limiters.perInstall.allow(`agent:${installId}`))) return rateLimited();
   // Minting fresh install tokens must not reset the budget, so the client IP is limited too.

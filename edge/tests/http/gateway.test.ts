@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createSpecialistRegistry,
@@ -15,6 +16,7 @@ import {
   AGENT_DEADLINE_MS,
   type GatewayDeps,
   handleRequest,
+  INSTALL_TOKEN_TTL_MS,
   issueInstallToken,
   MAX_BODY_BYTES,
   MAX_REPLACE_BODY_BYTES,
@@ -135,6 +137,33 @@ describe('gateway: authentication and abuse limits', () => {
     expect(await res.json()).toStrictEqual({ error: 'unauthorized' });
   });
 
+  it('answers the same 401 for an expired token or one without an issue time, judged by the gateway clock', async () => {
+    const issuedAt = Date.UTC(2026, 10, 1);
+    const fresh = await issueInstallToken(SECRET, INSTALL_ID, issuedAt);
+    const legacy = `${Buffer.from(INSTALL_ID).toString('base64url')}.${createHmac('sha256', SECRET).update(INSTALL_ID).digest('base64url')}`;
+    const at = (ms: number) => gatewayDeps({ now: () => ms });
+
+    const ok = await handleRequest(await agentRequest(validBody, { token: fresh }), env, at(issuedAt + INSTALL_TOKEN_TTL_MS));
+    expect(ok.status).toBe(200);
+    for (const [token, now] of [
+      [fresh, issuedAt + INSTALL_TOKEN_TTL_MS + 1000],
+      [legacy, issuedAt],
+    ] as const) {
+      const res = await handleRequest(await agentRequest(validBody, { token }), env, at(now));
+      expect(res.status).toBe(401);
+      expect(res.headers.get('www-authenticate')).toBe('Bearer');
+      expect(await res.json()).toStrictEqual({ error: 'unauthorized' });
+    }
+  });
+
+  it('issues tokens stamped with the gateway clock', async () => {
+    const issuedAt = Date.UTC(2026, 10, 1);
+    const res = await handleRequest(new Request(`${BASE}/v1/install`, { method: 'POST' }), env, gatewayDeps({ now: () => issuedAt }));
+    const { install_token } = (await res.json()) as { install_token: string };
+    const payload = Buffer.from(install_token.split('.')[0] ?? '', 'base64url').toString('utf8');
+    expect(payload).toMatch(new RegExp(`^[0-9a-f-]{36}:${issuedAt / 1000}$`));
+  });
+
   it('rate limits by install id', async () => {
     const keys: string[] = [];
     const limiter: RateLimiter = { allow: (key) => (keys.push(key), Promise.resolve(false)) };
@@ -249,14 +278,17 @@ describe('gateway: agent route', () => {
     const provider = vi.fn(() => {
       throw new Error('must not be called');
     });
+    const log = vi.fn();
     const res = await handleRequest(
       await agentRequest({ type: 'NUTRITION_PLAN', checkin: { ...checkIn, symptoms: ['SYNCOPE'] } }),
       env,
-      gatewayDeps({ registry: createSpecialistRegistry([]), provider }),
+      gatewayDeps({ registry: createSpecialistRegistry([]), provider, log }),
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ outcome: 'EMERGENCY_REDIRECT', notice: { code: 'EMERGENCY_REDIRECT' } });
     expect(provider).not.toHaveBeenCalled();
+    // The structured log reaches Workers observability: it must not say the request was an emergency.
+    expect(log.mock.calls).toStrictEqual([[{ type: 'agent_pipeline', request_type: 'NUTRITION_PLAN', attempts: 0 }]]);
   });
 
   it('never echoes provider errors', async () => {
