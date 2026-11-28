@@ -1,5 +1,5 @@
-// Non-secret Worker configuration. Secrets (API keys) are never stored here:
-// local dev reads them from ../.env, production uses `wrangler secret put`.
+// Non-secret Worker configuration. Secrets (API keys, INSTALL_SIGNING_SECRET) are never stored here:
+// local dev reads them from ../.env, production uses `wrangler secret put`. See edge/README.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ayudaendo-edge",
@@ -8,6 +8,23 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "vars": {
-    "LLM_PROVIDER": "gemini"
-  }
+    // Primary LLM provider: gemini | anthropic | openai | openrouter. Fallbacks are tried in order and
+    // only when their key is set. Model overrides (*_MODEL_BASE / *_MODEL_PRO) are optional vars too.
+    "LLM_PROVIDER": "gemini",
+    "LLM_FALLBACKS": ""
+  },
+  // Abuse limits: per install id, and per client IP (sized for shared NAT egress and for every app
+  // re-installing after a signing-secret rotation). namespace_id is unique per account.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "IP_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ]
 }

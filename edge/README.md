@@ -1,0 +1,70 @@
+# Edge gateway
+
+Cloudflare Worker that holds the LLM keys and runs the agent pipeline. The native apps never see a key (PRIV-2).
+
+```
+POST /v1/install  →  anonymous install token
+POST /v1/agent    →  triage → specialist → auditor → AgentResponse envelope
+GET  /health
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/core/contracts/` | Zod contracts, exported as JSON Schema to `shared/contracts/schemas/` |
+| `src/core/safety/` | Deterministic rules (rules-v1), mirrored by the Kotlin shared domain |
+| `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
+| `src/agents/` | Orchestrator, auditor (SAF-3..7), specialist registry, sanitization, user-facing notices |
+| `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
+
+Security design and threat model: `docs/architecture/adr-0005-edge-gateway-security.md`. Providers: ADR-0002.
+
+## Configuration
+
+Non-secret vars live in `wrangler.jsonc`. Secrets never go there.
+
+| Name | Kind | Required | Meaning |
+|---|---|---|---|
+| `INSTALL_SIGNING_SECRET` | secret | yes | HMAC key for install tokens, at least 32 characters. Without it `/v1/*` answers 503. |
+| `LLM_PROVIDER` | var | no | `gemini` (default), `anthropic`, `openai` or `openrouter` |
+| `LLM_FALLBACKS` | var | no | Comma list tried in order on failure, e.g. `anthropic,openrouter` |
+| `LLM_TIMEOUT_MS` | var | no | Per-call timeout, 1000–120000 (default 25000) |
+| `GEMINI_API_KEY` | secret | for Gemini | Models default to `gemini-flash-lite-latest` / `gemini-flash-latest`; override with `GEMINI_MODEL_BASE` / `GEMINI_MODEL_PRO` |
+| `ANTHROPIC_API_KEY` | secret | for Anthropic | Models default to `claude-haiku-5-5` / `claude-sonnet-5-5`; override with `ANTHROPIC_MODEL_BASE` / `ANTHROPIC_MODEL_PRO`. Uses structured outputs; `temperature` is not sent |
+| `OPENAI_API_KEY` | secret | for OpenAI | `OPENAI_MODEL_BASE` and `OPENAI_MODEL_PRO` are required |
+| `OPENROUTER_API_KEY` | secret | for OpenRouter | `OPENROUTER_MODEL_BASE` and `OPENROUTER_MODEL_PRO` are required |
+| `RATE_LIMITER` | binding | yes | Workers Rate Limiting, 30 requests / 60 s per install id |
+| `IP_RATE_LIMITER` | binding | yes | Workers Rate Limiting, 300 requests / 60 s per client IP (`/v1/install` and `/v1/agent`) |
+
+A provider is used only when its key is set; listed providers without a key are skipped. There is no Ollama adapter.
+
+### Local development
+
+Put the secrets in the git-ignored root `.env` (never commit or print it):
+
+```dotenv
+GEMINI_API_KEY=...
+INSTALL_SIGNING_SECRET=...   # e.g. the output of: node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+```
+
+Then run `agent.cmd dev` (Windows) or `./agent.sh dev`, which starts `wrangler dev --env-file ../.env`.
+
+### Production
+
+```sh
+npx wrangler secret put INSTALL_SIGNING_SECRET
+npx wrangler secret put GEMINI_API_KEY
+# optional: ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY
+```
+
+Rotating `INSTALL_SIGNING_SECRET` invalidates every install token; the apps then call `/v1/install` again.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | TypeScript, strict |
+| `npm test` | Vitest; no test touches the network (adapters run against `tests/fixtures/providers/`) |
+| `npm run export:schemas` | Regenerates `shared/contracts/schemas/*.schema.json` after a contract change |
+| `npm run smoke:provider` | One live call to the configured provider with a tiny schema; prints only `{ provider, model, ok }`. Spends tokens: never run in CI. |

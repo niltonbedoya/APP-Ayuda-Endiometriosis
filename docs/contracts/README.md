@@ -32,8 +32,20 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 | `WorkoutPrescription` | `entrenador_personal` | `workout-prescription.ts` |
 | `SupplementFactSheet` | `fitoterapista` | `supplement-fact-sheet.ts` |
 | `AuditReport` | `auditor` | `audit-report.ts` |
+| `AgentRequest` | body of `POST /v1/agent` (de-identified, PRIV-2) | `agent-request.ts` |
+| `AgentResponse` | `orquestador` envelope of `POST /v1/agent` | `agent-response.ts` |
 
-The `orquestador` has no output contract yet; its response envelope is defined with the gateway endpoints in Phase 4.
+## Gateway envelope (Phase 4)
+
+- `AgentRequest`: `{ type, checkin, profile?, current_phase?, message? }`. Strict at every level, so identity fields (name, email, date of birth) or raw history are rejected. `message` is at most 1000 UTF-16 code units; the edge sanitizes it before triage and before any model sees it.
+- `AgentResponse`: `{ outcome, request_type, safety, result?, audit?, notice?, provider?, model? }`. `audit` is an `AuditReport` without `payload` (the approved artifact travels once, in `result`). Cross-field rules, enforced by Zod and not expressible in JSON Schema:
+  - `EMERGENCY_REDIRECT`: `safety.status = EMERGENCY_REDIRECT`, `notice.code = EMERGENCY_REDIRECT`; no `result`, `audit`, `provider` or `model` (no model was called).
+  - `COMPLETED`: `safety.status = SAFE`, `result` present, `audit.status = APPROVED`, `provider` and `model` present, no `notice`.
+  - `FALLBACK`: `safety.status = SAFE`, no `result`, `notice.code` one of `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE`.
+- `result` by `request_type`: `NUTRITION_PLAN` → `WeeklyNutritionPlan` (grocery list always recomputed by the auditor), `WORKOUT_PLAN` → `WorkoutPrescription`, `SUPPLEMENT_INFO` → `SupplementFactSheet`. Apps validate it with that contract.
+- `audit.atomic_parity_verified` is `false` for artifacts without a grocery list (not applicable).
+- Auditor violation codes: contract `<path>:<zod issue code>`; safety `DOSE_LANGUAGE:<rule>:<path>`, `MISSING_DISCLAIMER:<Disclaimer>`, `STRENGTH_ON_RED`, `FORBIDDEN_LOAD_ON_RED:<exercise>`. Sorted and unique.
+- HTTP errors are `{ error: <code> }` (`invalid_request` adds `issues: ["<path>:<code>"]`, never values): 400 `invalid_json` / `invalid_request`, 401 `unauthorized`, 403 `origin_not_allowed`, 404 `not_found`, 405 `method_not_allowed`, 413 `payload_too_large`, 415 `unsupported_media_type`, 422 `unsupported_request_type`, 429 `rate_limited`, 500 `internal_error`, 503 `service_unavailable`.
 
 ## Deliberate deviations from the bootstrap spec (§3)
 
@@ -70,6 +82,9 @@ The `orquestador` has no output contract yet; its response envelope is defined w
 | `LoadTag` | `HEAVY_LOAD`, `HIGH_INTRA_ABDOMINAL_PRESSURE`, `HIGH_INTENSITY`, `IMPACT` |
 | `EvidenceLevel` | `HIGH`, `MODERATE`, `PRELIMINARY` |
 | `AuditStatus` | `APPROVED`, `REJECTED_WITH_RETRY` |
+| `AgentRequestType` | `NUTRITION_PLAN`, `WORKOUT_PLAN`, `SUPPLEMENT_INFO` |
+| `AgentOutcome` | `COMPLETED`, `FALLBACK`, `EMERGENCY_REDIRECT` |
+| `NoticeCode` | `EMERGENCY_REDIRECT`, `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE` |
 
 ## Edge safety domain
 

@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentResponse",
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "COMPLETED",
+        "FALLBACK",
+        "EMERGENCY_REDIRECT"
+      ]
+    },
+    "request_type": {
+      "type": "string",
+      "enum": [
+        "NUTRITION_PLAN",
+        "WORKOUT_PLAN",
+        "SUPPLEMENT_INFO"
+      ]
+    },
+    "safety": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "SAFE",
+            "EMERGENCY_REDIRECT"
+          ]
+        },
+        "alert_level": {
+          "type": "string",
+          "enum": [
+            "INFO",
+            "WARNING",
+            "CRITICAL"
+          ]
+        },
+        "emergency_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ABNORMAL_HEAVY_BLEEDING",
+              "FEVER",
+              "PERITONEAL_SIGNS",
+              "SUDDEN_SEVERE_PAIN",
+              "SYNCOPE"
+            ]
+          }
+        },
+        "warning_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "HEAVY_BLEEDING",
+              "SEVERE_PAIN"
+            ]
+          }
+        },
+        "required_disclaimers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ANTICOAGULANTS",
+              "BREASTFEEDING",
+              "GENERAL_NOT_MEDICAL_ADVICE",
+              "PREGNANCY"
+            ]
+          }
+        }
+      },
+      "required": [
+        "status",
+        "alert_level",
+        "emergency_reasons",
+        "warning_reasons",
+        "required_disclaimers"
+      ],
+      "additionalProperties": false
+    },
+    "result": {},
+    "audit": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED_WITH_RETRY"
+          ]
+        },
+        "contract_violations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "safety_violations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "atomic_parity_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "contract_violations",
+        "safety_violations",
+        "atomic_parity_verified"
+      ],
+      "additionalProperties": false
+    },
+    "notice": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "EMERGENCY_REDIRECT",
+            "AUDIT_REJECTED",
+            "INVALID_MODEL_OUTPUT",
+            "PROVIDER_UNAVAILABLE"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "provider": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "model": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "outcome",
+    "request_type",
+    "safety"
+  ],
+  "additionalProperties": false
+}

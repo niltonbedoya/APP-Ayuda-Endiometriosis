@@ -1,0 +1,86 @@
+{
+  "success": {
+    "status": 200,
+    "body": {
+      "id": "gen-1",
+      "object": "chat.completion",
+      "model": "vendor/model-base",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":3}", "refusal": null },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": { "prompt_tokens": 15, "completion_tokens": 8, "total_tokens": 23 }
+    }
+  },
+  "rate_limited": {
+    "status": 429,
+    "body": { "error": { "code": 429, "message": "UPSTREAM-DETAIL rate limit exceeded" } }
+  },
+  "server_error": {
+    "status": 502,
+    "body": { "error": { "code": 502, "message": "UPSTREAM-DETAIL provider returned error" } }
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": { "error": { "code": 401, "message": "UPSTREAM-DETAIL no auth credentials found" } }
+  },
+  "malformed_json": {
+    "status": 200,
+    "body": {
+      "id": "gen-2",
+      "object": "chat.completion",
+      "model": "vendor/model-base",
+      "choices": [
+        { "index": 0, "message": { "role": "assistant", "content": "{\"answer\": \"hola\"", "refusal": null }, "finish_reason": "stop" }
+      ]
+    }
+  },
+  "schema_mismatch": {
+    "status": 200,
+    "body": {
+      "id": "gen-3",
+      "object": "chat.completion",
+      "model": "vendor/model-base",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":\"tres\"}", "refusal": null },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "status": 200,
+    "body": {
+      "id": "gen-4",
+      "object": "chat.completion",
+      "model": "vendor/model-base",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": null, "refusal": "UPSTREAM-DETAIL I can't help with that." },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  },
+  "truncated": {
+    "status": 200,
+    "body": {
+      "id": "gen-5",
+      "object": "chat.completion",
+      "model": "vendor/model-base",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":3}", "refusal": null },
+          "finish_reason": "length"
+        }
+      ]
+    }
+  }
+}
