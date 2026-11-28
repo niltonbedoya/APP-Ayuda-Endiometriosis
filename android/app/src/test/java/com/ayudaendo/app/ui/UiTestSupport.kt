@@ -20,6 +20,7 @@ import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.knowledge.AssetKnowledgeRepository
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.fakes.FakeAgentGateway
@@ -60,6 +61,7 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val nutritionPlans = RoomNutritionPlanRepository(database.nutritionPlanDao())
     override val nutritionPlanLock = Mutex()
     override val agentGateway = FakeAgentGateway()
+    override val knowledge = AssetKnowledgeRepository(ApplicationProvider.getApplicationContext<Context>().assets)
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */
     fun onboarded(): TestAppContainer = apply {
