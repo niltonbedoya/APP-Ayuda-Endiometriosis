@@ -8,7 +8,8 @@
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "export:schemas": "node scripts/export-schemas.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

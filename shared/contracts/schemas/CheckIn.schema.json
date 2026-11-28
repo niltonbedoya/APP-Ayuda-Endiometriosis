@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckIn",
+  "type": "object",
+  "properties": {
+    "pain_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "pain_onset": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "SUDDEN",
+            "GRADUAL"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "energy": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "bloating": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "bleeding_level": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "SPOTTING",
+        "LIGHT",
+        "MODERATE",
+        "HEAVY",
+        "VERY_HEAVY"
+      ]
+    },
+    "symptoms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "FEVER",
+          "SYNCOPE",
+          "PERITONEAL_SIGNS"
+        ]
+      }
+    }
+  },
+  "required": [
+    "pain_score",
+    "pain_onset",
+    "energy",
+    "bloating",
+    "bleeding_level",
+    "symptoms"
+  ],
+  "additionalProperties": false
+}
