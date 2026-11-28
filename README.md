@@ -1,25 +1,28 @@
-# Marea — APP Ayuda Endometriosis
+# Marea
 
 [![Android](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/android.yml/badge.svg)](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/android.yml)
 [![Edge](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/edge.yml/badge.svg)](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/edge.yml)
 [![iOS](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/ios.yml/badge.svg)](https://github.com/niltonbedoya/APP-Ayuda-Endiometriosis/actions/workflows/ios.yml)
 
-A native Android and iOS assistant for people living with endometriosis. It pairs the menstrual cycle with the user's own symptom history to anticipate flares and pain peaks. It then adapts nutrition, movement and information to the days ahead. Health data stays on the phone, encrypted.
+A native Android and iOS wellness assistant that follows the menstrual cycle. It tracks energy, physical discomfort and flow in a few seconds a day, shows the user's own patterns, and adapts real-food menus and movement to the day. Records stay on the phone, encrypted.
 
-> **Not a medical device.** Marea does not diagnose or prescribe. When a check-in shows a red flag (sudden severe pain, heavy bleeding, fainting, fever), the app stops and points to emergency care. In an emergency, call your local emergency number (112 in Spain and the EU).
+> **Not a medical device.** Marea is a lifestyle and wellbeing tool. It does not evaluate symptoms, diagnose or replace a health professional. If something worries you, talk to your health professional; in an emergency, call 112 (Spain and the EU).
+
+> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner and the supplement sheets are being removed, milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
 
 ## What it does
 
 | Feature | What the user gets | Status |
 |---|---|---|
-| Daily check-in | Pain, energy, bloating and bleeding in under 30 seconds, one thumb, no typing | Available (Android) |
-| Red-flag triage | Deterministic, on-device and offline. A red flag always wins over everything else | Available (Android, edge) |
-| Traffic-light calendar | Each day RED / YELLOW / GREEN, always with an icon and a word, never color alone | Available (Android) |
-| Cycle forecast | Phase, cycle day and risk windows for the next 7–14 days, from the user's own records | Available (Android) |
-| Weekly menu | 7-day anti-inflammatory plan per projected phase. The user accepts it or discards it, and replaces any meal with one message. The grocery list is always derived on the device | Available (Android) |
-| Movement | Restorative work on RED days, progressive strength on GREEN/YELLOW days, from a curated catalog with posture cues and a set timer. Works offline; the optional AI personalization only picks catalog exercises and is checked on the device | Available (Android) |
-| Supplements | Curated fact sheets with the evidence level in words, warnings and sources, never doses, plus short articles. Bundled with the app, searched on the device, nothing sent; every item is marked pending clinical review | Available (Android) |
-| iOS app | Same features in SwiftUI, sharing the safety rules | Planned |
+| Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); wording changes in M4–M5 |
+| Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android) |
+| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android) |
+| Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
+| Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android) |
+| Export my records | A PDF and a CSV of the user's own records, shared only when they choose | Planned (M2) |
+| "Cuándo consultar" | A static page of general guidance, always reachable and offline | Planned (M1) |
+| Red-flag triage, report scanner, supplement sheets | Clinical features | Being removed (M1–M3) |
+| iOS app | The same features in SwiftUI | In progress |
 
 Phase-by-phase plan: [`docs/roadmap.md`](./docs/roadmap.md).
 

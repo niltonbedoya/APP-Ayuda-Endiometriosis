@@ -1,5 +1,7 @@
 # ADR-0008: On-device report scan (`isLegible`) and gynecologist PDF
 
+> **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** The report scan is removed, and the gynecologist PDF becomes "Exportar mis registros", in M2.
+
 - Status: accepted (2026-11-28)
 
 ## Context

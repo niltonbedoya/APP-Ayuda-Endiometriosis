@@ -1,29 +1,31 @@
-# EU MDR positioning note
+# Intended purpose and EU MDR position
 
-> **Draft for an expert opinion.** This note describes what the app does so that a regulatory expert can decide whether it is a medical device under Regulation (EU) 2017/745. It is not that opinion.
+> **Engineering position, not legal advice.** It records why Marea is meant to stay outside Regulation (EU) 2017/745 after the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)). Until milestones M1–M3 land, the current build still contains the clinical features listed below.
 
-## Intended purpose (proposed wording)
+## Intended purpose
 
-> A self-tracking and wellbeing companion for people living with endometriosis. It helps the user record symptoms, see patterns across the cycle, prepare for the days that have tended to be harder, and bring an organised summary to their own healthcare professional. It does not diagnose, treat, monitor a disease for clinical decisions, or replace medical care.
+> A wellbeing companion that follows the menstrual cycle. It helps the user record their energy, physical discomfort and flow, see their own patterns, and plan real-food menus and movement for the days ahead. It does not evaluate symptoms, diagnose, predict or monitor any disease, or replace a health professional.
 
-## Features that need the expert's view
+## Why this is outside the MDR
 
-| Feature | What it does | Why it matters for MDR |
-|---------|--------------|------------------------|
-| Red-flag triage (SAF-1, SAF-2) | Deterministic rules on the device. When the user reports, for example, 10/10 sudden pain, heavy abnormal bleeding, fainting or fever, the app stops and tells them to call emergency services or go to the ER. | Software that gives information used to take decisions with diagnostic or therapeutic purposes can be class IIa or higher under rule 11. The proposed position is that this is a safety net that always routes to emergency care, never a diagnosis. The expert must confirm this. |
-| Risk windows (predictive engine) | Projects, from the user's own history, the days that have tended to bring flares, 7–14 days ahead. | The claim must stay "your own pattern", never "you will have a flare" or a disease prediction. |
-| Traffic light | Classifies each day as asymptomatic, moderate or crisis from the user's own check-in. | A wording issue: these are self-reported states, not clinical severity. |
-| Menus and training | Anti-inflammatory menus and adapted exercise, generated through an LLM and checked by the auditor. | Lifestyle and wellbeing content. The copy must avoid treatment claims. |
-| Supplement sheets | Informational only, with no doses (SAF-6) and mandatory disclaimers (SAF-5). | Must not become a recommendation to take something. |
-| Report scan and PDF | Stores the user's own report text and makes a summary for their doctor. Values are never interpreted. | A data store and display of the user's own data, with no interpretation. |
+MDR art. 2(1) covers software whose intended purpose is the diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease. The repositioned app has none of these purposes.
+
+| Former feature | Why it mattered | After the change |
+|----------------|-----------------|------------------|
+| Red-flag triage | It evaluated symptoms and routed to emergency care | Removed (M1). A static "Cuándo consultar" page that never reads the user's records |
+| Risk windows for flares | Prediction of a disease state | The user's own lower-energy days (M4). No disease is named (WEL-6) |
+| Supplement sheets with pregnancy and anticoagulant cross-checks | Pharmacological advice | Removed (M3). Real food and recipes only |
+| Report scan and gynecologist PDF | Handling medical documents | Scan removed. The PDF becomes an export of the user's own records (M2) |
 
 ## Claims to avoid in the app, store listings and marketing
 
-- "Diagnoses", "detects endometriosis", "predicts your flare", "treatment", "clinically proven" (no study exists yet).
-- Any dose or "you should take".
+Applied by the WEL-6 test from M5:
+- any disease name;
+- "diagnoses", "detects", "predicts your flare", "treatment", "therapeutic", "clinically proven";
+- any supplement, drug or dose;
+- "anti-inflammatory" as an effect on the body. It may be used only as a style of cooking.
 
 ## Open items
 
-- [ ] An expert opinion on the qualification (MDCG 2019-11) and, if it is a device, its class.
-- [ ] Align the store listing and onboarding copy with the intended purpose above.
-- [ ] If the app qualifies as a device: plan the technical file, a QMS (ISO 13485), risk management (ISO 14971) and software life cycle (IEC 62304) before launch, or reduce the scope.
+- [ ] Review the store listing and onboarding copy against the intended purpose (M5–M6).
+- [ ] Optional: a short written opinion from a regulatory consultant once M5 lands. It is not required by the law for a non-device; it is useful if a store reviewer asks.
