@@ -39,6 +39,7 @@ import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.ReplaceTarget
 import org.junit.After
@@ -166,6 +167,12 @@ class UiFitTest {
         assertActionFits(SettingsTags.ERASE)
         assertButtonLabelFits("Borrar todos mis datos")
         assertButtonLabelFits("Leer el consentimiento")
+        rule.onNodeWithText(
+            "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un " +
+                "resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro " +
+                "servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.",
+            useUnmergedTree = true,
+        ).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         assertNavigationFits()
     }
 
@@ -217,12 +224,25 @@ private fun setNutrition(state: NutritionUiState) {
         rule.onNodeWithText("Cocinar por lotes", useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         assertActionFits(NutritionTags.GENERATE)
         assertButtonLabelFits("Crear mi menú de 7 días")
+        rule.onNodeWithText("(actualmente, Google Gemini)", substring = true, useUnmergedTree = true)
+            .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         assertNavigationFits()
     }
 
     @Test
     fun nutritionProposalFitsWithLargeText() {
-        setNutrition(NutritionUiState(loading = false, proposal = PlanProposal(samplePlan().withDeviceGroceryList(), ReplaceTarget(2, 1))))
+        setNutrition(
+            NutritionUiState(
+                loading = false,
+                proposal = PlanProposal(samplePlan().withDeviceGroceryList(), ReplaceTarget(2, 1)),
+                disclaimers = listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
+            ),
+        )
+
+        listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY).forEach { disclaimer ->
+            rule.onNodeWithTag(NutritionTags.disclaimer(disclaimer), useUnmergedTree = true)
+                .performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
+        }
 
         rule.onNodeWithTag(NutritionTags.meal(2, 1)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
         rule.onNodeWithTag(NutritionTags.CHANGED_LABEL, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)

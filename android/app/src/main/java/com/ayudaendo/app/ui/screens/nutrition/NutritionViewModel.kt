@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.NutritionOutcome
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
+import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.port.GatewayFailure
+import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
@@ -51,6 +53,8 @@ data class NutritionUiState(
     /** A replacement did not happen ("Tu menú sigue igual"). */
     val replaceUnchanged: Boolean = false,
     val editor: MealEditor? = null,
+    /** SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan. */
+    val disclaimers: List<Disclaimer> = emptyList(),
 )
 
 sealed interface NutritionEvent {
@@ -100,6 +104,7 @@ class NutritionViewModel(
     private val replaceMeal: ReplaceMealUseCase,
     private val acceptPlan: AcceptPlanUseCase,
     private val toggleGrocery: ToggleGroceryItemUseCase,
+    observeDisclaimers: ObserveNutritionDisclaimersUseCase,
 ) : ViewModel(), NutritionActions {
     private val local = MutableStateFlow(LocalState())
     private val _events = Channel<NutritionEvent>(Channel.BUFFERED)
@@ -110,8 +115,10 @@ class NutritionViewModel(
 
     val state: StateFlow<NutritionUiState> = combine(
         observeActive().catch { emit(null) },
+        // A failed profile read is treated like an empty profile, the same rule as the menu request itself.
+        observeDisclaimers().catch { emit(emptyList()) },
         local,
-    ) { active, s ->
+    ) { active, disclaimers, s ->
         NutritionUiState(
             loading = false,
             active = active,
@@ -122,6 +129,7 @@ class NutritionViewModel(
             saveFailed = s.saveFailed,
             replaceUnchanged = s.replaceUnchanged,
             editor = s.editor,
+            disclaimers = disclaimers,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NutritionUiState())
 
@@ -142,7 +150,8 @@ class NutritionViewModel(
                 throw e
             } catch (_: Exception) {
                 // Not logged (PRIV-1). A local failure, not a network one: the proposal stays and retry saves it again.
-                local.update { it.copy(saveFailed = true) }
+                // It replaces any earlier network failure, so only one failure card (and one meaning of retry) shows.
+                local.update { it.copy(saveFailed = true, failure = null) }
             }
         }
     }

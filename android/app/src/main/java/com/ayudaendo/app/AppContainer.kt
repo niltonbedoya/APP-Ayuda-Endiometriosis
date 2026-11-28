@@ -23,6 +23,7 @@ import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
+import kotlinx.coroutines.sync.Mutex
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.security.SecureRandom
 import java.time.Clock
@@ -37,6 +38,9 @@ interface AppContainer {
     val reminderScheduler: ReminderScheduler
     val dataEraser: LocalDataEraser
     val nutritionPlans: NutritionPlanRepository
+
+    /** One lock for every read-modify-write of the active plan (accept and grocery ticks), shared by all screens. */
+    val nutritionPlanLock: Mutex
     val agentGateway: AgentGateway
 }
 
@@ -71,6 +75,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val reminderSettings: ReminderSettings by lazy { DataStoreReminderSettings(context.settingsStore) }
     override val reminderScheduler: ReminderScheduler by lazy { WorkManagerReminderScheduler(context, clock) }
     override val nutritionPlans: NutritionPlanRepository by lazy { RoomNutritionPlanRepository(database.nutritionPlanDao()) }
+    override val nutritionPlanLock: Mutex = Mutex()
 
     /** PRIV-2: no keys in the app. The install token is kept in the encrypted database and erased with it. */
     override val agentGateway: AgentGateway by lazy {

@@ -31,6 +31,7 @@ import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.MareaApp
 import com.ayudaendo.app.ui.theme.MareaTheme
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import java.time.Clock
@@ -57,6 +58,7 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val reminderScheduler = FakeReminderScheduler()
     override val dataEraser = FakeEraser()
     override val nutritionPlans = RoomNutritionPlanRepository(database.nutritionPlanDao())
+    override val nutritionPlanLock = Mutex()
     override val agentGateway = FakeAgentGateway()
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */

@@ -13,6 +13,7 @@ import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
+import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.DAIRY_FREE_MEAL
 import com.ayudaendo.app.fakes.FakeAgentGateway
@@ -43,8 +44,12 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,8 +71,9 @@ class NutritionUseCasesTest {
     private val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock())
     private val requestPlan = RequestNutritionPlanUseCase(context, gateway)
     private val replaceMeal = ReplaceMealUseCase(context, gateway, plans)
-    private val accept = AcceptPlanUseCase(plans)
-    private val toggle = ToggleGroceryItemUseCase(plans)
+    private val planLock = Mutex()
+    private val accept = AcceptPlanUseCase(plans, planLock)
+    private val toggle = ToggleGroceryItemUseCase(plans, planLock)
 
     private val calm = CheckIn(3, null, 4, 1, BleedingLevel.LIGHT, emptySet())
 
@@ -247,6 +253,55 @@ class NutritionUseCasesTest {
         gateway.answer(completed(AgentRequestType.NUTRITION_REPLACE, sneaky))
 
         assertEquals(NutritionOutcome.Unchanged, replaceMeal(ReplaceTarget(2, 1), "sin lácteos"))
+    }
+
+    @Test
+    fun aReplacementThatChangesTheSeasonalityNotesIsNotTrusted() = runTest {
+        accept(samplePlan())
+        val before = plans.active.value
+        val rewritten = samplePlan().replacing(2, 1, DAIRY_FREE_MEAL).copy(seasonalityNotes = listOf("Texto nuevo que nadie ha pedido."))
+        gateway.answer(completed(AgentRequestType.NUTRITION_REPLACE, rewritten))
+
+        assertEquals(NutritionOutcome.Unchanged, replaceMeal(ReplaceTarget(2, 1), "sin lácteos"))
+        assertEquals(before, plans.active.value)
+        assertEquals("only the first accept was stored", 1, plans.saves)
+    }
+
+    @Test
+    fun acceptingCarriesTheActivePlansCheckedLinesOverTheProposalsSnapshot() = runTest {
+        accept(samplePlan())
+        toggle("calabaza", MeasureUnit.G, checked = true)
+        // The proposal was built from a snapshot where "calabaza" was not ticked yet and "pera" still was.
+        val snapshot = samplePlan().replacing(2, 1, DAIRY_FREE_MEAL).withDeviceGroceryList()
+            .let { p -> p.copy(groceryList = p.groceryList.map { if (it.item == "pera") it.copy(checked = true) else it }) }
+        toggle("pera", MeasureUnit.UNIT, checked = false)
+
+        accept(snapshot)
+
+        val stored = plans.active.value!!
+        assertEquals(DAIRY_FREE_MEAL, stored.mealAt(2, 1))
+        assertGroceryParity(stored)
+        assertEquals(listOf("calabaza"), stored.groceryList.filter { it.checked }.map { it.item })
+    }
+
+    @Test
+    fun aToggleDuringAnAcceptIsNeitherLostNorRevertsThePlan() = runTest {
+        accept(samplePlan())
+        val proposal = samplePlan().replacing(2, 1, DAIRY_FREE_MEAL).withDeviceGroceryList()
+        plans.saveGate = CompletableDeferred()
+
+        // The toggle reads the old plan and is stored late; the accept starts while it is still in flight.
+        val ticking = launch { toggle("pera", MeasureUnit.UNIT, checked = true) }
+        val accepting = launch { accept(proposal) }
+        runCurrent()
+        plans.saveGate!!.complete(Unit)
+        ticking.join()
+        accepting.join()
+
+        val stored = plans.active.value!!
+        assertEquals("the accepted plan was overwritten", DAIRY_FREE_MEAL, stored.mealAt(2, 1))
+        assertGroceryParity(stored)
+        assertTrue("the tick was lost", stored.groceryList.single { it.item == "pera" }.checked)
     }
 
     @Test

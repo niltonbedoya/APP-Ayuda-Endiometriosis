@@ -146,8 +146,12 @@ class FakeNutritionPlanRepository(initial: WeeklyNutritionPlan? = null) : Nutrit
     /** When set, [saveActive] throws it and stores nothing. */
     var failSave: Exception? = null
 
+    /** When set, [saveActive] waits for it before storing (a slow write, to interleave callers deterministically). */
+    var saveGate: CompletableDeferred<Unit>? = null
+
     override suspend fun saveActive(plan: WeeklyNutritionPlan) {
         failSave?.let { throw it }
+        saveGate?.await()
         saves++
         active.value = plan
     }

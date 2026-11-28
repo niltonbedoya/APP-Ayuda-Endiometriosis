@@ -63,7 +63,10 @@ class ConsentUpdateFlowTest {
         rule.awaitTag(ConsentTags.ACCEPT)
 
         tap("Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
-        tap("Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo (artículo 9.2.a del RGPD).")
+        tap(
+            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
+                "un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
+        )
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().performClick()
 
         rule.awaitTag(HomeTags.CHECK_IN)
@@ -81,11 +84,17 @@ class ConsentUpdateFlowTest {
                 "sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.",
         ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(
-            "Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre " +
-                "para prepararlo: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, " +
-                "lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. " +
-                "Nunca envía tus notas, tu nombre ni tu historial, y en el servidor no se guarda nada.",
+            "Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: " +
+                "los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. " +
+                "Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa " +
+                "a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú. " +
+                "Nunca se envían tus notas, tu nombre ni tu historial.",
         ).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(
+            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
+                "un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
+        ).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("en el servidor no se guarda nada", substring = true).assertDoesNotExist()
         rule.onNodeWithText("Todo lo demás funciona sin conexión.").performScrollTo().assertIsDisplayed()
         assertEquals(2, ConsentPolicy.CURRENT_VERSION)
     }

@@ -7,6 +7,7 @@ import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
+import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
@@ -30,13 +31,16 @@ import com.ayudaendo.app.ui.screens.nutrition.NutritionWork
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
+import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.ReplaceTarget
+import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -51,6 +55,7 @@ class NutritionViewModelTest : MainDispatcherTest() {
     private val profiles = FakeProfileRepository(sampleProfile())
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
+    private val planLock = Mutex()
 
     private fun viewModel(): NutritionViewModel {
         val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock())
@@ -58,8 +63,9 @@ class NutritionViewModelTest : MainDispatcherTest() {
             ObserveActivePlanUseCase(plans),
             RequestNutritionPlanUseCase(context, gateway),
             ReplaceMealUseCase(context, gateway, plans),
-            AcceptPlanUseCase(plans),
-            ToggleGroceryItemUseCase(plans),
+            AcceptPlanUseCase(plans, planLock),
+            ToggleGroceryItemUseCase(plans, planLock),
+            ObserveNutritionDisclaimersUseCase(profiles),
         )
     }
 
@@ -230,6 +236,45 @@ class NutritionViewModelTest : MainDispatcherTest() {
         assertFalse(vm.state.value.saveFailed)
         assertNull(vm.state.value.proposal)
         assertEquals(samplePlan().days, plans.active.value!!.days)
+    }
+
+    @Test
+    fun eachDisclaimerShowsOnlyWhenItsProfileFlagIsSet() = runTest {
+        plans.active.value = samplePlan().withDeviceGroceryList()
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        assertEquals(emptyList<Disclaimer>(), vm.state.value.disclaimers)
+
+        listOf(
+            RiskProfile(pregnant = true) to listOf(Disclaimer.PREGNANCY),
+            RiskProfile(breastfeeding = true) to listOf(Disclaimer.BREASTFEEDING),
+            RiskProfile(anticoagulants = true) to listOf(Disclaimer.ANTICOAGULANTS),
+            RiskProfile(pregnant = true, breastfeeding = true, anticoagulants = true) to
+                listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
+            RiskProfile() to emptyList(),
+        ).forEach { (risk, expected) ->
+            profiles.profile.value = sampleProfile(risk = risk)
+            assertEquals("for $risk", expected, vm.state.value.disclaimers)
+        }
+        assertTrue("read from the local profile, nothing sent", gateway.requests.isEmpty())
+    }
+
+    @Test
+    fun aFailedSaveReplacesAnEarlierNetworkFailureSoOnlyOneFailureCardShows() = runTest {
+        gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        vm.generate()
+        gateway.fail(GatewayFailure.OFFLINE)
+        vm.generate()
+        assertEquals(GatewayFailure.OFFLINE, vm.state.value.failure)
+        assertTrue(vm.state.value.proposal != null)
+
+        plans.failSave = java.io.IOException("disk")
+        vm.accept()
+
+        assertTrue(vm.state.value.saveFailed)
+        assertNull("the network failure card must not show with the save failure", vm.state.value.failure)
     }
 
     @Test

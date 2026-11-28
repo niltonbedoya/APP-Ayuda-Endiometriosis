@@ -54,6 +54,7 @@ import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
+import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
@@ -302,8 +303,9 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
         observeActive = ObserveActivePlanUseCase(container.nutritionPlans),
         requestPlan = RequestNutritionPlanUseCase(context, container.agentGateway),
         replaceMeal = ReplaceMealUseCase(context, container.agentGateway, container.nutritionPlans),
-        acceptPlan = AcceptPlanUseCase(container.nutritionPlans),
-        toggleGrocery = ToggleGroceryItemUseCase(container.nutritionPlans),
+        acceptPlan = AcceptPlanUseCase(container.nutritionPlans, container.nutritionPlanLock),
+        toggleGrocery = ToggleGroceryItemUseCase(container.nutritionPlans, container.nutritionPlanLock),
+        observeDisclaimers = ObserveNutritionDisclaimersUseCase(container.profiles),
     )
 }
 

@@ -104,7 +104,10 @@ class CheckInFlowTest {
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
         tap("Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
-        tap("Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo (artículo 9.2.a del RGPD).")
+        tap(
+            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
+                "un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
+        )
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsEnabled().performClick()
 
         rule.awaitTag(ProfileTags.SAVE)

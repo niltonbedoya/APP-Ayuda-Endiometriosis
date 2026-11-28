@@ -24,12 +24,14 @@ import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.replaceFallback
 import com.ayudaendo.app.fakes.replacing
 import com.ayudaendo.app.fakes.samplePlan
+import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.EmergencyReason
+import com.ayudaendo.shared.model.RiskProfile
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -91,6 +93,13 @@ class NutritionFlowTest {
         openNutrition()
         rule.awaitTag(NutritionTags.GENERATE)
         rule.onNode(hasText("Comida") and isHeading()).assertIsDisplayed()
+        // GDPR art. 13: the note before sending names what is sent and that an external AI provider prepares it.
+        rule.onNodeWithText(
+            "Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, " +
+                "las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú " +
+                "actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia " +
+                "artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.",
+        ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(NavTags.HOME).performClick()
         rule.awaitTag(HomeTags.CHECK_IN)
     }
@@ -150,7 +159,9 @@ class NutritionFlowTest {
         assertEquals("the active plan only changes when accepted", samplePlan().days, stored()!!.days)
 
         tapInScreen(NutritionTags.ACCEPT)
-        rule.waitUntil(5_000) { stored()!!.mealAt(2, 1) == DAIRY_FREE_MEAL }
+        // Waits through the UI so the main looper runs: accepting reads the active plan, then saves (both off the main thread).
+        rule.awaitTag(NutritionTags.ACTIVE)
+        assertEquals(DAIRY_FREE_MEAL, stored()!!.mealAt(2, 1))
         assertGroceryParity(stored()!!)
     }
 
@@ -236,5 +247,41 @@ class NutritionFlowTest {
         rule.awaitTag(NutritionTags.PROPOSAL)
         assertEquals(2, gateway.requests.size)
     }
-}
 
+    private val pregnancyDisclaimer = "Como has indicado embarazo, revisa estos menús con tu equipo médico o de matronas antes de cambiar tu alimentación."
+    private val breastfeedingDisclaimer = "Como has indicado lactancia, revisa estos menús con tu equipo médico antes de cambiar tu alimentación."
+    private val anticoagulantsDisclaimer =
+        "Como tomas anticoagulantes, consulta con tu equipo médico antes de cambiar mucho cuánta verdura de hoja verde u otros alimentos ricos en vitamina K comes."
+
+    @Test
+    fun theProfilesDisclaimersShowOfflineWithTheActivePlanAndWithAProposal() {
+        runBlocking { container.profiles.save(sampleProfile(risk = RiskProfile(pregnant = true, anticoagulants = true))) }
+        withActivePlan()
+        rule.setMareaApp(container)
+        openNutrition()
+        rule.awaitTag(NutritionTags.ACTIVE)
+
+        // SAF-5 from the local profile only: nothing was sent to show them.
+        rule.onNodeWithText(pregnancyDisclaimer).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(anticoagulantsDisclaimer).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(breastfeedingDisclaimer).assertDoesNotExist()
+        assertTrue(gateway.requests.isEmpty())
+
+        gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan(days = 3)))
+        tapInScreen(NutritionTags.GENERATE)
+        rule.awaitTag(NutritionTags.PROPOSAL)
+        rule.onNodeWithText(pregnancyDisclaimer).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(anticoagulantsDisclaimer).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(breastfeedingDisclaimer).assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutPregnancyBreastfeedingOrAnticoagulantsNoDisclaimerShows() {
+        withActivePlan()
+        rule.setMareaApp(container)
+        openNutrition()
+        rule.awaitTag(NutritionTags.ACTIVE)
+
+        listOf(pregnancyDisclaimer, breastfeedingDisclaimer, anticoagulantsDisclaimer).forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    }
+}

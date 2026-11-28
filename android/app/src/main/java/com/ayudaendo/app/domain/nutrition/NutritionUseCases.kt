@@ -13,6 +13,7 @@ import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
+import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.MeasureUnit
@@ -194,9 +195,12 @@ class ReplaceMealUseCase(
         }
     }
 
-    /** The same rule the edge auditor applies, checked again on the device: only [target] may differ, and it must. */
+    /**
+     * The same rule the edge auditor applies, checked again on the device: only [target] may differ, and it must.
+     * The seasonality notes are part of the plan too, so a candidate that rewrites them is not trusted either.
+     */
     private fun onlyTargetChanged(current: WeeklyNutritionPlan, candidate: WeeklyNutritionPlan, target: ReplaceTarget): Boolean {
-        if (current.days.size != candidate.days.size) return false
+        if (current.days.size != candidate.days.size || current.seasonalityNotes != candidate.seasonalityNotes) return false
         val sameShape = current.days.zip(candidate.days).all { (before, after) ->
             before.dayIndex == after.dayIndex &&
                 before.enabled == after.enabled &&
@@ -210,21 +214,44 @@ class ReplaceMealUseCase(
     }
 }
 
-/** HITL: the user chose this plan. It becomes the active plan, with its grocery list rebuilt on the device. */
-class AcceptPlanUseCase(private val plans: NutritionPlanRepository) {
-    suspend operator fun invoke(plan: WeeklyNutritionPlan) {
-        plans.saveActive(plan.withDeviceGroceryList(plan.groceryList))
+/**
+ * HITL: the user chose this plan. It becomes the active plan, with its grocery list rebuilt on the device.
+ * A proposal may have been built minutes ago, so the lines the user ticked or unticked on the active plan since
+ * then win over the proposal's own snapshot; lines only the proposal has keep its state.
+ *
+ * [planLock] is the one shared with [ToggleGroceryItemUseCase]: a tick and an accept never interleave, so neither
+ * the tick nor the accepted plan is lost.
+ */
+class AcceptPlanUseCase(private val plans: NutritionPlanRepository, private val planLock: Mutex) {
+    suspend operator fun invoke(plan: WeeklyNutritionPlan) = planLock.withLock {
+        val activeLines = plans.getActive()?.groceryList.orEmpty()
+        // The consolidator keeps the first line per item + unit, so the active plan's lines come first.
+        plans.saveActive(plan.withDeviceGroceryList(activeLines + plan.groceryList))
     }
 }
 
-/** Ticks or unticks one grocery line of the active plan; the list is rebuilt from the menu on every change. */
-class ToggleGroceryItemUseCase(private val plans: NutritionPlanRepository) {
-    private val mutex = Mutex()
-
-    suspend operator fun invoke(item: String, unit: MeasureUnit, checked: Boolean) = mutex.withLock {
+/**
+ * Ticks or unticks one grocery line of the active plan; the list is rebuilt from the menu on every change.
+ * [planLock] is the one shared with [AcceptPlanUseCase] (read-modify-write of the same stored plan).
+ */
+class ToggleGroceryItemUseCase(private val plans: NutritionPlanRepository, private val planLock: Mutex) {
+    suspend operator fun invoke(item: String, unit: MeasureUnit, checked: Boolean) = planLock.withLock {
         val plan = plans.getActive() ?: return@withLock
         val toggled = plan.groceryList.map { if (it.item == item && it.unit == unit) it.copy(checked = checked) else it }
         plans.saveActive(plan.withDeviceGroceryList(toggled))
+    }
+}
+
+/**
+ * SAF-5 on the menu screen: the pregnancy, breastfeeding and anticoagulant disclaimers the local profile calls for,
+ * from the same shared triage rule as every other request. Deterministic, on the device and offline. The general
+ * "not medical advice" line is left out: the screen always shows its own.
+ */
+class ObserveNutritionDisclaimersUseCase(private val profiles: ProfileRepository) {
+    operator fun invoke(): Flow<List<Disclaimer>> = profiles.observe().map { profile ->
+        Triage.evaluate(LoadNutritionContextUseCase.NEUTRAL_CHECK_IN, profile?.risk ?: RiskProfile())
+            .requiredDisclaimers
+            .filter { it != Disclaimer.GENERAL_NOT_MEDICAL_ADVICE }
     }
 }
 
