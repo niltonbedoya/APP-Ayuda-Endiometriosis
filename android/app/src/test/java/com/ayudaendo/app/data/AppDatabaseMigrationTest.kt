@@ -8,6 +8,10 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
+import com.ayudaendo.app.data.db.RoomMedicalReportRepository
+import com.ayudaendo.app.domain.report.MedicalReport
+import com.ayudaendo.shared.model.AgentJson
+import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.domain.model.ConsentRecord
@@ -126,10 +130,48 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
+    fun version2To3KeepsEveryRowAndAddsAnEmptyMedicalReportTable() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(2) {
+            execSQL(
+                "INSERT INTO check_ins VALUES ('2026-11-27', 10, 'SUDDEN', 2, 1, 'VERY_HEAVY', 'FEVER,SYNCOPE', 'nota sintética', 'RED', " +
+                    "'EMERGENCY_REDIRECT', 'ABNORMAL_HEAVY_BLEEDING,FEVER,SUDDEN_SEVERE_PAIN,SYNCOPE')",
+            )
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-28', 2, NULL, 4, 0, 'NONE', '', NULL, 'GREEN', 'SAFE', '')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 0, 1, 1)")
+            execSQL("INSERT INTO consent VALUES (0, 1, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            val checkIns = RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first()
+            assertEquals(listOf(TODAY.minusDays(1), TODAY), checkIns.map { it.date })
+            assertEquals(SafetyStatus.EMERGENCY_REDIRECT, checkIns.first().safetyStatus)
+            assertEquals(
+                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                RoomProfileRepository(db.profileDao()).get(),
+            )
+            assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+
+            val reports = RoomMedicalReportRepository(db.medicalReportDao())
+            assertEquals(emptyList<MedicalReport>(), reports.observeAll().first())
+            val report = MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))
+            reports.save(report)
+            assertEquals(listOf(report), reports.observeAll().first())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
-        val current = Json.parseToJsonElement(schema(2).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(2, current.getValue("version").jsonPrimitive.content.toInt())
+        val current = Json.parseToJsonElement(schema(3).readText()).jsonObject.getValue("database").jsonObject
+        assertEquals(3, current.getValue("version").jsonPrimitive.content.toInt())
         val tables = current.getValue("entities").jsonArray.map { it.jsonObject.getValue("tableName").jsonPrimitive.content }.toSet()
-        assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"), tables)
+        assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"), tables)
     }
 }

@@ -18,6 +18,7 @@ import com.ayudaendo.app.AppContainer
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomMedicalReportRepository
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.data.knowledge.AssetKnowledgeRepository
@@ -27,6 +28,8 @@ import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeEraser
 import com.ayudaendo.app.fakes.FakeReminderScheduler
 import com.ayudaendo.app.fakes.FakeReminderSettings
+import com.ayudaendo.app.fakes.FakeReportExporter
+import com.ayudaendo.app.fakes.FakeTextRecognizer
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.MareaApp
@@ -62,6 +65,9 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val nutritionPlanLock = Mutex()
     override val agentGateway = FakeAgentGateway()
     override val knowledge = AssetKnowledgeRepository(ApplicationProvider.getApplicationContext<Context>().assets)
+    override val medicalReports = RoomMedicalReportRepository(database.medicalReportDao())
+    override val textRecognizer = FakeTextRecognizer()
+    override val reportExporter = FakeReportExporter()
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */
     fun onboarded(): TestAppContainer = apply {

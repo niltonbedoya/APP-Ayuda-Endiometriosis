@@ -46,16 +46,17 @@ object HomeTags {
     const val OVERDUE = "home_overdue"
     const val LONG_OVERDUE = "home_long_overdue"
     const val GUIDE = "home_guide"
+    const val REPORTS = "home_reports"
 }
 
 /**
  * "Hoy": cycle day and phase, the cycle ring, today's status (recorded, or "previsto" from the
  * on-device forecast), the next risk window and the single primary action. The forecast is an
  * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to the "Guía"
- * (P7-S6) sits below the primary action, so it never competes with it.
+ * (P7-S6) and one to "Informes" (P9) sit below the primary action, so they never compete with it.
  */
 @Composable
-fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Unit, contentPadding: PaddingValues) {
+fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Unit, onOpenReports: () -> Unit, contentPadding: PaddingValues) {
     ScreenColumn(contentPadding) {
         Text(
             text = stringResource(R.string.home_cycle_day, state.dayOfCycle),
@@ -122,6 +123,15 @@ fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Uni
                 .testTag(HomeTags.GUIDE),
         ) {
             Text(stringResource(R.string.guide_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+        TextButton(
+            onClick = onOpenReports,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Marea.spacing.touchTarget)
+                .testTag(HomeTags.REPORTS),
+        ) {
+            Text(stringResource(R.string.reports_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
     }
 }
@@ -193,6 +203,7 @@ private fun HomeScreenPreview() {
             ),
             onCheckIn = {},
             onOpenGuide = {},
+            onOpenReports = {},
             contentPadding = PaddingValues(),
         )
     }

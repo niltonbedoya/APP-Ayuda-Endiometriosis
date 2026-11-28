@@ -141,7 +141,7 @@ class RoomRepositoriesTest {
         val scheduler = FakeReminderScheduler().apply { schedule() }
         var deleteRequested = false
 
-        DeviceDataEraser({ fileDb.clearAndClose() }, passphrases, settings, scheduler, deleteDatabaseFiles = { deleteRequested = true }).eraseAll()
+        DeviceDataEraser({ fileDb.clearAndClose() }, passphrases, settings, scheduler, deleteDatabaseFiles = { deleteRequested = true }, deleteCachedFiles = {}).eraseAll()
 
         assertFalse(fileDb.isOpen)
         assertTrue(deleteRequested)
@@ -179,6 +179,7 @@ class RoomRepositoriesTest {
             reminderSettings = settings,
             reminderScheduler = scheduler,
             deleteDatabaseFiles = { deleteRequested = true },
+            deleteCachedFiles = {},
         ).eraseAll()
 
         assertTrue(deleteRequested)

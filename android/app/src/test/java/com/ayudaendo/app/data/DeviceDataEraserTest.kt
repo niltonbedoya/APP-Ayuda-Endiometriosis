@@ -31,6 +31,7 @@ class DeviceDataEraserTest {
     private val settings = FakeReminderSettings()
     private val scheduler = FakeReminderScheduler()
     private var databaseDeletions = 0
+    private var cacheDeletions = 0
 
     private suspend fun eraser(
         clearDatabase: () -> Unit,
@@ -38,11 +39,12 @@ class DeviceDataEraserTest {
     ): DeviceDataEraser {
         settings.setEnabled(true)
         scheduler.schedule()
-        return DeviceDataEraser(clearDatabase, passphrases, settings, scheduler, deleteDatabaseFiles)
+        return DeviceDataEraser(clearDatabase, passphrases, settings, scheduler, deleteDatabaseFiles, deleteCachedFiles = { cacheDeletions++ })
     }
 
     private suspend fun assertEverythingElseWasRemoved() {
         assertEquals(1, databaseDeletions)
+        assertEquals(1, cacheDeletions)
         assertFalse(passphraseFile.exists())
         assertEquals(1, wrapper.deletions)
         assertFalse(settings.enabled.first())

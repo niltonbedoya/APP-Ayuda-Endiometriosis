@@ -202,7 +202,7 @@
     <string name="settings_erase_body">Elimina de este teléfono tus registros, tu perfil, tu menú y tu consentimiento. No se puede deshacer.</string>
     <string name="settings_erase_action">Borrar todos mis datos</string>
     <string name="erase_dialog_title">¿Borrar todos tus datos?</string>
-    <string name="erase_dialog_body">Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.</string>
+    <string name="erase_dialog_body">Se eliminarán para siempre tus registros, tus informes guardados, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.</string>
     <string name="erase_dialog_confirm">Sí, borrar todo</string>
     <string name="erase_dialog_cancel">Cancelar</string>
     <string name="erase_failed">No hemos podido borrar todo. Inténtalo de nuevo.</string>
@@ -544,4 +544,92 @@
     <string name="guide_profile_note_pregnancy">Como has indicado embarazo: esta ficha tiene un aviso sobre el embarazo. Habla con tu equipo médico o de matronas antes de usar este suplemento.</string>
     <string name="guide_profile_note_breastfeeding">Como has indicado lactancia: esta ficha tiene un aviso sobre la lactancia. Habla con tu equipo médico antes de usar este suplemento.</string>
     <string name="guide_profile_note_anticoagulants">Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento.</string>
+
+    <!-- Reports (P9): scan a medical report on the device and prepare a summary for the gynecologist -->
+    <string name="reports_entry_home">Informes: escanear y resumen para tu ginecóloga</string>
+    <string name="settings_reports_title">Informes</string>
+    <string name="settings_reports_body">Guarda el texto de tus informes médicos y prepara un resumen para tu ginecóloga. Todo se queda en este móvil.</string>
+    <string name="settings_reports_open">Abrir informes</string>
+    <string name="reports_title">Informes</string>
+    <string name="reports_intro">Todo se lee y se guarda en este móvil. La app no interpreta los valores de tus informes.</string>
+    <string name="reports_scan_action">Escanear informe</string>
+    <string name="reports_pdf_action">Informe para tu ginecóloga</string>
+    <string name="reports_saved_title">Informes guardados</string>
+    <string name="reports_empty">Aún no has guardado ningún informe.</string>
+    <string name="reports_unavailable">Ahora no se pueden mostrar tus informes. Vuelve a intentarlo en un momento.</string>
+    <string name="reports_item_cd">%1$s, %2$s</string>
+    <string name="reports_delete">Borrar</string>
+    <string name="reports_delete_cd">Borrar el informe %1$s</string>
+    <string name="reports_delete_dialog_title">¿Borrar este informe?</string>
+    <string name="reports_delete_dialog_body">Se borrará «%1$s» de este móvil. No se puede deshacer.</string>
+    <string name="reports_delete_dialog_confirm">Borrar informe</string>
+    <string name="reports_delete_failed">No se ha podido borrar el informe. Vuelve a intentarlo.</string>
+
+    <string name="scan_title">Escanear informe</string>
+    <string name="scan_intro">Haz una foto al informe o elige una de tu galería. El texto se lee en este móvil y la foto no se guarda.</string>
+    <string name="scan_camera">Hacer una foto</string>
+    <string name="scan_pick">Elegir de la galería</string>
+    <string name="scan_camera_denied">Sin permiso de cámara, puedes elegir una foto de la galería.</string>
+    <string name="scan_camera_unavailable">No hay ninguna app de cámara disponible. Puedes elegir una foto de la galería.</string>
+    <string name="scan_reading">Leyendo el texto…</string>
+    <string name="scan_illegible_title">No se ha podido leer bien</string>
+    <string name="scan_illegible_body">Prueba con una foto más nítida y con buena luz, con el informe plano y entero. No se ha guardado nada.</string>
+    <string name="scan_retry">Probar con otra foto</string>
+    <string name="scan_text_title">Texto reconocido</string>
+    <string name="scan_text_note">Revisa el texto antes de guardarlo. La app no interpreta los valores ni dice si son altos o bajos.</string>
+    <string name="scan_title_label">Título del informe</string>
+    <string name="scan_title_error">Escribe un título para poder guardarlo.</string>
+    <string name="scan_date_label">Fecha del informe</string>
+    <string name="scan_date_suggested">Es la fecha que aparece en el texto. Puedes cambiarla.</string>
+    <string name="scan_date_choose">Elegir la fecha</string>
+    <string name="scan_date_change">%1$s · Cambiar</string>
+    <string name="scan_date_missing">Elige la fecha del informe.</string>
+    <string name="scan_date_future">La fecha no puede ser posterior a hoy.</string>
+    <string name="scan_save">Guardar informe</string>
+    <string name="scan_save_failed">No se ha podido guardar. Vuelve a intentarlo.</string>
+
+    <string name="report_title">Informe para tu ginecóloga</string>
+    <string name="report_intro">Un resumen de tus registros para llevar a la consulta. Se crea en este móvil y solo se comparte si tú lo decides.</string>
+    <string name="report_from_label">Desde</string>
+    <string name="report_to_label">Hasta</string>
+    <string name="report_range_button">%1$s: %2$s</string>
+    <string name="report_range_invalid">La fecha de inicio tiene que ser anterior a la final, o la misma.</string>
+    <string name="report_unavailable">Ahora no se puede preparar el resumen. Vuelve a intentarlo en un momento.</string>
+    <string name="report_preview_title">Vista previa</string>
+    <string name="report_share">Compartir PDF</string>
+    <string name="report_share_note">Se abrirá el menú de compartir de tu móvil. El archivo se borra al volver.</string>
+    <string name="report_exporting">Preparando el PDF…</string>
+    <string name="report_export_failed">No se ha podido crear el PDF. Vuelve a intentarlo.</string>
+    <string name="report_share_chooser">Compartir el informe</string>
+
+    <!-- The PDF text (P9-S5): it describes the person's own records and never interprets them -->
+    <string name="report_pdf_title">Resumen para tu ginecóloga</string>
+    <string name="report_pdf_period">Periodo: del %1$s al %2$s</string>
+    <string name="report_pdf_generated">Generado el %1$s en el propio móvil con la app Marea.</string>
+    <string name="report_pdf_disclaimer">Es un resumen de autoseguimiento hecho a partir de los registros diarios de la propia persona. No es un diagnóstico ni un informe médico.</string>
+    <string name="report_section_adherence">Registro diario</string>
+    <string name="report_adherence">Días con registro: %1$d de %2$d (%3$d %%)</string>
+    <string name="report_section_days">Cómo fueron los días</string>
+    <string name="report_light_count">%1$s: %2$s</string>
+    <string name="report_section_cycles">Ciclos</string>
+    <string name="report_period_starts">Inicios de regla: %1$s</string>
+    <string name="report_period_starts_none">No hay inicios de regla en este periodo.</string>
+    <string name="report_cycle_lengths">Duración de los ciclos completos: %1$s</string>
+    <string name="report_cycle_lengths_none">No hay ciclos completos en este periodo.</string>
+    <string name="report_section_pain">Dolor por semana (escala de 0 a 10)</string>
+    <string name="report_pain_week">Semana del %1$s: media %2$s, máximo %3$s, %4$s</string>
+    <string name="report_pain_week_empty">Semana del %1$s: —</string>
+    <string name="report_pain_value">%1$s / 10</string>
+    <plurals name="report_checkin_days">
+        <item quantity="one">%d día con registro</item>
+        <item quantity="many">%d días con registro</item>
+        <item quantity="other">%d días con registro</item>
+    </plurals>
+    <string name="report_section_emergency">Días en que la app indicó buscar atención urgente</string>
+    <string name="report_emergency_none">Ninguno en este periodo.</string>
+    <string name="report_section_saved">Informes guardados</string>
+    <string name="report_saved_entry">%1$s: %2$s</string>
+    <string name="report_saved_none">No hay informes guardados.</string>
+    <string name="report_pdf_page">Página %1$d</string>
+    <string name="list_separator">", "</string>
 </resources>

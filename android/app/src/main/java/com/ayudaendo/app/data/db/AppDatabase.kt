@@ -9,6 +9,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -70,11 +72,37 @@ interface InstallTokenDao {
     suspend fun clear()
 }
 
+@Dao
+interface MedicalReportDao {
+    @Upsert
+    suspend fun upsert(entity: MedicalReportEntity)
+
+    @Query("SELECT * FROM medical_report ORDER BY report_date DESC, created_at DESC")
+    fun observeAll(): Flow<List<MedicalReportEntity>>
+
+    @Query("DELETE FROM medical_report WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
+/**
+ * Version 3 (Phase 9): adds `medical_report` (ADR-0008). Additive only: no existing table or row is touched. The SQL
+ * is the statement Room exports in `3.json`, so the migrated schema validates against the current entities.
+ */
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `medical_report` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
+                "`report_date` INTEGER NOT NULL, `recognized_text` TEXT NOT NULL, `created_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
 /**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
  *    auto-migration adds them and every existing row is kept.
+ * 3. Phase 9: `medical_report` (saved report scans), added by [MIGRATION_2_3]. Every existing row is kept.
  */
 @Database(
     entities = [
@@ -83,8 +111,9 @@ interface InstallTokenDao {
         ConsentEntity::class,
         NutritionPlanEntity::class,
         InstallTokenEntity::class,
+        MedicalReportEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
@@ -100,6 +129,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun installTokenDao(): InstallTokenDao
 
+    abstract fun medicalReportDao(): MedicalReportDao
+
     companion object {
         const val NAME: String = "marea.db"
 
@@ -113,7 +144,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

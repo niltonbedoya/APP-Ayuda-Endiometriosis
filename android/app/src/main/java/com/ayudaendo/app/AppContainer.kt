@@ -9,22 +9,29 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
+import com.ayudaendo.app.data.db.RoomMedicalReportRepository
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.knowledge.AssetKnowledgeRepository
 import com.ayudaendo.app.data.network.HttpAgentGateway
+import com.ayudaendo.app.data.report.PdfReportExporter
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
+import com.ayudaendo.app.data.scan.CacheFiles
+import com.ayudaendo.app.data.scan.MlKitTextRecognizer
 import com.ayudaendo.app.data.settings.DataStoreReminderSettings
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.KnowledgeRepository
 import com.ayudaendo.app.domain.port.LocalDataEraser
+import com.ayudaendo.app.domain.port.MedicalReportRepository
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
+import com.ayudaendo.app.domain.port.ReportExporter
+import com.ayudaendo.app.domain.port.TextRecognizer
 import kotlinx.coroutines.sync.Mutex
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.security.SecureRandom
@@ -47,6 +54,15 @@ interface AppContainer {
 
     /** The curated guide content bundled with the app (P7-S1): read-only, offline, never sent anywhere. */
     val knowledge: KnowledgeRepository
+
+    /** Saved report scans (P9-S3), in the encrypted database. */
+    val medicalReports: MedicalReportRepository
+
+    /** On-device OCR (ADR-0008): nothing it reads leaves the device. */
+    val textRecognizer: TextRecognizer
+
+    /** Writes the gynecologist PDF to a temporary cache file for the share sheet. */
+    val reportExporter: ReportExporter
 }
 
 private val Context.settingsStore by preferencesDataStore(name = "marea_settings")
@@ -88,6 +104,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val knowledge: KnowledgeRepository by lazy { AssetKnowledgeRepository(context.assets) }
+    override val medicalReports: MedicalReportRepository by lazy { RoomMedicalReportRepository(database.medicalReportDao()) }
+    override val textRecognizer: TextRecognizer by lazy { MlKitTextRecognizer(context) }
+    override val reportExporter: ReportExporter by lazy { PdfReportExporter(context) }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(
@@ -97,6 +116,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             reminderSettings = reminderSettings,
             reminderScheduler = reminderScheduler,
             deleteDatabaseFiles = { context.deleteDatabase(AppDatabase.NAME) },
+            // A camera capture or a PDF left behind by an interrupted scan or share.
+            deleteCachedFiles = { CacheFiles.deleteAll(context) },
         )
     }
 

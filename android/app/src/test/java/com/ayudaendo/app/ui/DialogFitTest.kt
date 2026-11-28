@@ -93,7 +93,7 @@ class DialogFitTest {
         assertDialogFits(
             texts = listOf(
                 "¿Borrar todos tus datos?",
-                "Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
+                "Se eliminarán para siempre tus registros, tus informes guardados, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
             ),
             actions = listOf("Sí, borrar todo", "Cancelar"),
         )
