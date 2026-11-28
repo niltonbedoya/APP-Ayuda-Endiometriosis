@@ -111,6 +111,11 @@ describe('P7-S2 editorial review workflow', () => {
     for (const entry of [...content.supplements, ...content.articles]) expect(entry.review, entry.id).toStrictEqual({ status: 'DRAFT' });
   });
 
+  it('accepts REVIEWED on February 29 of a leap year', () => {
+    const draft = edited((value) => { value.articles[0]!.review = { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '2028-02-29' }; });
+    expect(issues(KnowledgeContentSchema, draft)).toStrictEqual([]);
+  });
+
   it('accepts REVIEWED with a reviewer and an ISO date', () => {
     const draft = edited((value) => { value.articles[0]!.review = { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '2027-01-15' }; });
     expect(issues(KnowledgeContentSchema, draft)).toStrictEqual([]);
@@ -123,6 +128,9 @@ describe('P7-S2 editorial review workflow', () => {
     ['REVIEWED with a non-ISO date', { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '15/01/2027' }, 'articles.0.review.reviewed_on:invalid_format'],
     ['DRAFT carrying a reviewer', { status: 'DRAFT', reviewed_by: 'Revisión clínica' }, 'articles.0.review:unrecognized_keys'],
     ['an unknown status', { status: 'APPROVED' }, 'articles.0.review.status:invalid_union'],
+    ['REVIEWED on month 13', { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '2027-13-01' }, 'articles.0.review.reviewed_on:custom'],
+    ['REVIEWED on February 30', { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '2027-02-30' }, 'articles.0.review.reviewed_on:custom'],
+    ['REVIEWED on February 29 of a common year', { status: 'REVIEWED', reviewed_by: 'Revisión clínica', reviewed_on: '2027-02-29' }, 'articles.0.review.reviewed_on:custom'],
   ])('rejects %s', (_label, review, expected) => {
     const draft = { ...content, articles: [{ ...content.articles[0]!, review }, ...content.articles.slice(1)] };
     expect(issues(KnowledgeContentSchema, draft)).toStrictEqual([expected]);

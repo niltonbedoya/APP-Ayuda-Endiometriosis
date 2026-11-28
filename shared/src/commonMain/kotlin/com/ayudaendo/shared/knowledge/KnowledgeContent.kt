@@ -7,8 +7,25 @@ import com.ayudaendo.shared.text.isNonBlankForEdge
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 
 private val ISO_DATE = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+/** A `YYYY-MM-DD` that names a real day, leap years included; the same rule as the edge contract. */
+private fun isCalendarDate(value: String): Boolean {
+    val (year, month, day) = value.split('-').map(String::toInt)
+    if (month !in 1..12) return false
+    val leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+    val days = when (month) {
+        2 -> if (leap) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+    return day in 1..days
+}
 private val LOCALE = Regex("[a-z]{2}-[A-Z]{2}")
 private const val HTTPS = "https://"
 
@@ -28,7 +45,7 @@ data class EditorialReview(
             ReviewStatus.DRAFT -> require(reviewedBy == null && reviewedOn == null) { "a DRAFT review carries no reviewer or date" }
             ReviewStatus.REVIEWED -> {
                 require(reviewedBy?.isNonBlankForEdge() == true) { "a REVIEWED item needs reviewed_by" }
-                require(reviewedOn != null && ISO_DATE.matches(reviewedOn)) { "a REVIEWED item needs reviewed_on as YYYY-MM-DD, was $reviewedOn" }
+                require(reviewedOn != null && ISO_DATE.matches(reviewedOn) && isCalendarDate(reviewedOn)) { "a REVIEWED item needs reviewed_on as YYYY-MM-DD, was $reviewedOn" }
             }
         }
     }
@@ -112,12 +129,26 @@ data class KnowledgeContent(
     }
 }
 
-/** Strict decoding: an unknown key (a dose field, say) fails instead of being dropped. */
+/**
+ * Strict decoding: an unknown key (a dose field, say) fails instead of being dropped, and an explicit `null` fails
+ * as it does in the edge schema, where optional fields are omitted, never null.
+ */
 object KnowledgeJson {
     val json: Json = Json {
         ignoreUnknownKeys = false
         explicitNulls = false
     }
 
-    fun decode(text: String): KnowledgeContent = json.decodeFromString(KnowledgeContent.serializer(), text)
+    fun decode(text: String): KnowledgeContent {
+        val element = json.parseToJsonElement(text)
+        require(!element.containsNull()) { "knowledge content must omit optional fields, not set them to null" }
+        return json.decodeFromJsonElement(KnowledgeContent.serializer(), element)
+    }
+
+    private fun JsonElement.containsNull(): Boolean = when (this) {
+        is JsonNull -> true
+        is JsonObject -> values.any { it.containsNull() }
+        is JsonArray -> any { it.containsNull() }
+        else -> false
+    }
 }

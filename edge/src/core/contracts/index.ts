@@ -23,7 +23,6 @@ export * from './check-in.ts';
 export * from './grocery-item.ts';
 export * from './ingredient.ts';
 export * from './knowledge-content.ts';
-export * from './knowledge-content.ts';
 export * from './menu.ts';
 export * from './primitives.ts';
 export * from './risk-profile.ts';

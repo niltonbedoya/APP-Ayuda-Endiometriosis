@@ -101,13 +101,20 @@ class KnowledgeContentTest {
     fun rejectsReviewsThatBreakTheEditorialRule() {
         val draft = "\"review\": { \"status\": \"DRAFT\" }"
         listOf(
-            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_on\": \"2027-01-15\" }",
-            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\" }",
-            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \" \", \"reviewed_on\": \"2027-01-15\" }",
-            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\", \"reviewed_on\": \"15/01/2027\" }",
-            "\"review\": { \"status\": \"DRAFT\", \"reviewed_by\": \"Revisión clínica\" }",
-        ).forEach { review -> assertFailsWith<IllegalArgumentException>(review) { decodeEdited(draft, review) } }
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_on\": \"2027-01-15\" }" to "needs reviewed_by",
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\" }" to "needs reviewed_on",
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \" \", \"reviewed_on\": \"2027-01-15\" }" to "needs reviewed_by",
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\", \"reviewed_on\": \"15/01/2027\" }" to "needs reviewed_on",
+            "\"review\": { \"status\": \"DRAFT\", \"reviewed_by\": \"Revisión clínica\" }" to "carries no reviewer",
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\", \"reviewed_on\": \"2027-13-01\" }" to "needs reviewed_on",
+            "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\", \"reviewed_on\": \"2027-02-29\" }" to "needs reviewed_on",
+        ).forEach { (review, reason) ->
+            // The init rule, not a decoding error (SerializationException is an IllegalArgumentException too).
+            val error = assertFailsWith<IllegalArgumentException>(review) { decodeEdited(draft, review) }
+            assertTrue(error !is SerializationException && reason in error.message.orEmpty(), "$review: ${error.message}")
+        }
         assertFailsWith<SerializationException> { decodeEdited(draft, "\"review\": { \"status\": \"APPROVED\" }") }
+        decodeEdited(draft, "\"review\": { \"status\": \"REVIEWED\", \"reviewed_by\": \"Revisión clínica\", \"reviewed_on\": \"2028-02-29\" }")
     }
 
     @Test
@@ -122,6 +129,10 @@ class KnowledgeContentTest {
         assertFailsWith<IllegalArgumentException>("article without sources") { article.copy(sources = emptyList()) }
         assertFailsWith<IllegalArgumentException>("http source") { article.sources.first().copy(url = "http://example.org") }
         assertFailsWith<SerializationException>("unknown key") { decodeEdited("\"id\": \"ginger\"", "\"id\": \"ginger\", \"dose\": \"x\"") }
+        val explicitNull = assertFailsWith<IllegalArgumentException>("explicit null") {
+            decodeEdited("\"review\": { \"status\": \"DRAFT\" }", "\"review\": { \"status\": \"DRAFT\", \"reviewed_by\": null }")
+        }
+        assertTrue("not set them to null" in explicitNull.message.orEmpty(), explicitNull.message)
     }
 
     @Test
