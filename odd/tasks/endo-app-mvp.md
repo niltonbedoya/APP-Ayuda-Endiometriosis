@@ -27,7 +27,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done (PR #8, merge 3c20081) | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
 | T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done (PR #9, merge 0be4e90) | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
 | T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | in progress | branch phase-8-ios |
-| T9 | S2 S6 S7 P9-S1..S6 | 9 OCR + reports (T9a shared ScanRules/ReportRules + vectors, T9b Android, T9c iOS) | T9a inline; T9b+T9c delegated in parallel (trigger (a), disjoint android/ vs ios/) | in progress | branch phase-9-ocr; T9a pending commit |
+| T9 | S2 S6 S7 P9-S1..S6 | 9 OCR + reports (T9a shared ScanRules/ReportRules + vectors, T9b Android, T9c iOS) | T9a inline; T9b+T9c delegated in parallel (trigger (a), disjoint android/ vs ios/) | in progress | branch phase-9-ocr; T9a 153c61c |
 | T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
 
 ## Log
