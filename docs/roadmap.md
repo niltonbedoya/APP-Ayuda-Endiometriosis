@@ -61,7 +61,7 @@ Each phase ends with its tests green, docs updated and an Engram sync.
 ### Phase 4 — Edge gateway and agent pipeline
 - Cloudflare Worker: key custody, auth, rate limiting, input sanitization, prompt-injection defenses (OWASP LLM Top 10).
 - Orchestrator → triage → specialists → auditor, all outputs Zod-validated, structured output (`responseSchema`) on every call.
-- Dual tier: Llama 3.x base, Gemini Flash pro; provider telemetry; safe fallback, never silent mocks.
+- Provider port (ADR-0002): Gemini default; Anthropic, OpenAI, OpenRouter adapters by config; base/pro tiers; provider telemetry; safe fallback, never silent mocks. No Ollama.
 - De-identified payload (phase, status, constraints; no identity, no raw history).
 - **Exit**: auditor rejects every fixture violation; no key in any app binary.
 
@@ -82,7 +82,7 @@ Each phase ends with its tests green, docs updated and an Engram sync.
 - **Exit**: SAF-5/SAF-6 pinned; no dose language passes the auditor.
 
 ### Phase 8 — iOS app
-- SwiftUI port of Phases 2–7 over the same contracts and golden vectors (or the KMP module if chosen). GRDB + SQLCipher, HealthKit cycle import, UNUserNotificationCenter.
+- SwiftUI port of Phases 2–7 consuming the KMP `Shared` framework and the same golden vectors. GRDB + SQLCipher, HealthKit cycle import, UNUserNotificationCenter.
 - Can start in parallel with Phase 3 once a Mac/CI runner exists.
 - **Exit**: feature parity with Android, same vectors green.
 

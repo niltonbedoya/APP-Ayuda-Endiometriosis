@@ -1,0 +1,40 @@
+name: iOS
+
+# macOS minutes are expensive on private repos: run only when iOS or shared code changes.
+on:
+  pull_request:
+    paths: ['ios/**', 'shared/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', 'shared/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Shared (iOS) + SwiftUI app tests
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Install XcodeGen and xcbeautify
+        run: brew install xcodegen xcbeautify
+      - name: Shared tests on iOS simulator
+        run: ./gradlew :shared:iosSimulatorArm64Test --console=plain
+      - name: Build and test app
+        run: ios/scripts/ci-test.sh

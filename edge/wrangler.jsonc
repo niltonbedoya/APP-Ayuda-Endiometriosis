@@ -1,0 +1,13 @@
+// Non-secret Worker configuration. Secrets (API keys) are never stored here:
+// local dev reads them from ../.env, production uses `wrangler secret put`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ayudaendo-edge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "LLM_PROVIDER": "gemini"
+  }
+}
