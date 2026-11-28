@@ -15,6 +15,7 @@ import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
 import com.ayudaendo.shared.profile.ProfileError
 import kotlin.test.Test
@@ -82,5 +83,15 @@ class SwiftInteropTest {
         assertEquals(ProfileError.entries, SwiftInterop.profileErrors)
         assertEquals(AppGate.entries, SwiftInterop.appGates)
         assertEquals(GatewayFailure.entries, SwiftInterop.gatewayFailures)
+    }
+
+    @Test
+    fun theStoredWeeklyPlanRoundTripsAndBrokenOrInvalidJsonIsNull() {
+        val plan = AgentJson.json.decodeFromString(WeeklyNutritionPlan.serializer(), AgentSamples.PLAN)
+        val text = SwiftInterop.encodeWeeklyNutritionPlan(plan)
+        assertEquals(AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), plan), text)
+        assertEquals(plan, SwiftInterop.decodeWeeklyNutritionPlan(text))
+        assertNull(SwiftInterop.decodeWeeklyNutritionPlan("{not json"))
+        assertNull(SwiftInterop.decodeWeeklyNutritionPlan(AgentSamples.PLAN.replaceFirst("\"day_index\":1", "\"day_index\":9")))
     }
 }

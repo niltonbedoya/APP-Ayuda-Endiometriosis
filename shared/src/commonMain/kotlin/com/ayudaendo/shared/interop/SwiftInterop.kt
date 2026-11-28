@@ -15,6 +15,7 @@ import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.profile.ProfileError
 
 /**
@@ -37,6 +38,17 @@ object SwiftInterop {
     /** [decodeAgentResponse], also `null` when the envelope answers another request type than [expected]. */
     fun decodeAgentResponseFor(text: String, expected: AgentRequestType): AgentResponse? =
         decodeAgentResponse(text)?.takeIf { it.requestType == expected }
+
+    /** The accepted weekly menu as stored on the device (`nutrition_plan.plan_json`), encoded like Android. */
+    fun encodeWeeklyNutritionPlan(plan: WeeklyNutritionPlan): String =
+        AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), plan)
+
+    /** The stored menu, or `null` when the JSON is broken or breaks the plan contract rules. */
+    fun decodeWeeklyNutritionPlan(text: String): WeeklyNutritionPlan? = try {
+        AgentJson.json.decodeFromString(WeeklyNutritionPlan.serializer(), text)
+    } catch (_: Exception) {
+        null
+    }
 
     /** The curated knowledge content (strict, as [KnowledgeJson.decode]), or `null` when the file is broken. */
     fun decodeKnowledge(text: String): KnowledgeContent? = try {
