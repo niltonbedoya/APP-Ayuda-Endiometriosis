@@ -42,10 +42,16 @@ enum DatabaseSchema {
         let version: Int
     }
 
+    /// `PRAGMA user_version` is signed: a negative value was never written by this app, so the file is not trusted.
+    struct InvalidSchemaVersionError: Error, Equatable {
+        let version: Int
+    }
+
     /// Brings [connection] to `currentVersion`. A database written by a newer app version is refused (never
     /// downgraded); it fails loudly instead of being misread.
     static func migrate(_ connection: SQLiteConnection) throws {
         let found = try connection.userVersion()
+        guard found >= 0 else { throw InvalidSchemaVersionError(version: found) }
         guard found <= currentVersion else { throw NewerSchemaError(version: found) }
         for version in found..<currentVersion {
             try connection.transaction {

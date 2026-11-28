@@ -68,6 +68,24 @@ final class EncryptedDatabaseTests: XCTestCase {
         }
     }
 
+    func testANegativeSchemaVersionIsRefusedWithATypedError() throws {
+        let path = directory.url.appendingPathComponent("negative.db").path
+        let connection = try SQLiteConnection(path: path, key: Data(repeating: 1, count: 32))
+        try connection.setUserVersion(-1)
+        XCTAssertThrowsError(try DatabaseSchema.migrate(connection)) { error in
+            XCTAssertEqual(error as? DatabaseSchema.InvalidSchemaVersionError, DatabaseSchema.InvalidSchemaVersionError(version: -1))
+        }
+    }
+
+    func testTransientSQLiteFailuresAreTemporaryAndAWrongKeyIsNot() {
+        // SQLITE_FULL 13, SQLITE_IOERR_READ 266 (extended), SQLITE_BUSY 5; SQLITE_NOTADB 26 is LOCKED instead.
+        XCTAssertTrue(SQLiteError(code: 13, message: "full").isTransient)
+        XCTAssertTrue(SQLiteError(code: 266, message: "read").isTransient)
+        XCTAssertTrue(SQLiteError(code: 5, message: "busy").isTransient)
+        XCTAssertFalse(SQLiteError(code: 26, message: "notadb").isTransient)
+        XCTAssertFalse(SQLiteError(code: SQLiteError.notSQLCipherCode, message: "plain").isTransient)
+    }
+
     func testTheDatabaseFileIsEncryptedAndExcludedFromBackup() async throws {
         let storage = TestStorage(directory: directory)
         try await SQLiteCheckInRepository(database: storage.database).save(Fixtures.checkIn(note: "MARKER-NOTE-91b2"))

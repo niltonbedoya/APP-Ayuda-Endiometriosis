@@ -81,18 +81,25 @@ actor EncryptedDatabase {
         if isShutDown { throw DatabaseShutDownError() }
         if let connection, connection.isOpen { return connection }
         let key = try passphrases.getOrCreate()
-        try location.prepareDirectory()
+        do {
+            try location.prepareDirectory()
+        } catch {
+            throw StorageUnavailableError.temporarilyUnavailable
+        }
         let opened: SQLiteConnection
         do {
             opened = try SQLiteConnection(path: location.databaseURL.path, key: key)
         } catch let error as SQLiteError where error.isNotADatabase {
             throw StorageUnavailableError.locked
+        } catch let error as SQLiteError where error.isTransient {
+            throw StorageUnavailableError.temporarilyUnavailable
         }
         location.protectFiles()
         do {
             try DatabaseSchema.migrate(opened)
         } catch {
             opened.close()
+            if let sqlite = error as? SQLiteError, sqlite.isTransient { throw StorageUnavailableError.temporarilyUnavailable }
             throw error
         }
         connection = opened
