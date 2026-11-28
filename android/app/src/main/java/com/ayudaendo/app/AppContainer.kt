@@ -12,12 +12,14 @@ import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.data.db.clearAndClose
+import com.ayudaendo.app.data.knowledge.AssetKnowledgeRepository
 import com.ayudaendo.app.data.network.HttpAgentGateway
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import com.ayudaendo.app.data.settings.DataStoreReminderSettings
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
+import com.ayudaendo.app.domain.port.KnowledgeRepository
 import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
@@ -42,6 +44,9 @@ interface AppContainer {
     /** One lock for every read-modify-write of the active plan (accept and grocery ticks), shared by all screens. */
     val nutritionPlanLock: Mutex
     val agentGateway: AgentGateway
+
+    /** The curated guide content bundled with the app (P7-S1): read-only, offline, never sent anywhere. */
+    val knowledge: KnowledgeRepository
 }
 
 private val Context.settingsStore by preferencesDataStore(name = "marea_settings")
@@ -81,6 +86,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val agentGateway: AgentGateway by lazy {
         HttpAgentGateway(BuildConfig.EDGE_BASE_URL, RoomInstallTokenStore(database.installTokenDao()))
     }
+
+    override val knowledge: KnowledgeRepository by lazy { AssetKnowledgeRepository(context.assets) }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(

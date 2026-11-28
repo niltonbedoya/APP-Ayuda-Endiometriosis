@@ -514,4 +514,34 @@
         <item>Lleva la cadera hacia atrás y baja hasta media espinilla.</item>
         <item>Sube al soltar el aire.</item>
     </string-array>
+    <!-- Guide (Phase 7): curated articles and supplement sheets. Chrome copy only; content comes from shared/contracts/catalog/knowledge/es-ES.json. Never a dose. -->
+    <string name="guide_title">Guía</string>
+    <string name="guide_entry_home">Guía: artículos y fichas de suplementos</string>
+    <string name="settings_guide_title">Guía</string>
+    <string name="settings_guide_body">Artículos breves y fichas informativas de suplementos. Funciona sin conexión.</string>
+    <string name="settings_guide_open">Abrir la guía</string>
+    <string name="guide_intro">Información para entender mejor lo que vives. Lee a tu ritmo.</string>
+    <string name="guide_search_label">Buscar en la guía</string>
+    <string name="guide_search_cd">Buscar en la guía. Lo que escribes se queda en este teléfono.</string>
+    <string name="guide_search_note">Lo que escribes no se guarda ni se envía.</string>
+    <string name="guide_articles">Artículos</string>
+    <string name="guide_supplements">Suplementos</string>
+    <string name="guide_no_results">No hemos encontrado nada con esas palabras. Prueba con otra, por ejemplo «sueño» o «magnesio».</string>
+    <string name="guide_unavailable">No hemos podido abrir la guía ahora. Vuelve a intentarlo más tarde.</string>
+    <string name="guide_not_medical_device">Marea no es un dispositivo médico. Esta guía es información general y no sustituye a tu equipo médico.</string>
+    <string name="guide_draft_label">Pendiente de revisión clínica</string>
+    <string name="guide_draft_cd">Pendiente de revisión clínica: este contenido aún no lo ha revisado un equipo sanitario.</string>
+    <string name="guide_evidence_high">Evidencia alta</string>
+    <string name="guide_evidence_moderate">Evidencia moderada</string>
+    <string name="guide_evidence_preliminary">Evidencia preliminar</string>
+    <string name="guide_sheet_target">Qué se sabe</string>
+    <string name="guide_sheet_bioavailability">Cómo se absorbe</string>
+    <string name="guide_sheet_warnings">Precauciones</string>
+    <string name="guide_sheet_disclaimer">Antes de empezar</string>
+    <string name="guide_sources">Fuentes</string>
+    <string name="guide_source_meta">%1$s · %2$d</string>
+    <string name="guide_profile_notes_title">Importante para ti</string>
+    <string name="guide_profile_note_pregnancy">Como has indicado embarazo: esta ficha tiene un aviso sobre el embarazo. Habla con tu equipo médico o de matronas antes de usar este suplemento.</string>
+    <string name="guide_profile_note_breastfeeding">Como has indicado lactancia: esta ficha tiene un aviso sobre la lactancia. Habla con tu equipo médico antes de usar este suplemento.</string>
+    <string name="guide_profile_note_anticoagulants">Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento.</string>
 </resources>

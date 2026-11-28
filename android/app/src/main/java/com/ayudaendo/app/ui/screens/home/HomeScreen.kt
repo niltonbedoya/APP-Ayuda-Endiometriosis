@@ -3,6 +3,9 @@ package com.ayudaendo.app.ui.screens.home
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +18,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import com.ayudaendo.app.R
 import com.ayudaendo.app.ui.components.CycleRing
 import com.ayudaendo.app.ui.components.Labels
@@ -25,6 +29,7 @@ import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.StatusBadge
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.previewRingDays
+import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.RiskIntensity
@@ -40,15 +45,17 @@ object HomeTags {
     const val LOW_CONFIDENCE = "home_low_confidence"
     const val OVERDUE = "home_overdue"
     const val LONG_OVERDUE = "home_long_overdue"
+    const val GUIDE = "home_guide"
 }
 
 /**
  * "Hoy": cycle day and phase, the cycle ring, today's status (recorded, or "previsto" from the
  * on-device forecast), the next risk window and the single primary action. The forecast is an
- * estimate from the user's own records: the copy says so and never sounds alarming.
+ * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to the "Guía"
+ * (P7-S6) sits below the primary action, so it never competes with it.
  */
 @Composable
-fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, contentPadding: PaddingValues) {
+fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, onOpenGuide: () -> Unit, contentPadding: PaddingValues) {
     ScreenColumn(contentPadding) {
         Text(
             text = stringResource(R.string.home_cycle_day, state.dayOfCycle),
@@ -107,6 +114,15 @@ fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, contentPadding: Paddin
             onClick = onCheckIn,
             modifier = Modifier.testTag(HomeTags.CHECK_IN),
         )
+        TextButton(
+            onClick = onOpenGuide,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Marea.spacing.touchTarget)
+                .testTag(HomeTags.GUIDE),
+        ) {
+            Text(stringResource(R.string.guide_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -176,6 +192,7 @@ private fun HomeScreenPreview() {
                 overdue = false,
             ),
             onCheckIn = {},
+            onOpenGuide = {},
             contentPadding = PaddingValues(),
         )
     }

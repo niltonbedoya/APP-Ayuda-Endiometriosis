@@ -6,6 +6,7 @@ import { BiologicalStateSchema } from './biological-state.ts';
 import { CheckInSchema } from './check-in.ts';
 import { GroceryItemSchema } from './grocery-item.ts';
 import { IngredientSchema } from './ingredient.ts';
+import { KnowledgeContentSchema } from './knowledge-content.ts';
 import { MealSchema, MenuDaySchema } from './menu.ts';
 import { RiskProfileSchema } from './risk-profile.ts';
 import { SafetyEvaluationSchema } from './safety-evaluation.ts';
@@ -21,6 +22,7 @@ export * from './biological-state.ts';
 export * from './check-in.ts';
 export * from './grocery-item.ts';
 export * from './ingredient.ts';
+export * from './knowledge-content.ts';
 export * from './menu.ts';
 export * from './primitives.ts';
 export * from './risk-profile.ts';
@@ -40,6 +42,7 @@ export const CONTRACT_SCHEMAS: Readonly<Record<string, ZodType>> = {
   CheckIn: CheckInSchema,
   GroceryItem: GroceryItemSchema,
   Ingredient: IngredientSchema,
+  KnowledgeContent: KnowledgeContentSchema,
   Meal: MealSchema,
   MenuDay: MenuDaySchema,
   RiskProfile: RiskProfileSchema,

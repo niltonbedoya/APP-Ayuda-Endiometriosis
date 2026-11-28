@@ -55,6 +55,7 @@ object SettingsTags {
     const val ERASE = "settings_erase"
     const val ERASE_CONFIRM = "settings_erase_confirm"
     const val ERASE_CANCEL = "settings_erase_cancel"
+    const val GUIDE = "settings_guide"
 }
 
 /** Requests POST_NOTIFICATIONS (API 33+) only when the user turns the reminder on. */
@@ -65,6 +66,7 @@ fun SettingsRoute(
     versionName: String,
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
+    onOpenGuide: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -88,6 +90,7 @@ fun SettingsRoute(
         },
         onEditProfile = onEditProfile,
         onReadConsent = onReadConsent,
+        onOpenGuide = onOpenGuide,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
     )
@@ -101,6 +104,7 @@ fun SettingsScreen(
     onReminderChange: (Boolean) -> Unit,
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
+    onOpenGuide: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -126,6 +130,12 @@ fun SettingsScreen(
             QuestionTitle(stringResource(R.string.settings_privacy_title))
             SupportingText(stringResource(R.string.settings_privacy_body))
             SecondaryButton(stringResource(R.string.settings_consent_read), onReadConsent)
+        }
+
+        SectionCard {
+            QuestionTitle(stringResource(R.string.settings_guide_title))
+            SupportingText(stringResource(R.string.settings_guide_body))
+            SecondaryButton(stringResource(R.string.settings_guide_open), onOpenGuide, modifier = Modifier.testTag(SettingsTags.GUIDE))
         }
 
         SectionCard {
@@ -202,6 +212,7 @@ private fun SettingsScreenPreview() {
             onReminderChange = {},
             onEditProfile = {},
             onReadConsent = {},
+            onOpenGuide = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),
         )

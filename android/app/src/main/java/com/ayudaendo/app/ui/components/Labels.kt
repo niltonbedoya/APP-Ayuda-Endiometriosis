@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.ayudaendo.app.R
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.EmergencyReason
+import com.ayudaendo.shared.model.EvidenceLevel
 import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
@@ -57,6 +58,14 @@ object Labels {
     fun onset(onset: PainOnset): Int = when (onset) {
         PainOnset.SUDDEN -> R.string.checkin_onset_sudden
         PainOnset.GRADUAL -> R.string.checkin_onset_gradual
+    }
+
+    /** A supplement sheet's evidence level, always as a word (never color alone). */
+    @StringRes
+    fun evidence(level: EvidenceLevel): Int = when (level) {
+        EvidenceLevel.HIGH -> R.string.guide_evidence_high
+        EvidenceLevel.MODERATE -> R.string.guide_evidence_moderate
+        EvidenceLevel.PRELIMINARY -> R.string.guide_evidence_preliminary
     }
 
     /** Energy 1..5. */

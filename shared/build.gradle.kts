@@ -40,4 +40,7 @@ tasks.named<Test>("jvmTest") {
     systemProperty("schemasDir", rootProject.file("shared/contracts/schemas").absolutePath)
     inputs.dir(rootProject.file("shared/contracts/schemas"))
     inputs.dir(rootProject.file("shared/contracts/catalog"))
+    // Curated knowledge content (P7-S1), one file per locale; a content edit reruns the structural checks.
+    systemProperty("knowledgeDir", rootProject.file("shared/contracts/catalog/knowledge").absolutePath)
+    inputs.dir(rootProject.file("shared/contracts/catalog/knowledge"))
 }

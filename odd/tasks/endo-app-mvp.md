@@ -24,8 +24,8 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | done (PR pending #3) | 95bb567, cec81c7, ecacb01, c999481 |
 | T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
 | T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
-| T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
-| T7 | S2 S6 | 7 Supplements + knowledge | pending | pending | |
+| T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done (PR #8, merge 3c20081) | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
+| T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
 | T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
 | T9 | S2 S6 | 9 OCR + reports | pending | pending | |
 | T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
@@ -114,3 +114,20 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - The fix review (23f922b) was approved with two suggestions, kept as info: a failed profile read latches the safe value until the screen collects again, and the timer close runs inside the subscribed state flow.
   - The whole-branch review cannot start: lens_context_budget_exceeded, so the branch was reviewed per commit.
   - Checks: `:androidApp:testDebugUnitTest` (249 tests) and `lintDebug` green.
+- L19 (2026-11-28): Phase 7 plan. Roadmap, verbatim: "Curated fact sheets (turmeric, magnesium bisglycinate, omega-3, NAC…) with evidence level and warnings; editorial review workflow." / "Local RAG (SQLite FTS5 + compact embeddings < 25 MB)." / "**Exit**: SAF-5/SAF-6 pinned; no dose language passes the auditor."
+  - P7-S1 curated content: `shared/contracts/catalog/knowledge/es-ES.json` is the single source of truth for every app.
+    - Supplement sheets follow the existing `SupplementFactSheet` contract, plus id, the SAF-5 flags that apply (pregnancy, breastfeeding, anticoagulants), sources and an editorial review record.
+    - Short knowledge articles have id, title, summary, paragraphs, tags, sources and a review record.
+    - Content is user-facing es-ES and is a per-locale file, so it is i18n-ready.
+  - P7-S2 editorial workflow: every item carries `review.status` DRAFT or REVIEWED, plus a reviewer and date when REVIEWED. The apps show DRAFT items with a visible "pending clinical review" label. Nothing is reviewed until Phase 10 clinical review, so everything ships as DRAFT.
+  - P7-S3 safety gate (exit): a CI test runs every curated string through the edge auditor's SAF-6 dose-language check, and every sheet through the SAF-5 disclaimer rules for its flags. No sheet holds a dose.
+  - P7-S4 no generated sheets: SUPPLEMENT_INFO stays unsupported on the edge (422). Fact sheets are curated only (ADR-0006).
+  - P7-S5 local search, decided (ADR-0006): on-device full-text search over the curated content with accent and case folding. Compact embeddings are deferred: the corpus is under 50 short documents, keyword search covers it, and an on-device model would add megabytes and a second ranking path. Revisit above roughly 200 documents. Search queries are never stored or sent.
+  - P7-S6 Android "Guía": a destination reachable from Home and Settings, not a 6th tab, because five is the bottom bar maximum (S7 fit). It holds the search, the article and sheet lists, and detail screens.
+    - A sheet shows the evidence level as a word, the warnings and the mandatory disclaimer. The profile's SAF-5 notes appear first when its flags match the profile.
+    - It works offline. Large-font fit tests apply.
+- L20 (2026-11-28): Phase 7 built. T7a: 8 curated sheets + 6 articles (all DRAFT), Zod contract + JSON Schema + strict Kotlin mirror, CI dose gate (SAF-6) and disclaimer gate (SAF-5), ADR-0006. T7b: Android Guía (bundled asset, on-device search, list/sheet/article screens, entries from Home and Settings).
+  - Review: content and mirror commits reviewed and acknowledged; findings fixed in b5bb2d7 (real calendar dates on both sides, Kotlin rejects explicit null, tests assert init messages, duplicate export). Android slice assessed medium/under_budget, no review due.
+  - Checks: edge 788/788, typecheck, schema export clean, :shared:jvmTest, Android unit 274/274, lint clean, assembleDebug (APK holds assets/knowledge/es-ES.json only).
+  - Deviation: guide profile notes use three new guide_profile_note_* strings (menu/exercise sentences would be wrong on a sheet). UI tests were written before the screens but not run RED on their own.
+  - Next: Phase 8 iOS (plan in Engram odd/endo-app-mvp/phase-8-plan): move pure app rules to shared commonMain first, then data layer, edge client, SwiftUI screens, vectors on iOS.

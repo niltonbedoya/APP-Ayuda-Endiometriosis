@@ -117,6 +117,8 @@ class UiFitTest {
         rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
         assertActionFits(HomeTags.CHECK_IN)
         assertButtonLabelFits("Registrar cómo estoy")
+        rule.onNodeWithTag(HomeTags.GUIDE).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
+        assertButtonLabelFits("Guía: artículos y fichas de suplementos")
         assertNavigationFits()
     }
 
@@ -191,6 +193,8 @@ class UiFitTest {
         assertActionFits(SettingsTags.ERASE)
         assertButtonLabelFits("Borrar todos mis datos")
         assertButtonLabelFits("Leer el consentimiento")
+        assertActionFits(SettingsTags.GUIDE)
+        assertButtonLabelFits("Abrir la guía")
         rule.onNodeWithText(
             "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un " +
                 "resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro " +
