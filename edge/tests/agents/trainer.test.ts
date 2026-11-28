@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createSpecialistRegistry,
   type PipelineDeps,
+  type PipelineEvent,
   PRODUCTION_SPECIALISTS,
   runAgentPipeline,
   TrainerPicksSchema,
@@ -291,6 +292,44 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
         expect(workoutViolations(result, status)).toStrictEqual([]);
       }
     }
+  });
+});
+
+describe('a fallback that fails its own audit is dropped and logged', () => {
+  it('omits the result and marks the pipeline event', async () => {
+    const composer = WORKOUT_TRAINER.composer!;
+    const broken = {
+      ...WORKOUT_TRAINER,
+      composer: {
+        ...composer,
+        fallback: (context: Parameters<typeof composer.fallback>[0]) => ({
+          ...(composer.fallback(context) as WorkoutPrescription),
+          modality: 'STRENGTH',
+        }),
+      },
+    };
+    const events: PipelineEvent[] = [];
+    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
+    const provider = fakeProvider(strengthOnRed, strengthOnRed);
+    const outcome = await runAgentPipeline(redWorkoutRequest, {
+      registry: createSpecialistRegistry([broken]),
+      provider: () => provider,
+      onEvent: (event) => events.push(event),
+    });
+    if (outcome.kind !== 'response') throw new Error(`unexpected ${outcome.kind}`);
+    const response = AgentResponseSchema.parse(outcome.response);
+    expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' } });
+    expect(response.result).toBeUndefined();
+    expect(events).toStrictEqual([expect.objectContaining({ outcome: 'FALLBACK', fallback_rejected: true })]);
+  });
+
+  it('does not mark a fallback whose default session passes', async () => {
+    const events: PipelineEvent[] = [];
+    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
+    const provider = fakeProvider(strengthOnRed, strengthOnRed);
+    await runAgentPipeline(redWorkoutRequest, { ...deps(provider), onEvent: (event) => events.push(event) });
+    expect(events).toHaveLength(1);
+    expect(events[0]).not.toHaveProperty('fallback_rejected');
   });
 });
 

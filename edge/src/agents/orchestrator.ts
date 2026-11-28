@@ -40,6 +40,8 @@ export type PipelineEvent = {
   readonly notice?: NoticeCode;
   readonly provider?: string;
   readonly model?: string;
+  /** Set when a composer's deterministic safe artifact failed its own audit and was dropped from a fallback. */
+  readonly fallback_rejected?: true;
 };
 
 export interface PipelineDeps {
@@ -103,6 +105,7 @@ class Pipeline {
   /** Set after triage (SAF-1 runs first, whatever the request), before any provider work. */
   #replacement: MenuReplacement | undefined;
   #attempts = 0;
+  #fallbackRejected = false;
 
   constructor(request: AgentRequest, deps: PipelineDeps) {
     this.#request = request;
@@ -210,7 +213,9 @@ class Pipeline {
     if (agent.composer === undefined) return undefined;
     const kind = REQUEST_ARTIFACTS[this.#request.type];
     const report = auditArtifact(kind, agent.composer.fallback(context), this.#auditContext(context));
-    return report.status === 'APPROVED' ? report.payload : undefined;
+    if (report.status === 'APPROVED') return report.payload;
+    this.#fallbackRejected = true;
+    return undefined;
   }
 
   #fallback(
@@ -241,6 +246,7 @@ class Pipeline {
       ...(response.notice === undefined || response.outcome === 'EMERGENCY_REDIRECT' ? {} : { notice: response.notice.code }),
       ...(response.provider === undefined ? {} : { provider: response.provider }),
       ...(response.model === undefined ? {} : { model: response.model }),
+      ...(this.#fallbackRejected ? { fallback_rejected: true as const } : {}),
     });
     return { kind: 'response', response };
   }
