@@ -2,7 +2,9 @@ package com.ayudaendo.app.ui
 
 import app.cash.turbine.test
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
+import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.DailyCheckIn
+import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeEraser
 import com.ayudaendo.app.fakes.FakeProfileRepository
@@ -139,17 +141,21 @@ class CheckInViewModelTest : MainDispatcherTest() {
 }
 
 class HomeViewModelTest : MainDispatcherTest() {
+    private val checkIns = FakeCheckInRepository()
+
+    private fun viewModel(profile: UserProfile) =
+        HomeViewModel(ObserveCycleForecastUseCase(FakeProfileRepository(profile), checkIns), checkIns, fixedClock())
+
     @Test
     fun ringShowsEachLoggedDayOfTheCurrentCycleAndToday() = runTest {
         val profile = sampleProfile(lastPeriodStart = TODAY.minusDays(22))
-        val checkIns = FakeCheckInRepository()
         checkIns.records.value = mapOf(
             TODAY.minusDays(23) to stored(TODAY.minusDays(23), TrafficLight.GREEN), // previous cycle
             TODAY.minusDays(22) to stored(TODAY.minusDays(22), TrafficLight.RED),
             TODAY to stored(TODAY, TrafficLight.YELLOW),
         )
 
-        val vm = HomeViewModel(FakeProfileRepository(profile), checkIns, fixedClock())
+        val vm = viewModel(profile)
 
         val state = vm.state.first { it != null }!!
         assertEquals(23, state.dayOfCycle)
@@ -158,6 +164,65 @@ class HomeViewModelTest : MainDispatcherTest() {
         assertEquals(TrafficLight.YELLOW, state.days[22])
         assertEquals(2, state.days.count { it != null })
         assertEquals(TrafficLight.YELLOW, state.today)
+        assertFalse(state.todayProjected)
+    }
+
+    @Test
+    fun withoutACheckInTodayTheStatusIsTheProjectedOneAndFlaggedAsSuch() = runTest {
+        val profile = sampleProfile(lastPeriodStart = TODAY.minusDays(22))
+        checkIns.records.value = mapOf(TODAY.minusDays(1) to stored(TODAY.minusDays(1), TrafficLight.RED))
+        val forecast = ObserveCycleForecastUseCase(FakeProfileRepository(profile), checkIns)(TODAY).first()!!
+
+        val state = viewModel(profile).state.first { it != null }!!
+
+        assertTrue(state.todayProjected)
+        assertEquals(forecast.state.trafficLightStatus, state.today)
+        assertEquals(forecast.state.currentPhase, state.phase)
+        assertEquals(forecast.state.projectedRiskWindow, state.riskWindow)
+        assertEquals(TrafficLight.RED, state.days[21])
+    }
+
+    @Test
+    fun theStoredStatusOfTodaysCheckInWinsOverTheProjection() = runTest {
+        val profile = sampleProfile(lastPeriodStart = TODAY.minusDays(22))
+        // Calm answers stored as RED (as a note-only emergency is): Home shows what was recorded.
+        checkIns.records.value = mapOf(TODAY to stored(TODAY, TrafficLight.RED))
+
+        val state = viewModel(profile).state.first { it != null }!!
+
+        assertEquals(TrafficLight.RED, state.today)
+        assertFalse(state.todayProjected)
+    }
+
+    @Test
+    fun anOverdueCycleGrowsTheRingSoTodayStillHasASegment() = runTest {
+        val profile = sampleProfile(lastPeriodStart = TODAY.minusDays(34))
+        checkIns.records.value = mapOf(TODAY to stored(TODAY, TrafficLight.GREEN))
+
+        val state = viewModel(profile).state.first { it != null }!!
+
+        assertEquals(35, state.dayOfCycle)
+        assertEquals(35, state.days.size)
+        assertEquals(TrafficLight.GREEN, state.days[34])
+        assertTrue(state.overdue)
+    }
+
+    @Test
+    fun confidenceBelowOneHalfIsFlaggedAsLow() = runTest {
+        val coldStart = viewModel(sampleProfile(lastPeriodStart = TODAY.minusDays(22))).state.first { it != null }!!
+        assertTrue(coldStart.lowConfidence)
+        assertFalse(coldStart.overdue)
+
+        // Three complete 28-day cycles detected from bleeding check-ins: confidence 0.5, no longer low.
+        val start = TODAY.minusDays(84 + 9)
+        val bleeding = CheckIn(2, null, 4, 0, BleedingLevel.MODERATE, emptySet())
+        checkIns.records.value = listOf(0L, 28L, 56L, 84L).associate { offset ->
+            val date = start.plusDays(offset)
+            date to stored(date, TrafficLight.YELLOW).copy(checkIn = bleeding)
+        }
+        val regular = viewModel(sampleProfile(lastPeriodStart = start)).state.first { it != null }!!
+        assertFalse(regular.lowConfidence)
+        assertEquals(10, regular.dayOfCycle)
     }
 }
 

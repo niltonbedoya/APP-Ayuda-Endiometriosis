@@ -59,19 +59,31 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 
 ```
 ┌──────────────────────────┐
-│ Hoy · día 23 del ciclo   │
+│ Día 23 del ciclo         │
+│ Fase lútea: antes de la  │  ← current phase, plain words
+│ regla                    │
 │        ╭──────╮          │
 │      ╱  cycle  ╲         │  ← cycle ring (signature)
 │      ╲  ring   ╱         │
 │        ╰──────╯          │
-│ Próximos días: riesgo    │
-│ medio del 26 al 29       │
+│ Previsto para hoy:       │  ← or "Registrado hoy" after a check-in
+│ ▲ Día de cuidado         │
+│ Días con más riesgo:     │
+│ dentro de 4 a 8 días     │
 │ [ Registrar cómo estoy ] │  ← single primary action
-│ Comida · Movimiento · Info│  ← bottom navigation
+│ Hoy · Calendario · Ajustes│  ← bottom navigation
 └──────────────────────────┘
 ```
 
-The bottom navigation only lists destinations that exist. Phase 2 ships **Hoy · Calendario · Ajustes**; the risk-window line arrives with the predictive engine (Phase 3), and Comida / Movimiento with their phases.
+The bottom navigation only lists destinations that exist: **Hoy · Calendario · Ajustes** today; Comida / Movimiento arrive with their phases.
+
+Home reads the on-device cycle engine (`docs/architecture/cycle-engine-v1.md`) through `ObserveCycleForecastUseCase`, fed with the profile and the last 180 days of check-ins:
+
+- **Cycle day and ring.** The day comes from the engine's current cycle start, which moves when a check-in records the start of a new period. The ring has one segment per day of the estimated cycle length; when the cycle runs longer than that, it grows to today so today always has a segment.
+- **Today's status.** After a check-in, the recorded traffic light ("Registrado hoy"). Without one, the engine's projection, labelled "Previsto para hoy" in text and in the TalkBack label, always icon + label.
+- **Risk window.** The highest-risk run in the next 14 days, counted from today ("Días con más riesgo: dentro de 4 a 8 días"), followed by "Es una estimación a partir de tus registros, no un diagnóstico."
+- **Low confidence.** Below a confidence of 0.5 (for example, before three regular cycles are recorded) a calm note reads "Estimación inicial: mejorará a medida que registres más días."
+- **Longer cycle.** An overdue cycle gets neutral copy with a next step (mark the bleeding in the check-in), never an alarm.
 
 Left-aligned text, generous spacing, primary action always in the thumb zone. Check-in is a stack of four large controls (pain 0–10, energy 1–5, bloating, bleeding), no typing.
 

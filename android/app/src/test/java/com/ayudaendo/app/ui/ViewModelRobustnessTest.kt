@@ -7,6 +7,7 @@ import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
+import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.domain.port.ConsentRepository
@@ -253,7 +254,9 @@ class HomeTodayFollowsTheClockTest : MainDispatcherTest() {
     @Test
     fun todayIsRecomputedWhenTheScreenComesBackAfterMidnight() = runTest {
         val clock = MutableClock()
-        val vm = HomeViewModel(FakeProfileRepository(sampleProfile(lastPeriodStart = TODAY.minusDays(22))), FakeCheckInRepository(), clock)
+        val checkIns = FakeCheckInRepository()
+        val profiles = FakeProfileRepository(sampleProfile(lastPeriodStart = TODAY.minusDays(22)))
+        val vm = HomeViewModel(ObserveCycleForecastUseCase(profiles, checkIns), checkIns, clock)
 
         vm.state.test {
             assertEquals(23, awaitNonNull().dayOfCycle)
