@@ -1,0 +1,335 @@
+{
+  "rules_version": "1",
+  "cases": [
+    {
+      "name": "merges units, normalizes names, skips disabled days, keeps checked state",
+      "input": {
+        "days": [
+          {
+            "day_index": 1,
+            "enabled": true,
+            "meals": [
+              {
+                "name": "Crema de calabaza",
+                "ingredients": [
+                  {
+                    "name": "Calabaza",
+                    "quantity": 0.5,
+                    "unit": "kg",
+                    "category": "PRODUCE"
+                  },
+                  {
+                    "name": "Cebolla",
+                    "quantity": 1,
+                    "unit": "unit",
+                    "category": "PRODUCE"
+                  },
+                  {
+                    "name": "Aceite de oliva",
+                    "quantity": 2,
+                    "unit": "tbsp",
+                    "category": "PANTRY"
+                  }
+                ]
+              },
+              {
+                "name": "Salmón al horno",
+                "ingredients": [
+                  {
+                    "name": "Salmón",
+                    "quantity": 300,
+                    "unit": "g",
+                    "category": "FISH"
+                  },
+                  {
+                    "name": "  cebolla ",
+                    "quantity": 1,
+                    "unit": "unit",
+                    "category": "PRODUCE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "day_index": 2,
+            "enabled": true,
+            "meals": [
+              {
+                "name": "Calabaza asada",
+                "ingredients": [
+                  {
+                    "name": "CALABAZA",
+                    "quantity": 250,
+                    "unit": "g",
+                    "category": "PRODUCE"
+                  },
+                  {
+                    "name": "Cúrcuma",
+                    "quantity": 1,
+                    "unit": "tsp",
+                    "category": "SPICES"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "day_index": 3,
+            "enabled": false,
+            "meals": [
+              {
+                "name": "Lentejas",
+                "ingredients": [
+                  {
+                    "name": "Lentejas",
+                    "quantity": 200,
+                    "unit": "g",
+                    "category": "LEGUMES"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "previous": [
+          {
+            "item": "salmon",
+            "display_name": "salmon",
+            "quantity": 150,
+            "unit": "g",
+            "category": "FISH",
+            "checked": true,
+            "sources": [
+              "Salmón al horno"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": "salmon",
+          "display_name": "Salmón",
+          "quantity": 300,
+          "unit": "g",
+          "category": "FISH",
+          "checked": true,
+          "sources": [
+            "Salmón al horno"
+          ]
+        },
+        {
+          "item": "aceite de oliva",
+          "display_name": "Aceite de oliva",
+          "quantity": 2,
+          "unit": "tbsp",
+          "category": "PANTRY",
+          "checked": false,
+          "sources": [
+            "Crema de calabaza"
+          ]
+        },
+        {
+          "item": "calabaza",
+          "display_name": "Calabaza",
+          "quantity": 750,
+          "unit": "g",
+          "category": "PRODUCE",
+          "checked": false,
+          "sources": [
+            "Calabaza asada",
+            "Crema de calabaza"
+          ]
+        },
+        {
+          "item": "cebolla",
+          "display_name": "Cebolla",
+          "quantity": 2,
+          "unit": "unit",
+          "category": "PRODUCE",
+          "checked": false,
+          "sources": [
+            "Crema de calabaza",
+            "Salmón al horno"
+          ]
+        },
+        {
+          "item": "curcuma",
+          "display_name": "Cúrcuma",
+          "quantity": 1,
+          "unit": "tsp",
+          "category": "SPICES",
+          "checked": false,
+          "sources": [
+            "Calabaza asada"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incompatible units for the same item stay as separate lines; volume converts",
+      "input": {
+        "days": [
+          {
+            "day_index": 1,
+            "enabled": true,
+            "meals": [
+              {
+                "name": "Batido",
+                "ingredients": [
+                  {
+                    "name": "Leche de avena",
+                    "quantity": 0.25,
+                    "unit": "l",
+                    "category": "DAIRY_ALT"
+                  },
+                  {
+                    "name": "Jengibre",
+                    "quantity": 10,
+                    "unit": "g",
+                    "category": "PRODUCE"
+                  }
+                ]
+              },
+              {
+                "name": "Infusión",
+                "ingredients": [
+                  {
+                    "name": "Leche de avena",
+                    "quantity": 100,
+                    "unit": "ml",
+                    "category": "DAIRY_ALT"
+                  },
+                  {
+                    "name": "Jengibre",
+                    "quantity": 1,
+                    "unit": "unit",
+                    "category": "PRODUCE"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "previous": []
+      },
+      "expected": [
+        {
+          "item": "leche de avena",
+          "display_name": "Leche de avena",
+          "quantity": 350,
+          "unit": "ml",
+          "category": "DAIRY_ALT",
+          "checked": false,
+          "sources": [
+            "Batido",
+            "Infusión"
+          ]
+        },
+        {
+          "item": "jengibre",
+          "display_name": "Jengibre",
+          "quantity": 10,
+          "unit": "g",
+          "category": "PRODUCE",
+          "checked": false,
+          "sources": [
+            "Batido"
+          ]
+        },
+        {
+          "item": "jengibre",
+          "display_name": "Jengibre",
+          "quantity": 1,
+          "unit": "unit",
+          "category": "PRODUCE",
+          "checked": false,
+          "sources": [
+            "Infusión"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rounds to two decimals and drops previous items no longer in the menu",
+      "input": {
+        "days": [
+          {
+            "day_index": 1,
+            "enabled": true,
+            "meals": [
+              {
+                "name": "Ensalada",
+                "ingredients": [
+                  {
+                    "name": "Nueces",
+                    "quantity": 0.1,
+                    "unit": "kg",
+                    "category": "NUTS"
+                  },
+                  {
+                    "name": "Nueces",
+                    "quantity": 0.0333,
+                    "unit": "kg",
+                    "category": "NUTS"
+                  },
+                  {
+                    "name": "Espinacas",
+                    "quantity": 1,
+                    "unit": "bunch",
+                    "category": "PRODUCE"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "previous": [
+          {
+            "item": "lentejas",
+            "display_name": "lentejas",
+            "quantity": 200,
+            "unit": "g",
+            "category": "LEGUMES",
+            "checked": true,
+            "sources": [
+              "Lentejas"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": "nueces",
+          "display_name": "Nueces",
+          "quantity": 133.3,
+          "unit": "g",
+          "category": "NUTS",
+          "checked": false,
+          "sources": [
+            "Ensalada"
+          ]
+        },
+        {
+          "item": "espinacas",
+          "display_name": "Espinacas",
+          "quantity": 1,
+          "unit": "bunch",
+          "category": "PRODUCE",
+          "checked": false,
+          "sources": [
+            "Ensalada"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty menu gives empty list",
+      "input": {
+        "days": [],
+        "previous": []
+      },
+      "expected": []
+    }
+  ]
+}

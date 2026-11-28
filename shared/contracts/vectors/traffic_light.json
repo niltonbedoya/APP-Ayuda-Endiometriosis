@@ -1,0 +1,17 @@
+{
+  "rules_version": "1",
+  "cases": [
+    { "name": "optimal day is green", "input": { "pain_score": 3, "pain_onset": "GRADUAL", "energy": 4, "bloating": 1, "bleeding_level": "LIGHT", "symptoms": [] }, "expected": "GREEN" },
+    { "name": "pain 4 is yellow", "input": { "pain_score": 4, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": [] }, "expected": "YELLOW" },
+    { "name": "medium energy is yellow", "input": { "pain_score": 0, "pain_onset": null, "energy": 3, "bloating": 0, "bleeding_level": "NONE", "symptoms": [] }, "expected": "YELLOW" },
+    { "name": "moderate bloating is yellow", "input": { "pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 2, "bleeding_level": "NONE", "symptoms": [] }, "expected": "YELLOW" },
+    { "name": "moderate bleeding is yellow", "input": { "pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": [] }, "expected": "YELLOW" },
+    { "name": "pain 6 is yellow", "input": { "pain_score": 6, "pain_onset": "GRADUAL", "energy": 4, "bloating": 0, "bleeding_level": "NONE", "symptoms": [] }, "expected": "YELLOW" },
+    { "name": "pain 7 is red", "input": { "pain_score": 7, "pain_onset": "GRADUAL", "energy": 4, "bloating": 0, "bleeding_level": "NONE", "symptoms": [] }, "expected": "RED" },
+    { "name": "exhaustion is red", "input": { "pain_score": 0, "pain_onset": null, "energy": 1, "bloating": 0, "bleeding_level": "NONE", "symptoms": [] }, "expected": "RED" },
+    { "name": "heavy bleeding is red", "input": { "pain_score": 2, "pain_onset": "GRADUAL", "energy": 4, "bloating": 0, "bleeding_level": "HEAVY", "symptoms": [] }, "expected": "RED" },
+    { "name": "very heavy bleeding is red", "input": { "pain_score": 2, "pain_onset": "GRADUAL", "energy": 4, "bloating": 0, "bleeding_level": "VERY_HEAVY", "symptoms": [] }, "expected": "RED" },
+    { "name": "emergency symptom forces red", "input": { "pain_score": 1, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": ["FEVER"] }, "expected": "RED" },
+    { "name": "spotting with energy 4 stays green", "input": { "pain_score": 0, "pain_onset": null, "energy": 4, "bloating": 0, "bleeding_level": "SPOTTING", "symptoms": [] }, "expected": "GREEN" }
+  ]
+}

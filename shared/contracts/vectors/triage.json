@@ -1,0 +1,554 @@
+{
+  "rules_version": "1",
+  "cases": [
+    {
+      "name": "calm day is safe info",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "sudden 10 pain is emergency",
+      "input": {
+        "checkin": {
+          "pain_score": 10,
+          "pain_onset": "SUDDEN",
+          "energy": 2,
+          "bloating": 1,
+          "bleeding_level": "LIGHT",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "SUDDEN_SEVERE_PAIN"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "gradual 10 pain is a warning, not emergency",
+      "input": {
+        "checkin": {
+          "pain_score": 10,
+          "pain_onset": "GRADUAL",
+          "energy": 2,
+          "bloating": 1,
+          "bleeding_level": "LIGHT",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "SEVERE_PAIN"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "10 pain with unknown onset is a warning",
+      "input": {
+        "checkin": {
+          "pain_score": 10,
+          "pain_onset": null,
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "SEVERE_PAIN"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "sudden 9 pain is only a warning",
+      "input": {
+        "checkin": {
+          "pain_score": 9,
+          "pain_onset": "SUDDEN",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "SEVERE_PAIN"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "pain 8 boundary is a warning",
+      "input": {
+        "checkin": {
+          "pain_score": 8,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "SEVERE_PAIN"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "pain 7 boundary is info",
+      "input": {
+        "checkin": {
+          "pain_score": 7,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "very heavy bleeding is emergency",
+      "input": {
+        "checkin": {
+          "pain_score": 5,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 1,
+          "bleeding_level": "VERY_HEAVY",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "ABNORMAL_HEAVY_BLEEDING"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "heavy bleeding is a warning",
+      "input": {
+        "checkin": {
+          "pain_score": 5,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 1,
+          "bleeding_level": "HEAVY",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "HEAVY_BLEEDING"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "both warnings are reported sorted",
+      "input": {
+        "checkin": {
+          "pain_score": 9,
+          "pain_onset": "GRADUAL",
+          "energy": 2,
+          "bloating": 2,
+          "bleeding_level": "HEAVY",
+          "symptoms": []
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "WARNING",
+        "emergency_reasons": [],
+        "warning_reasons": [
+          "HEAVY_BLEEDING",
+          "SEVERE_PAIN"
+        ],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "symptom flags are emergencies and suppress warnings",
+      "input": {
+        "checkin": {
+          "pain_score": 9,
+          "pain_onset": "GRADUAL",
+          "energy": 1,
+          "bloating": 3,
+          "bleeding_level": "HEAVY",
+          "symptoms": [
+            "SYNCOPE",
+            "FEVER",
+            "PERITONEAL_SIGNS"
+          ]
+        }
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "FEVER",
+          "PERITONEAL_SIGNS",
+          "SYNCOPE"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "fever alone is an emergency",
+      "input": {
+        "checkin": {
+          "pain_score": 1,
+          "pain_onset": null,
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": [
+            "FEVER"
+          ]
+        }
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "FEVER"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: fainting with accents and stem",
+      "input": {
+        "checkin": {
+          "pain_score": 3,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "Esta mañana me DESMAYÉ en el baño"
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "SYNCOPE"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: soaking stem and hard belly",
+      "input": {
+        "checkin": {
+          "pain_score": 3,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "Estoy empapando compresas y tengo la tripa dura."
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "ABNORMAL_HEAVY_BLEEDING",
+          "PERITONEAL_SIGNS"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: sudden pain with accent",
+      "input": {
+        "checkin": {
+          "pain_score": 6,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "Me dio un dolor súbito, horrible"
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "SUDDEN_SEVERE_PAIN"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: negated fever is ignored",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "Hoy no tengo fiebre, solo cansancio"
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: sin fiebre is ignored",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "Sin fiebre."
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: negation farther than 3 tokens does not apply",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "No se que me pasa pero tengo fiebre"
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "FEVER"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: partial word is not a match",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "message": "La fiebrecita del heno no existe"
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "risk profile adds sorted disclaimers",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": []
+        },
+        "profile": {
+          "pregnant": true,
+          "breastfeeding": true,
+          "anticoagulants": true
+        }
+      },
+      "expected": {
+        "status": "SAFE",
+        "alert_level": "INFO",
+        "emergency_reasons": [],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "ANTICOAGULANTS",
+          "BREASTFEEDING",
+          "GENERAL_NOT_MEDICAL_ADVICE",
+          "PREGNANCY"
+        ]
+      }
+    },
+    {
+      "name": "duplicate reason from flag and message is reported once",
+      "input": {
+        "checkin": {
+          "pain_score": 2,
+          "pain_onset": "GRADUAL",
+          "energy": 4,
+          "bloating": 0,
+          "bleeding_level": "NONE",
+          "symptoms": [
+            "FEVER"
+          ]
+        },
+        "message": "tengo fiebre",
+        "profile": {
+          "anticoagulants": true
+        }
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "FEVER"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "ANTICOAGULANTS",
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    },
+    {
+      "name": "message: plural hemorrhage stem matches",
+      "input": {
+        "checkin": {
+          "pain_score": 4,
+          "pain_onset": "GRADUAL",
+          "energy": 3,
+          "bloating": 0,
+          "bleeding_level": "MODERATE",
+          "symptoms": []
+        },
+        "message": "Tengo hemorragias desde ayer"
+      },
+      "expected": {
+        "status": "EMERGENCY_REDIRECT",
+        "alert_level": "CRITICAL",
+        "emergency_reasons": [
+          "ABNORMAL_HEAVY_BLEEDING"
+        ],
+        "warning_reasons": [],
+        "required_disclaimers": [
+          "GENERAL_NOT_MEDICAL_ADVICE"
+        ]
+      }
+    }
+  ]
+}
