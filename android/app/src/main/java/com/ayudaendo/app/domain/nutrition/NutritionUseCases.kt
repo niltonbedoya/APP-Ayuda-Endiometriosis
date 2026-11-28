@@ -7,13 +7,14 @@ import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
+import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
+import com.ayudaendo.app.domain.safety.onDeviceRedFlags
+import com.ayudaendo.app.domain.safety.riskOrDefault
 import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.MeasureUnit
@@ -24,8 +25,6 @@ import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
 import com.ayudaendo.shared.model.nutritionReplaceRequest
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
-import com.ayudaendo.shared.triage.Triage
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -84,33 +83,17 @@ class LoadNutritionContextUseCase(
             checkIn = record?.checkIn ?: NEUTRAL_CHECK_IN,
             note = record?.note,
             storedEmergency = if (record?.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) record.emergencyReasons else emptyList(),
-            risk = riskOrDefault(),
+            risk = profiles.riskOrDefault(),
             currentPhase = days?.first()?.phase,
             projectedPhases = days?.map { it.phase },
         )
-    }
-
-    /** The profile only adds disclaimers; a failed read must never block triage (same rule as the check-in). */
-    private suspend fun riskOrDefault(): RiskProfile = try {
-        profiles.get()?.risk ?: RiskProfile()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        RiskProfile()
     }
 
     companion object {
         const val PLAN_DAYS: Int = 7
 
         /** Sent when there is no check-in today: no pain, middle energy, no bloating, no bleeding, no symptoms. */
-        val NEUTRAL_CHECK_IN: CheckIn = CheckIn(
-            painScore = 0,
-            painOnset = null,
-            energy = 3,
-            bloating = 0,
-            bleedingLevel = BleedingLevel.NONE,
-            symptoms = emptySet(),
-        )
+        val NEUTRAL_CHECK_IN: CheckIn = com.ayudaendo.app.domain.safety.NEUTRAL_CHECK_IN
     }
 }
 
@@ -118,12 +101,8 @@ class LoadNutritionContextUseCase(
  * SAF-1/SAF-2: the shared deterministic triage on today's check-in, its note and the new [message], all on the
  * device and before any network call. A check-in already stored as an emergency stays one.
  */
-private fun NutritionContext.redFlags(message: String?): List<EmergencyReason> {
-    val found = storedEmergency +
-        Triage.evaluate(checkIn, risk, note).emergencyReasons +
-        Triage.evaluate(checkIn, risk, message).emergencyReasons
-    return found.distinct().sortedBy { it.name }
-}
+private fun NutritionContext.redFlags(message: String?): List<EmergencyReason> =
+    onDeviceRedFlags(checkIn, risk, note, storedEmergency, message)
 
 /** Asks the edge planner for a 7-day menu. The answer is only a proposal: nothing is stored here. */
 class RequestNutritionPlanUseCase(
@@ -246,18 +225,8 @@ class ToggleGroceryItemUseCase(private val plans: NutritionPlanRepository, priva
     }
 }
 
-/**
- * SAF-5 on the menu screen: the pregnancy, breastfeeding and anticoagulant disclaimers the local profile calls for,
- * from the same shared triage rule as every other request. Deterministic, on the device and offline. The general
- * "not medical advice" line is left out: the screen always shows its own.
- */
-class ObserveNutritionDisclaimersUseCase(private val profiles: ProfileRepository) {
-    operator fun invoke(): Flow<List<Disclaimer>> = profiles.observe().map { profile ->
-        Triage.evaluate(LoadNutritionContextUseCase.NEUTRAL_CHECK_IN, profile?.risk ?: RiskProfile())
-            .requiredDisclaimers
-            .filter { it != Disclaimer.GENERAL_NOT_MEDICAL_ADVICE }
-    }
-}
+/** SAF-5 on the menu screen: the profile disclaimers every screen shares ([ObserveProfileDisclaimersUseCase]). */
+typealias ObserveNutritionDisclaimersUseCase = ObserveProfileDisclaimersUseCase
 
 /** The active plan as stored, with its grocery list re-derived from the menu (SAF-4 on every read too). */
 class ObserveActivePlanUseCase(private val plans: NutritionPlanRepository) {
