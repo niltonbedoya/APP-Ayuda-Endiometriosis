@@ -4,13 +4,15 @@ import UIKit
 /// The gynecologist PDF (P9-S5, ADR-0008), drawn on the device with `UIGraphicsPDFRenderer` on A4 pages from the
 /// shared summary. Every sentence comes from string resources (`ReportText`). It states that it is a
 /// self-tracking summary and not a diagnosis, lists the saved reports by title and date only (never their text),
-/// and gives the traffic-light counts in words. Main-actor bound: UIKit text drawing is used from the UI only.
+/// and gives the traffic-light counts in words. Main-actor bound: UIKit text drawing is used from the UI only. The
+/// renderer runs its drawing closure outside that isolation, so the layout constants and text styles it reads are
+/// `nonisolated`.
 @MainActor
 enum ReportPdf {
     /// A4 in PostScript points.
-    static let pageSize = CGSize(width: 595.2, height: 841.8)
+    nonisolated static let pageSize = CGSize(width: 595.2, height: 841.8)
 
-    private static let margin: CGFloat = 48
+    nonisolated private static let margin: CGFloat = 48
 
     enum Style {
         case title, heading, body, note
@@ -102,7 +104,7 @@ enum ReportPdf {
         }
     }
 
-    private static func spacingBefore(_ style: Style) -> CGFloat {
+    nonisolated private static func spacingBefore(_ style: Style) -> CGFloat {
         switch style {
         case .title: return 0
         case .heading: return 18
@@ -111,7 +113,7 @@ enum ReportPdf {
         }
     }
 
-    private static func attributes(_ style: Style) -> [NSAttributedString.Key: Any] {
+    nonisolated private static func attributes(_ style: Style) -> [NSAttributedString.Key: Any] {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineBreakMode = .byWordWrapping
         paragraph.lineSpacing = 2
