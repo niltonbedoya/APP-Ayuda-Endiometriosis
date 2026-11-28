@@ -3,6 +3,7 @@ import { type AgentRequestType, AgentRequestTypeSchema } from './agent-request.t
 import { AuditReportSchema } from './audit-report.ts';
 import { NonBlankStringSchema } from './primitives.ts';
 import { SafetyEvaluationSchema } from './safety-evaluation.ts';
+import { WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
 
 export const AgentOutcomeSchema = z.enum(['COMPLETED', 'FALLBACK', 'EMERGENCY_REDIRECT']);
 export type AgentOutcome = z.infer<typeof AgentOutcomeSchema>;
@@ -34,10 +35,17 @@ type Rule = readonly [path: string, holds: (envelope: EnvelopeFields) => boolean
 const SAFE: Rule = ['safety.status', (e) => e.safety.status === 'SAFE', 'must be SAFE'];
 const NO_RESULT: Rule = ['result', (e) => e.result === undefined, 'must be absent'];
 const isReplace = (e: EnvelopeFields): boolean => e.request_type === 'NUTRITION_REPLACE';
-/** A replace that cannot be completed returns the user's current plan unchanged, so nothing changes. */
+/**
+ * A replace that cannot be completed returns the user's current plan unchanged, so nothing changes; the
+ * result is absent only when that plan fails the edge's own contract or dose-language audit (SAF-6).
+ */
 const FALLBACK_RESULT: readonly Rule[] = [
   ['result', (e) => isReplace(e) || e.result === undefined, 'must be absent'],
-  ['result', (e) => !isReplace(e) || e.result !== undefined, 'must be the unchanged current plan for NUTRITION_REPLACE'],
+  [
+    'result',
+    (e) => !isReplace(e) || e.result === undefined || WeeklyNutritionPlanSchema.safeParse(e.result).success,
+    'must be a WeeklyNutritionPlan for NUTRITION_REPLACE',
+  ],
 ];
 
 /** Cross-field rules per outcome; JSON Schema cannot express them, so consumers enforce them in code. */
@@ -67,7 +75,8 @@ const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
  * Response of `POST /v1/agent`. `result` is the audited artifact for `request_type` (NUTRITION_PLAN and
  * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription, SUPPLEMENT_INFO →
  * SupplementFactSheet); the apps validate it with that contract. A NUTRITION_REPLACE fallback carries the
- * request's current plan unchanged (grocery list recomputed). Raw model output never appears here (SAF-7).
+ * request's current plan unchanged (grocery list recomputed), or no result when that plan fails the dose
+ * audit (SAF-6). Raw model output never appears here (SAF-7).
  */
 export const AgentResponseSchema = z
   .strictObject({

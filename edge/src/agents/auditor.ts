@@ -55,8 +55,8 @@ function disclaimerViolations(sheet: SupplementFactSheet, required: readonly Dis
 
 interface KindAudit {
   readonly artifact: unknown;
-  /** Agreement with what the user already has (menu consensus); reported as contract violations. */
-  readonly consensus: readonly string[];
+  /** Menu consensus and the contract re-checked on the recomputed artifact; reported as contract violations. */
+  readonly contract: readonly string[];
   readonly violations: readonly string[];
   readonly parity: boolean;
 }
@@ -73,7 +73,11 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
       const artifact = withRecomputedGroceries(plan, replacement?.current_plan.grocery_list);
       return {
         artifact,
-        consensus: replacement === undefined ? [] : menuConsensusViolations(replacement, plan),
+        contract: [
+          ...(replacement === undefined ? [] : menuConsensusViolations(replacement, plan)),
+          // The recomputed list can outgrow the bound (MAX_GROCERY_ITEMS) even when the LLM list was empty.
+          ...contractViolations('WEEKLY_NUTRITION_PLAN', artifact),
+        ],
         violations: [],
         parity: groceryParityViolations(artifact.days, artifact.grocery_list).length === 0,
       };
@@ -81,14 +85,14 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
     case 'WORKOUT_PRESCRIPTION':
       return {
         artifact: data,
-        consensus: [],
+        contract: [],
         violations: workoutViolations(data as WorkoutPrescription, context.traffic_light_status),
         parity: false,
       };
     case 'SUPPLEMENT_FACT_SHEET':
       return {
         artifact: data,
-        consensus: [],
+        contract: [],
         violations: disclaimerViolations(data as SupplementFactSheet, context.required_disclaimers),
         parity: false,
       };
@@ -102,21 +106,36 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
  * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
  */
+/** `<path>:<zod issue code>` for every contract issue of `value`; empty when it parses. */
+function contractViolations(kind: ArtifactKind, value: unknown): string[] {
+  const parsed = ARTIFACT_SCHEMAS[kind].safeParse(value);
+  return parsed.success ? [] : sortedUnique(parsed.error.issues.map((issue) => `${issue.path.map(String).join('.')}:${issue.code}`));
+}
+
+/**
+ * The client's own plan as a replace fallback may echo it (R1): grocery list recomputed (SAF-4, `checked`
+ * kept), then held to the same contract and dose-language audit (SAF-6) as any artifact. `undefined`
+ * when it fails, so the fallback carries no `result`.
+ */
+export function auditedEcho(plan: WeeklyNutritionPlan): WeeklyNutritionPlan | undefined {
+  const echo = withRecomputedGroceries(plan, plan.grocery_list);
+  const clean = contractViolations('WEEKLY_NUTRITION_PLAN', echo).length === 0 && doseLanguageViolations(echo).length === 0;
+  return clean ? echo : undefined;
+}
+
 export function auditArtifact(kind: ArtifactKind, candidate: unknown, context: AuditContext): AuditReport {
   const parsed = ARTIFACT_SCHEMAS[kind].safeParse(candidate);
   if (!parsed.success) {
     return {
       status: 'REJECTED_WITH_RETRY',
-      contract_violations: sortedUnique(
-        parsed.error.issues.map((issue) => `${issue.path.map(String).join('.')}:${issue.code}`),
-      ),
+      contract_violations: contractViolations(kind, candidate),
       safety_violations: [],
       atomic_parity_verified: false,
       payload: null,
     };
   }
   const audited = auditKind(kind, parsed.data, context);
-  const contract_violations = sortedUnique(audited.consensus);
+  const contract_violations = sortedUnique(audited.contract);
   const safety_violations = sortedUnique([...doseLanguageViolations(audited.artifact), ...audited.violations]);
   const approved = contract_violations.length === 0 && safety_violations.length === 0;
   return {

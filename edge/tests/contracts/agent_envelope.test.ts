@@ -134,9 +134,13 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
     expect(issueCodes({ ...replaceFallback, audit: undefined, provider: undefined, model: undefined })).toEqual([]);
   });
 
-  it('requires the current plan on a replace fallback', () => {
-    expect(issueCodes({ ...replaceFallback, result: undefined })).toEqual([
-      'result:must be the unchanged current plan for NUTRITION_REPLACE',
+  it('accepts a replace fallback without result (the echoed plan failed the dose audit)', () => {
+    expect(issueCodes({ ...replaceFallback, result: undefined })).toEqual([]);
+  });
+
+  it('requires a replace fallback result to be a WeeklyNutritionPlan', () => {
+    expect(issueCodes({ ...replaceFallback, result: workoutPrescription })).toEqual([
+      'result:must be a WeeklyNutritionPlan for NUTRITION_REPLACE',
     ]);
   });
 

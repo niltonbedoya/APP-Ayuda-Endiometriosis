@@ -9,7 +9,7 @@ import {
 import { AgentRequestSchema } from '../core/contracts/index.ts';
 import type { Env } from '../env.ts';
 import { createProviderFromEnv, type LlmProvider } from '../providers/index.ts';
-import { readJsonBody } from './body.ts';
+import { bodyLimitFor, MAX_REPLACE_BODY_BYTES, readJsonBody } from './body.ts';
 import { INSTALL_SECRET_MIN_LENGTH, issueInstallToken, verifyInstallToken } from './install-token.ts';
 import { bindingRateLimiter, type RateLimiter } from './rate-limit.ts';
 import { errorResponse, json } from './responses.ts';
@@ -30,6 +30,8 @@ export interface GatewayDeps {
   readonly plannerDeadlineMs?: number;
   /** Injected for tests; defaults to `AbortSignal.timeout`. */
   readonly timeoutSignal?: (ms: number) => AbortSignal;
+  /** Clock for deadline arithmetic; defaults to `Date.now`. */
+  readonly now?: () => number;
   readonly registry?: SpecialistRegistry;
   /** Lazy provider factory; defaults to the chain configured in `env`. */
   readonly provider?: () => LlmProvider;
@@ -55,6 +57,7 @@ interface Context {
   readonly deadlineMs: number;
   readonly plannerDeadlineMs: number;
   readonly timeoutSignal: (ms: number) => AbortSignal;
+  readonly now: () => number;
   readonly registry: SpecialistRegistry;
   readonly provider: () => LlmProvider;
   readonly log: (event: LogEvent) => void;
@@ -97,8 +100,10 @@ async function agent(request: Request, context: Context, secret: string, limiter
   if (!(await limiters.perInstall.allow(`agent:${installId}`))) return rateLimited();
   // Minting fresh install tokens must not reset the budget, so the client IP is limited too.
   if (!(await limiters.perIp.allow(`agent:${clientIp(request)}`))) return rateLimited();
-  const body = await readJsonBody(request);
+  // Read up to the largest cap, then hold every type but NUTRITION_REPLACE to 32 KiB before validating.
+  const body = await readJsonBody(request, MAX_REPLACE_BODY_BYTES);
   if (!body.ok) return errorResponse(body.error);
+  if (body.size > bodyLimitFor(body.value)) return errorResponse('payload_too_large');
   const parsed = AgentRequestSchema.safeParse(body.value);
   if (!parsed.success) {
     // Paths and codes only: values (possibly identity data) are never echoed.
@@ -110,6 +115,8 @@ async function agent(request: Request, context: Context, secret: string, limiter
     registry: context.registry,
     provider: context.provider,
     signal: AbortSignal.any([request.signal, context.timeoutSignal(deadline)]),
+    deadlineAt: context.now() + deadline,
+    now: context.now,
     onEvent: context.log,
   });
   if (outcome.kind === 'unsupported_request_type') return errorResponse('unsupported_request_type');
@@ -142,6 +149,7 @@ export async function handleRequest(request: Request, env: Env, deps: GatewayDep
     deadlineMs: deps.deadlineMs ?? AGENT_DEADLINE_MS,
     plannerDeadlineMs: deps.plannerDeadlineMs ?? PLANNER_DEADLINE_MS,
     timeoutSignal: deps.timeoutSignal ?? ((ms) => AbortSignal.timeout(ms)),
+    now: deps.now ?? (() => Date.now()),
     registry: deps.registry ?? productionRegistry,
     provider: deps.provider ?? (() => createProviderFromEnv(env, { fetch: (url, init) => fetch(url, init) })),
     log: deps.log ?? defaultLog,

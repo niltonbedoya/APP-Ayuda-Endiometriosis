@@ -4,7 +4,8 @@
   "type": "object",
   "properties": {
     "name": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 120
     },
     "quantity": {
       "type": "number",

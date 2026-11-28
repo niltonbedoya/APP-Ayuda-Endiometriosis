@@ -1,5 +1,5 @@
 export { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifacts.ts';
-export { type AuditContext, auditArtifact, doseLanguageViolations } from './auditor.ts';
+export { type AuditContext, auditArtifact, auditedEcho, doseLanguageViolations } from './auditor.ts';
 export { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 export { NOTICE_MESSAGES } from './messages.ts';
 export {
@@ -14,11 +14,13 @@ export {
   PLANNER_CALL_TIMEOUT_MS,
   PLANNER_DEADLINE_MS,
   PLANNER_MAX_OUTPUT_TOKENS,
+  PLANNER_MIN_ATTEMPT_MS,
   PLANNER_REQUEST_TYPES,
 } from './planner.ts';
 export { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 export {
   createSpecialistRegistry,
+  DEFAULT_MIN_ATTEMPT_MS,
   PRODUCTION_SPECIALISTS,
   type SpecialistAgent,
   type SpecialistContext,

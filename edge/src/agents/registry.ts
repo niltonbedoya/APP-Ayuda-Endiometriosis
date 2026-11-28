@@ -24,7 +24,12 @@ export interface SpecialistAgent {
   readonly maxOutputTokens?: number;
   /** Per-call provider timeout for this specialist; the provider chain's default (25 s) when absent. */
   readonly callTimeoutMs?: number;
+  /** No retry (provider or audit) starts with less than this left before the deadline; default `DEFAULT_MIN_ATTEMPT_MS`. */
+  readonly minAttemptMs?: number;
 }
+
+/** Minimum time left for a retry of a non-planner specialist: below 5 s a structured answer rarely arrives. */
+export const DEFAULT_MIN_ATTEMPT_MS = 5_000;
 
 export interface SpecialistRegistry {
   get(type: AgentRequestType): SpecialistAgent | undefined;

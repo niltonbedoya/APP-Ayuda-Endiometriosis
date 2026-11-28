@@ -19,10 +19,14 @@ export const PLANNER_MAX_OUTPUT_TOKENS = 16_000;
 export const PLANNER_DEADLINE_MS = 120_000;
 
 /**
- * Per-call provider timeout for planner calls: above 30 s so one slow answer can finish, below
- * `PLANNER_DEADLINE_MS` so a hung call is cut and the chain can still try once before the deadline.
+ * Per-call provider timeout for planner calls: above 30 s so one slow answer can finish, and half of
+ * `PLANNER_DEADLINE_MS` so one full attempt plus one full retry (audit feedback or a provider retry) fit
+ * in the deadline. Each attempt is also capped by the time left before the deadline (ADR-0005).
  */
-export const PLANNER_CALL_TIMEOUT_MS = 110_000;
+export const PLANNER_CALL_TIMEOUT_MS = 60_000;
+
+/** No planner retry (provider or audit) starts with less than this left: a 7-day plan needs more. */
+export const PLANNER_MIN_ATTEMPT_MS = 20_000;
 
 /** The request types the planner serves; they get `PLANNER_DEADLINE_MS`. */
 export const PLANNER_REQUEST_TYPES: ReadonlySet<AgentRequestType> = new Set(['NUTRITION_PLAN', 'NUTRITION_REPLACE']);
@@ -95,6 +99,7 @@ export const NUTRITION_PLANNER: SpecialistAgent = {
   buildInput: planInput,
   maxOutputTokens: PLANNER_MAX_OUTPUT_TOKENS,
   callTimeoutMs: PLANNER_CALL_TIMEOUT_MS,
+  minAttemptMs: PLANNER_MIN_ATTEMPT_MS,
 };
 
 /** P5-S3: the planner in replace mode; the auditor enforces menu consensus on its answer. */
@@ -105,4 +110,5 @@ export const NUTRITION_REPLACER: SpecialistAgent = {
   buildInput: replaceInput,
   maxOutputTokens: PLANNER_MAX_OUTPUT_TOKENS,
   callTimeoutMs: PLANNER_CALL_TIMEOUT_MS,
+  minAttemptMs: PLANNER_MIN_ATTEMPT_MS,
 };

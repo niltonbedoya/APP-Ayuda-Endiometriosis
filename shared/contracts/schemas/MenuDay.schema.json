@@ -12,21 +12,25 @@
       "type": "boolean"
     },
     "meals": {
+      "maxItems": 6,
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 120,
             "pattern": "\\S"
           },
           "ingredients": {
+            "maxItems": 25,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "name": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 120
                 },
                 "quantity": {
                   "type": "number",
@@ -77,9 +81,11 @@
             }
           },
           "microbiota_tags": {
+            "maxItems": 10,
             "type": "array",
             "items": {
               "type": "string",
+              "maxLength": 300,
               "pattern": "\\S"
             }
           },

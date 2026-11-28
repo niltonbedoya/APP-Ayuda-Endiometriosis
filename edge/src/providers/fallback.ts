@@ -12,6 +12,8 @@ export interface FallbackOptions {
   readonly sleep?: (ms: number) => Promise<void>;
   /** Injected for tests; defaults to `AbortSignal.timeout`. */
   readonly timeoutSignal?: (ms: number) => AbortSignal;
+  /** Clock for a request's `deadlineAt`; defaults to `Date.now`. */
+  readonly now?: () => number;
 }
 
 export const DEFAULT_TIMEOUT_MS = 25_000;
@@ -23,7 +25,9 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => set
  * retried on the same provider up to `maxRetries` times with exponential backoff and jitter. A
  * non-retryable failure (auth, other 4xx, refusal) is never retried on that provider: the chain moves to
  * the next one. A caller abort stops everything: no attempt starts once the caller's signal has aborted,
- * so retries never run past the caller's deadline.
+ * so retries never run past the caller's deadline. With `deadlineAt`, each attempt's timeout is the smaller
+ * of the per-call timeout and the time left, and no attempt after the first (a retry or the next provider)
+ * starts with less than `minAttemptMs` left: the chain fails with a `timeout` instead of a futile call.
  */
 export class FallbackProvider implements LlmProvider {
   readonly id = 'fallback';
@@ -35,6 +39,7 @@ export class FallbackProvider implements LlmProvider {
   readonly #random: () => number;
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #timeoutSignal: (ms: number) => AbortSignal;
+  readonly #now: () => number;
 
   constructor(providers: readonly LlmProvider[], options: FallbackOptions = {}) {
     if (providers.length === 0) throw new TypeError('FallbackProvider needs at least one provider');
@@ -46,10 +51,12 @@ export class FallbackProvider implements LlmProvider {
     this.#random = options.random ?? Math.random;
     this.#sleep = options.sleep ?? defaultSleep;
     this.#timeoutSignal = options.timeoutSignal ?? ((ms) => AbortSignal.timeout(ms));
+    this.#now = options.now ?? (() => Date.now());
   }
 
   async generateStructured<T>(request: StructuredRequest<T>): Promise<StructuredResult<T>> {
     const failures: ProviderFailure[] = [];
+    let started = false;
     for (const provider of this.#providers) {
       for (let attempt = 0; attempt <= this.#maxRetries; attempt += 1) {
         if (attempt > 0) await this.#sleep(this.#backoff(attempt - 1));
@@ -57,8 +64,14 @@ export class FallbackProvider implements LlmProvider {
           failures.push({ provider: provider.id, kind: 'aborted' });
           throw new ProviderError(provider.id, 'aborted');
         }
+        const left = request.deadlineAt === undefined ? Number.POSITIVE_INFINITY : request.deadlineAt - this.#now();
+        if (started && left < (request.minAttemptMs ?? 0)) {
+          failures.push({ provider: provider.id, kind: 'timeout' });
+          throw new ProviderExhaustedError(failures);
+        }
+        started = true;
         try {
-          return await this.#attempt(provider, request);
+          return await this.#attempt(provider, request, left);
         } catch (error) {
           if (!(error instanceof ProviderError)) throw error;
           failures.push({ provider: error.provider, kind: error.kind });
@@ -76,8 +89,8 @@ export class FallbackProvider implements LlmProvider {
     return cap / 2 + this.#random() * (cap / 2);
   }
 
-  async #attempt<T>(provider: LlmProvider, request: StructuredRequest<T>): Promise<StructuredResult<T>> {
-    const timeout = this.#timeoutSignal(request.timeoutMs ?? this.#timeoutMs);
+  async #attempt<T>(provider: LlmProvider, request: StructuredRequest<T>, left: number): Promise<StructuredResult<T>> {
+    const timeout = this.#timeoutSignal(Math.max(0, Math.min(request.timeoutMs ?? this.#timeoutMs, left)));
     const signal = request.signal === undefined ? timeout : AbortSignal.any([request.signal, timeout]);
     try {
       return await provider.generateStructured({ ...request, signal });

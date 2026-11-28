@@ -32,6 +32,8 @@ import { currentPlan, replacedPlan, replacementMeal, replaceRequest, withMeal } 
 
 const planRequest: AgentRequest = { type: 'NUTRITION_PLAN', checkin: checkIn, current_phase: 'LUTEAL' };
 const productionRegistry = createSpecialistRegistry(PRODUCTION_SPECIALISTS);
+/** A client plan whose untouched breakfast reads as dosing: the edge must not hand it back unaudited. */
+const currentPlanWithDose = withMeal(currentPlan, 0, 0, { ...currentPlan.days[0]!.meals[0]!, name: 'Gachas y toma 500 mg de cúrcuma' });
 
 function deps(provider: LlmProvider): PipelineDeps {
   return { registry: productionRegistry, provider: () => provider };
@@ -256,6 +258,18 @@ describe('planner: NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
       notice: { code: 'PROVIDER_UNAVAILABLE' },
       result: unchangedPlan,
     });
+  });
+
+  it.each([
+    ['a provider failure', [new ProviderExhaustedError([{ provider: 'gemini', kind: 'server_error' }])], 'PROVIDER_UNAVAILABLE'],
+    ['two audit rejections', [currentPlanWithDose, currentPlanWithDose], 'AUDIT_REJECTED'],
+  ] as const)('never echoes a current plan with dose language (SAF-6): %s falls back without result', async (_label, outputs, code) => {
+    const request = { ...replaceRequest, current_plan: currentPlanWithDose };
+    expect(AgentRequestSchema.safeParse(request).success).toBe(true);
+    const response = await respond(request, fakeProvider(...outputs));
+    expect(response).toMatchObject({ outcome: 'FALLBACK', request_type: 'NUTRITION_REPLACE', notice: { code } });
+    expect(response).not.toHaveProperty('result');
+    expect(JSON.stringify(response)).not.toContain('500 mg');
   });
 
   it('rejects a replace request that bypassed the contract as a programming error', async () => {

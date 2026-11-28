@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createSpecialistRegistry,
+  DEFAULT_MIN_ATTEMPT_MS,
+  NUTRITION_PLANNER,
   PLANNER_CALL_TIMEOUT_MS,
   PLANNER_DEADLINE_MS,
+  PLANNER_MIN_ATTEMPT_MS,
   PRODUCTION_SPECIALISTS,
+  type SpecialistRegistry,
 } from '../../src/agents/index.ts';
-import { AgentResponseSchema } from '../../src/core/contracts/index.ts';
+import { AgentRequestSchema, AgentResponseSchema } from '../../src/core/contracts/index.ts';
 import type { Env } from '../../src/env.ts';
 import {
   AGENT_DEADLINE_MS,
@@ -13,6 +17,7 @@ import {
   handleRequest,
   issueInstallToken,
   MAX_BODY_BYTES,
+  MAX_REPLACE_BODY_BYTES,
   type RateLimiter,
 } from '../../src/http/index.ts';
 import {
@@ -26,7 +31,7 @@ import {
 } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
 import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
-import { fullWeekPlan, replacementMeal, replaceRequest } from '../fixtures/nutrition.ts';
+import { fullWeekPlan, replacedPlan, replacementMeal, replaceRequest } from '../fixtures/nutrition.ts';
 
 const SECRET = 'a-test-signing-secret-of-at-least-32-chars';
 const INSTALL_ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
@@ -355,12 +360,13 @@ describe('gateway: deadline through the real provider chain (P5-S6)', () => {
 });
 
 describe('gateway: NUTRITION_REPLACE requests (P5-S3)', () => {
-  it('admits a heavy full 7-day current plan within the body limit', async () => {
+  it('admits a realistic full-week replace request under the replace cap, with headroom', async () => {
     const plan = fullWeekPlan();
     const body = { ...replaceRequest, current_plan: plan, replace_target: { day_index: 7, meal_index: 4 } };
+    expect(AgentRequestSchema.safeParse(body).success).toBe(true);
     const size = new TextEncoder().encode(JSON.stringify(body)).byteLength;
-    expect(size).toBeGreaterThan(32 * 1024);
-    expect(size).toBeLessThan(MAX_BODY_BYTES / 1.5);
+    expect(size).toBeGreaterThan(MAX_BODY_BYTES);
+    expect(size).toBeLessThan(MAX_REPLACE_BODY_BYTES / 1.5);
 
     const candidate = {
       ...plan,
@@ -385,7 +391,74 @@ describe('gateway: NUTRITION_REPLACE requests (P5-S3)', () => {
   });
 });
 
-describe('gateway: per-route deadlines (planner 120 s, others 30 s)', () => {
+/** JSON for `value` padded with an unknown `pad` key to exactly `bytes` UTF-8 bytes. */
+function paddedBody(value: Record<string, unknown>, bytes: number): string {
+  const size = new TextEncoder().encode(JSON.stringify({ ...value, pad: '' })).byteLength;
+  return JSON.stringify({ ...value, pad: 'a'.repeat(bytes - size) });
+}
+
+describe('gateway: body caps per request type (R1)', () => {
+  const replaceDeps = () =>
+    gatewayDeps({ registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS), provider: () => fakeProvider(replacedPlan) });
+
+  it('keeps 32 KiB for every type but NUTRITION_REPLACE, which gets 128 KiB', () => {
+    expect(MAX_BODY_BYTES).toBe(32 * 1024);
+    expect(MAX_REPLACE_BODY_BYTES).toBe(128 * 1024);
+  });
+
+  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)(
+    'answers 413 for a %s body over 32 KiB, before validating it',
+    async (type) => {
+      const at = await handleRequest(await agentRequest(paddedBody({ type, checkin: checkIn }, MAX_BODY_BYTES)), env, gatewayDeps());
+      // Within the cap the unknown `pad` key reaches the contract and is rejected there.
+      expect(at.status).toBe(400);
+      const over = await handleRequest(
+        await agentRequest(paddedBody({ type, checkin: checkIn }, MAX_BODY_BYTES + 1)),
+        env,
+        gatewayDeps(),
+      );
+      expect(over.status).toBe(413);
+      expect(await over.json()).toStrictEqual({ error: 'payload_too_large' });
+    },
+  );
+
+  it('answers 413 for a non-replace body whose declared length is over 32 KiB', async () => {
+    const res = await handleRequest(
+      await agentRequest(validBody, { headers: { 'content-length': String(MAX_BODY_BYTES + 1) } }),
+      env,
+      gatewayDeps(),
+    );
+    expect(res.status).toBe(413);
+  });
+
+  it('answers 413 for a body over 32 KiB that is not a typed object', async () => {
+    const res = await handleRequest(await agentRequest(JSON.stringify(['a'.repeat(MAX_BODY_BYTES)])), env, gatewayDeps());
+    expect(res.status).toBe(413);
+  });
+
+  it('reads a NUTRITION_REPLACE body between 32 KiB and 128 KiB', async () => {
+    const res = await handleRequest(await agentRequest(paddedBody({ ...replaceRequest }, MAX_BODY_BYTES * 2)), env, replaceDeps());
+    expect(res.status).toBe(400);
+    expect(await res.json()).toStrictEqual({ error: 'invalid_request', issues: [':unrecognized_keys'] });
+  });
+
+  it('answers 413 for a NUTRITION_REPLACE body over 128 KiB, declared or streamed', async () => {
+    const streamed = await handleRequest(
+      await agentRequest(paddedBody({ ...replaceRequest }, MAX_REPLACE_BODY_BYTES + 1)),
+      env,
+      replaceDeps(),
+    );
+    expect(streamed.status).toBe(413);
+    const declared = await handleRequest(
+      await agentRequest(replaceRequest, { headers: { 'content-length': String(MAX_REPLACE_BODY_BYTES + 1) } }),
+      env,
+      replaceDeps(),
+    );
+    expect(declared.status).toBe(413);
+  });
+});
+
+describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -400,8 +473,10 @@ describe('gateway: per-route deadlines (planner 120 s, others 30 s)', () => {
     return controller.signal;
   }
 
-  /** A Gemini `fetch` that answers after `replyAfterMs` of fake time, or never; it honours abort. */
-  function geminiFetch(replyAfterMs: number | 'never', output: unknown = workoutPrescription) {
+  type Step = { readonly afterMs: number; readonly reply: unknown } | { readonly afterMs: number; readonly status: number } | 'hang';
+
+  /** A Gemini `fetch` that plays one step per call (the last one repeats) on fake time; it honours abort. */
+  function geminiFetch(...steps: Step[]) {
     const signals: AbortSignal[] = [];
     let markStarted: () => void = () => undefined;
     const started = new Promise<void>((resolve) => {
@@ -411,12 +486,16 @@ describe('gateway: per-route deadlines (planner 120 s, others 30 s)', () => {
       new Promise((resolve, reject) => {
         const signal = init.signal;
         if (signal === null || signal === undefined) throw new Error('adapter must forward an AbortSignal');
+        const step = steps[Math.min(signals.length, steps.length - 1)] ?? 'hang';
         signals.push(signal);
         markStarted();
         signal.addEventListener('abort', () => reject(signal.reason), { once: true });
-        if (replyAfterMs === 'never') return;
-        const body = { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }] };
-        setTimeout(() => resolve(new Response(JSON.stringify(body), { status: 200 })), replyAfterMs);
+        if (step === 'hang') return;
+        const text = 'status' in step ? '{}' : JSON.stringify({
+          candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(step.reply) }] } }],
+        });
+        const status = 'status' in step ? step.status : 200;
+        setTimeout(() => resolve(new Response(text, { status })), step.afterMs);
       });
     return { fetch, signals, started };
   }
@@ -428,106 +507,142 @@ describe('gateway: per-route deadlines (planner 120 s, others 30 s)', () => {
     });
   }
 
-  function track(pending: Promise<Response>) {
-    const state = { settled: false };
-    const response = pending.then((res) => ((state.settled = true), res));
+  /** Starts a request through `handleRequest`; `state.at` is the fake time it took to answer. */
+  async function start(body: unknown, fetch: FetchLike, perCall: number[], registry: SpecialistRegistry) {
+    const request = await agentRequest(body);
+    const t0 = Date.now();
+    const state = { settled: false, at: Number.NaN };
+    const response = handleRequest(
+      request,
+      env,
+      gatewayDeps({ registry, provider: () => chainOver(fetch, perCall), timeoutSignal: fakeTimeoutSignal }),
+    ).then((res) => {
+      state.settled = true;
+      state.at = Date.now() - t0;
+      return res;
+    });
     return { state, response };
   }
 
-  const plannerBodies = {
-    NUTRITION_PLAN: { type: 'NUTRITION_PLAN', checkin: checkIn },
-    NUTRITION_REPLACE: replaceRequest,
-  } as const;
+  async function envelope(response: Promise<Response>) {
+    const res = await response;
+    expect(res.status).toBe(200);
+    return AgentResponseSchema.parse(await res.json());
+  }
 
-  it('bounds the planner per-call timeout between the default and the planner deadlines', () => {
+  const planners = createSpecialistRegistry(PRODUCTION_SPECIALISTS);
+  /** The planner with a longer per-call timeout, to place a first answer late in the deadline. */
+  const slowPlanner = (callTimeoutMs: number) => createSpecialistRegistry([{ ...NUTRITION_PLANNER, callTimeoutMs }]);
+  const planBody = { type: 'NUTRITION_PLAN', checkin: checkIn } as const;
+  const dosingPlan = { ...weeklyNutritionPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
+
+  it('sizes the planner budget for one attempt plus one audit retry within its deadline', () => {
     expect(PLANNER_DEADLINE_MS).toBe(120_000);
+    expect(PLANNER_CALL_TIMEOUT_MS).toBe(60_000);
+    expect(PLANNER_MIN_ATTEMPT_MS).toBe(20_000);
+    expect(DEFAULT_MIN_ATTEMPT_MS).toBe(5_000);
     expect(PLANNER_CALL_TIMEOUT_MS).toBeGreaterThan(AGENT_DEADLINE_MS);
-    expect(PLANNER_CALL_TIMEOUT_MS).toBeLessThan(PLANNER_DEADLINE_MS);
+    expect(2 * PLANNER_CALL_TIMEOUT_MS).toBeLessThanOrEqual(PLANNER_DEADLINE_MS);
   });
 
   it('completes a planner request whose provider answers after 31 s', async () => {
     const perCall: number[] = [];
-    const script = geminiFetch(31_000, weeklyNutritionPlan);
-    const { state, response } = track(
-      handleRequest(
-        await agentRequest(plannerBodies.NUTRITION_PLAN),
-        env,
-        gatewayDeps({
-          registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS),
-          provider: () => chainOver(script.fetch, perCall),
-          timeoutSignal: fakeTimeoutSignal,
-        }),
-      ),
-    );
+    const script = geminiFetch({ afterMs: 31_000, reply: weeklyNutritionPlan });
+    const { state, response } = await start(planBody, script.fetch, perCall, planners);
     await script.started;
     await vi.advanceTimersByTimeAsync(30_999);
     expect(state.settled).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
-    const res = await response;
-    expect(res.status).toBe(200);
-    expect(AgentResponseSchema.parse(await res.json())).toMatchObject({ outcome: 'COMPLETED', request_type: 'NUTRITION_PLAN' });
+    expect(await envelope(response)).toMatchObject({ outcome: 'COMPLETED', request_type: 'NUTRITION_PLAN' });
     expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS]);
+  });
+
+  it('runs the audit retry with enough time left, its timeout capped by the time left', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch({ afterMs: 70_000, reply: dosingPlan }, { afterMs: 40_000, reply: weeklyNutritionPlan });
+    const { state, response } = await start(planBody, script.fetch, perCall, slowPlanner(75_000));
+    await script.started;
+    await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS);
+    expect(await envelope(response)).toMatchObject({ outcome: 'COMPLETED' });
+    // 120 s - 70 s = 50 s left for the audit retry, below its 75 s per-call timeout.
+    expect(perCall).toStrictEqual([75_000, 50_000]);
+    expect(state.at).toBe(110_000);
+  });
+
+  it('skips the audit retry when less than the planner minimum is left', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch({ afterMs: 101_000, reply: dosingPlan });
+    const { state, response } = await start(planBody, script.fetch, perCall, slowPlanner(110_000));
+    await script.started;
+    await vi.advanceTimersByTimeAsync(101_000);
+    expect(state.settled).toBe(true);
+    expect(state.at).toBe(101_000);
+    expect(await envelope(response)).toMatchObject({
+      outcome: 'FALLBACK',
+      notice: { code: 'AUDIT_REJECTED' },
+      audit: { status: 'REJECTED_WITH_RETRY' },
+    });
+    expect(script.signals).toHaveLength(1);
+  });
+
+  it('skips the provider retry when less than the planner minimum is left', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch({ afterMs: 101_000, status: 500 }, { afterMs: 1_000, reply: weeklyNutritionPlan });
+    const { state, response } = await start(planBody, script.fetch, perCall, slowPlanner(110_000));
+    await script.started;
+    await vi.advanceTimersByTimeAsync(101_125);
+    expect(state.settled).toBe(true);
+    expect(state.at).toBe(101_125);
+    expect(await envelope(response)).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'PROVIDER_UNAVAILABLE' } });
     expect(script.signals).toHaveLength(1);
   });
 
   it.each(['NUTRITION_PLAN', 'NUTRITION_REPLACE'] as const)(
-    'falls back on %s at the 120 s planner deadline, cutting the retry short',
+    'on %s, retries a hung call once with the time left and falls back at 120 s',
     async (type) => {
       const perCall: number[] = [];
-      const script = geminiFetch('never');
-      const { state, response } = track(
-        handleRequest(
-          await agentRequest(plannerBodies[type]),
-          env,
-          gatewayDeps({
-            registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS),
-            provider: () => chainOver(script.fetch, perCall),
-            timeoutSignal: fakeTimeoutSignal,
-          }),
-        ),
-      );
+      const script = geminiFetch('hang');
+      const { state, response } = await start(type === 'NUTRITION_PLAN' ? planBody : replaceRequest, script.fetch, perCall, planners);
       await script.started;
       await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS - 1);
       expect(state.settled).toBe(false);
-      // The first call timed out at 110 s and the chain retried once; the deadline then aborts the retry.
-      expect(script.signals).toHaveLength(2);
-      expect(script.signals[0]?.aborted).toBe(true);
-      expect(script.signals[1]?.aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
-      const res = await response;
-      expect(AgentResponseSchema.parse(await res.json())).toMatchObject({
+      expect(await envelope(response)).toMatchObject({
         outcome: 'FALLBACK',
         request_type: type,
         notice: { code: 'PROVIDER_UNAVAILABLE' },
       });
-      expect(script.signals[1]?.aborted).toBe(true);
-      expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS, PLANNER_CALL_TIMEOUT_MS]);
+      // The retry gets the time left (120 s - 60 s - 125 ms backoff), never a full per-call timeout.
+      expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS, PLANNER_DEADLINE_MS - PLANNER_CALL_TIMEOUT_MS - 125]);
       await vi.runAllTimersAsync();
       expect(script.signals).toHaveLength(2);
     },
   );
 
-  it('still falls back on WORKOUT_PLAN at the 30 s deadline', async () => {
+  it('falls back on a hung WORKOUT_PLAN within 30 s, with no retry once under 5 s are left', async () => {
     const perCall: number[] = [];
-    const script = geminiFetch('never');
-    const { state, response } = track(
-      handleRequest(
-        await agentRequest(validBody),
-        env,
-        gatewayDeps({ provider: () => chainOver(script.fetch, perCall), timeoutSignal: fakeTimeoutSignal }),
-      ),
-    );
+    const script = geminiFetch('hang');
+    const { state, response } = await start(validBody, script.fetch, perCall, createSpecialistRegistry([fakeSpecialist('WORKOUT_PLAN')]));
     await script.started;
-    await vi.advanceTimersByTimeAsync(AGENT_DEADLINE_MS - 1);
-    expect(state.settled).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    const res = await response;
-    expect(AgentResponseSchema.parse(await res.json())).toMatchObject({
+    await vi.advanceTimersByTimeAsync(AGENT_DEADLINE_MS);
+    expect(state.settled).toBe(true);
+    expect(state.at).toBe(DEFAULT_TIMEOUT_MS + 125);
+    expect(await envelope(response)).toMatchObject({
       outcome: 'FALLBACK',
       request_type: 'WORKOUT_PLAN',
       notice: { code: 'PROVIDER_UNAVAILABLE' },
     });
-    // Non-planner calls keep the chain's default 25 s per-call timeout.
+    expect(perCall).toStrictEqual([DEFAULT_TIMEOUT_MS]);
+    expect(script.signals).toHaveLength(1);
+  });
+
+  it('still retries a WORKOUT_PLAN failure early in its 30 s deadline', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch({ afterMs: 2_000, status: 500 }, { afterMs: 1_000, reply: workoutPrescription });
+    const { response } = await start(validBody, script.fetch, perCall, createSpecialistRegistry([fakeSpecialist('WORKOUT_PLAN')]));
+    await script.started;
+    await vi.advanceTimersByTimeAsync(AGENT_DEADLINE_MS);
+    expect(await envelope(response)).toMatchObject({ outcome: 'COMPLETED' });
     expect(perCall).toStrictEqual([DEFAULT_TIMEOUT_MS, DEFAULT_TIMEOUT_MS]);
   });
 });
