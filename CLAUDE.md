@@ -46,11 +46,11 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
             orchestrator → triage → analyzer / planner /
             trainer / phyto → auditor → response
                        │
-              Llama 3.x (base tier)  ·  Gemini Flash (pro tier)
+     LlmProvider port: Gemini (default) · Anthropic · OpenAI · OpenRouter
 ```
 
 - **Apps are native**: Android in Kotlin + Jetpack Compose, iOS in Swift + SwiftUI. Clean/hexagonal layering per app: `ui` → `domain` (pure, testable) → `data` (SQLite, network adapters).
-- **Shared domain** (`shared/`): deterministic rules shared by both apps (triage red flags, traffic-light classification, cycle-phase engine, grocery consolidation). Implementation strategy is an open decision (see §8).
+- **Shared domain** (`shared/`): deterministic rules shared by both apps (triage red flags, traffic-light classification, cycle-phase engine, grocery consolidation). Kotlin Multiplatform module (ADR-0001).
 - **Edge gateway** (`edge/`): holds API keys, rate limiting, OWASP LLM Top 10 defenses (prompt-injection filtering, input sanitization), runs the multi-agent pipeline and validates every artifact with Zod.
 - **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `SafetyEvaluation`, `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `SupplementFactSheet`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
 
@@ -97,16 +97,26 @@ Audience: women living with chronic pelvic pain, often checking in while tired o
 - Emergency (red-flag) screens break the visual calm on purpose: high contrast, one clear action (call emergency services / go to ER).
 - Copy is plain, validating and specific; no guilt, no "you should".
 
-## 8. Open decisions (resolve before Phase 1 code)
+## 8. Decisions (ADRs in `docs/architecture/`)
 
-1. Shared domain strategy: Kotlin Multiplatform module vs. duplicated Kotlin/Swift with shared JSON test vectors.
-2. Encrypted SQLite per platform: SQLCipher vs. Room + SQLCipher (Android) / GRDB + SQLCipher (iOS).
-3. Minimum OS versions (proposal: Android 8.0 / API 26, iOS 17).
-4. Bundle IDs (provisional: `com.ayudaendo.app`).
+1. ADR-0001: Kotlin Multiplatform shared domain (`jvm` + iOS targets), XcodeGen for iOS. Gradle 9.9, AGP 9.5, Kotlin 2.4, compileSdk 37.2, minSdk 26, iOS 17. Bundle/application ID `com.ayudaendo.app`.
+2. ADR-0002: LLM provider port. Gemini by default; Anthropic, OpenAI and OpenRouter adapters selectable by config. No Ollama.
+3. ADR-0003: `edge/wrangler.jsonc` committed without secrets; keys only in root `.env` (local) or Worker secrets.
+4. Encrypted storage: Room + SQLCipher (Android), GRDB + SQLCipher (iOS) — ADR in Phase 2.
 
 ## 9. Commands
 
-To be filled in Phase 0 once toolchains exist. Planned: `agent.cmd doctor | sync | test | dev`.
+| Command (Windows `agent.cmd`, POSIX `./agent.sh`) | What it does |
+|---|---|
+| `agent.cmd doctor` | gentle-ai doctor + Gradle and Node versions |
+| `agent.cmd sync` | `engram sync` into `.engram/` |
+| `agent.cmd test` | `:shared:jvmTest`, Android unit tests, edge Vitest |
+| `agent.cmd dev` | `wrangler dev` for the edge, keys from root `.env` |
+
+Other: `./gradlew :androidApp:lintDebug :androidApp:assembleDebug`; edge `npm run typecheck`; iOS only on macOS: `ios/scripts/ci-test.sh` (needs `xcodegen`, `xcbeautify`).
+CI: `.github/workflows/{android,edge,ios}.yml`, path-filtered; iOS runs on `macos-latest`.
+
+Never read, print or commit `.env`.
 
 ## 10. Memory (Engram)
 
