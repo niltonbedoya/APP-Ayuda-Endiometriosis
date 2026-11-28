@@ -1,6 +1,6 @@
 import { ProviderError } from './errors.ts';
 import { isRecord, parseJsonOutput, postJson, usageOf } from './http.ts';
-import { assertSchemaName, toProviderJsonSchema } from './json-schema.ts';
+import { assertSchemaName, toGeminiJsonSchema } from './json-schema.ts';
 import type { AdapterSettings, LlmProvider, StructuredRequest, StructuredResult, TierModels } from './types.ts';
 import { structuredResult } from './result.ts';
 
@@ -47,9 +47,10 @@ export function createGeminiProvider(settings: AdapterSettings): LlmProvider {
           })),
           generationConfig: {
             responseMimeType: 'application/json',
-            responseJsonSchema: toProviderJsonSchema(request.schema),
+            responseJsonSchema: toGeminiJsonSchema(request.schema),
             ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
             ...(request.maxOutputTokens === undefined ? {} : { maxOutputTokens: request.maxOutputTokens }),
+            ...(settings.thinkingLevel === undefined ? {} : { thinkingConfig: { thinkingLevel: settings.thinkingLevel } }),
           },
         },
       });

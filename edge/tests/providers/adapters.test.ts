@@ -10,6 +10,7 @@ import {
   ProviderError,
   type ProviderId,
   toAnthropicJsonSchema,
+  toGeminiJsonSchema,
   toProviderJsonSchema,
 } from '../../src/providers/index.ts';
 import { type FixtureCase, ProbeSchema, providerFixture, recordingFetch } from '../fixtures/providers.ts';
@@ -70,7 +71,7 @@ describe('gemini adapter', () => {
       ],
       generationConfig: {
         responseMimeType: 'application/json',
-        responseJsonSchema: toProviderJsonSchema(ProbeSchema),
+        responseJsonSchema: toGeminiJsonSchema(ProbeSchema),
         temperature: 0.2,
         maxOutputTokens: 512,
       },
@@ -81,6 +82,40 @@ describe('gemini adapter', () => {
       model: 'gemini-flash-lite-latest',
       usage: { inputTokens: 12, outputTokens: 7 },
     });
+  });
+
+  it('sends a schema without bounds, lengths, patterns or item counts, which Gemini serving rejects as too many states', () => {
+    const schema = z.strictObject({
+      n: z.int().min(1).max(10),
+      tags: z.array(z.string().min(2).max(5).regex(/^[a-z]+$/)).min(1).max(3),
+      kind: z.enum(['A', 'B']),
+      inner: z.object({ x: z.number().gt(0) }),
+    });
+    expect(toGeminiJsonSchema(schema)).toStrictEqual({
+      type: 'object',
+      properties: {
+        n: { type: 'integer' },
+        tags: { type: 'array', items: { type: 'string' } },
+        kind: { type: 'string', enum: ['A', 'B'] },
+        inner: { type: 'object', properties: { x: { type: 'number' } }, required: ['x'], additionalProperties: false },
+      },
+      required: ['n', 'tags', 'kind', 'inner'],
+      additionalProperties: false,
+    });
+  });
+
+  it('keeps a property whose name is a dropped keyword', () => {
+    const schema = z.strictObject({ minimum: z.int().min(0), pattern: z.string() });
+    expect(Object.keys(toGeminiJsonSchema(schema).properties as object)).toStrictEqual(['minimum', 'pattern']);
+  });
+
+  it('adds the configured thinking level, and nothing when none is set', async () => {
+    const { fetch, calls } = recordingFetch(providerFixture('gemini', 'success'));
+    const models = { base: 'gemini-flash-lite-latest', pro: 'gemini-flash-latest' };
+    await createGeminiProvider({ apiKey: KEY, models, fetch, thinkingLevel: 'low' }).generateStructured(probeRequest());
+    expect(calls[0]?.body).toMatchObject({ generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } });
+    await createGeminiProvider({ apiKey: KEY, models, fetch }).generateStructured(probeRequest());
+    expect((calls[1]?.body as { generationConfig: object }).generationConfig).not.toHaveProperty('thinkingConfig');
   });
 
   it('uses the pro model for the pro tier', async () => {

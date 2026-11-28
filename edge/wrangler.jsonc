@@ -7,11 +7,20 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Production origin for the apps (marea.edgeBaseUrlRelease / EDGE_BASE_URL). Wrangler creates the DNS record and
+  // certificate on deploy, because the zone is in the same Cloudflare account. workers.dev stays off.
+  "routes": [{ "pattern": "endometriosis.services-nba.com", "custom_domain": true }],
+  "workers_dev": false,
   "vars": {
     // Primary LLM provider: gemini | anthropic | openai | openrouter. Fallbacks are tried in order and
     // only when their key is set. Model overrides (*_MODEL_BASE / *_MODEL_PRO) are optional vars too.
     "LLM_PROVIDER": "gemini",
-    "LLM_FALLBACKS": ""
+    "LLM_FALLBACKS": "",
+    // Gemini 3 thinks at length by default, and the weekly plan then misses its 100 s call budget. Low thinking
+    // keeps it short. The planner uses flash-lite too: on 2026-11-28 gemini-flash-latest was often overloaded (503)
+    // or past 100 s, while flash-lite wrote audited plans in about 2 s. Raise GEMINI_MODEL_PRO when flash is stable.
+    "GEMINI_THINKING_LEVEL": "low",
+    "GEMINI_MODEL_PRO": "gemini-flash-lite-latest"
   },
   // Abuse limits: per install id, and per client IP (sized for shared NAT egress and for every app
   // re-installing after a signing-secret rotation). namespace_id is unique per account.

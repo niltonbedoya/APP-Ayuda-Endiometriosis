@@ -18,7 +18,7 @@ export {
 } from './errors.ts';
 export { DEFAULT_TIMEOUT_MS, FallbackProvider, type FallbackOptions } from './fallback.ts';
 export { createGeminiProvider, GEMINI_DEFAULT_MODELS } from './gemini.ts';
-export { isStrictCompatible, type JsonSchema, toAnthropicJsonSchema, toProviderJsonSchema } from './json-schema.ts';
+export { isStrictCompatible, type JsonSchema, toAnthropicJsonSchema, toGeminiJsonSchema, toProviderJsonSchema } from './json-schema.ts';
 export { createOpenAiProvider, createOpenRouterProvider } from './openai-compatible.ts';
 export {
   type AdapterSettings,

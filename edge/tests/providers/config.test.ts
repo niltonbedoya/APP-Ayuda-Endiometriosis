@@ -102,6 +102,34 @@ describe('createProviderFromEnv', () => {
     expect(calls[0]?.headers['x-goog-api-key']).toBe('g');
   });
 
+  it('sends GEMINI_THINKING_LEVEL as the Gemini thinking level', async () => {
+    const { fetch, calls } = recordingFetch(providerFixture('gemini', 'success'));
+    const provider = createProviderFromEnv({ GEMINI_API_KEY: 'g', GEMINI_THINKING_LEVEL: 'LOW' }, { fetch });
+    await provider.generateStructured({
+      tier: 'pro',
+      system: 's',
+      messages: [{ role: 'user', content: 'u' }],
+      schema: ProbeSchema,
+      schemaName: 'probe',
+    });
+    expect(calls[0]?.body).toMatchObject({ generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } });
+  });
+
+  it('rejects an unknown GEMINI_THINKING_LEVEL', () => {
+    expect(() =>
+      createProviderFromEnv({ GEMINI_API_KEY: 'g', GEMINI_THINKING_LEVEL: 'turbo' }, { fetch: () => Promise.reject() }),
+    ).toThrow(ProviderConfigError);
+  });
+
+  it('ignores GEMINI_THINKING_LEVEL when Gemini is not in the chain', () => {
+    expect(() =>
+      createProviderFromEnv(
+        { LLM_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'a', GEMINI_THINKING_LEVEL: 'turbo' },
+        { fetch: () => Promise.reject() },
+      ),
+    ).not.toThrow();
+  });
+
   it('rejects an invalid LLM_TIMEOUT_MS', () => {
     expect(() =>
       createProviderFromEnv({ GEMINI_API_KEY: 'g', LLM_TIMEOUT_MS: 'soon' }, { fetch: () => Promise.reject() }),

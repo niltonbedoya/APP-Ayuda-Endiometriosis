@@ -6,6 +6,8 @@ import { createOpenAiProvider, createOpenRouterProvider } from './openai-compati
 import {
   type AdapterSettings,
   type FetchLike,
+  GEMINI_THINKING_LEVELS,
+  type GeminiThinkingLevel,
   type LlmProvider,
   PROVIDER_IDS,
   type ProviderId,
@@ -20,6 +22,8 @@ export interface ProviderEnv {
   readonly GEMINI_API_KEY?: string;
   readonly GEMINI_MODEL_BASE?: string;
   readonly GEMINI_MODEL_PRO?: string;
+  /** minimal | low | medium | high. Lower thinking makes the long planner call finish well inside its deadline. */
+  readonly GEMINI_THINKING_LEVEL?: string;
   readonly ANTHROPIC_API_KEY?: string;
   readonly ANTHROPIC_MODEL_BASE?: string;
   readonly ANTHROPIC_MODEL_PRO?: string;
@@ -110,6 +114,19 @@ export function loadProviderConfig(env: ProviderEnv): ProviderConfig {
   return { chain, unavailable };
 }
 
+function geminiThinkingLevel(env: ProviderEnv): GeminiThinkingLevel | undefined {
+  const raw = setting(env, 'GEMINI_THINKING_LEVEL')?.toLowerCase();
+  if (raw === undefined) return undefined;
+  if (!(GEMINI_THINKING_LEVELS as readonly string[]).includes(raw)) {
+    throw new ProviderConfigError(
+      'invalid_setting',
+      `GEMINI_THINKING_LEVEL must be one of ${GEMINI_THINKING_LEVELS.join(', ')}`,
+      'gemini',
+    );
+  }
+  return raw as GeminiThinkingLevel;
+}
+
 function timeoutMs(env: ProviderEnv): number | undefined {
   const raw = setting(env, 'LLM_TIMEOUT_MS');
   if (raw === undefined) return undefined;
@@ -128,8 +145,15 @@ export interface ProviderDeps {
 /** Builds the configured provider chain behind one `FallbackProvider`. Throws `ProviderConfigError`. */
 export function createProviderFromEnv(env: ProviderEnv, deps: ProviderDeps): LlmProvider {
   const timeout = timeoutMs(env);
-  const providers = loadProviderConfig(env).chain.map(({ id, apiKey, models: tierModels }) =>
-    ADAPTERS[id].create({ apiKey, models: tierModels, fetch: deps.fetch }),
-  );
+  const providers = loadProviderConfig(env).chain.map(({ id, apiKey, models: tierModels }) => {
+    // Read only for Gemini, so a stray value never blocks a chain without it.
+    const thinkingLevel = id === 'gemini' ? geminiThinkingLevel(env) : undefined;
+    return ADAPTERS[id].create({
+      apiKey,
+      models: tierModels,
+      fetch: deps.fetch,
+      ...(thinkingLevel === undefined ? {} : { thinkingLevel }),
+    });
+  });
   return new FallbackProvider(providers, { ...(timeout === undefined ? {} : { timeoutMs: timeout }), ...deps.retry });
 }
