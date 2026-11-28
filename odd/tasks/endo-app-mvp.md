@@ -20,10 +20,10 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 |----|-------|-------|-------|--------|-----------|
 | T0 | S1 S2 S3 S8 | 0 Foundations: Gradle/KMP, edge skeleton, provider ADR, CI, agent.cmd | inline | done | PR #1 merged (fb4bf7e..main) |
 | T1 | S2 S6 | 1 Contracts + safety core (TDD) | delegated (parallel: shared Kotlin / edge TS, Writer trigger (a)) | done | PR #2 merged (32d1a08, 119e6ce, b703c32, 6916c2a) |
-| T2 | S2 S6 S7 | 2 Android MVP offline | delegated (parallel worktree, trigger (a)) | in progress | |
-| T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | in progress | |
-| T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | in progress | |
-| T5 | S2 S5 S6 | 5 Nutrition HITL + judgment day | pending | pending | |
+| T2 | S2 S6 S7 | 2 Android MVP offline | delegated (parallel worktree, trigger (a)) | done (PR #3) | 8cdd655..aba338b |
+| T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | done (PR pending #3) | 95bb567, cec81c7, ecacb01, c999481 |
+| T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
+| T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill | in progress | branch phase-5-nutrition |
 | T6 | S2 S6 | 6 Movement | pending | pending | |
 | T7 | S2 S6 | 7 Supplements + knowledge | pending | pending | |
 | T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
@@ -41,3 +41,16 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 - L7 (2026-11-28): Phases 2 (android/), 3 (shared cycle engine) and 4 (edge gateway/providers) launched in parallel isolated worktrees from 6916c2a; disjoint surfaces; PRs will land in order 2→3→4.
 - L8 (2026-11-28): Phase 3 cycle engine ready on `phase-3-cycle-engine` (7dcede9, 41bbd72; 146 Kotlin tests); RDD review approved and acknowledged. Android wiring of `CycleEngine.forecast` lands after Phase 2.
 - L9 (2026-11-28): Phase 4 ready on `phase-4-edge-gateway` (3020e26, 9137622, 008c340, a88f4b8, 3c2fd07; 483 edge tests, typecheck clean, wrangler dry-run binds RATE_LIMITER 30/60 and IP_RATE_LIMITER 300/60). Whole-candidate review exceeded the native budget, so the high-risk gateway slice (a88f4b8) was reviewed alone: approved, 5 advisories. Independent verifier: 2 blockers fixed in one batch (3c2fd07): SAF-6 dose patterns missed "cada ocho horas", "three times a day", "400 micrograms" and full-width/zero-width spellings; the Anthropic adapter forced `tool_choice` and sent `temperature`, which Claude Sonnet/Haiku 5.5 reject with 400 (now `output_config.format` json_schema, API version 2026-10-21). Same batch: per-IP limit on /v1/agent, 30 s gateway deadline to the fallback, canonical token encoding, variation selectors stripped. Correction commit reviewed (risk, reliability): approved. Phase 5 follow-ups: deadline test through the real FallbackProvider + fetch abort path; size specialist `maxOutputTokens` for thinking on Anthropic 5.5 models; keep artifact schemas free of records/maps (Anthropic closes every object).
+- L10 (2026-11-28): Phase 2 is in PR #3 (reviews approved per slice: storage, screens, domain with one SAF-1 correction, hardening batch 4ede60d; follow-up aba338b). Phase 3 was rebased on Phase 2. Home now uses `CycleEngine.forecast` through `ObserveCycleForecastUseCase` (ecacb01, reviewed and approved; follow-up c999481). Phase 4 is in PR #4. Whole-branch candidates exceed the native lens budget; review goes per slice.
+- L11 (2026-11-28): Phase 5 plan. The specs quote `docs/roadmap.md` Phase 5 verbatim; the owner's only Phase 5 words are S5.
+  - P5-S1: "7-day menu per projected phase, digestive-tolerance tags, seasonality notes."
+  - P5-S2: "Grocery list always **derived on-device** from the menu (SAF-4)."
+  - P5-S3: "Chat replacements and batch cooking via the menu-consensus pattern."
+  - P5-S4: "**Exit**: any mutation keeps parity; replacement flow under 3 taps + one message."
+  - P5-S5 (HITL, from the phase title): a generated plan is a proposal the user accepts before it becomes the active plan.
+  - P5-S6 (Phase 4 follow-ups): a deadline test through the real FallbackProvider and the fetch-abort path; size specialist `maxOutputTokens` for thinking on Anthropic 5.5 models.
+  - P5-S7 = S5: judgment day at the end of the phase.
+  - Contract decision (breaking: edge Zod, JSON Schema and Kotlin mirror change in one PR):
+    - New request type `NUTRITION_REPLACE` with required `current_plan`, `replace_target {day_index, meal_index}` and `message`.
+    - `NUTRITION_PLAN` gains optional `projected_phases` (1–7 phases, day 1 first) and `batch_cooking`.
+    - Menu consensus: on replace, the auditor rejects any change outside the target meal, and the fallback returns the current plan unchanged.
