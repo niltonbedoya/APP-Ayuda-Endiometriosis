@@ -53,6 +53,22 @@ class CycleEngineTest {
     }
 
     @Test
+    fun lastExpectedDayIsNotOverdueAndWrapsOnTheNextOffset() {
+        val result = forecast(today = b + 27, starts = listOf(b))
+        assertEquals(28, result.state.cycleDay)
+        assertFalse(result.isOverdue)
+        assertEquals((1..14).toList(), result.projection.map { it.cycleDay })
+    }
+
+    @Test
+    fun firstDayAfterTheExpectedLengthIsOverdueAndCountsStraightThrough() {
+        val result = forecast(today = b + 28, starts = listOf(b))
+        assertEquals(29, result.state.cycleDay)
+        assertTrue(result.isOverdue)
+        assertEquals((30..43).toList(), result.projection.map { it.cycleDay })
+    }
+
+    @Test
     fun overdueCycleKeepsCountingInTheLutealPhaseWithLowerConfidence() {
         val result = forecast(today = b + 84 + 32, starts = listOf(b, b + 28, b + 56, b + 84))
         assertEquals(33, result.state.cycleDay)
