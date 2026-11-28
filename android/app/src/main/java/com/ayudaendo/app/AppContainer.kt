@@ -1,0 +1,80 @@
+package com.ayudaendo.app
+
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
+import com.ayudaendo.app.data.DeviceDataEraser
+import com.ayudaendo.app.data.crypto.KeystoreKeyWrapper
+import com.ayudaendo.app.data.crypto.PassphraseManager
+import com.ayudaendo.app.data.db.AppDatabase
+import com.ayudaendo.app.data.db.RoomCheckInRepository
+import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
+import com.ayudaendo.app.data.settings.DataStoreReminderSettings
+import com.ayudaendo.app.domain.port.CheckInRepository
+import com.ayudaendo.app.domain.port.ConsentRepository
+import com.ayudaendo.app.domain.port.LocalDataEraser
+import com.ayudaendo.app.domain.port.ProfileRepository
+import com.ayudaendo.app.domain.port.ReminderScheduler
+import com.ayudaendo.app.domain.port.ReminderSettings
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import java.security.SecureRandom
+import java.time.Clock
+
+/** Manual dependency injection (ADR-0004): every screen gets its collaborators from here. */
+interface AppContainer {
+    val clock: Clock
+    val checkIns: CheckInRepository
+    val profiles: ProfileRepository
+    val consents: ConsentRepository
+    val reminderSettings: ReminderSettings
+    val reminderScheduler: ReminderScheduler
+    val dataEraser: LocalDataEraser
+}
+
+private val Context.settingsStore by preferencesDataStore(name = "marea_settings")
+
+/**
+ * Production graph. The database (and SQLCipher's native library) is opened lazily on first use,
+ * never on application start. After [dataEraser] runs, the process-wide container is replaced
+ * (see [MareaApplication.resetContainer]) so a fresh database and passphrase are created.
+ */
+class DefaultAppContainer(private val context: Context) : AppContainer {
+    override val clock: Clock = Clock.systemDefaultZone()
+
+    private val passphrases by lazy {
+        PassphraseManager(
+            file = context.noBackupFilesDir.resolve(PASSPHRASE_FILE),
+            keyWrapper = KeystoreKeyWrapper(),
+            randomBytes = { size -> ByteArray(size).also(SecureRandom()::nextBytes) },
+        )
+    }
+
+    /** Throws [com.ayudaendo.app.domain.port.StorageLockedException] when the passphrase can no longer be unwrapped. */
+    private val database: AppDatabase by lazy {
+        System.loadLibrary("sqlcipher")
+        // The factory keeps the passphrase in memory to re-open the database; it is never written in clear.
+        AppDatabase.create(context, AppDatabase.NAME, SupportOpenHelperFactory(passphrases.getOrCreate()))
+    }
+
+    override val checkIns: CheckInRepository by lazy { RoomCheckInRepository(database.checkInDao()) }
+    override val profiles: ProfileRepository by lazy { RoomProfileRepository(database.profileDao()) }
+    override val consents: ConsentRepository by lazy { RoomConsentRepository(database.consentDao()) }
+    override val reminderSettings: ReminderSettings by lazy { DataStoreReminderSettings(context.settingsStore) }
+    override val reminderScheduler: ReminderScheduler by lazy { WorkManagerReminderScheduler(context, clock) }
+
+    override val dataEraser: LocalDataEraser by lazy {
+        DeviceDataEraser(
+            // Resolved only while erasing; when the storage is locked the eraser skips it.
+            database = { database },
+            passphrases = passphrases,
+            reminderSettings = reminderSettings,
+            reminderScheduler = reminderScheduler,
+            deleteDatabaseFiles = { context.deleteDatabase(AppDatabase.NAME) },
+        )
+    }
+
+    private companion object {
+        const val PASSPHRASE_FILE = "db_passphrase.bin"
+    }
+}
