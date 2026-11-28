@@ -28,7 +28,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done (PR #9, merge 0be4e90) | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
 | T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | done | PR #10; cbb0e49 ff44f3b dd8ccba 3480911 7347061 d8b8902 35c56a5 b402e4c 0b8f8a3 f2b8fea 0454f39 397ddc3 9555650 0f6a413 |
 | T9 | S2 S6 S7 P9-S1..S6 | 9 OCR + reports (T9a shared ScanRules/ReportRules + vectors, T9b Android, T9c iOS) | T9a inline; T9b+T9c delegated in parallel (trigger (a), disjoint android/ vs ios/) | done | PR #11; 153c61c (T9a), 891eef8 (T9b), e0dd707 (T9c), fixes aa9c1a7 c849c14 48356f8 c32c29f |
-| T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
+| T10 | S2 S6 S7 P10-S1..S6 | 10 Hardening + UI fit audit (T10a shared title rule, T10b Android, T10c iOS, T10d edge, T10e launch docs) | T10a inline; T10b+T10c+T10d delegated in parallel (trigger (a), disjoint android/ ios/ edge/); T10e inline | in progress | branch phase-10-hardening |
 
 ## Log
 
@@ -175,3 +175,10 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - Verifier: P9-S1..S6 met. Its one blocker (a leftover iOS PDF survived erase) is fixed in 48356f8.
   - CI fix c32c29f: the PDF drawing closure runs outside the main actor, so its layout constants and text styles are `nonisolated`.
   - Advisories for Phase 10: ML Kit usage telemetry needs a DPIA decision; the share timing needs a real-device check; FileProvider sharing is not testable on Robolectric; some iOS failure paths (CANTOPEN, full disk) and view models are untested.
+- L25 (2026-11-28): Phase 10 plan. Roadmap, verbatim: "Security review, GDPR art. 9 + DPIA, accessibility audit (WCAG 2.2 AA), regulatory opinion (MDR), clinical review of texts." / "Closed beta, store listings, freemium via RevenueCat." A read-only audit of both apps and the edge found UI fit in good shape, pinned by the fit tests at 320x568 dp and font scale 2.0, plus the gaps below. A legal opinion, a clinical review and store accounts need people, so this phase prepares them and does not claim them.
+  - P10-S1 UI fit (S7): the Material 3 date picker dialog has a fixed 360 dp width, so it is cut on narrow windows and at large fonts. Narrow or large-font windows get a text-entry picker inside a scrollable dialog, pinned by a fit test. iOS targets iPhone only (`TARGETED_DEVICE_FAMILY` 1), because the app is portrait-only.
+  - P10-S2 report title (shared rule + vectors): a title holds no line breaks or control characters, and at most 120 characters. Both apps apply the rule while the user types.
+  - P10-S3 accessibility: the iOS checkbox rows read as toggles with their state, and a restricted camera is handled like a refused one.
+  - P10-S4 privacy (PRIV-1): the app-switcher snapshot does not show health data (Android `setRecentsScreenshotEnabled(false)` on API 33+, iOS a neutral cover while the scene is not active).
+  - P10-S5 edge hardening (OWASP LLM01): every client-supplied string in `current_plan` is sanitized like `message` before it reaches a prompt. Install tokens carry an issue time and expire. Emergency outcomes are not logged per request.
+  - P10-S6 launch docs: a DPIA draft (GDPR art. 9), including the ML Kit telemetry decision; an MDR positioning note for the expert opinion; a security review summary; a WCAG 2.2 AA audit summary; a clinical review checklist; and a launch checklist (closed beta, store listings, RevenueCat deferred until accounts exist). Each one says which human sign-off is still open.
