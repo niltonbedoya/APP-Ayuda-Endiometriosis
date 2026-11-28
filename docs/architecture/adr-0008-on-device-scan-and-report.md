@@ -52,3 +52,5 @@ CardioNutri's `labScan` schema had an `isLegible` flag, so a model would not inv
 - Lab values are not structured. A future value-tracking feature would need its own ADR, with user confirmation of every value and a clinical review.
 - The legibility thresholds are a heuristic. They are pinned by vectors, so a change to them is visible and versioned (`ScanRules.RULES_VERSION`).
 - ML Kit's bundled model adds about 4 MB per ABI to the Android app.
+- ML Kit is documented to send API usage and performance metrics to Google. These are not images or text, but they still need a decision in the Phase 10 privacy review (DPIA): accept them and disclose them, or find an opt-out.
+- The PDF file is deleted when the share flow returns. A target app that reads the file lazily may find it gone, which needs a check on a real device in Phase 10. A leftover file is cleared on the next export, when the screen closes, and on erase.
