@@ -121,6 +121,15 @@ describe('createProviderFromEnv', () => {
     ).toThrow(ProviderConfigError);
   });
 
+  it('ignores GEMINI_THINKING_LEVEL when Gemini is not in the chain', () => {
+    expect(() =>
+      createProviderFromEnv(
+        { LLM_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'a', GEMINI_THINKING_LEVEL: 'turbo' },
+        { fetch: () => Promise.reject() },
+      ),
+    ).not.toThrow();
+  });
+
   it('rejects an invalid LLM_TIMEOUT_MS', () => {
     expect(() =>
       createProviderFromEnv({ GEMINI_API_KEY: 'g', LLM_TIMEOUT_MS: 'soon' }, { fetch: () => Promise.reject() }),

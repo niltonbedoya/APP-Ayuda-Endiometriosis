@@ -145,14 +145,15 @@ export interface ProviderDeps {
 /** Builds the configured provider chain behind one `FallbackProvider`. Throws `ProviderConfigError`. */
 export function createProviderFromEnv(env: ProviderEnv, deps: ProviderDeps): LlmProvider {
   const timeout = timeoutMs(env);
-  const thinkingLevel = geminiThinkingLevel(env);
-  const providers = loadProviderConfig(env).chain.map(({ id, apiKey, models: tierModels }) =>
-    ADAPTERS[id].create({
+  const providers = loadProviderConfig(env).chain.map(({ id, apiKey, models: tierModels }) => {
+    // Read only for Gemini, so a stray value never blocks a chain without it.
+    const thinkingLevel = id === 'gemini' ? geminiThinkingLevel(env) : undefined;
+    return ADAPTERS[id].create({
       apiKey,
       models: tierModels,
       fetch: deps.fetch,
-      ...(id === 'gemini' && thinkingLevel !== undefined ? { thinkingLevel } : {}),
-    }),
-  );
+      ...(thinkingLevel === undefined ? {} : { thinkingLevel }),
+    });
+  });
   return new FallbackProvider(providers, { ...(timeout === undefined ? {} : { timeoutMs: timeout }), ...deps.retry });
 }

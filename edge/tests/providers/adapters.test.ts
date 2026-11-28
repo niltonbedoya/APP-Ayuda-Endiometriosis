@@ -114,6 +114,8 @@ describe('gemini adapter', () => {
     const models = { base: 'gemini-flash-lite-latest', pro: 'gemini-flash-latest' };
     await createGeminiProvider({ apiKey: KEY, models, fetch, thinkingLevel: 'low' }).generateStructured(probeRequest());
     expect(calls[0]?.body).toMatchObject({ generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } });
+    await createGeminiProvider({ apiKey: KEY, models, fetch }).generateStructured(probeRequest());
+    expect((calls[1]?.body as { generationConfig: object }).generationConfig).not.toHaveProperty('thinkingConfig');
   });
 
   it('uses the pro model for the pro tier', async () => {
