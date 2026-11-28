@@ -2,5 +2,5 @@
 <resources>
     <color name="mist">#FFF2EFF4</color>
     <color name="berry">#FF8E3B67</color>
-    <color name="ink">#FF2A2238</color>
+    <color name="night_background">#FF211B2C</color>
 </resources>

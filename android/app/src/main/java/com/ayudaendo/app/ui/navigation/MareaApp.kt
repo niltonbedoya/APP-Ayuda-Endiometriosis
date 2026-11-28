@@ -1,0 +1,288 @@
+package com.ayudaendo.app.ui.navigation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.ayudaendo.app.AppContainer
+import com.ayudaendo.app.R
+import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
+import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
+import com.ayudaendo.app.domain.consent.AppGate
+import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
+import com.ayudaendo.app.domain.profile.SaveProfileUseCase
+import com.ayudaendo.app.ui.screens.calendar.CalendarScreen
+import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
+import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
+import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
+import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
+import com.ayudaendo.app.ui.screens.emergency.EmergencyRoute
+import com.ayudaendo.app.ui.screens.home.HomeScreen
+import com.ayudaendo.app.ui.screens.home.DateChangeEffect
+import com.ayudaendo.app.ui.screens.home.HomeViewModel
+import com.ayudaendo.app.ui.screens.onboarding.ConsentMode
+import com.ayudaendo.app.ui.screens.onboarding.ConsentScreen
+import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
+import com.ayudaendo.app.ui.screens.onboarding.ProfileScreen
+import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
+import com.ayudaendo.app.ui.screens.recovery.StorageProblem
+import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
+import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
+import com.ayudaendo.app.ui.screens.settings.SettingsEvent
+import com.ayudaendo.app.ui.screens.settings.SettingsRoute
+import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
+import com.ayudaendo.shared.model.EmergencyReason
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
+
+@Serializable data object HomeDestination
+
+@Serializable data object CalendarDestination
+
+@Serializable data object SettingsDestination
+
+@Serializable data object CheckInDestination
+
+/** Reasons travel as their stable wire names. */
+@Serializable data class EmergencyDestination(val reasons: List<String>)
+
+@Serializable data object EditProfileDestination
+
+@Serializable data object ConsentReviewDestination
+
+private data class TopLevel(val route: Any, @StringRes val label: Int, @DrawableRes val icon: Int, val tag: String)
+
+private val TOP_LEVEL = listOf(
+    TopLevel(HomeDestination, R.string.nav_home, R.drawable.ic_home, NavTags.HOME),
+    TopLevel(CalendarDestination, R.string.nav_calendar, R.drawable.ic_calendar, NavTags.CALENDAR),
+    TopLevel(SettingsDestination, R.string.nav_settings, R.drawable.ic_settings, NavTags.SETTINGS),
+)
+
+object NavTags {
+    const val HOME = "nav_home"
+    const val CALENDAR = "nav_calendar"
+    const val SETTINGS = "nav_settings"
+    const val BAR = "nav_bar"
+}
+
+class AppGateViewModel(private val observeGate: ObserveAppGateUseCase) : ViewModel() {
+    private val attempts = MutableStateFlow(0)
+
+    /** `null` while the gate is being (re)checked. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val gate: StateFlow<AppGate?> = attempts
+        .flatMapLatest { attempt -> observeGate().onStart<AppGate?> { if (attempt > 0) emit(null) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Opens the storage again, e.g. after a temporary Keystore failure. */
+    fun retry() {
+        attempts.update { it + 1 }
+    }
+}
+
+/** Root: locked-storage recovery → consent gate → profile gate → main destinations. */
+@Composable
+fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> Unit) {
+    // Repositories are resolved inside the gate flow: opening locked storage becomes STORAGE_LOCKED, not a crash.
+    val gateViewModel = viewModel { AppGateViewModel(ObserveAppGateUseCase({ container.consents }, { container.profiles })) }
+    val gate by gateViewModel.gate.collectAsStateWithLifecycle()
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        val insets = WindowInsets.safeDrawing.asPaddingValues()
+        when (gate) {
+            null -> Box(Modifier.fillMaxSize())
+            AppGate.STORAGE_LOCKED, AppGate.STORAGE_UNAVAILABLE -> {
+                val vm = viewModel { StorageRecoveryViewModel(container.dataEraser) }
+                StorageRecoveryRoute(
+                    viewModel = vm,
+                    problem = if (gate == AppGate.STORAGE_LOCKED) StorageProblem.LOCKED else StorageProblem.TEMPORARY,
+                    onRetry = gateViewModel::retry,
+                    onRestart = onDataErased,
+                    contentPadding = insets,
+                )
+            }
+            AppGate.CONSENT_REQUIRED -> {
+                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
+                val record by vm.record.collectAsStateWithLifecycle()
+                val acceptState by vm.acceptState.collectAsStateWithLifecycle()
+                ConsentScreen(record, ConsentMode.Gate(onAccept = vm::accept, state = acceptState), insets)
+            }
+            AppGate.PROFILE_REQUIRED -> {
+                val vm = profileViewModel(container, key = "onboarding")
+                val state by vm.state.collectAsStateWithLifecycle()
+                ProfileScreen(state, vm, onBack = null, contentPadding = insets)
+            }
+            AppGate.READY -> MainScaffold(container, versionName, onDataErased)
+        }
+    }
+}
+
+@Composable
+private fun profileViewModel(container: AppContainer, key: String): ProfileViewModel = viewModel(key = key) {
+    ProfileViewModel(container.profiles, SaveProfileUseCase(container.profiles, container.clock), container.clock)
+}
+
+@Composable
+private fun MainScaffold(container: AppContainer, versionName: String, onDataErased: () -> Unit) {
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val showBar = TOP_LEVEL.any { destination?.hasRoute(it.route::class) == true }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (showBar) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, modifier = Modifier.testTag(NavTags.BAR)) {
+                    TOP_LEVEL.forEach { item ->
+                        NavigationBarItem(
+                            selected = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true,
+                            onClick = { nav.navigateTopLevel(item.route) },
+                            icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                            label = { NavLabel(stringResource(item.label)) },
+                            modifier = Modifier.testTag(item.tag),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(nav, startDestination = HomeDestination, modifier = Modifier.fillMaxSize()) {
+            composable<HomeDestination> {
+                val vm = viewModel { HomeViewModel(container.profiles, container.checkIns, container.clock) }
+                // "Today" follows the clock: on every return to the screen and when the date changes while it is open.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
+                DateChangeEffect(onDateChanged = vm::refreshToday)
+                val state by vm.state.collectAsStateWithLifecycle()
+                state?.let { HomeScreen(it, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding) }
+            }
+            composable<CheckInDestination> {
+                val vm = viewModel {
+                    CheckInViewModel(SubmitCheckInUseCase(container.checkIns, container.profiles, container.clock), container.checkIns, container.clock)
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            is CheckInEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
+                                popUpTo(HomeDestination)
+                            }
+                            CheckInEvent.Saved -> nav.popBackStack()
+                        }
+                    }
+                }
+                CheckInScreen(state, vm, onClose = { nav.popBackStack() }, contentPadding = padding)
+            }
+            composable<EmergencyDestination> { backStackEntry ->
+                val route = backStackEntry.toRoute<EmergencyDestination>()
+                EmergencyRoute(
+                    reasons = route.reasons.map { EmergencyReason.valueOf(it) },
+                    onInCare = { nav.popBackStack(HomeDestination, inclusive = false) },
+                    contentPadding = padding,
+                )
+            }
+            composable<CalendarDestination> {
+                val vm = viewModel { CalendarViewModel(container.checkIns, container.clock) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                CalendarScreen(state, vm, contentPadding = padding)
+            }
+            composable<SettingsDestination> {
+                val vm = viewModel {
+                    SettingsViewModel(container.profiles, container.reminderSettings, container.reminderScheduler, container.dataEraser)
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) { vm.events.collect { if (it == SettingsEvent.Erased) onDataErased() } }
+                SettingsRoute(
+                    viewModel = vm,
+                    state = state,
+                    versionName = versionName,
+                    onEditProfile = { nav.navigate(EditProfileDestination) },
+                    onReadConsent = { nav.navigate(ConsentReviewDestination) },
+                    contentPadding = padding,
+                )
+            }
+            composable<EditProfileDestination> {
+                val vm = profileViewModel(container, key = "edit")
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) { vm.saved.collect { nav.popBackStack() } }
+                ProfileScreen(state, vm, onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
+            composable<ConsentReviewDestination> {
+                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
+                val record by vm.record.collectAsStateWithLifecycle()
+                ConsentScreen(record, ConsentMode.Review(onBack = { nav.popBackStack() }), contentPadding = padding)
+            }
+        }
+    }
+}
+
+private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+/**
+ * Bottom-bar label that always stays inside its item: one line, shrinking only as much as needed
+ * when the user's font scale would otherwise overflow it (never below 11 dp). The destination
+ * name is still announced in full by TalkBack.
+ */
+@Composable
+private fun NavLabel(text: String) {
+    val style = MaterialTheme.typography.labelMedium
+    val minSize: TextUnit = with(LocalDensity.current) { 11.dp.toSp() }
+    BasicText(
+        text = text,
+        style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center, lineHeight = TextUnit.Unspecified),
+        maxLines = 1,
+        overflow = TextOverflow.Clip,
+        autoSize = TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}

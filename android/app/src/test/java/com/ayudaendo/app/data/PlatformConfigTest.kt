@@ -1,0 +1,47 @@
+package com.ayudaendo.app.data
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+@RunWith(AndroidJUnit4::class)
+class PlatformConfigTest {
+    @Test
+    fun mergedManifestRequestsNoNetworkAccess() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val permissions = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions.orEmpty().toList()
+
+        assertFalse("PRIV-1: the app must work fully offline", Manifest.permission.INTERNET in permissions)
+        assertFalse(Manifest.permission.CALL_PHONE in permissions)
+        assertTrue(Manifest.permission.POST_NOTIFICATIONS in permissions)
+    }
+
+    @Test
+    fun reminderFiresAtEightInTheEveningToday() {
+        val zone = ZoneId.of("Europe/Madrid")
+        val morning = ZonedDateTime.of(2026, 11, 28, 9, 30, 0, 0, zone)
+
+        assertEquals(Duration.ofHours(10).plusMinutes(30), WorkManagerReminderScheduler.delayUntilNextReminder(morning))
+    }
+
+    @Test
+    fun reminderMovesToTomorrowOnceEightHasPassed() {
+        val zone = ZoneId.of("Europe/Madrid")
+        val evening = ZonedDateTime.of(2026, 11, 28, 20, 0, 0, 0, zone)
+
+        assertEquals(Duration.ofHours(24), WorkManagerReminderScheduler.delayUntilNextReminder(evening))
+    }
+}

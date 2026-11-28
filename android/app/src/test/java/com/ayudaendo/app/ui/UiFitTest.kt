@@ -1,0 +1,190 @@
+package com.ayudaendo.app.ui
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.unit.dp
+import com.ayudaendo.app.fakes.TODAY
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.calendar.CalendarTags
+import com.ayudaendo.app.ui.screens.checkin.CheckInTags
+import com.ayudaendo.app.ui.screens.emergency.EmergencyScreen
+import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
+import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
+import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
+import com.ayudaendo.app.ui.screens.settings.SettingsTags
+import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.model.EmergencyReason
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * S7 "menus inside their boxes, nothing oversized": a small phone (320 × 568 dp) at 200 % font
+ * scale. Every primary action must be reachable by scrolling, stay inside the screen and render its
+ * label without clipping; bottom-navigation labels must fit inside their items.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w320dp-h568dp")
+class UiFitTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val container = TestAppContainer()
+
+    @After
+    fun closeDatabase() = container.database.close()
+
+    private fun assertActionFits(tag: String) {
+        rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+    }
+
+    private fun assertButtonLabelFits(text: String) {
+        rule.onNodeWithText(text, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+    }
+
+    private fun assertNavigationFits() {
+        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
+            val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule)
+            rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+                .assertIsDisplayed()
+                .assertTextFits()
+                .assertInside(item)
+        }
+    }
+
+    @Test
+    fun homeFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(HomeTags.CHECK_IN)
+
+        rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
+        assertActionFits(HomeTags.CHECK_IN)
+        assertButtonLabelFits("Registrar cómo estoy")
+        assertNavigationFits()
+    }
+
+    @Test
+    fun checkInFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(HomeTags.CHECK_IN)
+        rule.onNodeWithTag(HomeTags.CHECK_IN).performScrollTo().performClick()
+        rule.awaitTag(CheckInTags.SAVE)
+
+        rule.onNodeWithText("10").performScrollTo().assertHorizontallyInside(rule).performClick()
+        rule.onNodeWithText("Poco a poco").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
+        rule.onNodeWithText("Sin energía").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
+        rule.onNodeWithText("Empapo una compresa o tampón en una hora").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
+        rule.onNodeWithText("Abdomen duro o rígido").performScrollTo().assertHorizontallyInside(rule).assertTextFits()
+        assertActionFits(CheckInTags.SAVE)
+        assertButtonLabelFits("Guardar")
+    }
+
+    @Test
+    fun calendarDayCellsAreTaggedLabelledAndAtLeast48dpTall() {
+        container.onboarded()
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.CALENDAR)
+        rule.onNodeWithTag(NavTags.CALENDAR).performClick()
+        rule.awaitTag(CalendarTags.GRID)
+
+        // Seven columns at 320 dp cannot all be 48 dp wide: width is the documented exception, height is not.
+        val cell = rule.onNodeWithTag(CalendarTags.day(TODAY)).assertIsDisplayed().assertHorizontallyInside(rule)
+        cell.assertHeightIsAtLeast(48.dp)
+        cell.assert(hasContentDescription("sin registro", substring = true))
+        cell.assertHasClickAction()
+    }
+
+    @Test
+    fun calendarAndSettingsFitWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.CALENDAR)
+
+        rule.onNodeWithTag(NavTags.CALENDAR).performClick()
+        rule.awaitTag(CalendarTags.GRID)
+        rule.onNodeWithTag(CalendarTags.GRID).assertHorizontallyInside(rule)
+        rule.onNodeWithTag(CalendarTags.PREVIOUS).assertIsDisplayed().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(CalendarTags.NEXT).assertIsDisplayed().assertHorizontallyInside(rule)
+        rule.onNodeWithText("Día de crisis", useUnmergedTree = true).performScrollTo().assertTextFits()
+        assertNavigationFits()
+
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitTag(SettingsTags.ERASE)
+        assertActionFits(SettingsTags.REMINDER)
+        assertActionFits(SettingsTags.ERASE)
+        assertButtonLabelFits("Borrar todos mis datos")
+        assertButtonLabelFits("Leer el consentimiento")
+        assertNavigationFits()
+    }
+
+    @Test
+    fun onboardingFitsWithLargeText() {
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(ConsentTags.ACCEPT)
+        assertActionFits(ConsentTags.ACCEPT)
+        assertButtonLabelFits("Aceptar y continuar")
+    }
+
+    @Test
+    fun profileFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.SETTINGS)
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitText("Editar perfil")
+        rule.onNodeWithText("Editar perfil").performScrollTo().performClick()
+        rule.awaitTag(ProfileTags.SAVE)
+
+        assertActionFits(ProfileTags.LAST_PERIOD)
+        rule.onNodeWithContentDescription("Sumar un día a Duración media de tu ciclo")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHorizontallyInside(rule)
+        rule.onNodeWithText("28 días").assertTextFits().assertHorizontallyInside(rule)
+        assertActionFits(ProfileTags.SAVE)
+        assertButtonLabelFits("Guardar cambios")
+    }
+
+    @Test
+    fun emergencyFitsWithLargeTextInDarkTheme() {
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme(darkTheme = true) {
+                    EmergencyScreen(
+                        reasons = EmergencyReason.entries,
+                        dialerMissing = true,
+                        onCall = {},
+                        onInCare = {},
+                        contentPadding = PaddingValues(),
+                    )
+                }
+            }
+        }
+
+        assertActionFits(EmergencyTags.CALL)
+        assertButtonLabelFits("Llamar al 112")
+        rule.onNodeWithText("Ya estoy recibiendo atención").performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+        assertButtonLabelFits("Ya estoy recibiendo atención")
+    }
+}

@@ -2,6 +2,7 @@ package com.ayudaendo.shared.triage
 
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
+import com.ayudaendo.shared.model.SafetyEvaluation
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 
@@ -18,6 +19,13 @@ object TrafficLightClassifier {
         isYellow(checkIn) -> TrafficLight.YELLOW
         else -> TrafficLight.GREEN
     }
+
+    /**
+     * Same rules, but rule 1 uses a triage result the caller already has, which can
+     * include the free-text message (a note-only emergency is RED).
+     */
+    fun classify(checkIn: CheckIn, safety: SafetyEvaluation): TrafficLight =
+        if (safety.status == SafetyStatus.EMERGENCY_REDIRECT) TrafficLight.RED else classify(checkIn)
 
     private fun isRed(checkIn: CheckIn): Boolean =
         Triage.evaluate(checkIn).status == SafetyStatus.EMERGENCY_REDIRECT ||

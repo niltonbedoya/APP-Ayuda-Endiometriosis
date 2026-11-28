@@ -1,0 +1,113 @@
+package com.ayudaendo.app.ui
+
+import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.domain.port.StorageLockedException
+import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
+import com.ayudaendo.app.ui.screens.settings.SettingsTags
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * S7 for dialogs. A dialog is its own window, so the [WithFontScale] density override never reaches
+ * it; the device font scale is raised instead, which is what users actually change.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w320dp-h568dp")
+class DialogFitTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val container = TestAppContainer().onboarded()
+
+    @Before
+    fun largeDeviceFont() = RuntimeEnvironment.setFontScale(LARGE_FONT_SCALE)
+
+    @After
+    fun closeDatabase() = container.database.close()
+
+    /**
+     * Every text of the open dialog is laid out at 200 %, unclipped and horizontally inside the dialog,
+     * which fits the screen; the action labels are fully inside it (a long body may scroll instead).
+     */
+    private fun assertDialogFits(texts: List<String>, actions: List<String>) {
+        val dialog = rule.onNode(isDialog())
+        val dialogBounds = dialog.fetchSemanticsNode().boundsInRoot
+        val screenWidth = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.widthPixels
+        assertTrue("dialog is wider than the screen", dialog.fetchSemanticsNode().size.width <= screenWidth)
+        (texts + actions).forEach { text ->
+            val node = rule.onNode(hasText(text) and hasAnyAncestor(isDialog()), useUnmergedTree = true)
+            assertEquals("'$text' is not rendered at the device font scale", LARGE_FONT_SCALE, fontScaleOf(node), 0.01f)
+            node.assertTextFits()
+            val bounds = node.fetchSemanticsNode().boundsInRoot
+            assertTrue("'$text' $bounds leaves the dialog $dialogBounds", bounds.left >= dialogBounds.left - 1f && bounds.right <= dialogBounds.right + 1f)
+        }
+        actions.forEach { action ->
+            rule.onNode(hasText(action) and hasAnyAncestor(isDialog()), useUnmergedTree = true).assertIsDisplayed().assertInside(dialog)
+        }
+    }
+
+    private fun fontScaleOf(node: SemanticsNodeInteraction): Float {
+        val results = mutableListOf<TextLayoutResult>()
+        node.fetchSemanticsNode().config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        return results.first().layoutInput.density.fontScale
+    }
+
+    @Test
+    fun eraseConfirmationFitsWithLargeDeviceFont() {
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.SETTINGS)
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitTag(SettingsTags.ERASE)
+        rule.onNodeWithTag(SettingsTags.ERASE).performScrollTo().performClick()
+        rule.awaitTag(SettingsTags.ERASE_CONFIRM)
+
+        assertDialogFits(
+            texts = listOf(
+                "¿Borrar todos tus datos?",
+                "Se eliminarán para siempre tus registros, tu perfil, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
+            ),
+            actions = listOf("Sí, borrar todo", "Cancelar"),
+        )
+    }
+
+    @Test
+    fun startOverConfirmationFitsWithLargeDeviceFont() {
+        container.storageError = StorageLockedException()
+        rule.setMareaApp(container)
+        rule.awaitTag(StorageRecoveryTags.START_OVER)
+        rule.onNodeWithTag(StorageRecoveryTags.START_OVER).performScrollTo().performClick()
+        rule.awaitTag(StorageRecoveryTags.CONFIRM)
+
+        assertDialogFits(
+            texts = listOf(
+                "¿Empezar de nuevo?",
+                "Se borrará para siempre todo lo que Marea guarda en este teléfono: registros, perfil, consentimiento y la clave de cifrado. No existe ninguna copia.",
+            ),
+            actions = listOf("Sí, empezar de nuevo", "Cancelar"),
+        )
+    }
+}
