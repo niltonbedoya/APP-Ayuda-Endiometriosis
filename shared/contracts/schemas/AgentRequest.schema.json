@@ -281,7 +281,7 @@
           }
         },
         "grocery_list": {
-          "maxItems": 200,
+          "maxItems": 1050,
           "type": "array",
           "items": {
             "type": "object",

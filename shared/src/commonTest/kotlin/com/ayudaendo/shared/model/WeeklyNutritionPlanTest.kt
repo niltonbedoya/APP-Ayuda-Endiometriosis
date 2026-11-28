@@ -119,8 +119,9 @@ class WeeklyNutritionPlanTest {
         plan(notes = listOf("a".repeat(300)))
         assertTrue("seasonality_notes[0]" in rejected { plan(notes = listOf("a".repeat(301))) })
 
-        plan(grocery = List(200) { line })
-        assertTrue("grocery_list" in rejected { plan(grocery = List(201) { line }) })
+        assertEquals(7 * 6 * 25, WeeklyNutritionPlan.MAX_GROCERY_LINES)
+        plan(grocery = List(WeeklyNutritionPlan.MAX_GROCERY_LINES) { line })
+        assertTrue("grocery_list" in rejected { plan(grocery = List(WeeklyNutritionPlan.MAX_GROCERY_LINES + 1) { line }) })
     }
 
     @Test

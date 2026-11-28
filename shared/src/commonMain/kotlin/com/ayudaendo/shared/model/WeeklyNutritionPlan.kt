@@ -41,7 +41,8 @@ data class WeeklyNutritionPlan(
         const val MAX_INGREDIENTS_PER_MEAL: Int = 25
         const val MAX_MICROBIOTA_TAGS: Int = 10
         const val MAX_SEASONALITY_NOTES: Int = 10
-        const val MAX_GROCERY_LINES: Int = 200
+        /** One line per ingredient of the largest plan the other bounds allow, as on the edge. */
+        const val MAX_GROCERY_LINES: Int = MAX_DAYS * MAX_MEALS_PER_DAY * MAX_INGREDIENTS_PER_MEAL
 
         /** Longest meal or ingredient name, in UTF-16 code units. */
         const val MAX_NAME_CHARS: Int = 120

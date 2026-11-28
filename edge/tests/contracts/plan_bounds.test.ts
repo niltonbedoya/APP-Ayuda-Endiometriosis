@@ -36,7 +36,7 @@ describe('nutrition plan bounds (R1): the prompt is never bounded by bytes alone
       MAX_SEASONALITY_NOTES: 10,
       MAX_NAME_CHARS: 120,
       MAX_TEXT_CHARS: 300,
-      MAX_GROCERY_ITEMS: 200,
+      MAX_GROCERY_ITEMS: 7 * 6 * 25,
     });
   });
 
@@ -65,7 +65,7 @@ describe('nutrition plan bounds (R1): the prompt is never bounded by bytes alone
       'grocery items',
       WeeklyNutritionPlanSchema,
       (n: number) => ({ ...weeklyNutritionPlan, grocery_list: many(n, groceryItem) }),
-      200,
+      7 * 6 * 25,
       'grocery_list:too_big',
     ],
   ] as const)('bounds %s at %#', (_label, schema, build, max, issue) => {
@@ -85,9 +85,9 @@ describe('nutrition plan bounds (R1): the prompt is never bounded by bytes alone
     ]);
   });
 
-  it('rejects a plan whose recomputed grocery list would exceed the bound', () => {
-    // 2 days x 6 meals x 25 distinct ingredients = 300 grocery lines; the LLM list itself is empty.
-    const days = [1, 2].map((day_index) => ({
+  it('approves the largest plan the bounds allow: its recomputed grocery list always fits', () => {
+    // 7 days x 6 meals x 25 distinct ingredients = 1050 grocery lines; the LLM list itself is empty.
+    const days = [1, 2, 3, 4, 5, 6, 7].map((day_index) => ({
       day_index,
       enabled: true,
       meals: Array.from({ length: 6 }, (_, m) => ({
@@ -101,6 +101,7 @@ describe('nutrition plan bounds (R1): the prompt is never bounded by bytes alone
       { days, grocery_list: [], seasonality_notes: [] },
       { traffic_light_status: 'GREEN', required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'] },
     );
-    expect(report).toMatchObject({ status: 'REJECTED_WITH_RETRY', contract_violations: ['grocery_list:too_big'], payload: null });
+    expect(report).toMatchObject({ status: 'APPROVED', contract_violations: [] });
+    expect((report.payload as { grocery_list: unknown[] }).grocery_list).toHaveLength(MAX_GROCERY_ITEMS);
   });
 });

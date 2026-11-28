@@ -19,11 +19,12 @@ export const PLANNER_MAX_OUTPUT_TOKENS = 16_000;
 export const PLANNER_DEADLINE_MS = 120_000;
 
 /**
- * Per-call provider timeout for planner calls: above 30 s so one slow answer can finish, and half of
- * `PLANNER_DEADLINE_MS` so one full attempt plus one full retry (audit feedback or a provider retry) fit
- * in the deadline. Each attempt is also capped by the time left before the deadline (ADR-0005).
+ * Per-call provider timeout for planner calls. A 7-day plan with thinking can take 60–100 s, so one slow
+ * but successful call gets 100 s. A call that fails fast leaves time for a retry; a hung call leaves less
+ * than `PLANNER_MIN_ATTEMPT_MS`, so it goes straight to the fallback instead of a retry that could not
+ * finish. Each attempt is also capped by the time left before the deadline (ADR-0005).
  */
-export const PLANNER_CALL_TIMEOUT_MS = 60_000;
+export const PLANNER_CALL_TIMEOUT_MS = 100_000;
 
 /** No planner retry (provider or audit) starts with less than this left: a 7-day plan needs more. */
 export const PLANNER_MIN_ATTEMPT_MS = 20_000;

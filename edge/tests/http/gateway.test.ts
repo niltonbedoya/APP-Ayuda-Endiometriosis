@@ -536,13 +536,13 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
   const planBody = { type: 'NUTRITION_PLAN', checkin: checkIn } as const;
   const dosingPlan = { ...weeklyNutritionPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
 
-  it('sizes the planner budget for one attempt plus one audit retry within its deadline', () => {
+  it('gives one slow planner call most of the deadline and keeps the retry minimum inside it', () => {
     expect(PLANNER_DEADLINE_MS).toBe(120_000);
-    expect(PLANNER_CALL_TIMEOUT_MS).toBe(60_000);
+    expect(PLANNER_CALL_TIMEOUT_MS).toBe(100_000);
     expect(PLANNER_MIN_ATTEMPT_MS).toBe(20_000);
     expect(DEFAULT_MIN_ATTEMPT_MS).toBe(5_000);
     expect(PLANNER_CALL_TIMEOUT_MS).toBeGreaterThan(AGENT_DEADLINE_MS);
-    expect(2 * PLANNER_CALL_TIMEOUT_MS).toBeLessThanOrEqual(PLANNER_DEADLINE_MS);
+    expect(PLANNER_CALL_TIMEOUT_MS + PLANNER_MIN_ATTEMPT_MS).toBeLessThanOrEqual(PLANNER_DEADLINE_MS);
   });
 
   it('completes a planner request whose provider answers after 31 s', async () => {
@@ -598,24 +598,25 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
   });
 
   it.each(['NUTRITION_PLAN', 'NUTRITION_REPLACE'] as const)(
-    'on %s, retries a hung call once with the time left and falls back at 120 s',
+    'on %s, falls back after a hung call without a retry that could not finish',
     async (type) => {
       const perCall: number[] = [];
       const script = geminiFetch('hang');
       const { state, response } = await start(type === 'NUTRITION_PLAN' ? planBody : replaceRequest, script.fetch, perCall, planners);
       await script.started;
-      await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS - 1);
+      await vi.advanceTimersByTimeAsync(PLANNER_CALL_TIMEOUT_MS - 1);
       expect(state.settled).toBe(false);
-      await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS);
       expect(await envelope(response)).toMatchObject({
         outcome: 'FALLBACK',
         request_type: type,
         notice: { code: 'PROVIDER_UNAVAILABLE' },
       });
-      // The retry gets the time left (120 s - 60 s - 125 ms backoff), never a full per-call timeout.
-      expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS, PLANNER_DEADLINE_MS - PLANNER_CALL_TIMEOUT_MS - 125]);
+      // 120 s - 100 s - 125 ms backoff is under the 20 s planner minimum, so no retry starts.
+      expect(state.at).toBe(PLANNER_CALL_TIMEOUT_MS + 125);
+      expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS]);
       await vi.runAllTimersAsync();
-      expect(script.signals).toHaveLength(2);
+      expect(script.signals).toHaveLength(1);
     },
   );
 

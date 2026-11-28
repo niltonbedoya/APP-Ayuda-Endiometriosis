@@ -75,7 +75,7 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
         artifact,
         contract: [
           ...(replacement === undefined ? [] : menuConsensusViolations(replacement, plan)),
-          // The recomputed list can outgrow the bound (MAX_GROCERY_ITEMS) even when the LLM list was empty.
+          // The recomputed list is checked too; MAX_GROCERY_ITEMS fits the largest plan the other bounds allow.
           ...contractViolations('WEEKLY_NUTRITION_PLAN', artifact),
         ],
         violations: [],

@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import { GroceryItemSchema } from './grocery-item.ts';
-import { MenuDaySchema } from './menu.ts';
+import { MAX_INGREDIENTS_PER_MEAL, MAX_MEALS_PER_DAY, MenuDaySchema } from './menu.ts';
 import { MAX_TEXT_CHARS } from './primitives.ts';
 
 export const MAX_SEASONALITY_NOTES = 10;
-/** Grocery lines; the auditor also rejects a plan whose recomputed list would exceed it. */
-export const MAX_GROCERY_ITEMS = 200;
+export const MAX_PLAN_DAYS = 7;
+/**
+ * Grocery lines: one per ingredient of the largest plan the other bounds allow, so a list recomputed
+ * from any valid plan always fits (SAF-4 never turns a valid plan into a rejection).
+ */
+export const MAX_GROCERY_ITEMS = MAX_PLAN_DAYS * MAX_MEALS_PER_DAY * MAX_INGREDIENTS_PER_MEAL;
 
 /**
  * Output of the `planificador` agent. The grocery list is always recomputed from `days` (SAF-4);
