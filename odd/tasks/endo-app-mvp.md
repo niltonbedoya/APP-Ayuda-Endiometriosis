@@ -106,3 +106,11 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - Reviews (Gentle AI): catalog+vectors (fd271fb) approved with 1 warning + 1 suggestion (vectors added); edge (305c60e) approved, 1 warning (catalog parsed at module load: kept, CI tests catch a bad catalog before deploy) + 2 suggestions (fallback logging done; envelope shape-only rule is info, the apps run their own gate); shared (bca5b3a) approved, 2 warnings were false positives (the vectors and catalog are in the base tree). From 2026-11-28 the user asked to always grant review consent without asking.
   - User note, verbatim: "Ya te dije que confío en Gentle AI también. Así que dile que sí siempre, no me preguntes."
 
+- L18 (2026-11-28): Android review round. Domain (a05d652) and UI (1d53975) were approved with warnings, fixed in 23f922b:
+  - SAF-1 triage now runs before the consent check.
+  - Storage reads fail safe: a failed profile read means pregnant for the session and no send.
+  - Timer no-op taps no longer restart the ticker, and a timer closes when the status or the session changes (SAF-3).
+  - The fallback exercise title is "Ejercicio", and the guidance resource is renamed.
+  - The fix review (23f922b) was approved with two suggestions, kept as info: a failed profile read latches the safe value until the screen collects again, and the timer close runs inside the subscribed state flow.
+  - The whole-branch review cannot start: lens_context_budget_exceeded, so the branch was reviewed per commit.
+  - Checks: `:androidApp:testDebugUnitTest` (249 tests) and `lintDebug` green.
