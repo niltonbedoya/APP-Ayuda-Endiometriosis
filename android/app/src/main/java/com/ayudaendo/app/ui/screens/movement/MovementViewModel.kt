@@ -14,6 +14,7 @@ import com.ayudaendo.app.domain.workout.SetTimerState
 import com.ayudaendo.app.domain.workout.WorkoutOutcome
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
+import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,6 +100,8 @@ object NoMovementActions : MovementActions {
 /** An accepted answer belongs to the day and the status it was checked for; anything else drops it. */
 private data class Personal(val date: LocalDate, val status: TrafficLight, val session: List<SessionExercise>)
 
+private data class TimerOwner(val status: TrafficLight, val modality: Modality)
+
 private data class LocalState(
     val personal: Personal? = null,
     val working: Boolean = false,
@@ -116,6 +119,9 @@ class MovementViewModel(
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val local = MutableStateFlow(LocalState())
     private val timer = SetTimerController(viewModelScope)
+
+    /** The status and modality the running timer was started for. */
+    private var timerFor: TimerOwner? = null
     private val _events = Channel<MovementEvent>(Channel.BUFFERED)
     val events: Flow<MovementEvent> = _events.receiveAsFlow()
 
@@ -129,17 +135,25 @@ class MovementViewModel(
     ) { day, disclaimers, s, timerState ->
         // SAF-3: a personalized session is shown only for the exact day and status the client gate checked.
         val personal = s.personal?.takeIf { it.date == day.date && it.status == day.checkIn }
+        val session = personal?.session ?: defaultSession(day)
+        // SAF-3: a timer never outlives the session it was started from (e.g. strength after the day turns RED).
+        // It is closed, not just hidden, so it cannot come back; closing re-runs this block with no timer.
+        val shownTimer = timerState?.takeIf { it.belongsTo(day, session) }
+        if (timerState != null && shownTimer == null) timer.close()
         MovementUiState(
             loading = false,
             day = day,
-            session = personal?.session ?: defaultSession(day),
+            session = session,
             personalized = personal != null,
             working = s.working,
             notice = s.notice,
             disclaimers = disclaimers,
-            timer = timerState,
+            timer = shownTimer,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovementUiState())
+
+    private fun SetTimerState.belongsTo(day: MovementDay, session: List<SessionExercise>): Boolean =
+        timerFor == TimerOwner(day.status, day.modality) && session.any { it.exerciseId == plan.exerciseId }
 
     /** Re-reads the date; a no-op unless the day changed. */
     fun refreshToday() {
@@ -156,7 +170,7 @@ class MovementViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // E.g. storage could not be read. Not logged (PRIV-1); the default session stays.
+                // Any unexpected failure while asking. Not logged (PRIV-1); the default session stays.
                 WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
             }
             when (outcome) {
@@ -179,7 +193,10 @@ class MovementViewModel(
 
     /** Only an exercise of the session on screen can be started. */
     override fun startTimer(exerciseId: String) {
-        val item = state.value.session.firstOrNull { it.exerciseId == exerciseId } ?: return
+        val current = state.value
+        val day = current.day ?: return
+        val item = current.session.firstOrNull { it.exerciseId == exerciseId } ?: return
+        timerFor = TimerOwner(day.status, day.modality)
         timer.start(item.timerPlan)
     }
 

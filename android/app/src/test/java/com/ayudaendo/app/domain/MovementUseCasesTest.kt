@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -217,6 +218,80 @@ class MovementUseCasesTest {
         pregnant()
         assertTrue(Disclaimer.PREGNANCY in observe().first())
         assertFalse(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE in observe().first())
+    }
+
+    @Test
+    fun aFailedProfileReadCountsAsPregnantForTheSession() = runTest {
+        save(TrafficLight.GREEN)
+        profiles.failOnRead = true
+        val day = day()
+
+        assertTrue("a profile that cannot be read must not unlock loaded exercises", day.pregnant)
+        val ids = DefaultSessionUseCase(catalog)(day).map { it.exerciseId }
+        assertEquals(catalog.defaultSession(Modality.STRENGTH, pregnant = true).map { it.exerciseId }, ids)
+        assertTrue(ids.none { catalog.byId(it)!!.isPregnancyExcluded })
+    }
+
+    @Test
+    fun aStoredRedFlagIsAnEmergencyWhateverTheConsent() = runTest {
+        checkIns.save(storedCheckIn(TrafficLight.RED, emergency = listOf(EmergencyReason.SYNCOPE)))
+        listOf(null, ConsentRecord(ConsentPolicy.CURRENT_VERSION - 1, Instant.EPOCH)).forEach { consent ->
+            consents.record.value = consent
+            assertEquals("consent $consent", WorkoutOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), request())
+        }
+        consents.failOnRead = true
+        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), request())
+        assertTrue(gateway.requests.isEmpty())
+    }
+
+    @Test
+    fun checkInAndConsentReadFailuresSendNothing() = runTest {
+        save(TrafficLight.GREEN)
+        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
+
+        checkIns.failOnRead = true
+        assertEquals(WorkoutOutcome.Unavailable, request())
+
+        checkIns.failOnRead = false
+        consents.failOnRead = true
+        assertEquals(WorkoutOutcome.Unavailable, request())
+        assertTrue(gateway.requests.isEmpty())
+    }
+
+    @Test
+    fun aProfileReadFailureKeepsTheDefaultSessionWithoutSending() = runTest {
+        save(TrafficLight.GREEN)
+        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
+        profiles.failOnRead = true
+
+        assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), request())
+        assertTrue(gateway.requests.isEmpty())
+
+        // Triage still runs first, with the empty default profile.
+        checkIns.save(storedCheckIn(TrafficLight.RED, emergency = listOf(EmergencyReason.FEVER)))
+        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.FEVER)), request())
+    }
+
+    @Test
+    fun theCurrentCyclePhaseIsSent() = runTest {
+        save(TrafficLight.GREEN)
+        val phase = ObserveCycleForecastUseCase(profiles, checkIns)(TODAY).first()?.today?.phase
+        assertNotNull(phase)
+
+        request()
+        assertEquals(phase, gateway.requests.single().currentPhase)
+    }
+
+    @Test
+    fun aForecastThatCannotBeReadStillSendsWithoutAPhase() = runTest {
+        save(TrafficLight.GREEN)
+        val unreadableHistory = FakeCheckInRepository().apply { failOnRead = true }
+        val request = RequestWorkoutUseCase(checkIns, profiles, consents, ObserveCycleForecastUseCase(profiles, unreadableHistory), gateway, fixedClock())
+
+        request()
+        val sent = gateway.requests.single()
+        assertNull(sent.currentPhase)
+        assertEquals(storedCheckIn(TrafficLight.GREEN).checkIn, sent.checkIn)
     }
 
     @Test

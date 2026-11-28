@@ -238,6 +238,64 @@ class MovementViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun aStrengthTimerClosesWhenANewCheckInTurnsTheDayRed() = runTest {
+        save(TrafficLight.GREEN)
+        val vm = started()
+        vm.startTimer("glute_bridge")
+        runCurrent()
+        assertEquals("glute_bridge", vm.state.value.timer!!.plan.exerciseId)
+
+        save(TrafficLight.RED)
+        runCurrent()
+        assertNull("SAF-3: no strength timer on a RED day", vm.state.value.timer)
+        assertSafeForRed(vm.state.value)
+
+        // Closed, not hidden: it does not come back when the day turns green again.
+        save(TrafficLight.GREEN)
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertNull(vm.state.value.timer)
+    }
+
+    @Test
+    fun aTimerClosesWhenTheStatusChangesOrItsExerciseLeavesTheSession() = runTest {
+        save(TrafficLight.GREEN)
+        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("wall_push_up"), pick("band_row"))))
+        val vm = started()
+        vm.startTimer("glute_bridge")
+        runCurrent()
+        // Same modality, new status: the session was chosen for another status.
+        save(TrafficLight.YELLOW)
+        runCurrent()
+        assertNull(vm.state.value.timer)
+
+        vm.personalize()
+        vm.startTimer("wall_push_up")
+        runCurrent()
+        assertEquals("wall_push_up", vm.state.value.timer!!.plan.exerciseId)
+        vm.useDefault()
+        runCurrent()
+        assertFalse("wall_push_up" in vm.state.value.ids())
+        assertNull("the timer's exercise is no longer on screen", vm.state.value.timer)
+    }
+
+    @Test
+    fun anUnexpectedFailureKeepsTheDefaultSessionWithACalmNotice() = runTest {
+        save(TrafficLight.GREEN)
+        gateway.respond = { error("disk full") }
+        val vm = started()
+        val before = vm.state.value.ids()
+
+        vm.personalize()
+        runCurrent()
+        val state = vm.state.value
+        assertEquals(PersonalizeNotice.KEPT_DEFAULT, state.notice)
+        assertFalse(state.working)
+        assertFalse(state.personalized)
+        assertEquals(before, state.ids())
+    }
+
+    @Test
     fun aTimerOnlyStartsForAnExerciseOfTheCurrentSession() = runTest {
         val vm = started()
         vm.startTimer("glute_bridge")

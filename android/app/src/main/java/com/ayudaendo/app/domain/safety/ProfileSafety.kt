@@ -52,10 +52,13 @@ fun onDeviceRedFlags(
 }
 
 /** The profile only adds disclaimers and exclusions; a failed read must never block triage (same rule as the check-in). */
-suspend fun ProfileRepository.riskOrDefault(): RiskProfile = try {
+suspend fun ProfileRepository.riskOrDefault(): RiskProfile = riskOrNull() ?: RiskProfile()
+
+/** The stored risk flags (the empty default without a profile yet), or null when the profile could not be read. */
+suspend fun ProfileRepository.riskOrNull(): RiskProfile? = try {
     get()?.risk ?: RiskProfile()
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {
-    RiskProfile()
+    null
 }

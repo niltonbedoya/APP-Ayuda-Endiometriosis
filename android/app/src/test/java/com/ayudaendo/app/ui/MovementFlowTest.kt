@@ -1,6 +1,12 @@
 package com.ayudaendo.app.ui
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -23,7 +29,17 @@ import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
 import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.domain.workout.MovementDay
+import com.ayudaendo.app.domain.workout.SessionExercise
+import com.ayudaendo.app.domain.workout.SetTimerState
+import com.ayudaendo.app.fakes.TODAY
+import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementTags
+import com.ayudaendo.app.ui.screens.movement.MovementUiState
+import com.ayudaendo.app.ui.screens.movement.NoMovementActions
+import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.workout.DoseKind
+import com.ayudaendo.shared.workout.ExerciseDose
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
@@ -58,6 +74,26 @@ class MovementFlowTest {
     }
 
     private fun checkInToday(light: TrafficLight) = runBlocking { container.checkIns.save(storedCheckIn(light)) }
+
+    @Test
+    fun anExerciseWithoutCopyStillHasATitleAndAnAnnouncedStartButton() {
+        val unknown = SessionExercise("unknown_exercise", 2, ExerciseDose(DoseKind.REPS, 10), 30, Modality.STRENGTH, emptyList())
+        var state by mutableStateOf(
+            MovementUiState(
+                loading = false,
+                day = MovementDay(TODAY, TrafficLight.GREEN, pregnant = false, aiConsent = true),
+                session = listOf(unknown),
+            ),
+        )
+        rule.setContent { MareaTheme { MovementScreen(state, NoMovementActions, onCheckIn = {}, contentPadding = PaddingValues()) } }
+
+        rule.onNodeWithTag(MovementTags.exerciseName("unknown_exercise"), useUnmergedTree = true).performScrollTo().assertTextEquals("Ejercicio")
+        rule.onNodeWithTag(MovementTags.start("unknown_exercise")).performScrollTo().assertContentDescriptionEquals("Empezar Ejercicio")
+
+        state = state.copy(timer = SetTimerState.start(unknown.timerPlan))
+        rule.awaitTag(MovementTags.TIMER)
+        rule.onNodeWithText("Ejercicio", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    }
 
     @Test
     fun theBottomBarHasFiveDestinationsAndAddsMovimiento() {

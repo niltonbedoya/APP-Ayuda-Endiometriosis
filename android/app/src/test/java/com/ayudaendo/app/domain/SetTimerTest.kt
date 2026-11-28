@@ -137,4 +137,34 @@ class SetTimerTest {
         assertEquals(finished, finished.tick())
         assertEquals(finished, finished.pause())
     }
+
+    @Test
+    fun aTapThatChangesNothingDoesNotDelayTheNextTick() = runTest {
+        val timer = SetTimerController(backgroundScope)
+        timer.start(timed)
+        runCurrent()
+        advanceTimeBy(500)
+        runCurrent()
+
+        // Neither applies during an unpaused work phase.
+        timer.skipRest()
+        timer.resume()
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals("the second that was already counting still ends on time", 2, timer.now().remainingSeconds)
+    }
+
+    @Test
+    fun theSetNeverPassesThePlannedSets() = runTest {
+        val timer = SetTimerController(backgroundScope)
+        timer.start(timed)
+        seconds(3 + 2 + 3)
+        assertEquals(TimerPhase.FINISHED, timer.now().phase)
+        assertEquals("the last set stays on screen", timed.sets, timer.now().set)
+
+        timer.start(reps.copy(restSeconds = 0))
+        repeat(reps.sets + 2) { timer.completeSet() }
+        assertEquals(TimerPhase.FINISHED, timer.now().phase)
+        assertEquals(reps.sets, timer.now().set)
+    }
 }

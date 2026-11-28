@@ -128,7 +128,7 @@ private fun DayCard(day: MovementDay, onCheckIn: () -> Unit) {
         }
         Text(stringResource(modalityText(day.modality)), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = stringResource(if (day.modality == Modality.RESTORATIVE) R.string.movement_red_guidance else R.string.movement_strength_guidance),
+            text = stringResource(if (day.modality == Modality.RESTORATIVE) R.string.movement_restorative_guidance else R.string.movement_strength_guidance),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.testTag(MovementTags.GUIDANCE),
         )
@@ -244,9 +244,12 @@ private fun ExerciseCard(item: SessionExercise, onStart: () -> Unit) {
     }
 }
 
-/** A catalog id always has copy (ExerciseCopyTest); the id itself is never shown as a name. */
+/**
+ * A catalog id always has copy (ExerciseCopyTest); the id itself is never shown as a name. A generic name covers
+ * an id without copy, so the card title and the start button's spoken label are never blank.
+ */
 @Composable
-private fun exerciseName(id: String): String = ExerciseCopy.name(id)?.let { stringResource(it) }.orEmpty()
+private fun exerciseName(id: String): String = stringResource(ExerciseCopy.name(id) ?: R.string.exercise_fallback_name)
 
 @Composable
 private fun doseText(dose: ExerciseDose): String = when (dose.kind) {
@@ -291,7 +294,7 @@ private fun TimerCard(timer: SetTimerState, actions: MovementActions) {
             verticalArrangement = Arrangement.spacedBy(Marea.spacing.xs),
         ) {
             Text(
-                text = stringResource(R.string.timer_set, minOf(timer.set, plan.sets), plan.sets),
+                text = stringResource(R.string.timer_set, timer.set, plan.sets),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(MovementTags.TIMER_SET),
             )

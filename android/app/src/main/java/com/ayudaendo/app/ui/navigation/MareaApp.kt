@@ -385,6 +385,8 @@ private fun BottomBar(modifier: Modifier = Modifier, content: @Composable RowSco
     }
 }
 
+// Mirrors the container height of Material 3 `NavigationBar` (80 dp). `UiFitTest` pins the bar: every item stays
+// at least 48 dp and its label fits inside it.
 private val BOTTOM_BAR_HEIGHT = 80.dp
 
 /**

@@ -346,7 +346,7 @@
     <string name="movement_checkin">Registrar cómo estoy</string>
     <string name="movement_modality_restorative">Recuperación suave</string>
     <string name="movement_modality_strength">Fuerza progresiva</string>
-    <string name="movement_red_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
+    <string name="movement_restorative_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
     <string name="movement_strength_guidance">Fuerza a tu ritmo. Si hoy cuesta más, haz menos series o descansa más: también cuenta.</string>
     <string name="movement_session_default">Tu sesión de hoy</string>
     <string name="movement_session_personalized">Tu sesión personalizada</string>
@@ -401,6 +401,9 @@
     <string name="timer_skip_rest">Saltar descanso</string>
     <string name="timer_finish">Terminar</string>
     <string name="timer_close">Volver a la sesión</string>
+
+    <!-- Shown only if a catalog id has no copy yet, so a title and its spoken label are never blank -->
+    <string name="exercise_fallback_name">Ejercicio</string>
 
     <!-- Exercise catalog copy, keyed by catalog id (shared/contracts/catalog/exercises.json) -->
     <string name="exercise_diaphragmatic_breathing_name">Respiración diafragmática</string>

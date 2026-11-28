@@ -9,7 +9,7 @@ import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.safety.onDeviceRedFlags
-import com.ayudaendo.app.domain.safety.riskOrDefault
+import com.ayudaendo.app.domain.safety.riskOrNull
 import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.CyclePhase
@@ -17,6 +17,7 @@ import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
+import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.workoutPlanRequest
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.LocalDate
 
@@ -74,8 +76,10 @@ fun List<Exercise>.toSession(catalog: ExerciseCatalog): List<SessionExercise> = 
 }
 
 /**
- * Today's traffic light, the pregnancy flag and the AI-data consent. A failed read never blocks the screen: it
- * counts as no check-in (restorative), an empty profile and no consent.
+ * Today's traffic light, the pregnancy flag and the AI-data consent. A failed read never blocks the screen and
+ * always errs on the safe side: it counts as no check-in (restorative), pregnant (no loaded exercises) and no
+ * consent. A failed read ends that upstream, so its safe value stays until the flow is collected again. The SAF-5
+ * disclaimers come from their own use case ([com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase]).
  */
 class ObserveMovementDayUseCase(
     private val checkIns: CheckInRepository,
@@ -84,13 +88,13 @@ class ObserveMovementDayUseCase(
 ) {
     operator fun invoke(today: LocalDate): Flow<MovementDay> = combine(
         checkIns.observe(today).catch { emit(null) },
-        profiles.observe().catch { emit(null) },
+        profiles.observe().map { it?.risk?.pregnant == true }.catch { emit(true) },
         consents.observe().catch { emit(null) },
-    ) { record, profile, consent ->
+    ) { record, pregnant, consent ->
         MovementDay(
             date = today,
             checkIn = record?.trafficLight,
-            pregnant = profile?.risk?.pregnant == true,
+            pregnant = pregnant,
             aiConsent = ConsentPolicy.isCurrent(consent),
         )
     }
@@ -115,7 +119,7 @@ sealed interface WorkoutOutcome {
     /** Nothing usable came back; the default session stays. */
     data class Kept(val notice: PersonalizeNotice) : WorkoutOutcome
 
-    /** No check-in today or no current consent: nothing was sent. */
+    /** No check-in today or no current consent, or one of them could not be read: nothing was sent. */
     data object Unavailable : WorkoutOutcome
 }
 
@@ -123,6 +127,10 @@ sealed interface WorkoutOutcome {
  * "Personalizar" (P6-S5): asks the edge trainer to pick catalog exercises for today. Only today's check-in values,
  * the risk flags and the current phase are sent (PRIV-2). The answer is shown only when the shared client gate
  * ([WorkoutGate.evaluate]) finds no violation for today's status and the pregnancy flag.
+ *
+ * Order: today's check-in, the on-device red-flag triage (SAF-1, whatever the consent), the consent, then the
+ * request. A read that fails never throws: without the check-in or the consent nothing is sent, and without the
+ * profile nothing is sent either, because the pregnancy gate cannot be applied.
  */
 class RequestWorkoutUseCase(
     private val checkIns: CheckInRepository,
@@ -135,11 +143,15 @@ class RequestWorkoutUseCase(
 ) {
     suspend operator fun invoke(): WorkoutOutcome {
         val today = LocalDate.now(clock)
-        val record = checkIns.observe(today).first() ?: return WorkoutOutcome.Unavailable
-        if (!ConsentPolicy.isCurrent(consents.observe().first())) return WorkoutOutcome.Unavailable
-        val risk = profiles.riskOrDefault()
+        val record = orNullOnFailure { checkIns.observe(today).first() } ?: return WorkoutOutcome.Unavailable
+        val storedRisk = profiles.riskOrNull()
+        val risk = storedRisk ?: RiskProfile()
         val stored = if (record.safetyStatus == SafetyStatus.EMERGENCY_REDIRECT) record.emergencyReasons else emptyList()
         onDeviceRedFlags(record.checkIn, risk, record.note, stored).takeIf { it.isNotEmpty() }?.let { return WorkoutOutcome.Emergency(it) }
+
+        if (!ConsentPolicy.isCurrent(orNullOnFailure { consents.observe().first() })) return WorkoutOutcome.Unavailable
+        // Without the pregnancy flag the client gate cannot be applied safely, so nothing is sent.
+        if (storedRisk == null) return WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
 
         val request = workoutPlanRequest(checkIn = record.checkIn, profile = risk, currentPhase = currentPhase(today))
         return when (val result = gateway.send(request)) {
@@ -163,8 +175,11 @@ class RequestWorkoutUseCase(
     }
 
     /** The phase only steers the choice; a forecast that cannot be read is simply not sent. */
-    private suspend fun currentPhase(today: LocalDate): CyclePhase? = try {
-        observeForecast(today).first()?.today?.phase
+    private suspend fun currentPhase(today: LocalDate): CyclePhase? = orNullOnFailure { observeForecast(today).first()?.today?.phase }
+
+    /** A local read that fails counts as missing; cancellation still propagates. */
+    private suspend fun <T> orNullOnFailure(read: suspend () -> T?): T? = try {
+        read()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

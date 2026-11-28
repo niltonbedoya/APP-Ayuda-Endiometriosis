@@ -29,7 +29,8 @@ enum class TimerPhase { WORK, REST, FINISHED }
 /**
  * The set timer (P6-S5) as a pure state machine. A timed dose counts its work seconds down, then the rest; a
  * repetition dose waits for [completeSet] and then counts the rest. There is no rest after the last set.
- * [remainingSeconds] is null while nothing counts down (repetitions, or finished).
+ * [remainingSeconds] is null while nothing counts down (repetitions, or finished). [set] stays within
+ * 1..[TimerPlan.sets] in every phase: finishing keeps the last set, so it can be shown as is.
  */
 data class SetTimerState(
     val plan: TimerPlan,
@@ -111,8 +112,11 @@ class SetTimerController(
     /** Closes the timer (back to the session). */
     fun close() = set(null)
 
+    /** A transition that changes nothing (e.g. "skip rest" while working) leaves the running ticker untouched. */
     private fun update(transition: (SetTimerState) -> SetTimerState) {
-        _state.value?.let { set(transition(it)) }
+        val current = _state.value ?: return
+        val next = transition(current)
+        if (next != current) set(next)
     }
 
     private fun set(next: SetTimerState?) {
