@@ -46,6 +46,7 @@ class ObserveCycleForecastUseCase(
                 ),
                 periodStarts = listOf(profile.lastPeriodStart.epochDay()),
                 // DailyCheckIn.checkIn is the shared CheckIn SubmitCheckInUseCase built from the draft and stored as is.
+                // Storage keys check-ins by date; distinctBy only guards the engine's uniqueness check (first wins).
                 checkIns = records.distinctBy { it.date }.map { DatedCheckIn(it.date.epochDay(), it.checkIn) },
             ),
         )

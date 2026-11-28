@@ -114,7 +114,10 @@ private fun phaseLabel(phase: CyclePhase): Int = when (phase) {
     CyclePhase.LUTEAL -> R.string.home_phase_luteal
 }
 
-/** Window days are offsets from today, so "dentro de 4 a 8 días" needs no date formatting. */
+/**
+ * Window days are offsets from today, so "dentro de 4 a 8 días" needs no date formatting. The
+ * contract keeps `startDay >= 1` (the window only covers the projected days), so it never reads "dentro de 0".
+ */
 @Composable
 private fun riskWindowText(window: RiskWindow): String =
     if (window.startDay == window.endDay) {

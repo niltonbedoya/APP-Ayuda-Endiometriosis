@@ -52,6 +52,11 @@ class ObserveCycleForecastUseCaseTest {
     }
 
     @Test
+    fun aLastPeriodStartAfterTodayGivesNoForecast() = runTest {
+        assertNull(forecastFor(profile = sampleProfile().copy(lastPeriodStart = TODAY.plusDays(1))))
+    }
+
+    @Test
     fun mapsProfileLastPeriodAndStoredCheckInsToTheSharedEngineInput() = runTest {
         val start = TODAY.minusDays(40)
         val bleeding = record(TODAY.minusDays(3), bleeding = BleedingLevel.MODERATE)
