@@ -65,3 +65,6 @@ Thumbs.db
 
 # --- Explicitly versioned: shared agent memory (Engram sync) ---
 !.engram/
+
+# --- Machine-specific generated skill registry (gentle-ai) ---
+.atl/
