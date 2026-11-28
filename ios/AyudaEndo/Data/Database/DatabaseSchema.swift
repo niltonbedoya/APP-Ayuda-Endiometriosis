@@ -1,13 +1,13 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 3 (`android/app/schemas/.../3.json`): same tables,
+/// The schema, identical to Android's Room schema version 4 (`android/app/schemas/.../4.json`): same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 3
+    static let currentVersion = 4
 
     /// Every table, in creation order. Erase clears all of them.
     static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"]
@@ -38,6 +38,18 @@ enum DatabaseSchema {
             "CREATE TABLE IF NOT EXISTS `medical_report` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, "
                 + "`report_date` INTEGER NOT NULL, `recognized_text` TEXT NOT NULL, `created_at` INTEGER NOT NULL, "
                 + "PRIMARY KEY(`id`))",
+        ],
+        // 4. M1 (WEL-1): `check_ins` without the removed triage columns (`pain_onset`, `symptoms`, `safety_status`,
+        // `emergency_reasons`), the same statements as Android's `MIGRATION_3_4`. The table is rebuilt in this step's
+        // transaction and every row is copied with its kept values unchanged, its stored traffic light included.
+        [
+            "CREATE TABLE IF NOT EXISTS `check_ins_new` (`date` TEXT NOT NULL, `pain_score` INTEGER NOT NULL, "
+                + "`energy` INTEGER NOT NULL, `bloating` INTEGER NOT NULL, `bleeding_level` TEXT NOT NULL, `note` TEXT, "
+                + "`traffic_light` TEXT NOT NULL, PRIMARY KEY(`date`))",
+            "INSERT INTO `check_ins_new` (`date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light`) "
+                + "SELECT `date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light` FROM `check_ins`",
+            "DROP TABLE `check_ins`",
+            "ALTER TABLE `check_ins_new` RENAME TO `check_ins`",
         ],
     ]
 

@@ -28,8 +28,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             return tables
         }
         XCTAssertEqual(schema, [
-            "check_ins": ["date", "pain_score", "pain_onset", "energy", "bloating", "bleeding_level", "symptoms", "note",
-                          "traffic_light", "safety_status", "emergency_reasons"],
+            "check_ins": ["date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"],
             "profile": ["id", "last_period_start", "cycle_length", "period_length", "pregnant", "breastfeeding", "anticoagulants"],
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
@@ -38,7 +37,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 3)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 4)
         XCTAssertEqual(DatabaseSchema.tables.last, "medical_report")
     }
 
@@ -62,8 +61,8 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
     }
 
-    func testAVersion2DatabaseKeepsEveryRowWhenMigratedToVersion3() throws {
-        // P9-S3: Android's version 2 (steps 1 and 2), with a row in each table, then the additive step 3.
+    func testAVersion2DatabaseKeepsEveryRowWhenMigrated() throws {
+        // P9-S3: Android's version 2 (steps 1 and 2), with a row in each table, then the additive step 3 (and step 4).
         let location = directory.location
         try location.prepareDirectory()
         let key = Data(repeating: 7, count: 32)
@@ -78,7 +77,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
         defer { connection.close() }
         try DatabaseSchema.migrate(connection)
-        XCTAssertEqual(try connection.userVersion(), 3)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
         XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v2"))
         XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
@@ -91,6 +90,52 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertEqual(columns, [
             "id TEXT 1 1", "title TEXT 1 0", "report_date INTEGER 1 0", "recognized_text TEXT 1 0", "created_at INTEGER 1 0",
         ])
+    }
+
+    /// M1 (WEL-1): Android's version 3 with two stored check-ins, then step 4 drops the removed triage columns.
+    /// Every row survives with the same kept values, and so does every other table.
+    func testAVersion3DatabaseDropsTheTriageColumnsAndKeepsEveryValue() throws {
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 5, count: 32)
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps[0] + DatabaseSchema.steps[1] + DatabaseSchema.steps[2] {
+                try connection.execute(statement)
+            }
+            try connection.setUserVersion(3)
+            try connection.run(
+                "INSERT INTO check_ins VALUES ('2026-11-27', 10, 'SUDDEN', 2, 1, 'VERY_HEAVY', 'FEVER,SYNCOPE', 'nota sintética', "
+                    + "'RED', 'EMERGENCY_REDIRECT', 'ABNORMAL_HEAVY_BLEEDING,FEVER,SUDDEN_SEVERE_PAIN,SYNCOPE')"
+            )
+            // A stored light is kept as stored, even when the classifier would now say otherwise.
+            try connection.run("INSERT INTO check_ins VALUES ('2026-11-28', 2, NULL, 4, 0, 'NONE', '', NULL, 'YELLOW', 'SAFE', '')")
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            try connection.run("INSERT INTO install_token (id, token) VALUES (0, 'token-v3')")
+            try connection.run("INSERT INTO medical_report VALUES ('r-1', 'Ecografía', 20785, 'Texto sintético', 1234)")
+            connection.close()
+        }
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            defer { connection.close() }
+            try DatabaseSchema.migrate(connection)
+            XCTAssertEqual(try connection.userVersion(), 4)
+            let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('check_ins') ORDER BY cid") { row -> String in
+                "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
+            }
+            // The same columns, types and primary key as Android's Room `CheckInEntity` (schema 4.json).
+            XCTAssertEqual(columns, [
+                "date TEXT 1 1", "pain_score INTEGER 1 0", "energy INTEGER 1 0", "bloating INTEGER 1 0",
+                "bleeding_level TEXT 1 0", "note TEXT 0 0", "traffic_light TEXT 1 0",
+            ])
+            XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+            XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v3"))
+            XCTAssertEqual(try connection.scalar("SELECT title FROM medical_report"), .text("Ecografía"))
+            let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+                "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
+            }
+            XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
+        }
     }
 
     func testANewerSchemaIsRefusedInsteadOfMisread() throws {

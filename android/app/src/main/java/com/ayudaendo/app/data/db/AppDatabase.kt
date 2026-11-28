@@ -98,11 +98,34 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
 }
 
 /**
+ * Version 4 (M1, WEL-1): drops the removed triage columns from `check_ins` (`pain_onset`, `symptoms`,
+ * `safety_status`, `emergency_reasons`). SQLite on API 26 has no `DROP COLUMN`, so the table is rebuilt in one
+ * transaction (Room wraps `migrate`): every row is copied with its kept values unchanged, including its stored
+ * traffic light. The new table is the statement Room exports in `4.json`.
+ */
+val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `check_ins_new` (`date` TEXT NOT NULL, `pain_score` INTEGER NOT NULL, " +
+                "`energy` INTEGER NOT NULL, `bloating` INTEGER NOT NULL, `bleeding_level` TEXT NOT NULL, `note` TEXT, " +
+                "`traffic_light` TEXT NOT NULL, PRIMARY KEY(`date`))",
+        )
+        db.execSQL(
+            "INSERT INTO `check_ins_new` (`date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light`) " +
+                "SELECT `date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light` FROM `check_ins`",
+        )
+        db.execSQL("DROP TABLE `check_ins`")
+        db.execSQL("ALTER TABLE `check_ins_new` RENAME TO `check_ins`")
+    }
+}
+
+/**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
  *    auto-migration adds them and every existing row is kept.
  * 3. Phase 9: `medical_report` (saved report scans), added by [MIGRATION_2_3]. Every existing row is kept.
+ * 4. M1: `check_ins` without the removed triage columns, rebuilt by [MIGRATION_3_4]. Every row and kept value survive.
  */
 @Database(
     entities = [
@@ -113,7 +136,7 @@ val MIGRATION_2_3: Migration = object : Migration(2, 3) {
         InstallTokenEntity::class,
         MedicalReportEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
@@ -144,7 +167,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addMigrations(MIGRATION_2_3).apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

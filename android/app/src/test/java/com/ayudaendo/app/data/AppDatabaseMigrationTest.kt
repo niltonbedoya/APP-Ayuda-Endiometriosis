@@ -156,10 +156,61 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Version 4 (M1, WEL-1) drops the removed triage columns from `check_ins` (`pain_onset`, `symptoms`,
+     * `safety_status`, `emergency_reasons`). Every row survives with the same kept values, and so does every other
+     * table.
+     */
+    @Test
+    fun version3To4DropsTheTriageColumnsAndKeepsEveryValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(3) {
+            execSQL(
+                "INSERT INTO check_ins VALUES ('2026-11-27', 10, 'SUDDEN', 2, 1, 'VERY_HEAVY', 'FEVER,SYNCOPE', 'nota sintética', 'RED', " +
+                    "'EMERGENCY_REDIRECT', 'ABNORMAL_HEAVY_BLEEDING,FEVER,SUDDEN_SEVERE_PAIN,SYNCOPE')",
+            )
+            // A stored light is kept as stored, even when the classifier would now say otherwise.
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-28', 2, NULL, 4, 0, 'NONE', '', NULL, 'YELLOW', 'SAFE', '')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 0, 1, 1)")
+            execSQL("INSERT INTO consent VALUES (0, 1, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+            execSQL("INSERT INTO medical_report VALUES ('r-1', 'Ecografía', 20785, 'Texto sintético', 1764288000000)")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(
+                listOf(
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                ),
+                RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
+            )
+            val columns = db.openHelper.readableDatabase.query("SELECT name FROM pragma_table_info('check_ins') ORDER BY cid").use { cursor ->
+                buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+            }
+            assertEquals(listOf("date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"), columns)
+            assertEquals(
+                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                RoomProfileRepository(db.profileDao()).get(),
+            )
+            assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+            assertEquals(
+                listOf(MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))),
+                RoomMedicalReportRepository(db.medicalReportDao()).observeAll().first(),
+            )
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
-        val current = Json.parseToJsonElement(schema(3).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(3, current.getValue("version").jsonPrimitive.content.toInt())
+        val current = Json.parseToJsonElement(schema(4).readText()).jsonObject.getValue("database").jsonObject
+        assertEquals(4, current.getValue("version").jsonPrimitive.content.toInt())
         val tables = current.getValue("entities").jsonArray.map { it.jsonObject.getValue("tableName").jsonPrimitive.content }.toSet()
         assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"), tables)
     }

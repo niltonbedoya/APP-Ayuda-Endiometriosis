@@ -8,23 +8,16 @@ import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.TrafficLight
 import java.time.LocalDate
 
-/**
- * One row per local date; enums are stored by their stable wire name. The `legacy*` columns belong to the removed
- * triage (M1): nothing reads them and new rows write their neutral values until the next schema version drops them.
- */
+/** One row per local date; enums are stored by their stable wire name. */
 @Entity(tableName = "check_ins")
 data class CheckInEntity(
     @PrimaryKey val date: LocalDate,
     @ColumnInfo(name = "pain_score") val painScore: Int,
-    @ColumnInfo(name = "pain_onset") val legacyPainOnset: String? = null,
     val energy: Int,
     val bloating: Int,
     @ColumnInfo(name = "bleeding_level") val bleedingLevel: BleedingLevel,
-    @ColumnInfo(name = "symptoms") val legacySymptoms: String = "",
     val note: String?,
     @ColumnInfo(name = "traffic_light") val trafficLight: TrafficLight,
-    @ColumnInfo(name = "safety_status") val legacySafetyStatus: String = "SAFE",
-    @ColumnInfo(name = "emergency_reasons") val legacyEmergencyReasons: String = "",
 )
 
 @Entity(tableName = "profile")

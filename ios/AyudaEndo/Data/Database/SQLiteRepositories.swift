@@ -12,11 +12,7 @@ struct CorruptRowError: Error, Equatable, Sendable {
 
 struct SQLiteCheckInRepository: CheckInRepository {
     static let table = "check_ins"
-    private static let columns = "date, pain_score, pain_onset, energy, bloating, bleeding_level, symptoms, note, "
-        + "traffic_light, safety_status, emergency_reasons"
-    // The removed triage's columns (pain_onset, symptoms, safety_status, emergency_reasons; M1): nothing reads them
-    // and new rows write these neutral values until the next schema version drops them, like Android.
-    private static let legacyNeutral: [SQLiteValue] = [.null, .text(""), .text("SAFE"), .text("")]
+    private static let columns = "date, pain_score, energy, bloating, bleeding_level, note, traffic_light"
 
     let database: EncryptedDatabase
 
@@ -24,7 +20,7 @@ struct SQLiteCheckInRepository: CheckInRepository {
         let bindings = Self.bindings(record)
         try await database.write(tables: [Self.table]) { connection in
             try connection.run(
-                "INSERT OR REPLACE INTO check_ins (\(Self.columns)) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO check_ins (\(Self.columns)) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 bindings
             )
         }
@@ -61,32 +57,28 @@ struct SQLiteCheckInRepository: CheckInRepository {
         return [
             .text(record.date.iso),
             .integer(Int64(values.painScore)),
-            legacyNeutral[0],
             .integer(Int64(values.energy)),
             .integer(Int64(values.bloating)),
             .text(values.bleedingLevel.rawValue),
-            legacyNeutral[1],
             record.note.map { .text($0) } ?? .null,
             .text(record.trafficLight.rawValue),
-            legacyNeutral[2],
-            legacyNeutral[3],
         ]
     }
 
     private static func decode(_ row: SQLiteRow) throws -> DailyCheckIn {
         func corrupt() -> CorruptRowError { CorruptRowError(table: table) }
         guard let date = row.text(0).flatMap(LocalDate.init(iso:)),
-              let bleeding = row.text(5).flatMap(BleedingLevelValue.init(rawValue:)),
-              let light = row.text(8).flatMap(TrafficLightValue.init(rawValue:)) else { throw corrupt() }
+              let bleeding = row.text(4).flatMap(BleedingLevelValue.init(rawValue:)),
+              let light = row.text(6).flatMap(TrafficLightValue.init(rawValue:)) else { throw corrupt() }
         return DailyCheckIn(
             date: date,
             checkIn: CheckInValues(
                 painScore: Int(row.int(1)),
-                energy: Int(row.int(3)),
-                bloating: Int(row.int(4)),
+                energy: Int(row.int(2)),
+                bloating: Int(row.int(3)),
                 bleedingLevel: bleeding
             ),
-            note: row.text(7),
+            note: row.text(5),
             trafficLight: light
         )
     }
