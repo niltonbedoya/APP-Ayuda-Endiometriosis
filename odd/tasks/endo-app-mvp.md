@@ -26,7 +26,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
 | T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done (PR #8, merge 3c20081) | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
 | T7 | S2 S6 P7-S1..S5 | 7 Supplements + knowledge (T7a curated content + checks, T7b Android Guía) | T7a then T7b delegated (context backstop; T7b needs T7a content) | done (PR #9, merge 0be4e90) | phase-7-knowledge: 74a1740 abdb158 75b0ed2 b5bb2d7 70b8194 df62618 d71b184 |
-| T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | in progress | branch phase-8-ios |
+| T8 | S2 S6 S7 P8-S1..S7 | 8 iOS app (T8a shared rules to commonMain + Android rewire, T8b iOS data/edge/vectors, T8c iOS SwiftUI screens) | T8a+T8b delegated in parallel (trigger (a), disjoint shared/src+android vs ios/), T8c delegated after T8a (context backstop) | done | PR #10; cbb0e49 ff44f3b dd8ccba 3480911 7347061 d8b8902 35c56a5 b402e4c 0b8f8a3 f2b8fea 0454f39 397ddc3 9555650 0f6a413 |
 | T9 | S2 S6 | 9 OCR + reports | pending | pending | |
 | T10 | S2 S6 S7 | 10 Hardening + UI fit audit | pending | pending | |
 
@@ -155,3 +155,5 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
     - Some view models have no tests of their own.
   - Whole-branch reviews hit `lens_context_budget_exceeded`, which is terminal, so the branch was reviewed per commit.
   - Deferred: HealthKit.
+  - CI hardening 9555650: per-test time allowances on iOS. They exposed a real hang in 0f6a413: ThrowingTaskGroup.waitForAll() waits for every child before rethrowing, so a storage failure never reached the recovery gate. The group now stops at the first failure.
+  - Checks: Android and iOS CI green on 0f6a413.
