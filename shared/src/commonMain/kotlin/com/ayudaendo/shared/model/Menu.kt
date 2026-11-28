@@ -1,5 +1,6 @@
 package com.ayudaendo.shared.model
 
+import com.ayudaendo.shared.text.TextNormalizer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -49,6 +50,7 @@ data class Ingredient(
 ) {
     init {
         require(quantity.isFinite() && quantity > 0.0) { "quantity must be a finite number > 0, was $quantity" }
+        require(TextNormalizer.normalize(name).isNotEmpty()) { "name must contain at least one letter or digit, was \"$name\"" }
     }
 }
 

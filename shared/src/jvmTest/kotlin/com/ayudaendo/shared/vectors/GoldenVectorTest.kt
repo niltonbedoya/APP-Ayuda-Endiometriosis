@@ -2,7 +2,10 @@ package com.ayudaendo.shared.vectors
 
 import com.ayudaendo.shared.SharedInfo
 import com.ayudaendo.shared.model.CheckIn
+import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
+import com.ayudaendo.shared.model.Ingredient
+import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
@@ -11,6 +14,7 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WorkoutPrescription
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
+import com.ayudaendo.shared.text.TextNormalizer
 import com.ayudaendo.shared.triage.TrafficLightClassifier
 import com.ayudaendo.shared.triage.Triage
 import com.ayudaendo.shared.workout.WorkoutGate
@@ -81,6 +85,18 @@ class GoldenVectorTest {
     }
 
     @Test
+    fun textNormalizationVectors() {
+        val file = load<TextNormalizationFile>("text_normalization.json")
+        runAll("text_normalization.json", file.rulesVersion, file.cases, { it.name }) { case ->
+            mismatch(case.expected, TextNormalizer.normalize(case.input))
+        }
+        runAll("text_normalization.json#invalid_ingredient_names", file.rulesVersion, file.invalidIngredientNames, { "\"$it\"" }) { name ->
+            val built = runCatching { Ingredient(name, 1.0, MeasureUnit.G, GroceryCategory.OTHER) }
+            if (built.isFailure) null else "ingredient with name \"$name\" was accepted"
+        }
+    }
+
+    @Test
     fun workoutGateVectors() {
         val file = load<WorkoutGateFile>("workout_gate.json")
         runAll("workout_gate.json#modality_cases", file.rulesVersion, file.modalityCases, { it.status.name }) { case ->
@@ -134,3 +150,13 @@ private data class ViolationCase(
     val prescription: WorkoutPrescription,
     val expected: List<String>,
 )
+
+@Serializable
+private data class TextNormalizationFile(
+    @SerialName("rules_version") val rulesVersion: String,
+    val cases: List<TextCase>,
+    @SerialName("invalid_ingredient_names") val invalidIngredientNames: List<String>,
+)
+
+@Serializable
+private data class TextCase(val name: String, val input: String, val expected: String)

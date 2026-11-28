@@ -52,7 +52,7 @@ Otherwise `SAFE` + `INFO` with empty reason lists. When an emergency exists, `wa
 
 ### 2.3 Message matching
 
-1. Normalize: lowercase, strip diacritics (`á→a`, `ñ→n`, `ü→u`), replace every non-letter/digit with a space, collapse spaces.
+1. Normalize (`normalize`, pinned by `text_normalization.json`): remove combining marks U+0300–U+036F; fold only `áàâäãå éèêë íìîï óòôöõ úùûü ñ ç` (and uppercase) to their base letter; lowercase ASCII `A–Z`; every other character outside `[a-z0-9]` becomes a space (so `ß`, `ā`, ligatures break tokens); collapse spaces; trim. Platform Unicode normalization and locale lowercasing are not used, so Kotlin and TypeScript agree byte for byte.
 2. A phrase matches when the normalized message contains its tokens as a contiguous token sequence. A trailing `*` marks a stem: that last token matches any token starting with it. Phrases are listed already normalized.
 3. Negation: ignore a match when any of the 3 tokens immediately before it is `no`, `sin` or `nunca`.
 
@@ -72,6 +72,7 @@ Evaluated on a check-in, first match wins:
 
 Input: menu days, each with meals, each with ingredients `{ name, quantity: number > 0, unit, category }`, and an optional previous grocery list. Days with `enabled == false` are excluded.
 
+- An ingredient `name` must normalize to a non-empty key; otherwise the ingredient is invalid input (rejected at the contract boundary).
 - `unit` ∈ `g`, `kg`, `ml`, `l`, `unit`, `tbsp`, `tsp`, `clove`, `bunch`, `pinch`.
 - Mass and volume are converted to base units: `kg → g ×1000`, `l → ml ×1000`.
 - `key = normalize(name)` (same normalization as 2.3 without negation) + base unit. Same key ⇒ quantities add up. Same name with incompatible base units ⇒ separate lines.
@@ -81,6 +82,13 @@ Input: menu days, each with meals, each with ingredients `{ name, quantity: numb
 - Output order: ordinal by `category`, then `item`, then `unit`.
 
 **Parity invariant**: the multiset of `(normalize(name), base unit)` over enabled days equals the set of `(item, unit)` in the list, and each list quantity equals the sum of its converted ingredient quantities. Nothing else is in the list. The list is always computed on the device from the menu; an LLM-provided list is ignored.
+
+Details both implementations share:
+
+- Sums: convert each ingredient first, add as plain doubles in input order, then round: `s = |x|·100; r = floor(s); if s − r ≥ 0.5 then r += 1; result = sign(x)·r/100` (so `1.005 → 1.0`, binary value). A rounded total may be `0`; list quantities are `≥ 0`.
+- `checked` comes from the first previous line with the same `item` + `unit`.
+- All sorting uses Unicode code point order.
+- `parity_violations(days, list)` returns sorted unique codes `<CODE>:<item>:<unit>` with `CODE` ∈ `MISSING_ITEM`, `EXTRA_ITEM`, `WRONG_QUANTITY`, `DUPLICATE_ITEM`; a duplicated line reports `DUPLICATE_ITEM` and is still quantity-checked; quantities are compared exactly against the rounded sum.
 
 ## 5. Workout gate (SAF-3)
 

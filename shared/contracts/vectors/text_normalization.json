@@ -1,0 +1,14 @@
+{
+  "rules_version": "1",
+  "cases": [
+    { "name": "accents and case fold", "input": "Calabaza ASADA con Cúrcuma", "expected": "calabaza asada con curcuma" },
+    { "name": "spanish letters fold", "input": "ÑOÑO Ç ÀÈÌÒÙ", "expected": "nono c aeiou" },
+    { "name": "decomposed accent folds", "input": "café", "expected": "cafe" },
+    { "name": "punctuation becomes space and collapses", "input": "  ¡Me desmayé!!  ¿hoy?  ", "expected": "me desmaye hoy" },
+    { "name": "letters outside the table break tokens", "input": "Straße", "expected": "stra e" },
+    { "name": "macron is not folded", "input": "Āqua", "expected": "qua" },
+    { "name": "digits are kept", "input": "Omega-3 1000mg", "expected": "omega 3 1000mg" },
+    { "name": "only symbols gives empty", "input": "!!! ---", "expected": "" }
+  ],
+  "invalid_ingredient_names": ["", "   ", "!!!", "ß"]
+}
