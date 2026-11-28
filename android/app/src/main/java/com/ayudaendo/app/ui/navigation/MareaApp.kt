@@ -50,6 +50,7 @@ import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
+import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
 import com.ayudaendo.app.ui.screens.calendar.CalendarScreen
 import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
@@ -195,7 +196,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
     ) { padding ->
         NavHost(nav, startDestination = HomeDestination, modifier = Modifier.fillMaxSize()) {
             composable<HomeDestination> {
-                val vm = viewModel { HomeViewModel(container.profiles, container.checkIns, container.clock) }
+                val vm = viewModel { HomeViewModel(ObserveCycleForecastUseCase(container.profiles, container.checkIns), container.checkIns, container.clock) }
                 // "Today" follows the clock: on every return to the screen and when the date changes while it is open.
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
                 DateChangeEffect(onDateChanged = vm::refreshToday)

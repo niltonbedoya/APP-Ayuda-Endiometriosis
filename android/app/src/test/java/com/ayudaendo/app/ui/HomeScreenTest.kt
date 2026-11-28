@@ -1,0 +1,113 @@
+package com.ayudaendo.app.ui
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.ui.screens.home.HomeScreen
+import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.ui.screens.home.HomeUiState
+import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.model.CyclePhase
+import com.ayudaendo.shared.model.RiskIntensity
+import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.TrafficLight
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** S3: phase, today's status (observed or "previsto"), risk window and confidence copy on Home. */
+@RunWith(AndroidJUnit4::class)
+class HomeScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val base = HomeUiState(
+        dayOfCycle = 23,
+        days = List(28) { null },
+        today = TrafficLight.YELLOW,
+        todayProjected = false,
+        phase = CyclePhase.LUTEAL,
+        riskWindow = RiskWindow(startDay = 4, endDay = 8, riskIntensity = RiskIntensity.MEDIUM),
+        lowConfidence = false,
+        overdue = false,
+    )
+
+    private fun show(state: HomeUiState) {
+        rule.setContent { MareaTheme { HomeScreen(state, onCheckIn = {}, contentPadding = PaddingValues()) } }
+    }
+
+    private fun assertShown(text: String) {
+        rule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun showsTheCurrentPhaseInPlainSpanish() {
+        show(base)
+        assertShown("Fase lútea: antes de la regla")
+    }
+
+    @Test
+    fun observedStatusIsShownAsRecordedToday() {
+        show(base)
+        assertShown("Registrado hoy")
+        rule.onNodeWithContentDescription("Día de cuidado").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Previsto para hoy").assertDoesNotExist()
+    }
+
+    @Test
+    fun projectedStatusIsLabelledAsPrevistoWithIconAndLabel() {
+        show(base.copy(todayProjected = true, today = TrafficLight.GREEN))
+        assertShown("Aún no has registrado cómo estás hoy")
+        assertShown("Previsto para hoy")
+        rule.onNodeWithContentDescription("Previsto para hoy: Día tranquilo").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Registrado hoy").assertDoesNotExist()
+    }
+
+    @Test
+    fun riskWindowIsPlainCopyCountedFromToday() {
+        show(base)
+        assertShown("Días con más riesgo: dentro de 4 a 8 días")
+    }
+
+    @Test
+    fun aOneDayRiskWindowReadsAsASingleDay() {
+        show(base.copy(riskWindow = RiskWindow(startDay = 1, endDay = 1, riskIntensity = RiskIntensity.HIGH)))
+        assertShown("Día con más riesgo: dentro de 1 día")
+    }
+
+    @Test
+    fun lowConfidenceNoteIsShownOnlyWhenConfidenceIsLow() {
+        show(base.copy(lowConfidence = true))
+        assertShown("Estimación inicial: mejorará a medida que registres más días.")
+    }
+
+    @Test
+    fun lowConfidenceNoteIsHiddenOtherwise() {
+        show(base)
+        rule.onNodeWithTag(HomeTags.LOW_CONFIDENCE).assertDoesNotExist()
+        rule.onNodeWithText("Estimación inicial: mejorará a medida que registres más días.").assertDoesNotExist()
+    }
+
+    @Test
+    fun anOverdueCycleGetsNeutralCopyWithANextStep() {
+        show(base.copy(dayOfCycle = 35, days = List(35) { null }, overdue = true))
+        assertShown(OVERDUE_COPY)
+    }
+
+    @Test
+    fun aCycleOnTimeHasNoOverdueCopy() {
+        show(base)
+        rule.onNodeWithTag(HomeTags.OVERDUE).assertDoesNotExist()
+    }
+
+    companion object {
+        const val OVERDUE_COPY =
+            "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, " +
+                "marca el sangrado en tu registro y la estimación se ajustará."
+    }
+}

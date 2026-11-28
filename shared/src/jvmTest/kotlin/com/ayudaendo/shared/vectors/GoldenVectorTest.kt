@@ -1,6 +1,12 @@
 package com.ayudaendo.shared.vectors
 
 import com.ayudaendo.shared.SharedInfo
+import com.ayudaendo.shared.cycle.CycleEngine
+import com.ayudaendo.shared.cycle.CycleForecast
+import com.ayudaendo.shared.cycle.CycleInput
+import com.ayudaendo.shared.model.BiologicalState
+import com.ayudaendo.shared.model.CyclePhase
+import com.ayudaendo.shared.model.RiskIntensity
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
@@ -43,8 +49,15 @@ class GoldenVectorTest {
     }
 
     /** Evaluates every case, then fails once listing every mismatching case by name. */
-    private fun <C> runAll(fileName: String, rulesVersion: String, cases: List<C>, name: (C) -> String, check: (C) -> String?) {
-        assertEquals(SharedInfo.SAFETY_RULES_VERSION, rulesVersion, "$fileName rules_version")
+    private fun <C> runAll(
+        fileName: String,
+        rulesVersion: String,
+        cases: List<C>,
+        name: (C) -> String,
+        expectedVersion: String = SharedInfo.SAFETY_RULES_VERSION,
+        check: (C) -> String?,
+    ) {
+        assertEquals(expectedVersion, rulesVersion, "$fileName rules_version")
         assertTrue(cases.isNotEmpty(), "$fileName has no cases")
         val failures = cases.mapNotNull { case ->
             runCatching { check(case) }.getOrElse { "threw $it" }?.let { "${name(case)}: $it" }
@@ -106,6 +119,14 @@ class GoldenVectorTest {
             mismatch(case.expected, WorkoutGate.violations(case.prescription, case.status))
         }
     }
+
+    @Test
+    fun cycleVectors() {
+        val file = load<VectorFile<CycleCase>>("cycle.json")
+        runAll("cycle.json", file.rulesVersion, file.cases, { it.name }, SharedInfo.CYCLE_RULES_VERSION) { case ->
+            mismatch(case.expected, CycleEngine.forecast(case.input)?.let(ExpectedForecast::of))
+        }
+    }
 }
 
 @Serializable
@@ -160,3 +181,45 @@ private data class TextNormalizationFile(
 
 @Serializable
 private data class TextCase(val name: String, val input: String, val expected: String)
+
+@Serializable
+private data class CycleCase(val name: String, val input: CycleInput, val expected: ExpectedForecast?)
+
+/** `CycleForecast` flattened so a vector reads one row per field; positions 0–13 are offsets 1–14. */
+@Serializable
+private data class ExpectedForecast(
+    val state: BiologicalState,
+    @SerialName("traffic_light_observed") val trafficLightObserved: Boolean,
+    @SerialName("estimated_cycle_length") val estimatedCycleLength: Int,
+    @SerialName("complete_cycles") val completeCycles: Int,
+    @SerialName("cycle_start") val cycleStart: Int,
+    @SerialName("is_overdue") val isOverdue: Boolean,
+    @SerialName("period_starts") val periodStarts: List<Int>,
+    @SerialName("today_risk_score") val todayRiskScore: Int,
+    @SerialName("cycle_days") val cycleDays: List<Int>,
+    val phases: List<CyclePhase>,
+    @SerialName("risk_scores") val riskScores: List<Int>,
+    @SerialName("risk_intensities") val riskIntensities: List<RiskIntensity>,
+) {
+    companion object {
+        fun of(forecast: CycleForecast): ExpectedForecast {
+            val days = forecast.projection
+            check(days.map { it.offset } == (1..14).toList()) { "projection offsets ${days.map { it.offset }}" }
+            check(days.all { it.epochDay == forecast.today.epochDay + it.offset }) { "projection epoch days drift from today" }
+            return ExpectedForecast(
+                state = forecast.state,
+                trafficLightObserved = forecast.trafficLightObserved,
+                estimatedCycleLength = forecast.estimatedCycleLength,
+                completeCycles = forecast.completeCycles,
+                cycleStart = forecast.cycleStart,
+                isOverdue = forecast.isOverdue,
+                periodStarts = forecast.periodStarts,
+                todayRiskScore = forecast.today.riskScore,
+                cycleDays = days.map { it.cycleDay },
+                phases = days.map { it.phase },
+                riskScores = days.map { it.riskScore },
+                riskIntensities = days.map { it.riskIntensity },
+            )
+        }
+    }
+}

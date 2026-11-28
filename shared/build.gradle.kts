@@ -36,4 +36,7 @@ kotlin {
 tasks.named<Test>("jvmTest") {
     systemProperty("vectorsDir", rootProject.file("shared/contracts/vectors").absolutePath)
     inputs.dir(rootProject.file("shared/contracts/vectors"))
+    // JSON Schemas exported from the Zod contracts; the Kotlin mirrors are checked against them.
+    systemProperty("schemasDir", rootProject.file("shared/contracts/schemas").absolutePath)
+    inputs.dir(rootProject.file("shared/contracts/schemas"))
 }

@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.unit.dp
 import com.ayudaendo.app.fakes.TODAY
+import com.ayudaendo.app.fakes.sampleProfile
+import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -77,6 +79,25 @@ class UiFitTest {
         rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
         rule.awaitTag(HomeTags.CHECK_IN)
 
+        rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
+        assertActionFits(HomeTags.CHECK_IN)
+        assertButtonLabelFits("Registrar cómo estoy")
+        assertNavigationFits()
+    }
+
+    @Test
+    fun homeForecastFitsWithLargeText() {
+        container.onboarded()
+        // Overdue, low confidence and projected status: every forecast line Home can show at once.
+        runBlocking { container.profiles.save(sampleProfile(lastPeriodStart = TODAY.minusDays(40))) }
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(HomeTags.RISK_WINDOW)
+
+        listOf(HomeTags.PHASE, HomeTags.OVERDUE, HomeTags.RISK_WINDOW, HomeTags.LOW_CONFIDENCE).forEach { tag ->
+            rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertTextFits()
+        }
+        rule.onNodeWithText("Previsto para hoy", useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(HomeTags.STATUS).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
         rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
         assertActionFits(HomeTags.CHECK_IN)
         assertButtonLabelFits("Registrar cómo estoy")

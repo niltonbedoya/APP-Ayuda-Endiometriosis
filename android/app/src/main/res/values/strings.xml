@@ -90,6 +90,21 @@
     <string name="home_status_unlogged_body">Te lleva menos de 30 segundos y no hace falta escribir.</string>
     <string name="home_status_logged_title">Registrado hoy</string>
     <string name="home_status_logged_body">Si cambia cómo te sientes, puedes actualizarlo.</string>
+    <string name="home_status_projected_label">Previsto para hoy</string>
+    <string name="home_status_projected_cd">Previsto para hoy: %1$s</string>
+    <string name="home_phase_menstrual">Fase menstrual: días de regla</string>
+    <string name="home_phase_follicular">Fase folicular: después de la regla</string>
+    <string name="home_phase_ovulatory">Fase ovulatoria: mitad del ciclo</string>
+    <string name="home_phase_luteal">Fase lútea: antes de la regla</string>
+    <string name="home_overdue">Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el sangrado en tu registro y la estimación se ajustará.</string>
+    <string name="home_risk_window_range" tools:ignore="PluralsCandidate">Días con más riesgo: dentro de %1$d a %2$d días</string>
+    <plurals name="home_risk_window_single">
+        <item quantity="one">Día con más riesgo: dentro de %d día</item>
+        <item quantity="many">Día con más riesgo: dentro de %d días</item>
+        <item quantity="other">Día con más riesgo: dentro de %d días</item>
+    </plurals>
+    <string name="home_risk_window_note">Es una estimación a partir de tus registros, no un diagnóstico.</string>
+    <string name="home_low_confidence">Estimación inicial: mejorará a medida que registres más días.</string>
     <string name="home_cta">Registrar cómo estoy</string>
 
     <!-- Check-in -->
