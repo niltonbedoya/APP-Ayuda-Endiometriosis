@@ -16,7 +16,7 @@ A native Android and iOS assistant for people living with endometriosis. It pair
 | Red-flag triage | Deterministic, on-device and offline. A red flag always wins over everything else | Available (Android, edge) |
 | Traffic-light calendar | Each day RED / YELLOW / GREEN, always with an icon and a word, never color alone | Available (Android) |
 | Cycle forecast | Phase, cycle day and risk windows for the next 7–14 days, from the user's own records | Available (Android) |
-| Weekly menu | 7-day anti-inflammatory plan per projected phase. The user accepts it or discards it, and replaces any meal with one message. The grocery list is always derived on the device | In review |
+| Weekly menu | 7-day anti-inflammatory plan per projected phase. The user accepts it or discards it, and replaces any meal with one message. The grocery list is always derived on the device | Available (Android) |
 | Movement | Restorative work on RED days, progressive strength on GREEN/YELLOW days | Planned |
 | Supplements | Informational fact sheets only, never doses | Planned |
 | iOS app | Same features in SwiftUI, sharing the safety rules | Planned |
