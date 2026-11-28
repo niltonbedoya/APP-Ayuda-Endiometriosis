@@ -1,0 +1,4855 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "app_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea"
+          }
+        }
+      }
+    },
+    "content_locale": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es-ES"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "nav_home": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        }
+      }
+    },
+    "nav_calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario"
+          }
+        }
+      }
+    },
+    "nav_nutrition": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida"
+          }
+        }
+      }
+    },
+    "nav_movement": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento"
+          }
+        }
+      }
+    },
+    "nav_settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "action_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver"
+          }
+        }
+      }
+    },
+    "status_green": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día tranquilo"
+          }
+        }
+      }
+    },
+    "status_yellow": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día de cuidado"
+          }
+        }
+      }
+    },
+    "status_red": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día de crisis"
+          }
+        }
+      }
+    },
+    "days_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "consent_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de empezar"
+          }
+        }
+      }
+    },
+    "consent_review_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentimiento"
+          }
+        }
+      }
+    },
+    "consent_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Es corto: léelo con calma."
+          }
+        }
+      }
+    },
+    "consent_updated_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea."
+          }
+        }
+      }
+    },
+    "consent_section_medical_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea no es un dispositivo médico"
+          }
+        }
+      }
+    },
+    "consent_section_medical_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario."
+          }
+        }
+      }
+    },
+    "consent_section_emergency_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si es una urgencia"
+          }
+        }
+      }
+    },
+    "consent_section_emergency_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará."
+          }
+        }
+      }
+    },
+    "consent_section_data_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos de salud se guardan en tu teléfono"
+          }
+        }
+      }
+    },
+    "consent_section_data_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad."
+          }
+        }
+      }
+    },
+    "consent_section_data_menu_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial."
+          }
+        }
+      }
+    },
+    "consent_section_data_offline_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo demás funciona sin conexión."
+          }
+        }
+      }
+    },
+    "consent_section_rights_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú decides"
+          }
+        }
+      }
+    },
+    "consent_section_rights_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer."
+          }
+        }
+      }
+    },
+    "consent_check_medical": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta."
+          }
+        }
+      }
+    },
+    "consent_check_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD)."
+          }
+        }
+      }
+    },
+    "consent_accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar y continuar"
+          }
+        }
+      }
+    },
+    "consent_accept_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca las dos casillas para continuar."
+          }
+        }
+      }
+    },
+    "consent_accept_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido guardar tu consentimiento. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "consent_version": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión %1$lld del consentimiento"
+          }
+        }
+      }
+    },
+    "consent_accepted_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo aceptaste el %1$@."
+          }
+        }
+      }
+    },
+    "profile_title_onboarding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuéntanos sobre tu ciclo"
+          }
+        }
+      }
+    },
+    "profile_title_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu perfil"
+          }
+        }
+      }
+    },
+    "profile_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con esto calculamos en qué día del ciclo estás. Puedes cambiarlo cuando quieras en Ajustes."
+          }
+        }
+      }
+    },
+    "profile_last_period_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuándo empezó tu última regla?"
+          }
+        }
+      }
+    },
+    "profile_last_period_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir fecha"
+          }
+        }
+      }
+    },
+    "profile_last_period_change": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar fecha: %1$@"
+          }
+        }
+      }
+    },
+    "profile_cycle_length_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración media de tu ciclo"
+          }
+        }
+      }
+    },
+    "profile_cycle_length_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde el primer día de una regla hasta el día antes de la siguiente. Si no lo sabes, deja 28."
+          }
+        }
+      }
+    },
+    "profile_period_length_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración media de tu regla"
+          }
+        }
+      }
+    },
+    "profile_period_length_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos días sueles sangrar. Si no lo sabes, deja 5."
+          }
+        }
+      }
+    },
+    "stepper_decrease": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restar un día a %1$@"
+          }
+        }
+      }
+    },
+    "stepper_increase": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumar un día a %1$@"
+          }
+        }
+      }
+    },
+    "profile_risk_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Alguna de estas situaciones es tu caso?"
+          }
+        }
+      }
+    },
+    "profile_risk_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es opcional. Lo usamos para añadir avisos de seguridad importantes."
+          }
+        }
+      }
+    },
+    "profile_risk_pregnant": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy embarazada o podría estarlo"
+          }
+        }
+      }
+    },
+    "profile_risk_breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy dando el pecho"
+          }
+        }
+      }
+    },
+    "profile_risk_anticoagulants": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomo anticoagulantes"
+          }
+        }
+      }
+    },
+    "profile_save_onboarding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
+        }
+      }
+    },
+    "profile_save_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar cambios"
+          }
+        }
+      }
+    },
+    "profile_save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido guardar tus datos. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "profile_error_last_period_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la fecha en que empezó tu última regla."
+          }
+        }
+      }
+    },
+    "profile_error_last_period_future": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fecha no puede ser posterior a hoy."
+          }
+        }
+      }
+    },
+    "profile_error_cycle_length": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La duración del ciclo tiene que estar entre %1$lld y %2$@."
+          }
+        }
+      }
+    },
+    "profile_error_period_length": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La duración de la regla tiene que estar entre %1$lld y %2$@."
+          }
+        }
+      }
+    },
+    "date_picker_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
+          }
+        }
+      }
+    },
+    "date_picker_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "home_cycle_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día %1$lld del ciclo"
+          }
+        }
+      }
+    },
+    "ring_of_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "de %lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "de %lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ring_cd_position": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anillo del ciclo: día %1$lld de %2$lld."
+          }
+        }
+      }
+    },
+    "ring_cd_logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día registrado en este ciclo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días registrados en este ciclo."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ring_cd_breakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilos: %1$lld. De cuidado: %2$lld. De crisis: %3$lld."
+          }
+        }
+      }
+    },
+    "ring_cd_today_logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: %1$@."
+          }
+        }
+      }
+    },
+    "ring_cd_today_unlogged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy aún no hay registro."
+          }
+        }
+      }
+    },
+    "home_status_unlogged_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has registrado cómo estás hoy"
+          }
+        }
+      }
+    },
+    "home_status_unlogged_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te lleva menos de 30 segundos y no hace falta escribir."
+          }
+        }
+      }
+    },
+    "home_status_logged_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado hoy"
+          }
+        }
+      }
+    },
+    "home_status_logged_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cambia cómo te sientes, puedes actualizarlo."
+          }
+        }
+      }
+    },
+    "home_status_projected_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto para hoy"
+          }
+        }
+      }
+    },
+    "home_status_projected_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto para hoy: %1$@"
+          }
+        }
+      }
+    },
+    "home_phase_menstrual": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase menstrual: días de regla"
+          }
+        }
+      }
+    },
+    "home_phase_follicular": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase folicular: después de la regla"
+          }
+        }
+      }
+    },
+    "home_phase_ovulatory": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase ovulatoria: mitad del ciclo"
+          }
+        }
+      }
+    },
+    "home_phase_luteal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase lútea: antes de la regla"
+          }
+        }
+      }
+    },
+    "home_overdue": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el sangrado en tu registro y la estimación se ajustará."
+          }
+        }
+      }
+    },
+    "home_risk_window_range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días con más riesgo: dentro de %1$lld a %2$lld días"
+          }
+        }
+      }
+    },
+    "home_risk_window_single": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Día con más riesgo: dentro de %lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Día con más riesgo: dentro de %lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home_risk_window_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una estimación a partir de tus registros, no un diagnóstico."
+          }
+        }
+      }
+    },
+    "home_long_overdue": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Han pasado más de 45 días desde la última regla registrada. Si ya empezó otra, actualiza la fecha en Ajustes, en Editar perfil, y la estimación se ajustará."
+          }
+        }
+      }
+    },
+    "home_risk_window_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se prevén días de más riesgo en las próximas dos semanas."
+          }
+        }
+      }
+    },
+    "home_low_confidence": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación inicial: mejorará a medida que registres más días."
+          }
+        }
+      }
+    },
+    "home_cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar cómo estoy"
+          }
+        }
+      }
+    },
+    "checkin_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo estás ahora?"
+          }
+        }
+      }
+    },
+    "checkin_pain_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo está tu dolor ahora?"
+          }
+        }
+      }
+    },
+    "checkin_pain_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 es nada de dolor y 10, el peor dolor que puedas imaginar."
+          }
+        }
+      }
+    },
+    "checkin_pain_option": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor %1$lld de 10"
+          }
+        }
+      }
+    },
+    "checkin_onset_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo ha empezado este dolor?"
+          }
+        }
+      }
+    },
+    "checkin_onset_sudden": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De golpe"
+          }
+        }
+      }
+    },
+    "checkin_onset_gradual": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poco a poco"
+          }
+        }
+      }
+    },
+    "checkin_energy_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cuánta energía tienes?"
+          }
+        }
+      }
+    },
+    "energy_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin energía"
+          }
+        }
+      }
+    },
+    "energy_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy poca"
+          }
+        }
+      }
+    },
+    "energy_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo"
+          }
+        }
+      }
+    },
+    "energy_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bastante"
+          }
+        }
+      }
+    },
+    "energy_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mucha"
+          }
+        }
+      }
+    },
+    "checkin_bloating_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Notas la tripa hinchada?"
+          }
+        }
+      }
+    },
+    "bloating_0": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada"
+          }
+        }
+      }
+    },
+    "bloating_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un poco"
+          }
+        }
+      }
+    },
+    "bloating_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bastante"
+          }
+        }
+      }
+    },
+    "bloating_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mucho"
+          }
+        }
+      }
+    },
+    "checkin_bleeding_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo es tu sangrado?"
+          }
+        }
+      }
+    },
+    "bleeding_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sangrado"
+          }
+        }
+      }
+    },
+    "bleeding_none_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada hoy"
+          }
+        }
+      }
+    },
+    "bleeding_spotting": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manchado"
+          }
+        }
+      }
+    },
+    "bleeding_spotting_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unas gotas o manchas sueltas"
+          }
+        }
+      }
+    },
+    "bleeding_light": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leve"
+          }
+        }
+      }
+    },
+    "bleeding_light_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me basta un salvaslip o una compresa fina"
+          }
+        }
+      }
+    },
+    "bleeding_moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderado"
+          }
+        }
+      }
+    },
+    "bleeding_moderate_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio la compresa o el tampón cada pocas horas"
+          }
+        }
+      }
+    },
+    "bleeding_heavy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abundante"
+          }
+        }
+      }
+    },
+    "bleeding_heavy_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengo que cambiarme cada dos horas o menos"
+          }
+        }
+      }
+    },
+    "bleeding_very_heavy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy abundante"
+          }
+        }
+      }
+    },
+    "bleeding_very_heavy_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empapo una compresa o tampón en una hora"
+          }
+        }
+      }
+    },
+    "checkin_flags_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tienes ahora alguno de estos síntomas?"
+          }
+        }
+      }
+    },
+    "checkin_flags_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Márcalos solo si los tienes ahora mismo."
+          }
+        }
+      }
+    },
+    "symptom_fever": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiebre"
+          }
+        }
+      }
+    },
+    "symptom_syncope": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me he desmayado"
+          }
+        }
+      }
+    },
+    "symptom_peritoneal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdomen duro o rígido"
+          }
+        }
+      }
+    },
+    "checkin_note_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota (opcional)"
+          }
+        }
+      }
+    },
+    "checkin_note_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo que quieras recordar de hoy"
+          }
+        }
+      }
+    },
+    "checkin_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "checkin_incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde dolor, energía, hinchazón y sangrado para guardar."
+          }
+        }
+      }
+    },
+    "checkin_save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido guardar el registro. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "emergency_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesitas atención médica ahora"
+          }
+        }
+      }
+    },
+    "emergency_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por lo que has registrado, es importante que te vea un profesional cuanto antes."
+          }
+        }
+      }
+    },
+    "emergency_reasons_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que nos preocupa"
+          }
+        }
+      }
+    },
+    "reason_sudden_severe_pain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un dolor muy intenso que ha empezado de golpe."
+          }
+        }
+      }
+    },
+    "reason_abnormal_heavy_bleeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sangrado muy abundante."
+          }
+        }
+      }
+    },
+    "reason_peritoneal_signs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El abdomen duro o rígido."
+          }
+        }
+      }
+    },
+    "reason_syncope": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un desmayo."
+          }
+        }
+      }
+    },
+    "reason_fever": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiebre."
+          }
+        }
+      }
+    },
+    "emergency_call": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamar al 112"
+          }
+        }
+      }
+    },
+    "emergency_in_care": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya estoy recibiendo atención"
+          }
+        }
+      }
+    },
+    "emergency_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si no puedes llamar, pide a alguien que lo haga por ti o ve a urgencias."
+          }
+        }
+      }
+    },
+    "emergency_no_dialer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no puede hacer llamadas. Pide a alguien que llame al 112."
+          }
+        }
+      }
+    },
+    "emergency_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "112"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "calendar_previous_month": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes anterior"
+          }
+        }
+      }
+    },
+    "calendar_next_month": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes siguiente"
+          }
+        }
+      }
+    },
+    "calendar_day_logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "calendar_day_unlogged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: sin registro"
+          }
+        }
+      }
+    },
+    "calendar_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un día para ver su registro."
+          }
+        }
+      }
+    },
+    "calendar_empty_month": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay registros este mes."
+          }
+        }
+      }
+    },
+    "calendar_detail_unlogged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay registro de este día."
+          }
+        }
+      }
+    },
+    "detail_pain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolor: %1$lld de 10"
+          }
+        }
+      }
+    },
+    "detail_onset": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio del dolor: %1$@"
+          }
+        }
+      }
+    },
+    "detail_energy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía: %1$@"
+          }
+        }
+      }
+    },
+    "detail_bloating": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinchazón: %1$@"
+          }
+        }
+      }
+    },
+    "detail_bleeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sangrado: %1$@"
+          }
+        }
+      }
+    },
+    "detail_symptoms": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Síntomas: %1$@"
+          }
+        }
+      }
+    },
+    "detail_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota: %1$@"
+          }
+        }
+      }
+    },
+    "detail_emergency": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese día te recomendamos atención urgente."
+          }
+        }
+      }
+    },
+    "settings_profile_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu perfil"
+          }
+        }
+      }
+    },
+    "settings_profile_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclo de %1$@. Regla de %2$@."
+          }
+        }
+      }
+    },
+    "settings_profile_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar perfil"
+          }
+        }
+      }
+    },
+    "settings_privacy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "settings_privacy_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo."
+          }
+        }
+      }
+    },
+    "settings_consent_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer el consentimiento"
+          }
+        }
+      }
+    },
+    "settings_reminder_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio diario"
+          }
+        }
+      }
+    },
+    "settings_reminder_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso a las %1$@ para registrar cómo estás. La notificación no muestra datos de salud."
+          }
+        }
+      }
+    },
+    "settings_reminder_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para recibir el recordatorio, permite las notificaciones de Marea en los ajustes del teléfono."
+          }
+        }
+      }
+    },
+    "settings_erase_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos en este teléfono"
+          }
+        }
+      }
+    },
+    "settings_erase_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina de este teléfono tus registros, tu perfil, tu menú y tu consentimiento. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "settings_erase_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todos mis datos"
+          }
+        }
+      }
+    },
+    "erase_dialog_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todos tus datos?"
+          }
+        }
+      }
+    },
+    "erase_dialog_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia."
+          }
+        }
+      }
+    },
+    "erase_dialog_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, borrar todo"
+          }
+        }
+      }
+    },
+    "erase_dialog_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "erase_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido borrar todo. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "settings_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea %1$@. No es un dispositivo médico."
+          }
+        }
+      }
+    },
+    "reminder_channel_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio diario"
+          }
+        }
+      }
+    },
+    "reminder_channel_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aviso al día para registrar cómo estás."
+          }
+        }
+      }
+    },
+    "reminder_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo estás hoy?"
+          }
+        }
+      }
+    },
+    "reminder_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrarlo te lleva menos de 30 segundos."
+          }
+        }
+      }
+    },
+    "recovery_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No podemos abrir tus datos"
+          }
+        }
+      }
+    },
+    "recovery_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave con la que este teléfono protegía tus registros ya no está disponible, así que no se pueden volver a abrir."
+          }
+        }
+      }
+    },
+    "recovery_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus registros se guardan cifrados y solo en este teléfono. No hay ninguna copia en nuestro servidor."
+          }
+        }
+      }
+    },
+    "recovery_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para seguir usando Marea, empieza de nuevo: se borrará lo que queda guardado en este teléfono y volverás al principio."
+          }
+        }
+      }
+    },
+    "recovery_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar de nuevo"
+          }
+        }
+      }
+    },
+    "recovery_retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "recovery_temporary_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora mismo no podemos abrir tus datos"
+          }
+        }
+      }
+    },
+    "recovery_temporary_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede ser algo pasajero del teléfono. Tus datos siguen guardados aquí; vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
+    "recovery_temporary_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si sigue sin funcionar, también puedes empezar de nuevo: se borrará lo que hay guardado en este teléfono."
+          }
+        }
+      }
+    },
+    "recovery_dialog_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Empezar de nuevo?"
+          }
+        }
+      }
+    },
+    "recovery_dialog_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borrará para siempre todo lo que Marea guarda en este teléfono: registros, perfil, consentimiento y la clave de cifrado. No existe ninguna copia."
+          }
+        }
+      }
+    },
+    "recovery_dialog_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, empezar de nuevo"
+          }
+        }
+      }
+    },
+    "nutrition_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida"
+          }
+        }
+      }
+    },
+    "nutrition_disclaimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideas de menú para orientarte según tu fase. No sustituyen a tu equipo médico ni a una consulta de nutrición."
+          }
+        }
+      }
+    },
+    "nutrition_disclaimer_pregnancy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado embarazo, revisa estos menús con tu equipo médico o de matronas antes de cambiar tu alimentación."
+          }
+        }
+      }
+    },
+    "nutrition_disclaimer_breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado lactancia, revisa estos menús con tu equipo médico antes de cambiar tu alimentación."
+          }
+        }
+      }
+    },
+    "nutrition_disclaimer_anticoagulants": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como tomas anticoagulantes, consulta con tu equipo médico antes de cambiar mucho cuánta verdura de hoja verde u otros alimentos ricos en vitamina K comes."
+          }
+        }
+      }
+    },
+    "nutrition_intro_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un menú de 7 días para ti"
+          }
+        }
+      }
+    },
+    "nutrition_intro_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra."
+          }
+        }
+      }
+    },
+    "nutrition_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono."
+          }
+        }
+      }
+    },
+    "nutrition_batch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cocinar por lotes"
+          }
+        }
+      }
+    },
+    "nutrition_batch_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platos que puedes preparar de una vez para varios días."
+          }
+        }
+      }
+    },
+    "nutrition_generate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear mi menú de 7 días"
+          }
+        }
+      }
+    },
+    "nutrition_generate_again_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quieres otro menú?"
+          }
+        }
+      }
+    },
+    "nutrition_generate_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear un menú nuevo"
+          }
+        }
+      }
+    },
+    "nutrition_generate_again_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu menú actual se queda igual hasta que elijas el nuevo."
+          }
+        }
+      }
+    },
+    "nutrition_working_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando tu menú. Puede tardar hasta dos minutos."
+          }
+        }
+      }
+    },
+    "nutrition_working_replace": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando otro plato para ti."
+          }
+        }
+      }
+    },
+    "nutrition_failure_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay conexión ahora mismo. Cuando vuelva, inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "nutrition_failure_timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está tardando más de lo normal. Inténtalo de nuevo en un rato."
+          }
+        }
+      }
+    },
+    "nutrition_failure_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido preparar el menú ahora. Inténtalo de nuevo en un rato."
+          }
+        }
+      }
+    },
+    "nutrition_failure_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido guardar el menú en el teléfono. Tu propuesta sigue aquí; inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "nutrition_failure_rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido enviar la petición. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "nutrition_retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "nutrition_unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido cambiar el plato ahora. Tu menú sigue igual."
+          }
+        }
+      }
+    },
+    "nutrition_dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        }
+      }
+    },
+    "nutrition_proposal_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propuesta de menú"
+          }
+        }
+      }
+    },
+    "nutrition_proposal_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revísala con calma. Solo pasará a ser tu menú si la eliges."
+          }
+        }
+      }
+    },
+    "nutrition_replace_proposal_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemos cambiado el plato marcado. El resto del menú sigue igual."
+          }
+        }
+      }
+    },
+    "nutrition_accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este menú"
+          }
+        }
+      }
+    },
+    "nutrition_discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        }
+      }
+    },
+    "nutrition_keep_current": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener mi menú actual"
+          }
+        }
+      }
+    },
+    "nutrition_active_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu menú de la semana"
+          }
+        }
+      }
+    },
+    "nutrition_active_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un plato para verlo o cambiarlo."
+          }
+        }
+      }
+    },
+    "nutrition_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día %1$lld"
+          }
+        }
+      }
+    },
+    "nutrition_day_batch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día de cocinar por lotes"
+          }
+        }
+      }
+    },
+    "nutrition_day_disabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este día no entra en la lista de la compra."
+          }
+        }
+      }
+    },
+    "nutrition_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plato nuevo"
+          }
+        }
+      }
+    },
+    "nutrition_meal_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver o cambiar este plato"
+          }
+        }
+      }
+    },
+    "nutrition_ingredients": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredientes: %1$@"
+          }
+        }
+      }
+    },
+    "nutrition_seasonality_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De temporada"
+          }
+        }
+      }
+    },
+    "nutrition_grocery_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista de la compra"
+          }
+        }
+      }
+    },
+    "nutrition_grocery_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sale de tu menú: si cambia un plato, la lista cambia con él."
+          }
+        }
+      }
+    },
+    "nutrition_grocery_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "nutrition_change_meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar este plato"
+          }
+        }
+      }
+    },
+    "nutrition_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "nutrition_message_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué quieres cambiar?"
+          }
+        }
+      }
+    },
+    "nutrition_message_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: sin lácteos"
+          }
+        }
+      }
+    },
+    "nutrition_send": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
+        }
+      }
+    },
+    "nutrition_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "tag_gluten_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con gluten"
+          }
+        }
+      }
+    },
+    "tag_gluten_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin gluten"
+          }
+        }
+      }
+    },
+    "tag_dairy_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con lácteos o caseína"
+          }
+        }
+      }
+    },
+    "tag_dairy_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin lácteos ni caseína"
+          }
+        }
+      }
+    },
+    "tag_legumes_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con legumbres o lectinas"
+          }
+        }
+      }
+    },
+    "tag_legumes_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin legumbres"
+          }
+        }
+      }
+    },
+    "tag_histamine_low": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histamina baja"
+          }
+        }
+      }
+    },
+    "tag_histamine_medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histamina media"
+          }
+        }
+      }
+    },
+    "tag_histamine_high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histamina alta"
+          }
+        }
+      }
+    },
+    "tag_fodmap_low": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FODMAP bajo"
+          }
+        }
+      }
+    },
+    "tag_fodmap_medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FODMAP medio"
+          }
+        }
+      }
+    },
+    "tag_fodmap_high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FODMAP alto"
+          }
+        }
+      }
+    },
+    "unit_g": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ g"
+          }
+        }
+      }
+    },
+    "unit_ml": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ml"
+          }
+        }
+      }
+    },
+    "category_produce": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verduras y hortalizas"
+          }
+        }
+      }
+    },
+    "category_fruit": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fruta"
+          }
+        }
+      }
+    },
+    "category_fish": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pescado"
+          }
+        }
+      }
+    },
+    "category_meat": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carne"
+          }
+        }
+      }
+    },
+    "category_eggs": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huevos"
+          }
+        }
+      }
+    },
+    "category_dairy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lácteos"
+          }
+        }
+      }
+    },
+    "category_dairy_alt": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternativas vegetales"
+          }
+        }
+      }
+    },
+    "category_legumes": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legumbres"
+          }
+        }
+      }
+    },
+    "category_grains": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cereales"
+          }
+        }
+      }
+    },
+    "category_nuts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frutos secos y semillas"
+          }
+        }
+      }
+    },
+    "category_spices": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Especias"
+          }
+        }
+      }
+    },
+    "category_pantry": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despensa"
+          }
+        }
+      }
+    },
+    "category_frozen": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congelados"
+          }
+        }
+      }
+    },
+    "category_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros"
+          }
+        }
+      }
+    },
+    "unit_unit": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "unidad"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "unidades"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unit_tbsp": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "cucharada"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "cucharadas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unit_tsp": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "cucharadita"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "cucharaditas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unit_clove": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "diente"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "dientes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unit_bunch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "manojo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "manojos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unit_pinch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %#@word@"
+          },
+          "substitutions": {
+            "word": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "pizca"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "pizcas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "movement_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movimiento"
+          }
+        }
+      }
+    },
+    "movement_disclaimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicios para acompañarte según cómo estás hoy. Marea no es un dispositivo médico: esto no sustituye a tu equipo médico ni de fisioterapia."
+          }
+        }
+      }
+    },
+    "movement_stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta."
+          }
+        }
+      }
+    },
+    "movement_logged": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado hoy"
+          }
+        }
+      }
+    },
+    "movement_no_checkin_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has registrado cómo estás hoy"
+          }
+        }
+      }
+    },
+    "movement_no_checkin_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras tanto, te proponemos una sesión suave de recuperación. Si registras cómo estás, la sesión se ajusta a tu día."
+          }
+        }
+      }
+    },
+    "movement_checkin": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar cómo estoy"
+          }
+        }
+      }
+    },
+    "movement_modality_restorative": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación suave"
+          }
+        }
+      }
+    },
+    "movement_modality_strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza progresiva"
+          }
+        }
+      }
+    },
+    "movement_restorative_guidance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa."
+          }
+        }
+      }
+    },
+    "movement_strength_guidance": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza a tu ritmo. Si hoy cuesta más, haz menos series o descansa más: también cuenta."
+          }
+        }
+      }
+    },
+    "movement_session_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión de hoy"
+          }
+        }
+      }
+    },
+    "movement_session_personalized": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión personalizada"
+          }
+        }
+      }
+    },
+    "movement_sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld serie"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld series"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "movement_dose_seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld s"
+          }
+        }
+      }
+    },
+    "movement_dose_reps": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld repetición"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld repeticiones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "movement_dose_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "movement_rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso entre series: %1$lld s"
+          }
+        }
+      }
+    },
+    "movement_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
+        }
+      }
+    },
+    "movement_start_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar %1$@"
+          }
+        }
+      }
+    },
+    "movement_personalize_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar la sesión"
+          }
+        }
+      }
+    },
+    "movement_personalize_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegimos ejercicios de nuestro catálogo según tu registro de hoy. Siempre dentro de lo que tu día permite."
+          }
+        }
+      }
+    },
+    "movement_personalize_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, la fase de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial."
+          }
+        }
+      }
+    },
+    "movement_personalize": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar"
+          }
+        }
+      }
+    },
+    "movement_personalize_needs_checkin": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para personalizar la sesión hace falta tu registro de hoy. La sesión de hoy funciona igual sin él y sin conexión."
+          }
+        }
+      }
+    },
+    "movement_personalize_needs_consent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para personalizar la sesión hace falta aceptar el consentimiento actual. La sesión de hoy funciona igual sin él y sin conexión."
+          }
+        }
+      }
+    },
+    "movement_working": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eligiendo ejercicios para ti. Puede tardar unos segundos."
+          }
+        }
+      }
+    },
+    "movement_notice_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay conexión ahora mismo. Seguimos con la sesión de hoy."
+          }
+        }
+      }
+    },
+    "movement_notice_timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está tardando más de lo normal. Seguimos con la sesión de hoy."
+          }
+        }
+      }
+    },
+    "movement_notice_kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy."
+          }
+        }
+      }
+    },
+    "movement_dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        }
+      }
+    },
+    "movement_use_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a la sesión de hoy"
+          }
+        }
+      }
+    },
+    "movement_disclaimer_pregnancy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado embarazo, consulta con tu equipo médico o de matronas antes de empezar o cambiar tu actividad física. Hemos quitado los ejercicios con peso o mucha presión en la tripa."
+          }
+        }
+      }
+    },
+    "movement_disclaimer_breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado lactancia, elige posturas en las que el pecho esté cómodo y consulta con tu equipo médico si tienes dudas."
+          }
+        }
+      }
+    },
+    "movement_disclaimer_anticoagulants": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como tomas anticoagulantes, presiona con suavidad en los ejercicios con pelota y consulta con tu equipo médico si te salen moratones con facilidad."
+          }
+        }
+      }
+    },
+    "timer_set": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "timer_phase_work": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio"
+          }
+        }
+      }
+    },
+    "timer_phase_reps": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz las repeticiones a tu ritmo"
+          }
+        }
+      }
+    },
+    "timer_phase_rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso"
+          }
+        }
+      }
+    },
+    "timer_phase_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        }
+      }
+    },
+    "timer_phase_finished": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has terminado este ejercicio"
+          }
+        }
+      }
+    },
+    "timer_announcement": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "timer_seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld s"
+          }
+        }
+      }
+    },
+    "timer_seconds_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Queda %1$lld segundo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Quedan %1$lld segundos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "timer_pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar"
+          }
+        }
+      }
+    },
+    "timer_resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        }
+      }
+    },
+    "timer_set_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie hecha"
+          }
+        }
+      }
+    },
+    "timer_skip_rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar descanso"
+          }
+        }
+      }
+    },
+    "timer_finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar"
+          }
+        }
+      }
+    },
+    "timer_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a la sesión"
+          }
+        }
+      }
+    },
+    "exercise_fallback_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicio"
+          }
+        }
+      }
+    },
+    "exercise_diaphragmatic_breathing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración diafragmática"
+          }
+        }
+      }
+    },
+    "exercise_diaphragmatic_breathing_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate boca arriba con las rodillas dobladas."
+          }
+        }
+      }
+    },
+    "exercise_diaphragmatic_breathing_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, deja que la tripa suba y el suelo pélvico baje."
+          }
+        }
+      }
+    },
+    "exercise_diaphragmatic_breathing_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta el aire despacio, sin empujar."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_floor_relaxation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relajación del suelo pélvico"
+          }
+        }
+      }
+    },
+    "exercise_pelvic_floor_relaxation_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoya las rodillas sobre un cojín."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_floor_relaxation_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al soltar el aire, deja que el suelo pélvico se afloje."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_floor_relaxation_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aprietes: solo suelta."
+          }
+        }
+      }
+    },
+    "exercise_childs_pose_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postura del niño"
+          }
+        }
+      }
+    },
+    "exercise_childs_pose_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva la cadera hacia los talones y los brazos hacia delante."
+          }
+        }
+      }
+    },
+    "exercise_childs_pose_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon un cojín bajo el pecho si lo necesitas."
+          }
+        }
+      }
+    },
+    "exercise_childs_pose_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira hacia la parte baja de la espalda."
+          }
+        }
+      }
+    },
+    "exercise_supine_knee_rock_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanceo de rodillas boca arriba"
+          }
+        }
+      }
+    },
+    "exercise_supine_knee_rock_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas y juntas."
+          }
+        }
+      }
+    },
+    "exercise_supine_knee_rock_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balancéalas despacio de un lado a otro."
+          }
+        }
+      }
+    },
+    "exercise_supine_knee_rock_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muévete solo hasta donde te resulte cómodo."
+          }
+        }
+      }
+    },
+    "exercise_cat_cow_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gato-vaca"
+          }
+        }
+      }
+    },
+    "exercise_cat_cow_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cuatro patas, con las manos bajo los hombros."
+          }
+        }
+      }
+    },
+    "exercise_cat_cow_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redondea la espalda al soltar el aire."
+          }
+        }
+      }
+    },
+    "exercise_cat_cow_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquéala un poco al tomarlo, sin forzar."
+          }
+        }
+      }
+    },
+    "exercise_supported_butterfly_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mariposa con apoyo"
+          }
+        }
+      }
+    },
+    "exercise_supported_butterfly_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, junta las plantas de los pies."
+          }
+        }
+      }
+    },
+    "exercise_supported_butterfly_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que las rodillas descansen sobre cojines."
+          }
+        }
+      }
+    },
+    "exercise_supported_butterfly_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira despacio y suelta la cadera."
+          }
+        }
+      }
+    },
+    "exercise_legs_up_the_wall_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piernas en la pared"
+          }
+        }
+      }
+    },
+    "exercise_legs_up_the_wall_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate con las piernas apoyadas en la pared."
+          }
+        }
+      }
+    },
+    "exercise_legs_up_the_wall_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon una toalla doblada bajo la cadera si te sienta bien."
+          }
+        }
+      }
+    },
+    "exercise_legs_up_the_wall_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que la espalda baja descanse en el suelo."
+          }
+        }
+      }
+    },
+    "exercise_glute_ball_release_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masaje de glúteo con pelota"
+          }
+        }
+      }
+    },
+    "exercise_glute_ball_release_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca una pelota blanda bajo un glúteo, tumbada o contra una pared."
+          }
+        }
+      }
+    },
+    "exercise_glute_ball_release_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presiona despacio: nunca debe doler."
+          }
+        }
+      }
+    },
+    "exercise_glute_ball_release_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira con calma mientras la zona se suelta."
+          }
+        }
+      }
+    },
+    "exercise_supine_piriformis_stretch_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramiento del piriforme"
+          }
+        }
+      }
+    },
+    "exercise_supine_piriformis_stretch_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, cruza un tobillo sobre la rodilla contraria."
+          }
+        }
+      }
+    },
+    "exercise_supine_piriformis_stretch_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca con suavidad la pierna de abajo hacia el pecho."
+          }
+        }
+      }
+    },
+    "exercise_supine_piriformis_stretch_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja los hombros relajados en el suelo."
+          }
+        }
+      }
+    },
+    "exercise_glute_bridge_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puente de glúteos"
+          }
+        }
+      }
+    },
+    "exercise_glute_bridge_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas y los pies apoyados."
+          }
+        }
+      }
+    },
+    "exercise_glute_bridge_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube la cadera al soltar el aire."
+          }
+        }
+      }
+    },
+    "exercise_glute_bridge_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja despacio."
+          }
+        }
+      }
+    },
+    "exercise_bird_dog_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perro de muestra"
+          }
+        }
+      }
+    },
+    "exercise_bird_dog_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cuatro patas, con la espalda larga."
+          }
+        }
+      }
+    },
+    "exercise_bird_dog_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estira el brazo y la pierna contrarios sin arquearte."
+          }
+        }
+      }
+    },
+    "exercise_bird_dog_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterna los lados despacio."
+          }
+        }
+      }
+    },
+    "exercise_side_lying_clam_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almeja de lado"
+          }
+        }
+      }
+    },
+    "exercise_side_lying_clam_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate de lado con las rodillas dobladas."
+          }
+        }
+      }
+    },
+    "exercise_side_lying_clam_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la rodilla de arriba sin girar la pelvis hacia atrás."
+          }
+        }
+      }
+    },
+    "exercise_side_lying_clam_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciérrala despacio."
+          }
+        }
+      }
+    },
+    "exercise_dead_bug_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicho muerto"
+          }
+        }
+      }
+    },
+    "exercise_dead_bug_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con los brazos arriba y las rodillas sobre la cadera."
+          }
+        }
+      }
+    },
+    "exercise_dead_bug_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja el brazo y la pierna contrarios al soltar el aire."
+          }
+        }
+      }
+    },
+    "exercise_dead_bug_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la espalda baja apoyada."
+          }
+        }
+      }
+    },
+    "exercise_bodyweight_squat_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentadilla hacia una silla"
+          }
+        }
+      }
+    },
+    "exercise_bodyweight_squat_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pies separados al ancho de la cadera."
+          }
+        }
+      }
+    },
+    "exercise_bodyweight_squat_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate hacia atrás, hacia la silla."
+          }
+        }
+      }
+    },
+    "exercise_bodyweight_squat_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponte de pie al soltar el aire."
+          }
+        }
+      }
+    },
+    "exercise_wall_push_up_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexiones en la pared"
+          }
+        }
+      }
+    },
+    "exercise_wall_push_up_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manos en la pared a la altura de los hombros."
+          }
+        }
+      }
+    },
+    "exercise_wall_push_up_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobla y estira los codos con el cuerpo en línea."
+          }
+        }
+      }
+    },
+    "exercise_wall_push_up_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta el aire al empujar."
+          }
+        }
+      }
+    },
+    "exercise_band_row_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remo con banda elástica"
+          }
+        }
+      }
+    },
+    "exercise_band_row_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tira de la banda hacia las costillas."
+          }
+        }
+      }
+    },
+    "exercise_band_row_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hombros abajo, lejos de las orejas."
+          }
+        }
+      }
+    },
+    "exercise_band_row_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve despacio."
+          }
+        }
+      }
+    },
+    "exercise_forearm_plank_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plancha sobre antebrazos"
+          }
+        }
+      }
+    },
+    "exercise_forearm_plank_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoya los antebrazos y las rodillas o las puntas de los pies."
+          }
+        }
+      }
+    },
+    "exercise_forearm_plank_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerpo en una línea."
+          }
+        }
+      }
+    },
+    "exercise_forearm_plank_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira de forma continua, sin aguantar el aire."
+          }
+        }
+      }
+    },
+    "exercise_dumbbell_romanian_deadlift_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso muerto rumano con mancuernas"
+          }
+        }
+      }
+    },
+    "exercise_dumbbell_romanian_deadlift_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De pie con las mancuernas, la espalda larga."
+          }
+        }
+      }
+    },
+    "exercise_dumbbell_romanian_deadlift_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva la cadera hacia atrás y baja hasta media espinilla."
+          }
+        }
+      }
+    },
+    "exercise_dumbbell_romanian_deadlift_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube al soltar el aire."
+          }
+        }
+      }
+    },
+    "guide_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guía"
+          }
+        }
+      }
+    },
+    "guide_entry_home": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guía: artículos y fichas de suplementos"
+          }
+        }
+      }
+    },
+    "settings_guide_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guía"
+          }
+        }
+      }
+    },
+    "settings_guide_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos breves y fichas informativas de suplementos. Funciona sin conexión."
+          }
+        }
+      }
+    },
+    "settings_guide_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la guía"
+          }
+        }
+      }
+    },
+    "guide_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información para entender mejor lo que vives. Lee a tu ritmo."
+          }
+        }
+      }
+    },
+    "guide_search_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en la guía"
+          }
+        }
+      }
+    },
+    "guide_search_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en la guía. Lo que escribes se queda en este teléfono."
+          }
+        }
+      }
+    },
+    "guide_search_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que escribes no se guarda ni se envía."
+          }
+        }
+      }
+    },
+    "guide_articles": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículos"
+          }
+        }
+      }
+    },
+    "guide_supplements": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suplementos"
+          }
+        }
+      }
+    },
+    "guide_no_results": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos encontrado nada con esas palabras. Prueba con otra, por ejemplo «sueño» o «magnesio»."
+          }
+        }
+      }
+    },
+    "guide_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido abrir la guía ahora. Vuelve a intentarlo más tarde."
+          }
+        }
+      }
+    },
+    "guide_not_medical_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marea no es un dispositivo médico. Esta guía es información general y no sustituye a tu equipo médico."
+          }
+        }
+      }
+    },
+    "guide_draft_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de revisión clínica"
+          }
+        }
+      }
+    },
+    "guide_draft_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de revisión clínica: este contenido aún no lo ha revisado un equipo sanitario."
+          }
+        }
+      }
+    },
+    "guide_evidence_high": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidencia alta"
+          }
+        }
+      }
+    },
+    "guide_evidence_moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidencia moderada"
+          }
+        }
+      }
+    },
+    "guide_evidence_preliminary": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidencia preliminar"
+          }
+        }
+      }
+    },
+    "guide_sheet_target": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué se sabe"
+          }
+        }
+      }
+    },
+    "guide_sheet_bioavailability": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se absorbe"
+          }
+        }
+      }
+    },
+    "guide_sheet_warnings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precauciones"
+          }
+        }
+      }
+    },
+    "guide_sheet_disclaimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de empezar"
+          }
+        }
+      }
+    },
+    "guide_sources": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuentes"
+          }
+        }
+      }
+    },
+    "guide_source_meta": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld"
+          }
+        }
+      }
+    },
+    "guide_profile_notes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importante para ti"
+          }
+        }
+      }
+    },
+    "guide_profile_note_pregnancy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado embarazo: esta ficha tiene un aviso sobre el embarazo. Habla con tu equipo médico o de matronas antes de usar este suplemento."
+          }
+        }
+      }
+    },
+    "guide_profile_note_breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como has indicado lactancia: esta ficha tiene un aviso sobre la lactancia. Habla con tu equipo médico antes de usar este suplemento."
+          }
+        }
+      }
+    },
+    "guide_profile_note_anticoagulants": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
