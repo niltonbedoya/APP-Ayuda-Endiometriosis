@@ -65,7 +65,7 @@ describe('agent pipeline', () => {
     expect(provider.requests).toHaveLength(0);
   });
 
-  it('serves WORKOUT_PLAN in production (P6-S4); SUPPLEMENT_INFO is still unsupported', async () => {
+  it('serves WORKOUT_PLAN in production (P6-S4); SUPPLEMENT_INFO stays unsupported: fact sheets are curated only (P7-S4)', async () => {
     const production = createSpecialistRegistry(PRODUCTION_SPECIALISTS);
     const picks = { exercises: ['glute_bridge', 'bird_dog', 'band_row'].map((exercise_id) => ({ exercise_id, sets: 2 })) };
     const response = await respond(workoutRequest, { registry: production, provider: () => fakeProvider(picks) });

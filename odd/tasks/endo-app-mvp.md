@@ -121,8 +121,8 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
     - Content is user-facing es-ES and is a per-locale file, so it is i18n-ready.
   - P7-S2 editorial workflow: every item carries `review.status` DRAFT or REVIEWED, plus a reviewer and date when REVIEWED. The apps show DRAFT items with a visible "pending clinical review" label. Nothing is reviewed until Phase 10 clinical review, so everything ships as DRAFT.
   - P7-S3 safety gate (exit): a CI test runs every curated string through the edge auditor's SAF-6 dose-language check, and every sheet through the SAF-5 disclaimer rules for its flags. No sheet holds a dose.
-  - P7-S4 no generated sheets: SUPPLEMENT_INFO stays unsupported on the edge (422). Fact sheets are curated only (ADR-0004).
-  - P7-S5 local search, decided (ADR-0004): on-device full-text search over the curated content with accent and case folding. Compact embeddings are deferred: the corpus is under 50 short documents, keyword search covers it, and an on-device model would add megabytes and a second ranking path. Revisit above roughly 200 documents. Search queries are never stored or sent.
+  - P7-S4 no generated sheets: SUPPLEMENT_INFO stays unsupported on the edge (422). Fact sheets are curated only (ADR-0006).
+  - P7-S5 local search, decided (ADR-0006): on-device full-text search over the curated content with accent and case folding. Compact embeddings are deferred: the corpus is under 50 short documents, keyword search covers it, and an on-device model would add megabytes and a second ranking path. Revisit above roughly 200 documents. Search queries are never stored or sent.
   - P7-S6 Android "Guía": a destination reachable from Home and Settings, not a 6th tab, because five is the bottom bar maximum (S7 fit). It holds the search, the article and sheet lists, and detail screens.
     - A sheet shows the evidence level as a word, the warnings and the mandatory disclaimer. The profile's SAF-5 notes appear first when its flags match the profile.
     - It works offline. Large-font fit tests apply.
