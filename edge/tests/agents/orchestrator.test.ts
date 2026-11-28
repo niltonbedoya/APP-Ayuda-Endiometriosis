@@ -3,6 +3,7 @@ import {
   createSpecialistRegistry,
   type PipelineDeps,
   type PipelineEvent,
+  PRODUCTION_SPECIALISTS,
   runAgentPipeline,
 } from '../../src/agents/index.ts';
 import {
@@ -16,13 +17,22 @@ import { ProviderConfigError, ProviderError, ProviderExhaustedError } from '../.
 import { FAKE_SYSTEM_PROMPT, type FakeProvider, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
 import { checkIn, supplementFactSheet, workoutPrescription } from '../fixtures/contracts.ts';
 import { weekPlan } from '../fixtures/nutrition.ts';
+import { strengthPrescription } from '../fixtures/workout.ts';
 
 const workoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: checkIn, current_phase: 'FOLLICULAR' };
 const redCheckIn = { ...checkIn, pain_score: 7 };
 
 const strength: WorkoutPrescription = {
   modality: 'STRENGTH',
-  exercises: [{ ...workoutPrescription.exercises[0]!, name: 'Peso muerto', load_tags: ['HEAVY_LOAD'] }],
+  exercises: [
+    {
+      ...workoutPrescription.exercises[0]!,
+      exercise_id: 'dumbbell_romanian_deadlift',
+      name: 'Peso muerto',
+      video_ref: 'catalog/dumbbell_romanian_deadlift',
+      load_tags: ['HEAVY_LOAD', 'HIGH_INTRA_ABDOMINAL_PRESSURE'],
+    },
+  ],
   contraindicated_movements: [],
 };
 
@@ -55,8 +65,20 @@ describe('agent pipeline', () => {
     expect(provider.requests).toHaveLength(0);
   });
 
+  it('serves WORKOUT_PLAN in production (P6-S4); SUPPLEMENT_INFO is still unsupported', async () => {
+    const production = createSpecialistRegistry(PRODUCTION_SPECIALISTS);
+    const picks = { exercises: ['glute_bridge', 'bird_dog', 'band_row'].map((exercise_id) => ({ exercise_id, sets: 2 })) };
+    const response = await respond(workoutRequest, { registry: production, provider: () => fakeProvider(picks) });
+    expect(response).toMatchObject({ outcome: 'COMPLETED', request_type: 'WORKOUT_PLAN' });
+
+    const provider = fakeProvider();
+    const outcome = await runAgentPipeline({ type: 'SUPPLEMENT_INFO', checkin: checkIn }, { registry: production, provider: () => provider });
+    expect(outcome).toStrictEqual({ kind: 'unsupported_request_type', type: 'SUPPLEMENT_INFO' });
+    expect(provider.requests).toHaveLength(0);
+  });
+
   it('completes with the audited artifact, provider and model on the first approval', async () => {
-    const provider = fakeProvider(workoutPrescription);
+    const provider = fakeProvider(strengthPrescription);
     const events: PipelineEvent[] = [];
     const response = await respond(workoutRequest, deps(provider, (event) => events.push(event)));
 
@@ -70,7 +92,7 @@ describe('agent pipeline', () => {
         warning_reasons: [],
         required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'],
       },
-      result: workoutPrescription,
+      result: strengthPrescription,
       audit: { status: 'APPROVED', contract_violations: [], safety_violations: [], atomic_parity_verified: false },
       provider: 'gemini',
       model: 'gemini-flash-latest',
@@ -116,7 +138,7 @@ describe('agent pipeline', () => {
     expect(second?.system).toBe(first?.system);
     expect(second?.messages.slice(0, 1)).toStrictEqual(first?.messages);
     expect(second?.messages[1]?.content).toBe(
-      '<audit_feedback>\n{"violations":["FORBIDDEN_LOAD_ON_RED:Peso muerto","STRENGTH_ON_RED"]}\n</audit_feedback>',
+      '<audit_feedback>\n{"violations":["FORBIDDEN_LOAD_ON_RED:Peso muerto","MODALITY_MISMATCH","STRENGTH_ON_RED"]}\n</audit_feedback>',
     );
   });
 

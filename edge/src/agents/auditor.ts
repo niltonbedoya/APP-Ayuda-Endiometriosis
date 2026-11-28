@@ -6,8 +6,10 @@ import type {
   WeeklyNutritionPlan,
   WorkoutPrescription,
 } from '../core/contracts/index.ts';
-import { groceryParityViolations, workoutViolations } from '../core/safety/index.ts';
+import type { ZodType } from 'zod';
+import { catalogGate, groceryParityViolations } from '../core/safety/index.ts';
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
+import { EXERCISE_CATALOG } from '../core/workout/index.ts';
 import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
 import { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 import { planStructureViolations } from './plan-structure.ts';
@@ -25,6 +27,11 @@ export interface AuditContext {
    * match it, with `day_index` 1..day_count each once and no day without meals (`PLAN_STRUCTURE:<path>`).
    */
   readonly day_count?: number | undefined;
+  /**
+   * `profile.pregnant` of the request (false when absent): the workout catalog gate then rejects
+   * heavy-load and hyperpressure exercises (`PREGNANCY_LOAD:<id>`, P6-S3).
+   */
+  readonly pregnant?: boolean | undefined;
 }
 
 function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<readonly [string, string]> {
@@ -94,13 +101,18 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
         parity: groceryParityViolations(artifact.days, artifact.grocery_list).length === 0,
       };
     }
-    case 'WORKOUT_PRESCRIPTION':
+    case 'WORKOUT_PRESCRIPTION': {
+      // P6-S3: the catalog gate, which also runs the SAF-3 gate on the catalog's load tags. The artifact
+      // passed on is the normalized one: load_tags and video_ref always come from the catalog.
+      const prescription = data as WorkoutPrescription;
+      const gated = catalogGate(prescription, context.traffic_light_status, context.pregnant ?? false, EXERCISE_CATALOG);
       return {
-        artifact: data,
+        artifact: { ...prescription, exercises: gated.exercises },
         contract: [],
-        violations: workoutViolations(data as WorkoutPrescription, context.traffic_light_status),
+        violations: gated.violations,
         parity: false,
       };
+    }
     case 'SUPPLEMENT_FACT_SHEET':
       return {
         artifact: data,
@@ -113,16 +125,30 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
 
 /**
  * The auditor gate (SAF-7), pure and deterministic: Zod contract, then dose language (SAF-6) on every
- * string, then the kind's rules (SAF-3 workout gate, SAF-4 grocery recomputation, SAF-5 disclaimers) and,
- * for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract violations) or, for a new plan, its
- * day structure (`PLAN_STRUCTURE:<path>` contract violations).
+ * string, then the kind's rules (P6-S3 catalog gate with the SAF-3 workout gate, SAF-4 grocery
+ * recomputation, SAF-5 disclaimers) and, for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract
+ * violations) or, for a new plan, its day structure (`PLAN_STRUCTURE:<path>` contract violations).
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
  * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
  */
-/** `<path>:<zod issue code>` for every contract issue of `value`; empty when it parses. */
-function contractViolations(kind: ArtifactKind, value: unknown): string[] {
-  const parsed = ARTIFACT_SCHEMAS[kind].safeParse(value);
+/** `<path>:<zod issue code>` for every issue of `value` against `schema`; empty when it parses. */
+function schemaViolations(schema: ZodType, value: unknown): string[] {
+  const parsed = schema.safeParse(value);
   return parsed.success ? [] : sortedUnique(parsed.error.issues.map((issue) => `${issue.path.map(String).join('.')}:${issue.code}`));
+}
+
+function contractViolations(kind: ArtifactKind, value: unknown): string[] {
+  return schemaViolations(ARTIFACT_SCHEMAS[kind], value);
+}
+
+/**
+ * For a composed artifact (P6-S4): the rejection of a model answer that breaks its pick schema, reported
+ * like any contract violation so it is fed back for the audit retry; `undefined` when the answer parses.
+ */
+export function pickRejection(schema: ZodType, output: unknown): AuditReport | undefined {
+  const contract_violations = schemaViolations(schema, output);
+  if (contract_violations.length === 0) return undefined;
+  return { status: 'REJECTED_WITH_RETRY', contract_violations, safety_violations: [], atomic_parity_verified: false, payload: null };
 }
 
 /**

@@ -109,7 +109,7 @@ describe('AgentResponse contract', () => {
     ['an emergency with a result', { ...emergency, result: workoutPrescription }],
     ['an emergency with a SAFE evaluation', { ...emergency, safety: safetyEvaluation }],
     ['an emergency with a fallback notice', { ...emergency, notice: fallback.notice }],
-    ['a fallback with a result', { ...fallback, result: workoutPrescription }],
+    ['a plan fallback with a result', { ...fallback, request_type: 'NUTRITION_PLAN', result: weeklyNutritionPlan }],
     ['a fallback with an emergency notice', { ...fallback, notice: emergency.notice }],
     ['a fallback without notice', { ...fallback, notice: undefined }],
     ['a completed envelope with an emergency evaluation', { ...completed, safety: emergency.safety }],
@@ -144,8 +144,23 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
     ]);
   });
 
-  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)('still forbids a result on a %s fallback', (type) => {
+  it.each(['NUTRITION_PLAN', 'SUPPLEMENT_INFO'] as const)('still forbids a result on a %s fallback', (type) => {
     expect(issueCodes({ ...fallback, request_type: type, result: weeklyNutritionPlan })).toEqual(['result:must be absent']);
+  });
+
+  it('accepts a WORKOUT_PLAN fallback carrying the safe default session (P6-S4)', () => {
+    expect(issueCodes({ ...fallback, result: workoutPrescription })).toEqual([]);
+    expect(issueCodes(fallback)).toEqual([]);
+  });
+
+  it('requires a WORKOUT_PLAN fallback result to be a WorkoutPrescription', () => {
+    expect(issueCodes({ ...fallback, result: weeklyNutritionPlan })).toEqual([
+      'result:must be a WorkoutPrescription for WORKOUT_PLAN',
+    ]);
+  });
+
+  it('still forbids a result on a workout emergency', () => {
+    expect(issueCodes({ ...emergency, result: workoutPrescription })).toEqual(['result:must be absent']);
   });
 
   it('still forbids a result on a replace emergency', () => {

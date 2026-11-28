@@ -4,6 +4,7 @@ import { AuditReportSchema } from './audit-report.ts';
 import { NonBlankStringSchema } from './primitives.ts';
 import { SafetyEvaluationSchema } from './safety-evaluation.ts';
 import { WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
+import { WorkoutPrescriptionSchema } from './workout-prescription.ts';
 
 export const AgentOutcomeSchema = z.enum(['COMPLETED', 'FALLBACK', 'EMERGENCY_REDIRECT']);
 export type AgentOutcome = z.infer<typeof AgentOutcomeSchema>;
@@ -35,16 +36,23 @@ type Rule = readonly [path: string, holds: (envelope: EnvelopeFields) => boolean
 const SAFE: Rule = ['safety.status', (e) => e.safety.status === 'SAFE', 'must be SAFE'];
 const NO_RESULT: Rule = ['result', (e) => e.result === undefined, 'must be absent'];
 const isReplace = (e: EnvelopeFields): boolean => e.request_type === 'NUTRITION_REPLACE';
+const isWorkout = (e: EnvelopeFields): boolean => e.request_type === 'WORKOUT_PLAN';
 /**
  * A replace that cannot be completed returns the user's current plan unchanged, so nothing changes; the
- * result is absent only when that plan fails the edge's own contract or dose-language audit (SAF-6).
+ * result is absent only when that plan fails the edge's own contract or dose-language audit (SAF-6). A
+ * workout fallback may carry the catalog default session for the status (P6-S4), audited like any artifact.
  */
 const FALLBACK_RESULT: readonly Rule[] = [
-  ['result', (e) => isReplace(e) || e.result === undefined, 'must be absent'],
+  ['result', (e) => isReplace(e) || isWorkout(e) || e.result === undefined, 'must be absent'],
   [
     'result',
     (e) => !isReplace(e) || e.result === undefined || WeeklyNutritionPlanSchema.safeParse(e.result).success,
     'must be a WeeklyNutritionPlan for NUTRITION_REPLACE',
+  ],
+  [
+    'result',
+    (e) => !isWorkout(e) || e.result === undefined || WorkoutPrescriptionSchema.safeParse(e.result).success,
+    'must be a WorkoutPrescription for WORKOUT_PLAN',
   ],
 ];
 
@@ -76,7 +84,8 @@ const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
  * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription, SUPPLEMENT_INFO →
  * SupplementFactSheet); the apps validate it with that contract. A NUTRITION_REPLACE fallback carries the
  * request's current plan unchanged (grocery list recomputed), or no result when that plan fails the dose
- * audit (SAF-6). Raw model output never appears here (SAF-7).
+ * audit (SAF-6). A WORKOUT_PLAN fallback carries the catalog default session for the status, minus
+ * pregnancy-excluded exercises (P6-S4). Raw model output never appears here (SAF-7).
  */
 export const AgentResponseSchema = z
   .strictObject({

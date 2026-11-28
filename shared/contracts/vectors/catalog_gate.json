@@ -135,6 +135,46 @@
       "expected_normalized": [
         { "exercise_id": "glute_bridge", "load_tags": [], "video_ref": "catalog/glute_bridge" }
       ]
+    },
+    {
+      "name": "a restorative id cannot fill a strength plan on green",
+      "status": "GREEN",
+      "pregnant": false,
+      "prescription": { "modality": "STRENGTH", "exercises": [
+        { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": [], "video_ref": "" },
+        { "exercise_id": "cat_cow", "name": "Gato-vaca", "load_tags": [], "video_ref": "" }
+      ] },
+      "expected_violations": ["CATALOG_MODALITY:cat_cow"],
+      "expected_normalized": [
+        { "exercise_id": "glute_bridge", "load_tags": [], "video_ref": "catalog/glute_bridge" },
+        { "exercise_id": "cat_cow", "load_tags": [], "video_ref": "catalog/cat_cow" }
+      ]
+    },
+    {
+      "name": "a heavy load exercise cannot hide in a restorative plan on red",
+      "status": "RED",
+      "pregnant": false,
+      "prescription": { "modality": "RESTORATIVE", "exercises": [
+        { "exercise_id": "childs_pose", "name": "Postura del niño", "load_tags": [], "video_ref": "" },
+        { "exercise_id": "dumbbell_romanian_deadlift", "name": "Peso muerto rumano", "load_tags": [], "video_ref": "" }
+      ] },
+      "expected_violations": ["CATALOG_MODALITY:dumbbell_romanian_deadlift", "FORBIDDEN_LOAD_ON_RED:Peso muerto rumano"],
+      "expected_normalized": [
+        { "exercise_id": "childs_pose", "load_tags": [], "video_ref": "catalog/childs_pose" },
+        { "exercise_id": "dumbbell_romanian_deadlift", "load_tags": ["HEAVY_LOAD", "HIGH_INTRA_ABDOMINAL_PRESSURE"], "video_ref": "catalog/dumbbell_romanian_deadlift" }
+      ]
+    },
+    {
+      "name": "an unknown loaded id on red is rejected twice",
+      "status": "RED",
+      "pregnant": true,
+      "prescription": { "modality": "RESTORATIVE", "exercises": [
+        { "exercise_id": "burpees", "name": "Burpees", "load_tags": ["IMPACT"], "video_ref": "" }
+      ] },
+      "expected_violations": ["FORBIDDEN_LOAD_ON_RED:Burpees", "UNKNOWN_EXERCISE:burpees"],
+      "expected_normalized": [
+        { "exercise_id": "burpees", "load_tags": ["IMPACT"], "video_ref": "" }
+      ]
     }
   ]
 }

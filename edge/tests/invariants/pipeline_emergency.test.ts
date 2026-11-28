@@ -66,6 +66,28 @@ describe('SAF-1 pipeline short-circuit', () => {
     expect(outcome.response).not.toHaveProperty('result');
   });
 
+  it.each(emergencyVectors)('$name: the production WORKOUT_PLAN trainer never runs', async ({ input }) => {
+    const provider = fakeProvider(new Error('must not be called'));
+    const providerFactory = vi.fn(() => provider);
+    const request: AgentRequest = AgentRequestSchema.parse({ type: 'WORKOUT_PLAN', ...(input as object) });
+
+    const outcome = await runAgentPipeline(request, {
+      registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS),
+      provider: providerFactory,
+    });
+
+    expect(providerFactory).not.toHaveBeenCalled();
+    expect(provider.requests).toHaveLength(0);
+    if (outcome.kind !== 'response') throw new Error(`unexpected ${outcome.kind}`);
+    expect(AgentResponseSchema.parse(outcome.response)).toStrictEqual(outcome.response);
+    expect(outcome.response).toMatchObject({
+      outcome: 'EMERGENCY_REDIRECT',
+      request_type: 'WORKOUT_PLAN',
+      safety: evaluateTriage(request),
+    });
+    expect(outcome.response).not.toHaveProperty('result');
+  });
+
   it('runs triage before checking whether the request type has an agent', async () => {
     const providerFactory = vi.fn(() => fakeProvider());
     const outcome = await runAgentPipeline(
