@@ -193,7 +193,10 @@ final class AppGateModel {
                         await self?.receive(hasProfile: profile != nil)
                     }
                 }
-                try await group.waitForAll()
+                // The first failure ends the gate at once: `waitForAll()` would wait for the other observer, which
+                // never ends, so a storage failure would never reach the recovery screen.
+                defer { group.cancelAll() }
+                while try await group.next() != nil {}
             }
         } catch is CancellationError {
             return
