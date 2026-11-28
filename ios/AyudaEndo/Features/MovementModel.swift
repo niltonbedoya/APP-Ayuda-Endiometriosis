@@ -233,32 +233,49 @@ final class MovementModel {
         let profileStream = profiles.observe()
         let consentStream = consents.observe()
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor [weak self] in
+            // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
+            // `@MainActor [weak self]` group child).
+            group.addTask { [weak self] in
                 do {
-                    for try await value in checkInStream { self?.receive(date) { $0.record = .some(value) } }
+                    for try await value in checkInStream { await self?.receive(date, record: value) }
                 } catch {
-                    self?.receive(date) { $0.record = .some(nil) }
+                    await self?.receive(date, record: nil)
                 }
             }
-            group.addTask { @MainActor [weak self] in
+            group.addTask { [weak self] in
                 do {
-                    for try await profile in profileStream {
-                        self?.disclaimers = SharedRules.profileDisclaimers(profile?.risk)
-                        self?.receive(date) { $0.pregnant = profile?.risk.pregnant == true }
-                    }
+                    for try await profile in profileStream { await self?.receive(date, profile: profile) }
                 } catch {
-                    self?.disclaimers = []
-                    self?.receive(date) { $0.pregnant = true }
+                    await self?.receiveProfileFailure(date)
                 }
             }
-            group.addTask { @MainActor [weak self] in
+            group.addTask { [weak self] in
                 do {
-                    for try await value in consentStream { self?.receive(date) { $0.consent = .some(value) } }
+                    for try await value in consentStream { await self?.receive(date, consent: value) }
                 } catch {
-                    self?.receive(date) { $0.consent = .some(nil) }
+                    await self?.receive(date, consent: nil)
                 }
             }
         }
+    }
+
+    private func receive(_ date: LocalDate, record value: DailyCheckIn?) {
+        receive(date) { $0.record = .some(value) }
+    }
+
+    private func receive(_ date: LocalDate, profile: UserProfile?) {
+        disclaimers = SharedRules.profileDisclaimers(profile?.risk)
+        receive(date) { $0.pregnant = profile?.risk.pregnant == true }
+    }
+
+    /// A failed profile read errs on the safe side: treated as pregnant, so no loaded exercise is offered.
+    private func receiveProfileFailure(_ date: LocalDate) {
+        disclaimers = []
+        receive(date) { $0.pregnant = true }
+    }
+
+    private func receive(_ date: LocalDate, consent value: ConsentRecord?) {
+        receive(date) { $0.consent = .some(value) }
     }
 
     private func receive(_ date: LocalDate, _ change: (MovementModel) -> Void) {

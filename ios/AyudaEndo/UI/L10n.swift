@@ -9,7 +9,7 @@ enum L10n {
 
     // The `es.lproj` bundle when the app has one (the catalog's source language), so the copy never falls back to
     // another language; the main bundle otherwise.
-    nonisolated(unsafe) private static let bundle: Bundle = Bundle.main.path(forResource: "es", ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+    private static let bundle: Bundle = Bundle.main.path(forResource: "es", ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
 
     private static let missing = "\u{1}missing\u{1}"
 

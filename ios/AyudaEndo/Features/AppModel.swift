@@ -181,14 +181,16 @@ final class AppGateModel {
         let profileStream = profiles.observe()
         do {
             try await withThrowingTaskGroup(of: Void.self) { group in
-                group.addTask { @MainActor [weak self] in
+                // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
+                // `@MainActor [weak self]` group child).
+                group.addTask { [weak self] in
                     for try await record in consentStream {
-                        self?.receive(consent: record)
+                        await self?.receive(consent: record)
                     }
                 }
-                group.addTask { @MainActor [weak self] in
+                group.addTask { [weak self] in
                     for try await profile in profileStream {
-                        self?.receive(hasProfile: profile != nil)
+                        await self?.receive(hasProfile: profile != nil)
                     }
                 }
                 try await group.waitForAll()
