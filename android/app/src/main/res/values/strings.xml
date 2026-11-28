@@ -33,7 +33,7 @@
     <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
-    <string name="consent_section_data_menu_body">Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre para prepararlo: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nunca envía tus notas, tu nombre ni tu historial, y en el servidor no se guarda nada.</string>
+    <string name="consent_section_data_menu_body">Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre para prepararlo: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nunca envía tus notas, tu nombre ni tu historial, y en el servidor no se guarda nada.</string>
     <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
     <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
@@ -192,7 +192,7 @@
     <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>
     <string name="settings_profile_edit">Editar perfil</string>
     <string name="settings_privacy_title">Privacidad</string>
-    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un resumen mínimo, sin tu nombre ni tus notas, y en el servidor no se guarda nada.</string>
+    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un resumen mínimo, sin tu nombre ni tus notas; al cambiar un plato, también tu menú y el mensaje que escribas. En el servidor no se guarda nada.</string>
     <string name="settings_consent_read">Leer el consentimiento</string>
     <string name="settings_reminder_title">Recordatorio diario</string>
     <string name="settings_reminder_body">Un aviso a las %1$s para registrar cómo estás. La notificación no muestra datos de salud.</string>
@@ -232,7 +232,7 @@
     <string name="nutrition_disclaimer">Ideas de menú para orientarte según tu fase. No sustituyen a tu equipo médico ni a una consulta de nutrición.</string>
     <string name="nutrition_intro_title">Un menú de 7 días para ti</string>
     <string name="nutrition_intro_body">Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
-    <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nunca tus notas ni tu historial, y allí no se guarda nada. Tu menú se guarda solo en este teléfono.</string>
+    <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú actual y el mensaje que escribas. Nunca tus notas ni tu historial, y allí no se guarda nada. Tu menú se guarda solo en este teléfono.</string>
     <string name="nutrition_batch">Cocinar por lotes</string>
     <string name="nutrition_batch_hint">Platos que puedes preparar de una vez para varios días.</string>
     <string name="nutrition_generate">Crear mi menú de 7 días</string>
@@ -244,6 +244,7 @@
     <string name="nutrition_failure_offline">No hay conexión ahora mismo. Cuando vuelva, inténtalo de nuevo.</string>
     <string name="nutrition_failure_timeout">Está tardando más de lo normal. Inténtalo de nuevo en un rato.</string>
     <string name="nutrition_failure_unavailable">No hemos podido preparar el menú ahora. Inténtalo de nuevo en un rato.</string>
+    <string name="nutrition_failure_save">No hemos podido guardar el menú en el teléfono. Tu propuesta sigue aquí; inténtalo de nuevo.</string>
     <string name="nutrition_failure_rejected">No hemos podido enviar la petición. Inténtalo de nuevo.</string>
     <string name="nutrition_retry">Reintentar</string>
     <string name="nutrition_unchanged">No hemos podido cambiar el plato ahora. Tu menú sigue igual.</string>

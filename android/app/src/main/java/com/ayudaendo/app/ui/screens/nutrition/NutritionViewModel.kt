@@ -46,6 +46,8 @@ data class NutritionUiState(
     val working: NutritionWork? = null,
     /** The last request failed; the screen offers a retry. */
     val failure: GatewayFailure? = null,
+    /** Saving the accepted proposal on the phone failed; the proposal stays and "Reintentar" saves it again. */
+    val saveFailed: Boolean = false,
     /** A replacement did not happen ("Tu menú sigue igual"). */
     val replaceUnchanged: Boolean = false,
     val editor: MealEditor? = null,
@@ -87,6 +89,7 @@ private data class LocalState(
     val batchCooking: Boolean = false,
     val working: NutritionWork? = null,
     val failure: GatewayFailure? = null,
+    val saveFailed: Boolean = false,
     val replaceUnchanged: Boolean = false,
     val editor: MealEditor? = null,
 )
@@ -116,6 +119,7 @@ class NutritionViewModel(
             batchCooking = s.batchCooking,
             working = s.working,
             failure = s.failure,
+            saveFailed = s.saveFailed,
             replaceUnchanged = s.replaceUnchanged,
             editor = s.editor,
         )
@@ -133,23 +137,23 @@ class NutritionViewModel(
         viewModelScope.launch {
             try {
                 acceptPlan(proposal.plan)
-                local.update { it.copy(proposal = null) }
+                local.update { it.copy(proposal = null, saveFailed = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Not logged (PRIV-1). The proposal stays, so the user can try again.
-                local.update { it.copy(failure = GatewayFailure.UNAVAILABLE) }
+                // Not logged (PRIV-1). A local failure, not a network one: the proposal stays and retry saves it again.
+                local.update { it.copy(saveFailed = true) }
             }
         }
     }
 
-    override fun discard() = local.update { it.copy(proposal = null) }
+    override fun discard() = local.update { it.copy(proposal = null, saveFailed = false) }
 
     override fun retry() {
-        lastRequest?.invoke()
+        if (local.value.saveFailed) accept() else lastRequest?.invoke()
     }
 
-    override fun dismissNotice() = local.update { it.copy(replaceUnchanged = false, failure = null) }
+    override fun dismissNotice() = local.update { it.copy(replaceUnchanged = false, failure = null, saveFailed = false) }
 
     override fun openMeal(target: ReplaceTarget) = local.update { it.copy(editor = MealEditor(target)) }
 
@@ -159,12 +163,16 @@ class NutritionViewModel(
         local.update { s -> s.copy(editor = s.editor?.copy(message = message.take(MESSAGE_MAX_LENGTH))) }
 
     override fun sendReplace() {
+        // Checked before closing the editor: while a menu is being generated the message stays where the user wrote it.
+        if (local.value.working != null) return
         val editor = local.value.editor ?: return
         if (!editor.canSend) return
-        val send = { run(NutritionWork.REPLACING, retry = null) { replaceMeal(editor.target, editor.message) } }
-        lastRequest = send
         local.update { it.copy(editor = null) }
-        send()
+        replace(editor.target, editor.message)
+    }
+
+    private fun replace(target: ReplaceTarget, message: String) {
+        run(NutritionWork.REPLACING, retry = { replace(target, message) }) { replaceMeal(target, message) }
     }
 
     override fun closeEditor() = local.update { it.copy(editor = null) }
@@ -181,10 +189,10 @@ class NutritionViewModel(
         }
     }
 
-    private fun run(work: NutritionWork, retry: (() -> Unit)?, call: suspend () -> NutritionOutcome) {
+    private fun run(work: NutritionWork, retry: () -> Unit, call: suspend () -> NutritionOutcome) {
         if (local.value.working != null) return
-        if (retry != null) lastRequest = retry
-        local.update { it.copy(working = work, failure = null, replaceUnchanged = false) }
+        lastRequest = retry
+        local.update { it.copy(working = work, failure = null, saveFailed = false, replaceUnchanged = false) }
         viewModelScope.launch {
             val outcome = try {
                 call()

@@ -143,7 +143,11 @@ class FakeNutritionPlanRepository(initial: WeeklyNutritionPlan? = null) : Nutrit
 
     override suspend fun getActive(): WeeklyNutritionPlan? = active.value
 
+    /** When set, [saveActive] throws it and stores nothing. */
+    var failSave: Exception? = null
+
     override suspend fun saveActive(plan: WeeklyNutritionPlan) {
+        failSave?.let { throw it }
         saves++
         active.value = plan
     }

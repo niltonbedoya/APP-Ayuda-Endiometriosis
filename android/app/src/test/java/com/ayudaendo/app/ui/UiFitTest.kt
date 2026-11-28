@@ -30,6 +30,7 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInTags
 import com.ayudaendo.app.ui.screens.emergency.EmergencyScreen
 import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.ui.screens.nutrition.NoNutritionActions
 import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionUiState

@@ -208,4 +208,49 @@ class NutritionViewModelTest : MainDispatcherTest() {
         assertTrue(vm.state.value.active!!.groceryList.single { it.item == "pera" }.checked)
         assertGroceryParity(plans.active.value!!)
     }
+
+    @Test
+    fun aFailedSaveKeepsTheProposalAndRetrySavesItWithoutANewRequest() = runTest {
+        gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        vm.generate()
+
+        plans.failSave = java.io.IOException("disk")
+        vm.accept()
+
+        assertTrue(vm.state.value.saveFailed)
+        assertNull("not a network failure", vm.state.value.failure)
+        assertTrue(vm.state.value.proposal != null)
+
+        plans.failSave = null
+        vm.retry()
+
+        assertEquals("retry saves, it does not ask the server again", 1, gateway.requests.size)
+        assertFalse(vm.state.value.saveFailed)
+        assertNull(vm.state.value.proposal)
+        assertEquals(samplePlan().days, plans.active.value!!.days)
+    }
+
+    @Test
+    fun aReplacementSentWhileGeneratingIsNotLostOrSent() = runTest {
+        plans.active.value = samplePlan().withDeviceGroceryList()
+        gateway.gate = CompletableDeferred()
+        gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
+        val vm = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        vm.generate()
+
+        vm.openMeal(ReplaceTarget(1, 0))
+        vm.startReplace()
+        vm.setMessage("sin lácteos")
+        vm.sendReplace()
+
+        assertEquals(1, gateway.requests.size)
+        assertEquals("the message stays in the open editor", "sin lácteos", vm.state.value.editor?.message)
+        gateway.gate!!.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1, gateway.requests.size)
+        assertEquals("sin lácteos", vm.state.value.editor?.message)
+    }
 }

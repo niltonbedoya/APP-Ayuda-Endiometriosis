@@ -106,7 +106,8 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
         SupportingText(stringResource(R.string.nutrition_disclaimer))
         if (state.loading) return@ScreenColumn
 
-        state.failure?.let { FailureCard(it, onRetry = actions::retry) }
+        state.failure?.let { FailureCard(failureText(it), onRetry = actions::retry) }
+        if (state.saveFailed) FailureCard(R.string.nutrition_failure_save, onRetry = actions::retry)
         if (state.replaceUnchanged) UnchangedCard(onDismiss = actions::dismissNotice)
         state.working?.let { WorkingCard(it) }
 
@@ -127,9 +128,9 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
 }
 
 @Composable
-private fun FailureCard(failure: GatewayFailure, onRetry: () -> Unit) {
+private fun FailureCard(@StringRes text: Int, onRetry: () -> Unit) {
     SectionCard(Modifier.testTag(NutritionTags.FAILURE).semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(stringResource(failureText(failure)), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
         SecondaryButton(stringResource(R.string.nutrition_retry), onClick = onRetry, modifier = Modifier.testTag(NutritionTags.RETRY))
     }
 }
@@ -492,7 +493,7 @@ private val previewPlan = WeeklyNutritionPlan(
 @Composable
 private fun NutritionActivePreview() {
     MareaTheme {
-        NutritionScreen(NutritionUiState(loading = false, active = previewPlan), PreviewActions, PaddingValues())
+        NutritionScreen(NutritionUiState(loading = false, active = previewPlan), NoNutritionActions, PaddingValues())
     }
 }
 
@@ -500,11 +501,12 @@ private fun NutritionActivePreview() {
 @Composable
 private fun NutritionProposalPreview() {
     MareaTheme {
-        NutritionScreen(NutritionUiState(loading = false, proposal = PlanProposal(previewPlan, ReplaceTarget(1, 0))), PreviewActions, PaddingValues())
+        NutritionScreen(NutritionUiState(loading = false, proposal = PlanProposal(previewPlan, ReplaceTarget(1, 0))), NoNutritionActions, PaddingValues())
     }
 }
 
-private object PreviewActions : NutritionActions {
+/** Actions that do nothing, for previews and for rendering the screen from a fixed state in tests. */
+internal object NoNutritionActions : NutritionActions {
     override fun setBatchCooking(enabled: Boolean) = Unit
 
     override fun generate() = Unit

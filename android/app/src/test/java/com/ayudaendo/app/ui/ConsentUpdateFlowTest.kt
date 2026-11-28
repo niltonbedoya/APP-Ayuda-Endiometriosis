@@ -83,7 +83,7 @@ class ConsentUpdateFlowTest {
         rule.onNodeWithText(
             "Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre " +
                 "para prepararlo: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, " +
-                "lactancia o anticoagulantes. " +
+                "lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. " +
                 "Nunca envía tus notas, tu nombre ni tu historial, y en el servidor no se guarda nada.",
         ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Todo lo demás funciona sin conexión.").performScrollTo().assertIsDisplayed()
