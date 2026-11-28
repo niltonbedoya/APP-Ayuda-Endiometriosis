@@ -25,6 +25,9 @@ class PassphraseUnavailableException(cause: Throwable) : StorageLockedException(
 /** The wrapping key is gone while a wrapped passphrase still exists: it can never be unwrapped again. */
 class WrappingKeyMissingException : GeneralSecurityException("wrapping key is missing")
 
+/** The stored blob cannot be a wrapped secret (too short): retrying can never read it. */
+class CorruptWrappedSecretException : GeneralSecurityException("wrapped secret is corrupt")
+
 /**
  * Owns the database passphrase: [PASSPHRASE_BYTES] random bytes generated once, stored only in
  * wrapped form in [file] (inside `noBackupFilesDir`, so it is never part of a backup).
@@ -77,11 +80,14 @@ class PassphraseManager(
         const val PASSPHRASE_BYTES: Int = 32
 
         /**
-         * Failures that retrying can never fix: the key is gone or was invalidated by the OS, or the
-         * blob does not authenticate under it (GCM tag mismatch is a [BadPaddingException]).
+         * Failures that retrying can never fix: the key is gone or was invalidated by the OS, the blob is
+         * corrupt, or it does not authenticate under the key (GCM tag mismatch is a [BadPaddingException]).
+         * Ambiguous failures stay temporary: both actions are always offered, so the cost is only
+         * which one leads.
          */
         private fun isPermanent(e: Exception): Boolean =
             e is WrappingKeyMissingException ||
+                e is CorruptWrappedSecretException ||
                 e is KeyPermanentlyInvalidatedException ||
                 e is UnrecoverableKeyException ||
                 e is BadPaddingException

@@ -24,7 +24,7 @@ class KeystoreKeyWrapper(private val alias: String = DEFAULT_ALIAS) : KeyWrapper
     }
 
     override fun unwrap(wrapped: ByteArray): ByteArray {
-        require(wrapped.size > IV_BYTES) { "wrapped secret is too short" }
+        if (wrapped.size <= IV_BYTES) throw CorruptWrappedSecretException()
         val existing = keyStore.getKey(alias, null) as? SecretKey ?: throw WrappingKeyMissingException()
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, existing, GCMParameterSpec(TAG_BITS, wrapped, 0, IV_BYTES))

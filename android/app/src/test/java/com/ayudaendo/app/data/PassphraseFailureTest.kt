@@ -3,7 +3,9 @@ package com.ayudaendo.app.data
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.UserNotAuthenticatedException
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.data.crypto.CorruptWrappedSecretException
 import com.ayudaendo.app.data.crypto.KeyWrapper
+import com.ayudaendo.app.data.crypto.KeystoreKeyWrapper
 import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.crypto.PassphraseUnavailableException
 import com.ayudaendo.app.data.crypto.WrappingKeyMissingException
@@ -46,6 +48,7 @@ class PassphraseFailureTest {
     fun permanentKeyFailuresAreLocked() {
         listOf(
             WrappingKeyMissingException(),
+            CorruptWrappedSecretException(),
             KeyPermanentlyInvalidatedException("key invalidated"),
             UnrecoverableKeyException("unrecoverable"),
             AEADBadTagException("tag mismatch"),
@@ -55,6 +58,11 @@ class PassphraseFailureTest {
             val locked: StorageLockedException = error
             assertSame(failure, locked.cause)
         }
+    }
+
+    @Test
+    fun aTruncatedWrappedSecretIsCorruptNotTemporary() {
+        assertFailsWith<CorruptWrappedSecretException> { KeystoreKeyWrapper().unwrap(ByteArray(5)) }
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
 import com.ayudaendo.shared.model.RiskProfile
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -118,8 +119,12 @@ class FakeEraser : LocalDataEraser {
         private set
     var failing = false
 
+    /** When set, an erase stays in progress until the gate completes. */
+    var gate: CompletableDeferred<Unit>? = null
+
     override suspend fun eraseAll() {
         calls++
+        gate?.await()
         if (failing) throw IllegalStateException("could not erase")
     }
 }

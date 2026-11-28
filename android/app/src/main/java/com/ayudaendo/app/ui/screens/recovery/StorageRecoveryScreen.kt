@@ -118,10 +118,10 @@ fun StorageRecoveryScreen(
         val retry = Modifier.testTag(StorageRecoveryTags.RETRY)
         if (locked) {
             PrimaryButton(stringResource(R.string.recovery_action), onClick = { confirming = true }, enabled = !state.running, modifier = startOver)
-            SecondaryButton(stringResource(R.string.recovery_retry), onClick = onRetry, modifier = retry)
+            SecondaryButton(stringResource(R.string.recovery_retry), onClick = onRetry, modifier = retry, enabled = !state.running)
         } else {
             PrimaryButton(stringResource(R.string.recovery_retry), onClick = onRetry, enabled = !state.running, modifier = retry)
-            SecondaryButton(stringResource(R.string.recovery_action), onClick = { confirming = true }, modifier = startOver)
+            SecondaryButton(stringResource(R.string.recovery_action), onClick = { confirming = true }, modifier = startOver, enabled = !state.running)
         }
     }
     if (confirming && !state.running) {

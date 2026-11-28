@@ -1,6 +1,7 @@
 package com.ayudaendo.app.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +15,7 @@ import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,6 +103,29 @@ class StorageRecoveryFlowTest {
         rule.awaitTag(HomeTags.CHECK_IN)
         assertEquals(0, container.dataEraser.calls)
     }
+
+    private fun assertNoActionWhileErasing(problem: Exception) {
+        val gate = CompletableDeferred<Unit>()
+        container.dataEraser.gate = gate
+        container.storageError = problem
+        rule.setMareaApp(container)
+        rule.awaitTag(StorageRecoveryTags.START_OVER)
+
+        tapStartOver()
+        rule.onNodeWithTag(StorageRecoveryTags.CONFIRM).performClick()
+        rule.waitUntil(WAIT_MS) { container.dataEraser.calls == 1 }
+
+        rule.onNodeWithTag(StorageRecoveryTags.RETRY).assertIsNotEnabled()
+        rule.onNodeWithTag(StorageRecoveryTags.START_OVER).assertIsNotEnabled()
+        gate.complete(Unit)
+    }
+
+    @Test
+    fun lockedStorageDisablesBothActionsWhileErasing() = assertNoActionWhileErasing(StorageLockedException())
+
+    @Test
+    fun temporaryProblemDisablesBothActionsWhileErasing() =
+        assertNoActionWhileErasing(StorageTemporarilyUnavailableException())
 
     @Test
     fun lockedStorageAlsoOffersRetry() {
