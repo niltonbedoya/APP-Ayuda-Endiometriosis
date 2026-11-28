@@ -94,3 +94,8 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
     - A set timer counts work and rest per set. Posture cues come from string resources.
     - SAF-5 disclaimers come from the profile. Large-font fit tests apply.
   - P6-S6 exit: RED never yields strength or hyperpressure exercises. Golden vectors are shared by both sides.
+- L16 (2026-11-28): Phase 6 design decisions.
+  - Shared vectors: `shared/contracts/vectors/catalog_gate.json` (written by the parent) is the contract both gates must pass.
+  - The trainer model returns only `{exercises: [{exercise_id, sets}]}` (3–6 items). The edge composes the full `WorkoutPrescription` from the catalog: modality from `modalityFor(status)`, name = id, target, dose text, video_ref and load_tags from the catalog, empty safety_notes. No free model text reaches the user.
+  - The apps render names, cues and dose from their own es-ES strings keyed by id. The model `name` is not shown.
+  - Auditor fallback for a rejected workout: the catalog default session for the modality, minus pregnancy-excluded ids.
