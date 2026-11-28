@@ -25,8 +25,8 @@ const DAY_FIELDS = ['day_index', 'enabled', 'batch_cooking_flag'] as const satis
 /**
  * Menu consensus (P5-S3): a replacement may change exactly the target meal. Every other day and meal must
  * equal `current_plan` field for field, in the same order (keys in any order), and the target meal must
- * differ; `seasonality_notes` must equal the current plan's. Returns sorted unique `MENU_CONSENSUS:<path>`
- * codes, with paths into the candidate: `seasonality_notes` (changed notes), `days` (day count),
+ * differ. `seasonality_notes` are not compared: the auditor copies the current plan's onto the candidate.
+ * Returns sorted unique `MENU_CONSENSUS:<path>` codes, with paths into the candidate: `days` (day count),
  * `days.<i>.<field>` (`day_index`, `enabled`, `batch_cooking_flag`), `days.<i>.meals` (meal count), `days.<i>.meals.<j>` (a changed meal outside the target) and
  * `days.<i>.meals.<j>.unchanged` (the target meal was not replaced). Empty ⇒ consensus holds.
  */
@@ -38,9 +38,7 @@ export function menuConsensusViolations(replacement: MenuReplacement, candidate:
     return ['MENU_CONSENSUS:replace_target'];
   }
   const violations: string[] = [];
-  // The replace prompt asks for seasonality_notes copied unchanged: they describe the accepted plan.
-  if (!jsonEqual(current.seasonality_notes, candidate.seasonality_notes)) violations.push('MENU_CONSENSUS:seasonality_notes');
-  if (candidate.days.length !== current.days.length) return sortedUnique([...violations, 'MENU_CONSENSUS:days']);
+  if (candidate.days.length !== current.days.length) return ['MENU_CONSENSUS:days'];
   for (const [i, before] of current.days.entries()) {
     const after = candidate.days[i];
     if (after === undefined) continue;

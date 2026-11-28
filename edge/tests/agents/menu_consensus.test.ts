@@ -132,17 +132,25 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     ['changed', ['Las setas están en temporada en otoño.']],
     ['dropped', []],
     ['extended', [...currentPlan.seasonality_notes, 'Las setas están en temporada en otoño.']],
-  ])('rejects seasonality_notes %s instead of copied unchanged', (_label, notes) => {
+  ])('keeps the current seasonality_notes when the model returns them %s', (_label, notes) => {
+    // The notes describe the accepted plan: the edge copies them instead of failing a valid replacement.
     expect(audit({ ...replacedPlan, seasonality_notes: notes })).toMatchObject({
-      status: 'REJECTED_WITH_RETRY',
-      contract_violations: ['MENU_CONSENSUS:seasonality_notes'],
-      payload: null,
+      status: 'APPROVED',
+      contract_violations: [],
+      payload: { seasonality_notes: currentPlan.seasonality_notes },
     });
   });
 
-  it('reports changed seasonality_notes alongside a changed day count', () => {
+  it('holds the copied seasonality_notes to the dose-language audit (SAF-6)', () => {
+    const dosingPlan = { ...currentPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
+    const report = audit(replacedPlan, { ...base, replacement: { current_plan: dosingPlan, target: replaceTarget } });
+    expect(report.status).toBe('REJECTED_WITH_RETRY');
+    expect(report.safety_violations).toContain('DOSE_LANGUAGE:AMOUNT_WITH_UNIT:seasonality_notes.0');
+  });
+
+  it('reports a changed day count', () => {
     const candidate = { ...replacedPlan, days: replacedPlan.days.slice(0, 1), seasonality_notes: [] };
-    expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days', 'MENU_CONSENSUS:seasonality_notes']);
+    expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days']);
   });
 
   it('still applies SAF-6 dose language to the replacement meal', () => {

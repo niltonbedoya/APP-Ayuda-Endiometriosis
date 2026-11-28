@@ -75,8 +75,12 @@ interface KindAudit {
 function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): KindAudit {
   switch (kind) {
     case 'WEEKLY_NUTRITION_PLAN': {
-      const plan = data as WeeklyNutritionPlan;
       const { replacement, day_count } = context;
+      // A replacement keeps the accepted plan's seasonality_notes, copied deterministically (they describe the
+      // whole plan, not the target meal); the copy is still held to the dose-language audit below.
+      const plan: WeeklyNutritionPlan = replacement === undefined
+        ? (data as WeeklyNutritionPlan)
+        : { ...(data as WeeklyNutritionPlan), seasonality_notes: replacement.current_plan.seasonality_notes };
       const artifact = withRecomputedGroceries(plan, replacement?.current_plan.grocery_list);
       return {
         artifact,
