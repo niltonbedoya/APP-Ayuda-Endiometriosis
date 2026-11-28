@@ -28,6 +28,8 @@ export interface StructuredRequest<T> {
   readonly schemaName: string;
   readonly temperature?: number;
   readonly maxOutputTokens?: number;
+  /** Per-call timeout for this request; overrides the chain's configured one (FallbackProvider). */
+  readonly timeoutMs?: number;
   readonly signal?: AbortSignal;
 }
 

@@ -6,9 +6,10 @@ import type {
   WeeklyNutritionPlan,
   WorkoutPrescription,
 } from '../core/contracts/index.ts';
-import { consolidateGroceries, groceryParityViolations, workoutViolations } from '../core/safety/index.ts';
+import { groceryParityViolations, workoutViolations } from '../core/safety/index.ts';
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
 import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
+import { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 import { foldLookalikes } from './prompting.ts';
 import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
 
@@ -16,6 +17,8 @@ import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
 export interface AuditContext {
   readonly traffic_light_status: TrafficLightStatus;
   readonly required_disclaimers: readonly Disclaimer[];
+  /** Present for `NUTRITION_REPLACE`: the plan the candidate must keep, except for the target meal. */
+  readonly replacement?: MenuReplacement | undefined;
 }
 
 function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<readonly [string, string]> {
@@ -52,18 +55,25 @@ function disclaimerViolations(sheet: SupplementFactSheet, required: readonly Dis
 
 interface KindAudit {
   readonly artifact: unknown;
+  /** Agreement with what the user already has (menu consensus); reported as contract violations. */
+  readonly consensus: readonly string[];
   readonly violations: readonly string[];
   readonly parity: boolean;
 }
 
-/** Kind-specific rules. Nutrition plans get their grocery list recomputed (SAF-4): an LLM list is never kept. */
+/**
+ * Kind-specific rules. Nutrition plans get their grocery list recomputed (SAF-4): an LLM list is never kept;
+ * on a replacement the app's list only carries `checked` over, and menu consensus applies.
+ */
 function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): KindAudit {
   switch (kind) {
     case 'WEEKLY_NUTRITION_PLAN': {
       const plan = data as WeeklyNutritionPlan;
-      const artifact: WeeklyNutritionPlan = { ...plan, grocery_list: consolidateGroceries(plan.days) };
+      const { replacement } = context;
+      const artifact = withRecomputedGroceries(plan, replacement?.current_plan.grocery_list);
       return {
         artifact,
+        consensus: replacement === undefined ? [] : menuConsensusViolations(replacement, plan),
         violations: [],
         parity: groceryParityViolations(artifact.days, artifact.grocery_list).length === 0,
       };
@@ -71,12 +81,14 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
     case 'WORKOUT_PRESCRIPTION':
       return {
         artifact: data,
+        consensus: [],
         violations: workoutViolations(data as WorkoutPrescription, context.traffic_light_status),
         parity: false,
       };
     case 'SUPPLEMENT_FACT_SHEET':
       return {
         artifact: data,
+        consensus: [],
         violations: disclaimerViolations(data as SupplementFactSheet, context.required_disclaimers),
         parity: false,
       };
@@ -85,7 +97,8 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
 
 /**
  * The auditor gate (SAF-7), pure and deterministic: Zod contract, then dose language (SAF-6) on every
- * string, then the kind's rules (SAF-3 workout gate, SAF-4 grocery recomputation, SAF-5 disclaimers).
+ * string, then the kind's rules (SAF-3 workout gate, SAF-4 grocery recomputation, SAF-5 disclaimers) and,
+ * for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract violations).
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
  * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
  */
@@ -103,11 +116,12 @@ export function auditArtifact(kind: ArtifactKind, candidate: unknown, context: A
     };
   }
   const audited = auditKind(kind, parsed.data, context);
+  const contract_violations = sortedUnique(audited.consensus);
   const safety_violations = sortedUnique([...doseLanguageViolations(audited.artifact), ...audited.violations]);
-  const approved = safety_violations.length === 0;
+  const approved = contract_violations.length === 0 && safety_violations.length === 0;
   return {
     status: approved ? 'APPROVED' : 'REJECTED_WITH_RETRY',
-    contract_violations: [],
+    contract_violations,
     safety_violations,
     atomic_parity_verified: audited.parity,
     payload: approved ? audited.artifact : null,

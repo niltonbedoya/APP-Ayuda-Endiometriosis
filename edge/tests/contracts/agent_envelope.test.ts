@@ -7,7 +7,7 @@ import {
   CONTRACT_SCHEMAS,
   MAX_MESSAGE_CHARS,
 } from '../../src/core/contracts/index.ts';
-import { checkIn, safetyEvaluation, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, safetyEvaluation, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
 
 const request: AgentRequest = {
   type: 'WORKOUT_PLAN',
@@ -119,5 +119,34 @@ describe('AgentResponse contract', () => {
 
   it('is exported as JSON Schema for the native apps', () => {
     expect(Object.keys(CONTRACT_SCHEMAS)).toEqual(expect.arrayContaining(['AgentRequest', 'AgentResponse']));
+  });
+});
+
+describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
+  const replaceFallback: AgentResponse = {
+    ...fallback,
+    request_type: 'NUTRITION_REPLACE',
+    result: weeklyNutritionPlan,
+  };
+
+  it('accepts a replace fallback carrying the unchanged current plan', () => {
+    expect(issueCodes(replaceFallback)).toEqual([]);
+    expect(issueCodes({ ...replaceFallback, audit: undefined, provider: undefined, model: undefined })).toEqual([]);
+  });
+
+  it('requires the current plan on a replace fallback', () => {
+    expect(issueCodes({ ...replaceFallback, result: undefined })).toEqual([
+      'result:must be the unchanged current plan for NUTRITION_REPLACE',
+    ]);
+  });
+
+  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)('still forbids a result on a %s fallback', (type) => {
+    expect(issueCodes({ ...fallback, request_type: type, result: weeklyNutritionPlan })).toEqual(['result:must be absent']);
+  });
+
+  it('still forbids a result on a replace emergency', () => {
+    expect(issueCodes({ ...emergency, request_type: 'NUTRITION_REPLACE', result: weeklyNutritionPlan })).toEqual([
+      'result:must be absent',
+    ]);
   });
 });

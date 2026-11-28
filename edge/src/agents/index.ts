@@ -1,5 +1,6 @@
 export { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifacts.ts';
 export { type AuditContext, auditArtifact, doseLanguageViolations } from './auditor.ts';
+export { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 export { NOTICE_MESSAGES } from './messages.ts';
 export {
   type PipelineDeps,
@@ -7,6 +8,14 @@ export {
   type PipelineResult,
   runAgentPipeline,
 } from './orchestrator.ts';
+export {
+  NUTRITION_PLANNER,
+  NUTRITION_REPLACER,
+  PLANNER_CALL_TIMEOUT_MS,
+  PLANNER_DEADLINE_MS,
+  PLANNER_MAX_OUTPUT_TOKENS,
+  PLANNER_REQUEST_TYPES,
+} from './planner.ts';
 export { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 export {
   createSpecialistRegistry,

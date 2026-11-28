@@ -1,5 +1,6 @@
 import type { AgentRequest, AgentRequestType, SafetyEvaluation, TrafficLightStatus } from '../core/contracts/index.ts';
 import type { LlmTier } from '../providers/index.ts';
+import { NUTRITION_PLANNER, NUTRITION_REPLACER } from './planner.ts';
 
 /** What a specialist sees: the sanitized request plus deterministic server-side safety results. */
 export interface SpecialistContext {
@@ -21,6 +22,8 @@ export interface SpecialistAgent {
   buildInput(context: SpecialistContext): Readonly<Record<string, unknown>>;
   readonly temperature?: number;
   readonly maxOutputTokens?: number;
+  /** Per-call provider timeout for this specialist; the provider chain's default (25 s) when absent. */
+  readonly callTimeoutMs?: number;
 }
 
 export interface SpecialistRegistry {
@@ -37,7 +40,7 @@ export function createSpecialistRegistry(agents: readonly SpecialistAgent[]): Sp
 }
 
 /**
- * Production specialists. Empty in Phase 4: nutrition (Phase 5), workout (Phase 6) and supplements
- * (Phase 7) register here; until then the gateway answers `unsupported_request_type`.
+ * Production specialists: the nutrition planner (Phase 5) in plan and replace mode. Workout (Phase 6) and
+ * supplements (Phase 7) register here; until then the gateway answers `unsupported_request_type`.
  */
-export const PRODUCTION_SPECIALISTS: readonly SpecialistAgent[] = [];
+export const PRODUCTION_SPECIALISTS: readonly SpecialistAgent[] = [NUTRITION_PLANNER, NUTRITION_REPLACER];

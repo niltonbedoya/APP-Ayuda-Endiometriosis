@@ -18,6 +18,7 @@ import {
 } from '../providers/index.ts';
 import { ARTIFACT_SCHEMAS, REQUEST_ARTIFACTS } from './artifacts.ts';
 import { auditArtifact } from './auditor.ts';
+import { type MenuReplacement, withRecomputedGroceries } from './menu-consensus.ts';
 import { NOTICE_MESSAGES } from './messages.ts';
 import { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 import type { SpecialistAgent, SpecialistContext, SpecialistRegistry } from './registry.ts';
@@ -66,6 +67,16 @@ function triageInput(request: AgentRequest): TriageInput {
   };
 }
 
+/** The plan a `NUTRITION_REPLACE` must keep; the contract guarantees both fields for that type. */
+function menuReplacement(request: AgentRequest): MenuReplacement | undefined {
+  if (request.type !== 'NUTRITION_REPLACE') return undefined;
+  const { current_plan, replace_target } = request;
+  if (current_plan === undefined || replace_target === undefined) {
+    throw new TypeError('NUTRITION_REPLACE needs current_plan and replace_target (AgentRequestSchema)');
+  }
+  return { current_plan, target: replace_target };
+}
+
 function fallbackCode(error: ProviderError | ProviderExhaustedError | ProviderConfigError): NoticeCode {
   if (error instanceof ProviderExhaustedError) {
     return error.lastKind === 'invalid_output' ? 'INVALID_MODEL_OUTPUT' : 'PROVIDER_UNAVAILABLE';
@@ -80,6 +91,8 @@ function isProviderFailure(error: unknown): error is ProviderError | ProviderExh
 class Pipeline {
   readonly #request: AgentRequest;
   readonly #deps: PipelineDeps;
+  /** Set after triage (SAF-1 runs first, whatever the request), before any provider work. */
+  #replacement: MenuReplacement | undefined;
   #attempts = 0;
 
   constructor(request: AgentRequest, deps: PipelineDeps) {
@@ -99,6 +112,7 @@ class Pipeline {
     }
     const agent = this.#deps.registry.get(this.#request.type);
     if (agent === undefined) return { kind: 'unsupported_request_type', type: this.#request.type };
+    this.#replacement = menuReplacement(this.#request);
     try {
       return await this.#generate(agent, safety);
     } catch (error) {
@@ -128,11 +142,13 @@ class Pipeline {
         schemaName: kind.toLowerCase(),
         ...(agent.temperature === undefined ? {} : { temperature: agent.temperature }),
         ...(agent.maxOutputTokens === undefined ? {} : { maxOutputTokens: agent.maxOutputTokens }),
+        ...(agent.callTimeoutMs === undefined ? {} : { timeoutMs: agent.callTimeoutMs }),
         ...(this.#deps.signal === undefined ? {} : { signal: this.#deps.signal }),
       });
       const report = auditArtifact(kind, generated.data, {
         traffic_light_status,
         required_disclaimers: safety.required_disclaimers,
+        replacement: this.#replacement,
       });
       const served = { provider: generated.provider, model: generated.model };
       if (report.status === 'APPROVED') {
@@ -157,10 +173,13 @@ class Pipeline {
     report: AuditReport | undefined,
     served: Served | undefined,
   ): PipelineResult {
+    // A replace that cannot be completed keeps the user's plan: nothing changes but the recomputed list.
+    const current = this.#replacement?.current_plan;
     return this.#respond({
       outcome: 'FALLBACK',
       request_type: this.#request.type,
       safety,
+      ...(current === undefined ? {} : { result: withRecomputedGroceries(current, current.grocery_list) }),
       ...(report === undefined ? {} : { audit: summary(report) }),
       notice: { code, message: NOTICE_MESSAGES[code] },
       ...served,
@@ -184,7 +203,8 @@ class Pipeline {
 /**
  * orchestrator → deterministic triage (SAF-1: an emergency returns at once, with no LLM call) →
  * specialist → auditor (one retry with violations as data) → envelope. A provider failure or a second
- * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7).
+ * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7); for
+ * `NUTRITION_REPLACE` the fallback carries the current plan unchanged (menu consensus).
  * The free-text message is sanitized before triage and before it reaches any model.
  */
 export function runAgentPipeline(request: AgentRequest, deps: PipelineDeps): Promise<PipelineResult> {

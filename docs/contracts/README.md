@@ -37,14 +37,19 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 
 ## Gateway envelope (Phase 4)
 
-- `AgentRequest`: `{ type, checkin, profile?, current_phase?, message? }`. Strict at every level, so identity fields (name, email, date of birth) or raw history are rejected. `message` is at most 1000 UTF-16 code units; the edge sanitizes it before triage and before any model sees it.
+- `AgentRequest`: `{ type, checkin, profile?, current_phase?, message?, projected_phases?, batch_cooking?, current_plan?, replace_target? }`. Strict at every level, so identity fields (name, email, date of birth) or raw history are rejected. `message` is at most 1000 UTF-16 code units; the edge sanitizes it (`sanitizeUserText` in `user-text.ts`) before triage and before any model sees it. Request bodies are capped at 128 KiB. The gateway answers within 30 s, except planner requests (`NUTRITION_PLAN`, `NUTRITION_REPLACE`), which may take up to 120 s: the apps must allow at least that before timing out.
+- Per-type fields (Phase 5), enforced by Zod and not expressible in JSON Schema (issues are `<path>:custom`):
+  - `projected_phases`: 1–7 `CyclePhase` values, index 0 = plan day 1; the plan has one day per entry (7 when absent). `batch_cooking`: boolean, default `false`. Both are allowed only for `NUTRITION_PLAN`.
+  - `NUTRITION_REPLACE` swaps one meal of the active plan and requires `current_plan` (a `WeeklyNutritionPlan`, the app's grocery list included so `checked` survives), `replace_target` and a `message` that is not blank after sanitizing (whitespace, control, zero-width/format characters and variation selectors alone are blank). `current_plan` and `replace_target` are rejected for every other type.
+  - `replace_target`: strict `{ day_index: int 1–7, meal_index: int ≥ 0 }`. `day_index` is the plan day's own `day_index` (not its position) and must match exactly one day of `current_plan` (else `replace_target.day_index:custom`); `meal_index` is the 0-based position in that day's `meals` and must exist (else `replace_target.meal_index:custom`).
+- Menu consensus (`NUTRITION_REPLACE`): the auditor rejects (`REJECTED_WITH_RETRY`) any candidate that changes something other than the target meal. Every day must equal `current_plan` position by position: same day count, `day_index`, `enabled`, `batch_cooking_flag` (absent and `false` differ), meal count, and every non-target meal field for field (object key order is irrelevant; array order matters). The target meal must differ. `seasonality_notes` are not compared. The grocery list is recomputed from the candidate (SAF-4), carrying `checked` from `current_plan.grocery_list` by item + unit, and dose language (SAF-6) runs on the whole candidate.
 - `AgentResponse`: `{ outcome, request_type, safety, result?, audit?, notice?, provider?, model? }`. `audit` is an `AuditReport` without `payload` (the approved artifact travels once, in `result`). Cross-field rules, enforced by Zod and not expressible in JSON Schema:
   - `EMERGENCY_REDIRECT`: `safety.status = EMERGENCY_REDIRECT`, `notice.code = EMERGENCY_REDIRECT`; no `result`, `audit`, `provider` or `model` (no model was called).
   - `COMPLETED`: `safety.status = SAFE`, `result` present, `audit.status = APPROVED`, `provider` and `model` present, no `notice`.
-  - `FALLBACK`: `safety.status = SAFE`, no `result`, `notice.code` one of `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE`.
-- `result` by `request_type`: `NUTRITION_PLAN` → `WeeklyNutritionPlan` (grocery list always recomputed by the auditor), `WORKOUT_PLAN` → `WorkoutPrescription`, `SUPPLEMENT_INFO` → `SupplementFactSheet`. Apps validate it with that contract.
+  - `FALLBACK`: `safety.status = SAFE`, `notice.code` one of `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE`. No `result`, except for `NUTRITION_REPLACE`, where `result` is required and is the request's `current_plan` unchanged with its grocery list recomputed (`checked` kept): the replacement did not happen and nothing changes for the user.
+- `result` by `request_type`: `NUTRITION_PLAN` and `NUTRITION_REPLACE` → `WeeklyNutritionPlan` (grocery list always recomputed by the auditor), `WORKOUT_PLAN` → `WorkoutPrescription`, `SUPPLEMENT_INFO` → `SupplementFactSheet`. Apps validate it with that contract.
 - `audit.atomic_parity_verified` is `false` for artifacts without a grocery list (not applicable).
-- Auditor violation codes: contract `<path>:<zod issue code>`; safety `DOSE_LANGUAGE:<rule>:<path>`, `MISSING_DISCLAIMER:<Disclaimer>`, `STRENGTH_ON_RED`, `FORBIDDEN_LOAD_ON_RED:<exercise>`. Sorted and unique.
+- Auditor violation codes: contract `<path>:<zod issue code>` and, for `NUTRITION_REPLACE`, `MENU_CONSENSUS:<path>` with paths into the candidate: `days` (day count), `days.<i>.day_index|enabled|batch_cooking_flag`, `days.<i>.meals` (meal count), `days.<i>.meals.<j>` (a changed non-target meal), `days.<i>.meals.<j>.unchanged` (target not replaced), `replace_target` (no such target in `current_plan`); safety `DOSE_LANGUAGE:<rule>:<path>`, `MISSING_DISCLAIMER:<Disclaimer>`, `STRENGTH_ON_RED`, `FORBIDDEN_LOAD_ON_RED:<exercise>`. Sorted and unique.
 - HTTP errors are `{ error: <code> }` (`invalid_request` adds `issues: ["<path>:<code>"]`, never values): 400 `invalid_json` / `invalid_request`, 401 `unauthorized`, 403 `origin_not_allowed`, 404 `not_found`, 405 `method_not_allowed`, 413 `payload_too_large`, 415 `unsupported_media_type`, 422 `unsupported_request_type`, 429 `rate_limited`, 500 `internal_error`, 503 `service_unavailable`.
 
 ## Deliberate deviations from the bootstrap spec (§3)
@@ -82,7 +87,7 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 | `LoadTag` | `HEAVY_LOAD`, `HIGH_INTRA_ABDOMINAL_PRESSURE`, `HIGH_INTENSITY`, `IMPACT` |
 | `EvidenceLevel` | `HIGH`, `MODERATE`, `PRELIMINARY` |
 | `AuditStatus` | `APPROVED`, `REJECTED_WITH_RETRY` |
-| `AgentRequestType` | `NUTRITION_PLAN`, `WORKOUT_PLAN`, `SUPPLEMENT_INFO` |
+| `AgentRequestType` | `NUTRITION_PLAN`, `NUTRITION_REPLACE`, `WORKOUT_PLAN`, `SUPPLEMENT_INFO` |
 | `AgentOutcome` | `COMPLETED`, `FALLBACK`, `EMERGENCY_REDIRECT` |
 | `NoticeCode` | `EMERGENCY_REDIRECT`, `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE` |
 

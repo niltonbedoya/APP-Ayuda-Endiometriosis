@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AgentRequestTypeSchema } from './agent-request.ts';
+import { type AgentRequestType, AgentRequestTypeSchema } from './agent-request.ts';
 import { AuditReportSchema } from './audit-report.ts';
 import { NonBlankStringSchema } from './primitives.ts';
 import { SafetyEvaluationSchema } from './safety-evaluation.ts';
@@ -20,6 +20,7 @@ export type AuditSummary = z.infer<typeof AuditSummarySchema>;
 
 interface EnvelopeFields {
   readonly outcome: AgentOutcome;
+  readonly request_type: AgentRequestType;
   readonly safety: { readonly status: string };
   readonly result?: unknown;
   readonly audit?: { readonly status: string } | undefined;
@@ -32,6 +33,12 @@ type Rule = readonly [path: string, holds: (envelope: EnvelopeFields) => boolean
 
 const SAFE: Rule = ['safety.status', (e) => e.safety.status === 'SAFE', 'must be SAFE'];
 const NO_RESULT: Rule = ['result', (e) => e.result === undefined, 'must be absent'];
+const isReplace = (e: EnvelopeFields): boolean => e.request_type === 'NUTRITION_REPLACE';
+/** A replace that cannot be completed returns the user's current plan unchanged, so nothing changes. */
+const FALLBACK_RESULT: readonly Rule[] = [
+  ['result', (e) => isReplace(e) || e.result === undefined, 'must be absent'],
+  ['result', (e) => !isReplace(e) || e.result !== undefined, 'must be the unchanged current plan for NUTRITION_REPLACE'],
+];
 
 /** Cross-field rules per outcome; JSON Schema cannot express them, so consumers enforce them in code. */
 const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
@@ -51,15 +58,16 @@ const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
   ],
   FALLBACK: [
     SAFE,
-    NO_RESULT,
+    ...FALLBACK_RESULT,
     ['notice.code', (e) => e.notice !== undefined && e.notice.code !== 'EMERGENCY_REDIRECT', 'must be a fallback code'],
   ],
 };
 
 /**
- * Response of `POST /v1/agent`. `result` is the audited artifact for `request_type` (NUTRITION_PLAN →
- * WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription, SUPPLEMENT_INFO → SupplementFactSheet); the
- * apps validate it with that contract. Raw model output never appears here (SAF-7).
+ * Response of `POST /v1/agent`. `result` is the audited artifact for `request_type` (NUTRITION_PLAN and
+ * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription, SUPPLEMENT_INFO →
+ * SupplementFactSheet); the apps validate it with that contract. A NUTRITION_REPLACE fallback carries the
+ * request's current plan unchanged (grocery list recomputed). Raw model output never appears here (SAF-7).
  */
 export const AgentResponseSchema = z
   .strictObject({
