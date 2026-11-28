@@ -23,7 +23,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T2 | S2 S6 S7 | 2 Android MVP offline | delegated (parallel worktree, trigger (a)) | done (PR #3) | 8cdd655..aba338b |
 | T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | done (PR pending #3) | 95bb567, cec81c7, ecacb01, c999481 |
 | T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
-| T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill | in progress | branch phase-5-nutrition |
+| T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
 | T6 | S2 S6 | 6 Movement | pending | pending | |
 | T7 | S2 S6 | 7 Supplements + knowledge | pending | pending | |
 | T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
@@ -66,3 +66,14 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - Consent version 2: the copy says what leaves the phone, and a test checks the note is never in a request body.
   - Verification: `:shared:jvmTest :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug` exit 0 (182 Android tests).
   - Open legal question for the owner: naming the AI provider, and whether sending health data needs its own GDPR art. 9 consent.
+- L14 (2026-11-28): T5d judgment day on 85a6f3f..b2d6414: two blind judges, no CRITICAL → JUDGMENT: APPROVED, no fix round.
+  - Warnings both judges raised, fixed anyway (low technical debt, S5):
+    - auditor PLAN_STRUCTURE (day count, day_index 1..n, meals per day);
+    - seasonality_notes copied from current_plan on replace;
+    - consent v3 names the external AI service, and the explicit consent covers sending;
+    - one lock for accept/toggle, ticks carried over only on replacement.
+  - Judge A alone: the planner now receives the three risk flags (SAF-5 food rules), and the nutrition screen shows the pregnancy/breastfeeding/anticoagulant disclaimers.
+  - Commits: e504d47, 0229808, feb6120, b336916 (reviewed: e504d47, 0229808+feb6120; b336916 assessed medium/under_budget).
+  - Left as info: 128 KiB replace cap below the contract maximum; SAF-6 AMOUNT_WITH_UNIT may flag "150 g" in meal names; neutral GREEN check-in when none today; planner rate limit.
+  - Whole-branch RDD candidates hit lens_context_budget_exceeded (terminal); every commit was reviewed alone.
+  - Open for the owner: the legal review of the consent copy (GDPR art. 9 / art. 13).
