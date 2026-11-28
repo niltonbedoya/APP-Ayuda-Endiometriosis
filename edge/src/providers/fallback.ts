@@ -6,7 +6,7 @@ export interface FallbackOptions {
   readonly maxRetries?: number;
   readonly baseDelayMs?: number;
   readonly maxDelayMs?: number;
-  /** Per-call timeout (default 25 s). */
+  /** Per-call timeout (default 25 s); a request's own `timeoutMs` takes precedence. */
   readonly timeoutMs?: number;
   readonly random?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -22,7 +22,8 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => set
  * Tries each provider in order. A retryable failure (429, 5xx, timeout, network, invalid JSON/schema) is
  * retried on the same provider up to `maxRetries` times with exponential backoff and jitter. A
  * non-retryable failure (auth, other 4xx, refusal) is never retried on that provider: the chain moves to
- * the next one. A caller abort stops everything.
+ * the next one. A caller abort stops everything: no attempt starts once the caller's signal has aborted,
+ * so retries never run past the caller's deadline.
  */
 export class FallbackProvider implements LlmProvider {
   readonly id = 'fallback';
@@ -52,6 +53,10 @@ export class FallbackProvider implements LlmProvider {
     for (const provider of this.#providers) {
       for (let attempt = 0; attempt <= this.#maxRetries; attempt += 1) {
         if (attempt > 0) await this.#sleep(this.#backoff(attempt - 1));
+        if (request.signal?.aborted) {
+          failures.push({ provider: provider.id, kind: 'aborted' });
+          throw new ProviderError(provider.id, 'aborted');
+        }
         try {
           return await this.#attempt(provider, request);
         } catch (error) {
@@ -72,7 +77,7 @@ export class FallbackProvider implements LlmProvider {
   }
 
   async #attempt<T>(provider: LlmProvider, request: StructuredRequest<T>): Promise<StructuredResult<T>> {
-    const timeout = this.#timeoutSignal(this.#timeoutMs);
+    const timeout = this.#timeoutSignal(request.timeoutMs ?? this.#timeoutMs);
     const signal = request.signal === undefined ? timeout : AbortSignal.any([request.signal, timeout]);
     try {
       return await provider.generateStructured({ ...request, signal });

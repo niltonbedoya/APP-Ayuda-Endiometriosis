@@ -1,11 +1,32 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createSpecialistRegistry } from '../../src/agents/index.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createSpecialistRegistry,
+  PLANNER_CALL_TIMEOUT_MS,
+  PLANNER_DEADLINE_MS,
+  PRODUCTION_SPECIALISTS,
+} from '../../src/agents/index.ts';
 import { AgentResponseSchema } from '../../src/core/contracts/index.ts';
 import type { Env } from '../../src/env.ts';
-import { type GatewayDeps, handleRequest, issueInstallToken, MAX_BODY_BYTES, type RateLimiter } from '../../src/http/index.ts';
-import { type LlmProvider, ProviderError } from '../../src/providers/index.ts';
+import {
+  AGENT_DEADLINE_MS,
+  type GatewayDeps,
+  handleRequest,
+  issueInstallToken,
+  MAX_BODY_BYTES,
+  type RateLimiter,
+} from '../../src/http/index.ts';
+import {
+  createGeminiProvider,
+  DEFAULT_TIMEOUT_MS,
+  FallbackProvider,
+  type FetchLike,
+  GEMINI_DEFAULT_MODELS,
+  type LlmProvider,
+  ProviderError,
+} from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
-import { checkIn, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { fullWeekPlan, replacementMeal, replaceRequest } from '../fixtures/nutrition.ts';
 
 const SECRET = 'a-test-signing-secret-of-at-least-32-chars';
 const INSTALL_ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
@@ -290,5 +311,223 @@ describe('gateway: security headers', () => {
       expect(res.headers.get(name), name).toBe(value);
     }
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
+  });
+});
+
+describe('gateway: deadline through the real provider chain (P5-S6)', () => {
+  it('pins a 30 s gateway deadline above the 25 s per-call timeout', () => {
+    expect(AGENT_DEADLINE_MS).toBe(30_000);
+    expect(DEFAULT_TIMEOUT_MS).toBeLessThan(AGENT_DEADLINE_MS);
+  });
+
+  it('aborts the in-flight fetch and answers with the PROVIDER_UNAVAILABLE fallback', async () => {
+    const signals: AbortSignal[] = [];
+    const hangingFetch: FetchLike = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init.signal;
+        if (signal === null || signal === undefined) throw new Error('adapter must forward an AbortSignal');
+        signals.push(signal);
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+    const chain = new FallbackProvider(
+      [createGeminiProvider({ apiKey: 'test-key', models: GEMINI_DEFAULT_MODELS, fetch: hangingFetch })],
+      { sleep: () => Promise.resolve() },
+    );
+    const log = vi.fn();
+
+    const res = await handleRequest(
+      await agentRequest(validBody),
+      env,
+      gatewayDeps({ provider: () => chain, deadlineMs: 25, log }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(AgentResponseSchema.parse(await res.json())).toMatchObject({
+      outcome: 'FALLBACK',
+      notice: { code: 'PROVIDER_UNAVAILABLE' },
+    });
+    // One in-flight call, aborted by the gateway deadline; the chain did not retry after the abort.
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(true);
+    expect((signals[0]?.reason as DOMException).name).toBe('TimeoutError');
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FALLBACK', notice: 'PROVIDER_UNAVAILABLE', attempts: 1 }));
+  });
+});
+
+describe('gateway: NUTRITION_REPLACE requests (P5-S3)', () => {
+  it('admits a heavy full 7-day current plan within the body limit', async () => {
+    const plan = fullWeekPlan();
+    const body = { ...replaceRequest, current_plan: plan, replace_target: { day_index: 7, meal_index: 4 } };
+    const size = new TextEncoder().encode(JSON.stringify(body)).byteLength;
+    expect(size).toBeGreaterThan(32 * 1024);
+    expect(size).toBeLessThan(MAX_BODY_BYTES / 1.5);
+
+    const candidate = {
+      ...plan,
+      days: plan.days.map((day) =>
+        day.day_index === 7 ? { ...day, meals: day.meals.map((meal, i) => (i === 4 ? replacementMeal : meal)) } : day,
+      ),
+    };
+    const res = await handleRequest(
+      await agentRequest(body),
+      env,
+      gatewayDeps({ registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS), provider: () => fakeProvider(candidate) }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ outcome: 'COMPLETED', request_type: 'NUTRITION_REPLACE' });
+  });
+
+  it('rejects a replace request without its message, by path and code only', async () => {
+    const { message: _message, ...body } = replaceRequest;
+    const res = await handleRequest(await agentRequest(body), env, gatewayDeps());
+    expect(res.status).toBe(400);
+    expect(await res.json()).toStrictEqual({ error: 'invalid_request', issues: ['message:custom'] });
+  });
+});
+
+describe('gateway: per-route deadlines (planner 120 s, others 30 s)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Timeout signals driven by the fake timers, as `AbortSignal.timeout` would abort. */
+  function fakeTimeoutSignal(ms: number): AbortSignal {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException('timed out', 'TimeoutError')), ms);
+    return controller.signal;
+  }
+
+  /** A Gemini `fetch` that answers after `replyAfterMs` of fake time, or never; it honours abort. */
+  function geminiFetch(replyAfterMs: number | 'never', output: unknown = workoutPrescription) {
+    const signals: AbortSignal[] = [];
+    let markStarted: () => void = () => undefined;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    const fetch: FetchLike = (_url, init) =>
+      new Promise((resolve, reject) => {
+        const signal = init.signal;
+        if (signal === null || signal === undefined) throw new Error('adapter must forward an AbortSignal');
+        signals.push(signal);
+        markStarted();
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        if (replyAfterMs === 'never') return;
+        const body = { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }] };
+        setTimeout(() => resolve(new Response(JSON.stringify(body), { status: 200 })), replyAfterMs);
+      });
+    return { fetch, signals, started };
+  }
+
+  function chainOver(fetch: FetchLike, perCallTimeouts: number[]): FallbackProvider {
+    return new FallbackProvider([createGeminiProvider({ apiKey: 'test-key', models: GEMINI_DEFAULT_MODELS, fetch })], {
+      random: () => 0,
+      timeoutSignal: (ms) => (perCallTimeouts.push(ms), fakeTimeoutSignal(ms)),
+    });
+  }
+
+  function track(pending: Promise<Response>) {
+    const state = { settled: false };
+    const response = pending.then((res) => ((state.settled = true), res));
+    return { state, response };
+  }
+
+  const plannerBodies = {
+    NUTRITION_PLAN: { type: 'NUTRITION_PLAN', checkin: checkIn },
+    NUTRITION_REPLACE: replaceRequest,
+  } as const;
+
+  it('bounds the planner per-call timeout between the default and the planner deadlines', () => {
+    expect(PLANNER_DEADLINE_MS).toBe(120_000);
+    expect(PLANNER_CALL_TIMEOUT_MS).toBeGreaterThan(AGENT_DEADLINE_MS);
+    expect(PLANNER_CALL_TIMEOUT_MS).toBeLessThan(PLANNER_DEADLINE_MS);
+  });
+
+  it('completes a planner request whose provider answers after 31 s', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch(31_000, weeklyNutritionPlan);
+    const { state, response } = track(
+      handleRequest(
+        await agentRequest(plannerBodies.NUTRITION_PLAN),
+        env,
+        gatewayDeps({
+          registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS),
+          provider: () => chainOver(script.fetch, perCall),
+          timeoutSignal: fakeTimeoutSignal,
+        }),
+      ),
+    );
+    await script.started;
+    await vi.advanceTimersByTimeAsync(30_999);
+    expect(state.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    const res = await response;
+    expect(res.status).toBe(200);
+    expect(AgentResponseSchema.parse(await res.json())).toMatchObject({ outcome: 'COMPLETED', request_type: 'NUTRITION_PLAN' });
+    expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS]);
+    expect(script.signals).toHaveLength(1);
+  });
+
+  it.each(['NUTRITION_PLAN', 'NUTRITION_REPLACE'] as const)(
+    'falls back on %s at the 120 s planner deadline, cutting the retry short',
+    async (type) => {
+      const perCall: number[] = [];
+      const script = geminiFetch('never');
+      const { state, response } = track(
+        handleRequest(
+          await agentRequest(plannerBodies[type]),
+          env,
+          gatewayDeps({
+            registry: createSpecialistRegistry(PRODUCTION_SPECIALISTS),
+            provider: () => chainOver(script.fetch, perCall),
+            timeoutSignal: fakeTimeoutSignal,
+          }),
+        ),
+      );
+      await script.started;
+      await vi.advanceTimersByTimeAsync(PLANNER_DEADLINE_MS - 1);
+      expect(state.settled).toBe(false);
+      // The first call timed out at 110 s and the chain retried once; the deadline then aborts the retry.
+      expect(script.signals).toHaveLength(2);
+      expect(script.signals[0]?.aborted).toBe(true);
+      expect(script.signals[1]?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      const res = await response;
+      expect(AgentResponseSchema.parse(await res.json())).toMatchObject({
+        outcome: 'FALLBACK',
+        request_type: type,
+        notice: { code: 'PROVIDER_UNAVAILABLE' },
+      });
+      expect(script.signals[1]?.aborted).toBe(true);
+      expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS, PLANNER_CALL_TIMEOUT_MS]);
+      await vi.runAllTimersAsync();
+      expect(script.signals).toHaveLength(2);
+    },
+  );
+
+  it('still falls back on WORKOUT_PLAN at the 30 s deadline', async () => {
+    const perCall: number[] = [];
+    const script = geminiFetch('never');
+    const { state, response } = track(
+      handleRequest(
+        await agentRequest(validBody),
+        env,
+        gatewayDeps({ provider: () => chainOver(script.fetch, perCall), timeoutSignal: fakeTimeoutSignal }),
+      ),
+    );
+    await script.started;
+    await vi.advanceTimersByTimeAsync(AGENT_DEADLINE_MS - 1);
+    expect(state.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    const res = await response;
+    expect(AgentResponseSchema.parse(await res.json())).toMatchObject({
+      outcome: 'FALLBACK',
+      request_type: 'WORKOUT_PLAN',
+      notice: { code: 'PROVIDER_UNAVAILABLE' },
+    });
+    // Non-planner calls keep the chain's default 25 s per-call timeout.
+    expect(perCall).toStrictEqual([DEFAULT_TIMEOUT_MS, DEFAULT_TIMEOUT_MS]);
   });
 });

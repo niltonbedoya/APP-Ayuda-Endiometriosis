@@ -183,6 +183,31 @@ describe('FallbackProvider', () => {
     });
   });
 
+  it('uses the per-request timeout instead of the configured one', async () => {
+    const primary = scripted('gemini', 'hang', 'ok');
+    const promise = new FallbackProvider([primary], options).generateStructured({ ...request, timeoutMs: 5_000 });
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(primary.signals[0]?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(primary.signals[0]?.aborted).toBe(true);
+    await vi.runAllTimersAsync();
+    await expect(promise).resolves.toMatchObject({ provider: 'gemini' });
+  });
+
+  it('starts no attempt after the caller aborts during the backoff', async () => {
+    const primary = scripted('gemini', 'server_error', 'ok');
+    const controller = new AbortController();
+    const promise = new FallbackProvider([primary], options)
+      .generateStructured({ ...request, signal: controller.signal })
+      .catch((caught: unknown) => caught);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(primary.calls()).toBe(1);
+    controller.abort();
+    await vi.runAllTimersAsync();
+    expect(await promise).toMatchObject({ kind: 'aborted' });
+    expect(primary.calls()).toBe(1);
+  });
+
   it('rejects an empty provider list', () => {
     expect(() => new FallbackProvider([], options)).toThrow(TypeError);
   });

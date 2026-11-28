@@ -1,7 +1,13 @@
 import type { ErrorCode } from './responses.ts';
 
-/** Largest accepted request body. An agent request is a check-in plus a short message. */
-export const MAX_BODY_BYTES = 32 * 1024;
+/**
+ * Largest accepted request body. Most agent requests are a check-in plus a short message (< 4 KB), but a
+ * `NUTRITION_REPLACE` carries the whole current 7-day plan: a deliberately heavy one (5 meals a day,
+ * 10 ingredients each, long names, its grocery list) is about 85 KB, so 128 KiB keeps 1.5x headroom.
+ * Raised from 32 KiB in Phase 5. The plan contract does not cap meals or ingredients, so this cap is what
+ * bounds them (and the prompt the planner receives).
+ */
+export const MAX_BODY_BYTES = 128 * 1024;
 
 export type BodyResult =
   | { readonly ok: true; readonly value: unknown }

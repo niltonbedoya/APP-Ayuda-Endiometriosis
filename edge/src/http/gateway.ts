@@ -1,5 +1,7 @@
 import {
   createSpecialistRegistry,
+  PLANNER_DEADLINE_MS,
+  PLANNER_REQUEST_TYPES,
   PRODUCTION_SPECIALISTS,
   runAgentPipeline,
   type SpecialistRegistry,
@@ -19,8 +21,15 @@ export interface GatewayDeps {
   readonly rateLimiter?: RateLimiter | undefined;
   /** Per client IP. Defaults to the `IP_RATE_LIMITER` binding; when neither exists `/v1/*` fails closed with 503. */
   readonly ipRateLimiter?: RateLimiter | undefined;
-  /** Overall budget for one agent request; past it the pipeline answers with its deterministic fallback. */
+  /**
+   * Overall budget for one non-planner agent request (default `AGENT_DEADLINE_MS`); past it the pipeline
+   * answers with its deterministic fallback.
+   */
   readonly deadlineMs?: number;
+  /** Overall budget for a planner request (`NUTRITION_PLAN`, `NUTRITION_REPLACE`); default `PLANNER_DEADLINE_MS`. */
+  readonly plannerDeadlineMs?: number;
+  /** Injected for tests; defaults to `AbortSignal.timeout`. */
+  readonly timeoutSignal?: (ms: number) => AbortSignal;
   readonly registry?: SpecialistRegistry;
   /** Lazy provider factory; defaults to the chain configured in `env`. */
   readonly provider?: () => LlmProvider;
@@ -29,7 +38,10 @@ export interface GatewayDeps {
 }
 
 const RETRY_AFTER_SECONDS = '60';
-/** Below typical mobile client timeouts, so the app receives the fallback envelope instead of a timeout. */
+/**
+ * Deadline of every non-planner route: below typical mobile client timeouts, so the app receives the
+ * fallback envelope instead of a timeout. Planner routes use `PLANNER_DEADLINE_MS` (120 s).
+ */
 export const AGENT_DEADLINE_MS = 30_000;
 const ROUTES: Readonly<Record<string, string>> = { '/health': 'GET', '/v1/install': 'POST', '/v1/agent': 'POST' };
 
@@ -41,6 +53,8 @@ interface Context {
   readonly rateLimiter: RateLimiter | undefined;
   readonly ipRateLimiter: RateLimiter | undefined;
   readonly deadlineMs: number;
+  readonly plannerDeadlineMs: number;
+  readonly timeoutSignal: (ms: number) => AbortSignal;
   readonly registry: SpecialistRegistry;
   readonly provider: () => LlmProvider;
   readonly log: (event: LogEvent) => void;
@@ -91,10 +105,11 @@ async function agent(request: Request, context: Context, secret: string, limiter
     const issues = parsed.error.issues.map((issue) => `${issue.path.map(String).join('.')}:${issue.code}`);
     return errorResponse('invalid_request', {}, { issues });
   }
+  const deadline = PLANNER_REQUEST_TYPES.has(parsed.data.type) ? context.plannerDeadlineMs : context.deadlineMs;
   const outcome = await runAgentPipeline(parsed.data, {
     registry: context.registry,
     provider: context.provider,
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(context.deadlineMs)]),
+    signal: AbortSignal.any([request.signal, context.timeoutSignal(deadline)]),
     onEvent: context.log,
   });
   if (outcome.kind === 'unsupported_request_type') return errorResponse('unsupported_request_type');
@@ -125,6 +140,8 @@ export async function handleRequest(request: Request, env: Env, deps: GatewayDep
     ipRateLimiter:
       deps.ipRateLimiter ?? (env.IP_RATE_LIMITER === undefined ? undefined : bindingRateLimiter(env.IP_RATE_LIMITER)),
     deadlineMs: deps.deadlineMs ?? AGENT_DEADLINE_MS,
+    plannerDeadlineMs: deps.plannerDeadlineMs ?? PLANNER_DEADLINE_MS,
+    timeoutSignal: deps.timeoutSignal ?? ((ms) => AbortSignal.timeout(ms)),
     registry: deps.registry ?? productionRegistry,
     provider: deps.provider ?? (() => createProviderFromEnv(env, { fetch: (url, init) => fetch(url, init) })),
     log: deps.log ?? defaultLog,
