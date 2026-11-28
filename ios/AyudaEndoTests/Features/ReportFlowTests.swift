@@ -237,6 +237,26 @@ final class ReportFlowTests: XCTestCase {
         XCTAssertEqual(model.from, today, "no period ends after today")
     }
 
+    func testANewPeriodDropsTheOldSummarySoItCannotBeShared() async throws {
+        let app = FakeApp()
+        let today = app.clock.today()
+        app.store(record(today, pain: 5, light: .yellow, status: .safe))
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let model = reportModel(app, files: ReportPdfFiles(directory: directory.url))
+        await model.load()
+        XCTAssertNotNil(model.summary)
+
+        model.setFrom(today.adding(days: -30))
+
+        XCTAssertNil(model.summary, "the old period's summary is gone before the new one loads")
+        XCTAssertTrue(model.loading)
+        model.prepareShare()
+        XCTAssertNil(model.shareFile, "nothing to share until the new period loaded")
+        await model.load()
+        XCTAssertEqual(model.summary?.from, today.adding(days: -30))
+    }
+
     func testSharingWritesATemporaryPdfAndDeletesItAfterwards() async throws {
         let app = FakeApp()
         app.store(record(app.clock.today(), pain: 5, light: .yellow, status: .safe))

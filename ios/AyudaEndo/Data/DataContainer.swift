@@ -50,6 +50,7 @@ final class DataContainer: Sendable {
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
+            deleteCachedFiles: { try ReportPdfFiles.temporary.deleteAll() },
             clearPreferences: { try settings.clear() }
         )
     }

@@ -350,6 +350,12 @@ struct ReportPdfFiles: Sendable {
     func removeAll() {
         try? FileManager.default.removeItem(at: directory)
     }
+
+    /// For the erase: like [removeAll], but a directory that cannot be removed is reported.
+    func deleteAll() throws {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        try FileManager.default.removeItem(at: directory)
+    }
 }
 
 /// "Informe para tu ginecóloga" (P9-S4, P9-S5): a period (the last 90 days by default, never after today), the
@@ -400,9 +406,28 @@ final class GynecologistReportModel {
 
     var rangeInvalid: Bool { from > to }
 
-    func setFrom(_ value: LocalDate) { from = min(value, today) }
+    /// A new period drops the old summary at once, so the old period can never be shared under the new dates.
+    func setFrom(_ value: LocalDate) {
+        let next = min(value, today)
+        guard next != from else { return }
+        from = next
+        startLoading()
+    }
 
-    func setTo(_ value: LocalDate) { to = min(value, today) }
+    func setTo(_ value: LocalDate) {
+        let next = min(value, today)
+        guard next != to else { return }
+        to = next
+        startLoading()
+    }
+
+    /// Only for a changed period: the screen's `.task(id: period)` then loads it again.
+    private func startLoading() {
+        summary = nil
+        failed = false
+        exportFailed = false
+        loading = true
+    }
 
     func load() async {
         let period = self.period
