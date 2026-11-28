@@ -1,0 +1,113 @@
+# CLAUDE.md — APP Ayuda Endometriosis
+
+Instructions for any AI coding agent working in this repository. `AGENTS.md` points here: this file is the single source of truth.
+
+## 1. Product
+
+A predictive, preventive quality-of-life assistant for people living with endometriosis and associated conditions. It crosses the menstrual cycle with the user's symptom history to anticipate inflammatory flares and pain peaks, then adapts nutrition, movement and information to the projected state.
+
+Core features (full spec: `docs/architecture/bootstrap-spec.md`, living specs: `openspec/specs/`):
+
+1. **Daily check-in (< 30 s)** — pain VAS 0–10, energy 1–5, abdominal/digestive bloating, bleeding.
+2. **Traffic-light calendar (pattern heatmap)** — RED crisis / YELLOW moderate / GREEN asymptomatic.
+3. **Predictive engine** — risk windows 7–14 days ahead.
+4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
+5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
+6. **Supplements & phytochemicals** — informational fact sheets only. Never closed pharmacological doses.
+7. **Red-flag circuit breaker** — triage blocks ordinary recommendations and routes to emergency care.
+
+## 2. Safety invariants (NON-NEGOTIABLE)
+
+These rules outrank every feature request. Each one MUST be pinned by a deterministic test before the code it protects exists.
+
+| ID | Invariant | Test location |
+|----|-----------|---------------|
+| SAF-1 | Triage runs **first** on every input. Red flags (sudden pain 10/10, abnormal heavy bleeding, peritoneal signs, syncope, fever) return `EMERGENCY_REDIRECT` and stop the pipeline. | `*/invariants/triaje_safety` |
+| SAF-2 | Red-flag detection is **deterministic and on-device**. It works offline and never depends on an LLM response. | both native apps |
+| SAF-3 | On RED status, no heavy strength work, no abdominal hyperpressure, no strenuous training. | `*/invariants/workout_safety` |
+| SAF-4 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in the list and nothing else does. | `*/invariants/grocery_parity` |
+| SAF-5 | Mandatory disclaimers on pregnancy, breastfeeding and anticoagulant interaction are always attached when the profile or request touches them. | `*/contracts/fitoterapista` |
+| SAF-6 | No prescriptive drug or supplement dosing. Informational language only. | auditor tests |
+| SAF-7 | Every LLM artifact passes the `auditor` gate (schema + safety + parity). Rejected output is retried or replaced by a safe fallback; it is never shown raw. | `edge/tests/` |
+| PRIV-1 | Clinical data lives only on the device, encrypted at rest. No central storage of health data. | data layer tests |
+| PRIV-2 | API keys never ship in the apps. All LLM calls go through the edge gateway, which receives the minimum, de-identified payload. | edge tests |
+
+The app is **not a medical device** and does not diagnose. Copy must say so where relevant and must never sound alarming without giving a clear next step.
+
+## 3. Architecture
+
+```
+ android/ (Kotlin + Jetpack Compose)      ios/ (Swift + SwiftUI)
+        │  on-device: check-in, calendar, triage (SAF-2),
+        │  cycle engine, encrypted SQLite, OCR (ML Kit / Vision)
+        └──────────────┬───────────────────────┘
+                       ▼  HTTPS, de-identified payload
+            edge/ (Cloudflare Worker, TypeScript + Zod)
+            orchestrator → triage → analyzer / planner /
+            trainer / phyto → auditor → response
+                       │
+              Llama 3.x (base tier)  ·  Gemini Flash (pro tier)
+```
+
+- **Apps are native**: Android in Kotlin + Jetpack Compose, iOS in Swift + SwiftUI. Clean/hexagonal layering per app: `ui` → `domain` (pure, testable) → `data` (SQLite, network adapters).
+- **Shared domain** (`shared/`): deterministic rules shared by both apps (triage red flags, traffic-light classification, cycle-phase engine, grocery consolidation). Implementation strategy is an open decision (see §8).
+- **Edge gateway** (`edge/`): holds API keys, rate limiting, OWASP LLM Top 10 defenses (prompt-injection filtering, input sanitization), runs the multi-agent pipeline and validates every artifact with Zod.
+- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `SafetyEvaluation`, `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `SupplementFactSheet`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
+
+## 4. Repository layout
+
+```
+android/            Native Android app (Gradle, Kotlin, Compose)
+ios/                Native iOS app (Xcode, Swift, SwiftUI)
+shared/             Cross-platform deterministic domain + JSON Schemas
+edge/               Cloudflare Worker gateway + agent pipeline (TS, Zod, Vitest)
+docs/architecture/  ADRs and the original bootstrap spec
+docs/contracts/     Human-readable contract docs
+docs/safety/        Clinical safety rules, red-flag sources, disclaimers
+docs/design/        Design system (tokens, components, voice & tone)
+openspec/           Living specs (specs/) and change proposals (changes/)
+.engram/            Versioned Engram memory sync (do not ignore)
+```
+
+## 5. Workflow
+
+- **SDD**: no feature without a spec in `openspec/specs/<capability>.md`. Changes go through `openspec/changes/<change-id>/` (proposal, spec delta, tasks).
+- **TDD (strict RED → GREEN → REFACTOR)**: write the failing test, observe RED, implement, refactor green. Safety invariants first.
+  - Android: JUnit5 + Turbine (domain/viewmodels), Compose UI tests.
+  - iOS: XCTest / Swift Testing, XCUITest.
+  - Edge: Vitest; LLM and MCP calls use typed deterministic fixtures in `edge/tests/fixtures/` — tests never hit the network or spend tokens.
+- **ODD**: large features get `odd/tasks/<feature>.md` before the first write.
+- **RDD**: high-risk changes (data, security, contracts, safety invariants) get native review.
+- **ADRs**: every architecture decision goes to `docs/architecture/adr-NNNN-<slug>.md` and to Engram (`mem_save`, type `decision`).
+
+## 6. Conventions
+
+- **Language**: code, identifiers, comments, tests, commits and docs in English. User-facing UI copy in Spanish (es-ES) through string resources (`strings.xml`, `Localizable.xcstrings`), never hardcoded; keep it i18n-ready.
+- **Commits**: Conventional Commits. No AI attribution or `Co-Authored-By` lines.
+- **Branches**: `main` is protected; work on `feat/…`, `fix/…`, `chore/…`, PRs ≤ ~400 changed lines (chain larger work).
+- **Secrets**: only `.env.example` / `wrangler.example.toml` are committed. Never commit real keys, keystores or real health data. Fixtures use synthetic data.
+- **Accessibility**: WCAG 2.2 AA minimum, Dynamic Type / font scaling, TalkBack/VoiceOver labels, touch targets ≥ 48dp / 44pt, never color alone for traffic-light status (always icon + label).
+
+## 7. Design direction
+
+Audience: women living with chronic pelvic pain, often checking in while tired or in pain. The interface must be calm, warm and fast, never clinical-cold nor childish-pink. See `docs/design/` for tokens and components. Key rules:
+
+- One-thumb check-in, completable in < 30 s, large targets, no typing required.
+- Traffic-light states use a soft, accessible palette plus icons and words.
+- Emergency (red-flag) screens break the visual calm on purpose: high contrast, one clear action (call emergency services / go to ER).
+- Copy is plain, validating and specific; no guilt, no "you should".
+
+## 8. Open decisions (resolve before Phase 1 code)
+
+1. Shared domain strategy: Kotlin Multiplatform module vs. duplicated Kotlin/Swift with shared JSON test vectors.
+2. Encrypted SQLite per platform: SQLCipher vs. Room + SQLCipher (Android) / GRDB + SQLCipher (iOS).
+3. Minimum OS versions (proposal: Android 8.0 / API 26, iOS 17).
+4. Bundle IDs (provisional: `com.ayudaendo.app`).
+
+## 9. Commands
+
+To be filled in Phase 0 once toolchains exist. Planned: `agent.cmd doctor | sync | test | dev`.
+
+## 10. Memory (Engram)
+
+Project name in Engram: `app ayuda endiometriosis`. Save decisions, discoveries and conventions proactively; sync with `engram sync` into `.engram/` after each milestone.

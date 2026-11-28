@@ -1,0 +1,67 @@
+# --- Dependencies & build output ---
+node_modules/
+.expo/
+dist/
+build/
+out/
+coverage/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+wrangler.toml
+!wrangler.example.toml
+.dev.vars
+
+# --- Local databases (test/dev data, may contain health data) ---
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# --- Android ---
+.gradle/
+local.properties
+android/**/build/
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+google-services.json
+
+# --- iOS / Xcode ---
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+Pods/
+.build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.mobileprovision
+GoogleService-Info.plist
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- Tooling caches ---
+.codegraph/
+.wrangler/
+.claude/settings.local.json
+
+# --- Explicitly versioned: shared agent memory (Engram sync) ---
+!.engram/
