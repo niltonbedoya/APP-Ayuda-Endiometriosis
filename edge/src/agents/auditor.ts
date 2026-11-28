@@ -1,0 +1,114 @@
+import type {
+  AuditReport,
+  Disclaimer,
+  SupplementFactSheet,
+  TrafficLightStatus,
+  WeeklyNutritionPlan,
+  WorkoutPrescription,
+} from '../core/contracts/index.ts';
+import { consolidateGroceries, groceryParityViolations, workoutViolations } from '../core/safety/index.ts';
+import { normalizeText, sortedUnique } from '../core/safety/text.ts';
+import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
+import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
+
+/** What the auditor needs besides the artifact; both come from deterministic server-side rules. */
+export interface AuditContext {
+  readonly traffic_light_status: TrafficLightStatus;
+  readonly required_disclaimers: readonly Disclaimer[];
+}
+
+function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<readonly [string, string]> {
+  if (typeof value === 'string') {
+    yield [path.join('.'), value];
+  } else if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) yield* stringLeaves(item, [...path, String(index)]);
+  } else if (typeof value === 'object' && value !== null) {
+    for (const [key, item] of Object.entries(value)) yield* stringLeaves(item, [...path, key]);
+  }
+}
+
+/** SAF-6: `DOSE_LANGUAGE:<rule>:<json path>` for every string in `value` that reads as a dosing instruction. */
+export function doseLanguageViolations(value: unknown): string[] {
+  const violations: string[] = [];
+  for (const [path, text] of stringLeaves(value)) {
+    const normalized = normalizeText(text);
+    for (const [rule, pattern] of DOSE_PATTERNS) {
+      if (pattern.test(normalized)) violations.push(`DOSE_LANGUAGE:${rule}:${path}`);
+    }
+  }
+  return sortedUnique(violations);
+}
+
+/** SAF-5: every required disclaimer topic must be mentioned in the disclaimer or the warnings. */
+function disclaimerViolations(sheet: SupplementFactSheet, required: readonly Disclaimer[]): string[] {
+  const text = normalizeText([sheet.mandatory_disclaimer, ...sheet.warnings].join(' '));
+  return sortedUnique(
+    required
+      .filter((code) => !DISCLAIMER_TERMS[code].some((term) => term.test(text)))
+      .map((code) => `MISSING_DISCLAIMER:${code}`),
+  );
+}
+
+interface KindAudit {
+  readonly artifact: unknown;
+  readonly violations: readonly string[];
+  readonly parity: boolean;
+}
+
+/** Kind-specific rules. Nutrition plans get their grocery list recomputed (SAF-4): an LLM list is never kept. */
+function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): KindAudit {
+  switch (kind) {
+    case 'WEEKLY_NUTRITION_PLAN': {
+      const plan = data as WeeklyNutritionPlan;
+      const artifact: WeeklyNutritionPlan = { ...plan, grocery_list: consolidateGroceries(plan.days) };
+      return {
+        artifact,
+        violations: [],
+        parity: groceryParityViolations(artifact.days, artifact.grocery_list).length === 0,
+      };
+    }
+    case 'WORKOUT_PRESCRIPTION':
+      return {
+        artifact: data,
+        violations: workoutViolations(data as WorkoutPrescription, context.traffic_light_status),
+        parity: false,
+      };
+    case 'SUPPLEMENT_FACT_SHEET':
+      return {
+        artifact: data,
+        violations: disclaimerViolations(data as SupplementFactSheet, context.required_disclaimers),
+        parity: false,
+      };
+  }
+}
+
+/**
+ * The auditor gate (SAF-7), pure and deterministic: Zod contract, then dose language (SAF-6) on every
+ * string, then the kind's rules (SAF-3 workout gate, SAF-4 grocery recomputation, SAF-5 disclaimers).
+ * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
+ * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
+ */
+export function auditArtifact(kind: ArtifactKind, candidate: unknown, context: AuditContext): AuditReport {
+  const parsed = ARTIFACT_SCHEMAS[kind].safeParse(candidate);
+  if (!parsed.success) {
+    return {
+      status: 'REJECTED_WITH_RETRY',
+      contract_violations: sortedUnique(
+        parsed.error.issues.map((issue) => `${issue.path.map(String).join('.')}:${issue.code}`),
+      ),
+      safety_violations: [],
+      atomic_parity_verified: false,
+      payload: null,
+    };
+  }
+  const audited = auditKind(kind, parsed.data, context);
+  const safety_violations = sortedUnique([...doseLanguageViolations(audited.artifact), ...audited.violations]);
+  const approved = safety_violations.length === 0;
+  return {
+    status: approved ? 'APPROVED' : 'REJECTED_WITH_RETRY',
+    contract_violations: [],
+    safety_violations,
+    atomic_parity_verified: audited.parity,
+    payload: approved ? audited.artifact : null,
+  };
+}
