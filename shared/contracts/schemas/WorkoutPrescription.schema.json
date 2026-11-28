@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkoutPrescription",
+  "type": "object",
+  "properties": {
+    "modality": {
+      "type": "string",
+      "enum": [
+        "RESTORATIVE",
+        "STRENGTH"
+      ]
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "biomechanical_target": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reps_or_duration": {
+            "type": "string"
+          },
+          "video_ref": {
+            "type": "string"
+          },
+          "safety_notes": {
+            "type": "string"
+          },
+          "load_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HEAVY_LOAD",
+                "HIGH_INTRA_ABDOMINAL_PRESSURE",
+                "HIGH_INTENSITY",
+                "IMPACT"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "biomechanical_target",
+          "reps_or_duration",
+          "video_ref",
+          "safety_notes",
+          "load_tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contraindicated_movements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "modality",
+    "exercises",
+    "contraindicated_movements"
+  ],
+  "additionalProperties": false
+}

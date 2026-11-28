@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BiologicalState",
+  "type": "object",
+  "properties": {
+    "current_phase": {
+      "type": "string",
+      "enum": [
+        "MENSTRUAL",
+        "FOLLICULAR",
+        "OVULATORY",
+        "LUTEAL"
+      ]
+    },
+    "traffic_light_status": {
+      "type": "string",
+      "enum": [
+        "RED",
+        "YELLOW",
+        "GREEN"
+      ]
+    },
+    "cycle_day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "projected_risk_window": {
+      "type": "object",
+      "properties": {
+        "start_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "end_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "risk_intensity": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        }
+      },
+      "required": [
+        "start_day",
+        "end_day",
+        "risk_intensity"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "current_phase",
+    "traffic_light_status",
+    "cycle_day",
+    "confidence_score",
+    "projected_risk_window"
+  ],
+  "additionalProperties": false
+}

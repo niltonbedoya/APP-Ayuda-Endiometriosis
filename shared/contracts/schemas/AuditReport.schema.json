@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AuditReport",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "REJECTED_WITH_RETRY"
+      ]
+    },
+    "contract_violations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "safety_violations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "atomic_parity_verified": {
+      "type": "boolean"
+    },
+    "payload": {}
+  },
+  "required": [
+    "status",
+    "contract_violations",
+    "safety_violations",
+    "atomic_parity_verified",
+    "payload"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type {
+  GroceryItem,
+  Ingredient,
+  LoadTag,
+  Modality,
+  SafetyEvaluation,
+  TrafficLightStatus,
+} from '../../src/core/contracts/index.ts';
+
+/** Golden vectors shared with the Kotlin domain; they are the source of truth and are never edited here. */
+const VECTORS_DIR = resolve(import.meta.dirname, '../../../shared/contracts/vectors');
+
+interface VectorFile {
+  readonly rules_version: string;
+}
+
+function loadVectors<T extends VectorFile>(file: string): T {
+  const vectors = JSON.parse(readFileSync(join(VECTORS_DIR, file), 'utf8')) as T;
+  if (vectors.rules_version !== '1') {
+    throw new Error(`${file}: unsupported rules_version ${vectors.rules_version}`);
+  }
+  return vectors;
+}
+
+export interface TriageCase {
+  readonly name: string;
+  /** Raw wire input; tests parse it with the TriageInput contract. */
+  readonly input: unknown;
+  readonly expected: SafetyEvaluation;
+}
+
+export interface TrafficLightCase {
+  readonly name: string;
+  readonly input: unknown;
+  readonly expected: TrafficLightStatus;
+}
+
+export interface GroceryCase {
+  readonly name: string;
+  readonly input: {
+    readonly days: ReadonlyArray<{
+      readonly day_index: number;
+      readonly enabled: boolean;
+      readonly meals: ReadonlyArray<{ readonly name: string; readonly ingredients: readonly Ingredient[] }>;
+    }>;
+    readonly previous: readonly GroceryItem[];
+  };
+  readonly expected: readonly GroceryItem[];
+}
+
+export interface WorkoutViolationCase {
+  readonly name: string;
+  readonly status: TrafficLightStatus;
+  readonly prescription: {
+    readonly modality: Modality;
+    readonly exercises: ReadonlyArray<{ readonly name: string; readonly load_tags: readonly LoadTag[] }>;
+  };
+  readonly expected: readonly string[];
+}
+
+export const triageCases = loadVectors<VectorFile & { cases: TriageCase[] }>('triage.json').cases;
+
+export const trafficLightCases = loadVectors<VectorFile & { cases: TrafficLightCase[] }>(
+  'traffic_light.json',
+).cases;
+
+export const groceryCases = loadVectors<VectorFile & { cases: GroceryCase[] }>('grocery.json').cases;
+
+const workoutVectors = loadVectors<
+  VectorFile & {
+    modality_cases: Array<{ status: TrafficLightStatus; expected: Modality }>;
+    violation_cases: WorkoutViolationCase[];
+  }
+>('workout_gate.json');
+
+export const modalityCases = workoutVectors.modality_cases;
+export const workoutViolationCases = workoutVectors.violation_cases;
+
+
+export interface TextNormalizationCase {
+  readonly name: string;
+  readonly input: string;
+  readonly expected: string;
+}
+
+const textVectors = loadVectors<
+  VectorFile & { cases: TextNormalizationCase[]; invalid_ingredient_names: string[] }
+>('text_normalization.json');
+export const textNormalizationCases = textVectors.cases;
+export const invalidIngredientNames = textVectors.invalid_ingredient_names;

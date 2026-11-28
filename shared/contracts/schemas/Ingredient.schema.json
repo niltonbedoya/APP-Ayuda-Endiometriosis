@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ingredient",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "g",
+        "kg",
+        "ml",
+        "l",
+        "unit",
+        "tbsp",
+        "tsp",
+        "clove",
+        "bunch",
+        "pinch"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "PRODUCE",
+        "FRUIT",
+        "FISH",
+        "MEAT",
+        "EGGS",
+        "DAIRY",
+        "DAIRY_ALT",
+        "LEGUMES",
+        "GRAINS",
+        "NUTS",
+        "SPICES",
+        "PANTRY",
+        "FROZEN",
+        "OTHER"
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "quantity",
+    "unit",
+    "category"
+  ],
+  "additionalProperties": false
+}

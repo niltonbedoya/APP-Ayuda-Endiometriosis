@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GroceryItem",
+  "type": "object",
+  "properties": {
+    "item": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "display_name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "quantity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "g",
+        "ml",
+        "unit",
+        "tbsp",
+        "tsp",
+        "clove",
+        "bunch",
+        "pinch"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "PRODUCE",
+        "FRUIT",
+        "FISH",
+        "MEAT",
+        "EGGS",
+        "DAIRY",
+        "DAIRY_ALT",
+        "LEGUMES",
+        "GRAINS",
+        "NUTS",
+        "SPICES",
+        "PANTRY",
+        "FROZEN",
+        "OTHER"
+      ]
+    },
+    "checked": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "required": [
+    "item",
+    "display_name",
+    "quantity",
+    "unit",
+    "category",
+    "checked",
+    "sources"
+  ],
+  "additionalProperties": false
+}

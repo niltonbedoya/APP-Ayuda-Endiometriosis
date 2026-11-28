@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MenuDay",
+  "type": "object",
+  "properties": {
+    "day_index": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "meals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "g",
+                    "kg",
+                    "ml",
+                    "l",
+                    "unit",
+                    "tbsp",
+                    "tsp",
+                    "clove",
+                    "bunch",
+                    "pinch"
+                  ]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "PRODUCE",
+                    "FRUIT",
+                    "FISH",
+                    "MEAT",
+                    "EGGS",
+                    "DAIRY",
+                    "DAIRY_ALT",
+                    "LEGUMES",
+                    "GRAINS",
+                    "NUTS",
+                    "SPICES",
+                    "PANTRY",
+                    "FROZEN",
+                    "OTHER"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "quantity",
+                "unit",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "microbiota_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "digestive_tags": {
+            "type": "object",
+            "properties": {
+              "gluten": {
+                "type": "boolean"
+              },
+              "dairy_casein": {
+                "type": "boolean"
+              },
+              "histamine": {
+                "type": "string",
+                "enum": [
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH"
+                ]
+              },
+              "legumes_lectins": {
+                "type": "boolean"
+              },
+              "fodmap": {
+                "type": "string",
+                "enum": [
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH"
+                ]
+              }
+            },
+            "required": [
+              "gluten",
+              "dairy_casein",
+              "histamine",
+              "legumes_lectins",
+              "fodmap"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "ingredients",
+          "microbiota_tags",
+          "digestive_tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "batch_cooking_flag": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "day_index",
+    "enabled",
+    "meals"
+  ],
+  "additionalProperties": false
+}

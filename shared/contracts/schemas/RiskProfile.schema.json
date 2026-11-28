@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskProfile",
+  "type": "object",
+  "properties": {
+    "pregnant": {
+      "default": false,
+      "type": "boolean"
+    },
+    "breastfeeding": {
+      "default": false,
+      "type": "boolean"
+    },
+    "anticoagulants": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

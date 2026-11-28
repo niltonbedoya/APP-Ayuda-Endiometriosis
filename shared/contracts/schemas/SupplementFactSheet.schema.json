@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SupplementFactSheet",
+  "type": "object",
+  "properties": {
+    "compound": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "biological_target": {
+      "type": "string"
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "HIGH",
+        "MODERATE",
+        "PRELIMINARY"
+      ]
+    },
+    "suggested_bioavailability_notes": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mandatory_disclaimer": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "compound",
+    "biological_target",
+    "evidence_level",
+    "suggested_bioavailability_notes",
+    "warnings",
+    "mandatory_disclaimer"
+  ],
+  "additionalProperties": false
+}
