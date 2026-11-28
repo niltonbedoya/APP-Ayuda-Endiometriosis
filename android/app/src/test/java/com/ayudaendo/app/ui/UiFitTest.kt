@@ -42,6 +42,24 @@ import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.ReplaceTarget
+import com.ayudaendo.app.domain.workout.MovementDay
+import com.ayudaendo.app.domain.workout.PersonalizeNotice
+import com.ayudaendo.app.domain.workout.SetTimerState
+import com.ayudaendo.app.domain.workout.TimerPhase
+import com.ayudaendo.app.domain.workout.TimerPlan
+import com.ayudaendo.app.domain.workout.toSession
+import com.ayudaendo.app.fakes.pick
+import com.ayudaendo.app.ui.screens.movement.MovementScreen
+import com.ayudaendo.app.ui.screens.movement.MovementTags
+import com.ayudaendo.app.ui.screens.movement.MovementUiState
+import com.ayudaendo.app.ui.screens.movement.NoMovementActions
+import com.ayudaendo.shared.model.Modality
+import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.workout.ExerciseCatalog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -75,8 +93,14 @@ class UiFitTest {
     }
 
     private fun assertNavigationFits() {
-        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Comida", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
-            val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule)
+        listOf(
+            NavTags.HOME to "Hoy",
+            NavTags.CALENDAR to "Calendario",
+            NavTags.NUTRITION to "Comida",
+            NavTags.MOVEMENT to "Movimiento",
+            NavTags.SETTINGS to "Ajustes",
+        ).forEach { (tag, label) ->
+            val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
                 .assertIsDisplayed()
                 .assertTextFits()
@@ -285,6 +309,121 @@ private fun setNutrition(state: NutritionUiState) {
         rule.onNodeWithText("No hemos podido cambiar el plato ahora. Tu menú sigue igual.", useUnmergedTree = true).performScrollTo().assertTextFits()
         assertActionFits(NutritionTags.RETRY)
         assertButtonLabelFits("Reintentar")
+    }
+
+    private fun setMovement(state: MovementUiState) {
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme { MovementScreen(state, NoMovementActions, onCheckIn = {}, contentPadding = PaddingValues()) }
+            }
+        }
+    }
+
+    private fun assertTargetFits(tag: String) {
+        rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
+    }
+
+    private fun assertExerciseCardsFit(ids: List<String>) {
+        ids.forEach { id ->
+            rule.onNodeWithTag(MovementTags.exercise(id)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+            // At 200 % a card can be taller than the viewport, so each line is scrolled into view on its own.
+            listOf(MovementTags.exerciseName(id), MovementTags.exerciseDose(id)).forEach { tag ->
+                rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
+            }
+            assertTargetFits(MovementTags.start(id))
+            rule.onNode(hasText("Empezar") and hasAnyAncestor(hasTestTag(MovementTags.start(id))), useUnmergedTree = true).assertTextFits()
+        }
+    }
+
+    @Test
+    fun movementWithoutACheckInFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.MOVEMENT)
+        rule.onNodeWithTag(NavTags.MOVEMENT).performClick()
+        rule.awaitTag(MovementTags.SESSION)
+
+        rule.onNodeWithText("Aún no has registrado cómo estás hoy", useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        assertActionFits(MovementTags.CHECK_IN)
+        assertButtonLabelFits("Registrar cómo estoy")
+        rule.onNodeWithTag(MovementTags.GUIDANCE, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.STOP, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.PERSONALIZE_UNAVAILABLE, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        assertExerciseCardsFit(ExerciseCatalog.DEFAULT.defaultSessions.getValue(Modality.RESTORATIVE))
+        assertNavigationFits()
+    }
+
+    @Test
+    fun movementPersonalizedWithDisclaimersAndNoticeFitsWithLargeText() {
+        val day = MovementDay(TODAY, TrafficLight.GREEN, pregnant = true, aiConsent = true)
+        val ids = ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH && !it.isPregnancyExcluded }.map { it.id }
+        setMovement(
+            MovementUiState(
+                loading = false,
+                day = day,
+                session = ids.map { ExerciseCatalog.DEFAULT.byId(it)!! }.map { pick(it.id, sets = it.maxSets) }.toSession(ExerciseCatalog.DEFAULT),
+                personalized = true,
+                notice = PersonalizeNotice.TIMEOUT,
+                disclaimers = listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
+            ),
+        )
+
+        listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY).forEach { disclaimer ->
+            rule.onNodeWithTag(MovementTags.disclaimer(disclaimer), useUnmergedTree = true)
+                .performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
+        }
+        rule.onNodeWithTag(MovementTags.DAY).performScrollTo().assertHorizontallyInside(rule)
+        rule.onNodeWithText("Día tranquilo", useUnmergedTree = true).performScrollTo().assertTextFits()
+        rule.onNodeWithText("Está tardando más de lo normal. Seguimos con la sesión de hoy.", useUnmergedTree = true).performScrollTo().assertTextFits()
+        assertActionFits(MovementTags.DISMISS)
+        assertButtonLabelFits("Entendido")
+        assertActionFits(MovementTags.PERSONALIZE)
+        assertButtonLabelFits("Personalizar")
+        rule.onNodeWithText("(actualmente, Google Gemini)", substring = true, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        assertActionFits(MovementTags.USE_DEFAULT)
+        assertButtonLabelFits("Volver a la sesión de hoy")
+        assertExerciseCardsFit(ids)
+    }
+
+    @Test
+    fun movementTimerFitsWithLargeText() {
+        val plan = ExerciseCatalog.DEFAULT.byId("dead_bug")!!.let { TimerPlan(it.id, it.maxSets, it.dose.kind, it.dose.amount, it.restSeconds) }
+        val day = MovementDay(TODAY, TrafficLight.YELLOW, pregnant = false, aiConsent = true)
+        val states = listOf(
+            SetTimerState(plan, set = 1, phase = TimerPhase.WORK, remainingSeconds = null),
+            SetTimerState(plan, set = 3, phase = TimerPhase.REST, remainingSeconds = 45, paused = true),
+            SetTimerState(plan, set = 4, phase = TimerPhase.FINISHED, remainingSeconds = null),
+        )
+        var shown by mutableStateOf(states.first())
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme {
+                    MovementScreen(
+                        MovementUiState(loading = false, day = day, session = emptyList(), timer = shown),
+                        NoMovementActions,
+                        onCheckIn = {},
+                        contentPadding = PaddingValues(),
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithText("Bicho muerto", useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.TIMER_SET, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.TIMER_PHASE, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        listOf(MovementTags.TIMER_SET_DONE, MovementTags.TIMER_PAUSE, MovementTags.TIMER_FINISH).forEach(::assertTargetFits)
+        assertButtonLabelFits("Serie hecha")
+
+        shown = states[1]
+        rule.onNodeWithText("En pausa", substring = true, useUnmergedTree = true).assertTextFits()
+        rule.onNodeWithTag(MovementTags.TIMER_SECONDS, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        listOf(MovementTags.TIMER_RESUME, MovementTags.TIMER_SKIP_REST, MovementTags.TIMER_FINISH).forEach(::assertTargetFits)
+        assertButtonLabelFits("Saltar descanso")
+
+        shown = states[2]
+        rule.onNodeWithText("Has terminado este ejercicio", useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        assertTargetFits(MovementTags.TIMER_CLOSE)
+        assertButtonLabelFits("Volver a la sesión")
     }
 
     @Test
