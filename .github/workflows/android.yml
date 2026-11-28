@@ -26,7 +26,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v5
-      - uses: android-actions/setup-android@v3
       - name: Test, lint and assemble
         run: ./gradlew :shared:jvmTest :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug --console=plain
       - name: Upload reports
