@@ -1,0 +1,74 @@
+{
+  "success": {
+    "status": 200,
+    "body": {
+      "id": "msg_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [{ "type": "tool_use", "id": "toolu_01", "name": "probe", "input": { "answer": "hola", "score": 3 } }],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 20, "output_tokens": 9 }
+    }
+  },
+  "rate_limited": {
+    "status": 429,
+    "body": { "type": "error", "error": { "type": "rate_limit_error", "message": "UPSTREAM-DETAIL rate limited" } }
+  },
+  "server_error": {
+    "status": 500,
+    "body": { "type": "error", "error": { "type": "api_error", "message": "UPSTREAM-DETAIL internal error" } }
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": { "type": "error", "error": { "type": "authentication_error", "message": "UPSTREAM-DETAIL invalid x-api-key" } }
+  },
+  "malformed_json": {
+    "status": 200,
+    "body": {
+      "id": "msg_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [{ "type": "text", "text": "Sure! {\"answer\": \"hola\"" }],
+      "stop_reason": "end_turn",
+      "usage": { "input_tokens": 20, "output_tokens": 9 }
+    }
+  },
+  "schema_mismatch": {
+    "status": 200,
+    "body": {
+      "id": "msg_03",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [{ "type": "tool_use", "id": "toolu_03", "name": "probe", "input": { "answer": "hola", "score": "tres" } }],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 20, "output_tokens": 9 }
+    }
+  },
+  "refused": {
+    "status": 200,
+    "body": {
+      "id": "msg_05",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": "refusal",
+      "usage": { "input_tokens": 20, "output_tokens": 0 }
+    }
+  },
+  "truncated": {
+    "status": 200,
+    "body": {
+      "id": "msg_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [{ "type": "tool_use", "id": "toolu_04", "name": "probe", "input": { "answer": "hola", "score": 3 } }],
+      "stop_reason": "max_tokens",
+      "usage": { "input_tokens": 20, "output_tokens": 9 }
+    }
+  }
+}

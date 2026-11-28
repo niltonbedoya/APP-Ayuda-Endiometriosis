@@ -1,0 +1,86 @@
+{
+  "success": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-1",
+      "object": "chat.completion",
+      "model": "gpt-test-base-2026",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":3}", "refusal": null },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": { "prompt_tokens": 15, "completion_tokens": 8, "total_tokens": 23 }
+    }
+  },
+  "rate_limited": {
+    "status": 429,
+    "body": { "error": { "message": "UPSTREAM-DETAIL rate limit reached", "type": "requests", "code": "rate_limit_exceeded" } }
+  },
+  "server_error": {
+    "status": 500,
+    "body": { "error": { "message": "UPSTREAM-DETAIL server error", "type": "server_error", "code": null } }
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": { "error": { "message": "UPSTREAM-DETAIL incorrect API key", "type": "invalid_request_error", "code": "invalid_api_key" } }
+  },
+  "malformed_json": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-2",
+      "object": "chat.completion",
+      "model": "gpt-test-base-2026",
+      "choices": [
+        { "index": 0, "message": { "role": "assistant", "content": "{\"answer\": \"hola\"", "refusal": null }, "finish_reason": "stop" }
+      ]
+    }
+  },
+  "schema_mismatch": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-3",
+      "object": "chat.completion",
+      "model": "gpt-test-base-2026",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":\"tres\"}", "refusal": null },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-4",
+      "object": "chat.completion",
+      "model": "gpt-test-base-2026",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": null, "refusal": "UPSTREAM-DETAIL I can't help with that." },
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  },
+  "truncated": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-5",
+      "object": "chat.completion",
+      "model": "gpt-test-base-2026",
+      "choices": [
+        {
+          "index": 0,
+          "message": { "role": "assistant", "content": "{\"answer\":\"hola\",\"score\":3}", "refusal": null },
+          "finish_reason": "length"
+        }
+      ]
+    }
+  }
+}

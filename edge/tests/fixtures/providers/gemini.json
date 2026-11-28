@@ -1,0 +1,55 @@
+{
+  "success": {
+    "status": 200,
+    "body": {
+      "candidates": [
+        { "content": { "role": "model", "parts": [{ "text": "{\"answer\":\"hola\",\"score\":3}" }] }, "finishReason": "STOP" }
+      ],
+      "usageMetadata": { "promptTokenCount": 12, "candidatesTokenCount": 7, "totalTokenCount": 19 },
+      "modelVersion": "gemini-flash-lite-latest"
+    }
+  },
+  "rate_limited": {
+    "status": 429,
+    "body": { "error": { "code": 429, "message": "UPSTREAM-DETAIL quota exhausted", "status": "RESOURCE_EXHAUSTED" } }
+  },
+  "server_error": {
+    "status": 500,
+    "body": { "error": { "code": 500, "message": "UPSTREAM-DETAIL internal error", "status": "INTERNAL" } }
+  },
+  "unauthorized": {
+    "status": 401,
+    "body": { "error": { "code": 401, "message": "UPSTREAM-DETAIL API key not valid", "status": "UNAUTHENTICATED" } }
+  },
+  "malformed_json": {
+    "status": 200,
+    "body": {
+      "candidates": [
+        { "content": { "role": "model", "parts": [{ "text": "{\"answer\": \"hola\"" }] }, "finishReason": "STOP" }
+      ]
+    }
+  },
+  "schema_mismatch": {
+    "status": 200,
+    "body": {
+      "candidates": [
+        {
+          "content": { "role": "model", "parts": [{ "text": "{\"answer\":\"hola\",\"score\":\"tres\"}" }] },
+          "finishReason": "STOP"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "status": 200,
+    "body": { "promptFeedback": { "blockReason": "SAFETY" } }
+  },
+  "truncated": {
+    "status": 200,
+    "body": {
+      "candidates": [
+        { "content": { "role": "model", "parts": [{ "text": "{\"answer\":\"hola\",\"score\":3}" }] }, "finishReason": "MAX_TOKENS" }
+      ]
+    }
+  }
+}
