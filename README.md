@@ -47,9 +47,11 @@ Build and install the Android debug app:
 The release build is signed only when these Gradle properties are set outside the repository, in the `gradle.properties` of your Gradle user home (`~/.gradle`, or `GRADLE_USER_HOME`):
 
 ```properties
-marea.signing.storeFile=/path/to/marea-release.jks   # PKCS12 keystore, never committed
+# PKCS12 keystore, never committed
+marea.signing.storeFile=/path/to/marea-release.jks
 marea.signing.keyAlias=marea
-marea.signing.passwordFile=/path/to/store.pass       # holds the store and key password
+# A file holding the store and key password
+marea.signing.passwordFile=/path/to/store.pass
 marea.edgeBaseUrlRelease=https://your-edge.example.com
 ```
 

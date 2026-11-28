@@ -24,7 +24,7 @@ fun edgeBaseUrl(property: String, default: String, requireHttps: Boolean): Strin
 /**
  * Release signing, read from Gradle properties kept outside the repository (for example in
  * `~/.gradle/gradle.properties`): `marea.signing.storeFile` (a PKCS12 keystore), `marea.signing.keyAlias` and
- * `marea.signing.passwordFile` (a file holding the store and key password). Without any of them the release build
+ * `marea.signing.passwordFile` (a file holding the store and key password). With none of them set the release build
  * stays unsigned, as before; a partial setup fails the build instead of producing an APK signed with the wrong key.
  */
 val releaseSigning: Map<String, String>? = run {
@@ -32,7 +32,9 @@ val releaseSigning: Map<String, String>? = run {
     val values = names.associateWith { providers.gradleProperty("marea.signing.$it").orNull?.trim().orEmpty() }
     when {
         values.values.all { it.isEmpty() } -> null
-        values.values.any { it.isEmpty() } -> error("Release signing needs all of: ${names.joinToString { "marea.signing.$it" }}")
+        values.values.any { it.isEmpty() } -> error(
+            "Release signing is missing: ${values.filterValues { it.isEmpty() }.keys.joinToString { "marea.signing.$it" }}",
+        )
         else -> values
     }
 }
