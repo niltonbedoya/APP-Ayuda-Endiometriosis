@@ -26,6 +26,7 @@ import com.ayudaendo.shared.report.ReportDay
 import com.ayudaendo.shared.report.ReportRules
 import com.ayudaendo.shared.report.ReportSummary
 import com.ayudaendo.shared.scan.RecognizedLine
+import com.ayudaendo.shared.scan.ReportTitle
 import com.ayudaendo.shared.scan.ScanResult
 import com.ayudaendo.shared.scan.ScanRules
 import com.ayudaendo.shared.text.TextNormalizer
@@ -157,6 +158,14 @@ class GoldenVectorTest {
     }
 
     @Test
+    fun reportTitleVectors() {
+        val file = load<VectorFile<TitleCase>>("report_title.json")
+        runAll("report_title.json", file.rulesVersion, file.cases, { it.name }, ReportTitle.RULES_VERSION) { case ->
+            mismatch(case.expected, ReportTitle.input(case.raw))
+        }
+    }
+
+    @Test
     fun reportSummaryVectors() {
         val file = load<VectorFile<ReportCase>>("report_summary.json")
         runAll("report_summary.json", file.rulesVersion, file.cases, { it.name }, ReportRules.RULES_VERSION) { case ->
@@ -180,6 +189,13 @@ private data class ScanVectorFile(
 
 @Serializable
 private data class ScanCase(val name: String, val lines: List<RecognizedLine>, val expected: ScanResult)
+
+@Serializable
+private data class TitleCase(
+    val name: String,
+    val raw: String,
+    val expected: String,
+)
 
 @Serializable
 private data class ReportCase(

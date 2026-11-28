@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -20,6 +23,7 @@ import com.ayudaendo.app.domain.port.StorageLockedException
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
+import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
@@ -137,5 +141,33 @@ class DialogFitTest {
             ),
             actions = listOf("Sí, empezar de nuevo", "Cancelar"),
         )
+    }
+
+    /**
+     * P10-S1: the date picker on a 320 dp window at 200 %. The dialog stays inside the window, its date field is
+     * reachable inside it and its actions are fully visible and work.
+     */
+    @Test
+    fun lastPeriodDatePickerFitsWithLargeDeviceFont() {
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.SETTINGS)
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitText("Editar perfil")
+        rule.onNodeWithText("Editar perfil").performScrollTo().performClick()
+        rule.awaitTag(ProfileTags.LAST_PERIOD)
+        rule.onNodeWithTag(ProfileTags.LAST_PERIOD).performScrollTo().performClick()
+        rule.waitUntil(5_000L) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+
+        val dialog = rule.onNode(isDialog())
+        val size = dialog.fetchSemanticsNode().size
+        val metrics = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics
+        assertTrue("dialog ${size.width} px is wider than the window ${metrics.widthPixels} px", size.width <= metrics.widthPixels)
+        assertTrue("dialog ${size.height} px is taller than the window ${metrics.heightPixels} px", size.height <= metrics.heightPixels)
+        assertDialogFits(texts = emptyList(), actions = listOf("Aceptar", "Cancelar"))
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed().assertInside(dialog)
+
+        rule.onNode(hasText("Aceptar") and hasAnyAncestor(isDialog()), useUnmergedTree = true).performClick()
+        rule.onAllNodes(isDialog()).assertCountEquals(0)
+        rule.onNodeWithTag(ProfileTags.LAST_PERIOD).assertIsDisplayed()
     }
 }

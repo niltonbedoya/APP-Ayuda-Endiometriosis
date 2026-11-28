@@ -84,6 +84,18 @@ private struct ReportRow: View {
 
 // MARK: - Scan
 
+/// P10-S3: when the camera cannot be used, the scan screen says so and offers the photo picker instead.
+enum CameraAccess {
+    /// A refused camera (`.denied`) and one blocked by Screen Time or a device profile (`.restricted`) read the same.
+    static func isBlocked(_ status: AVAuthorizationStatus) -> Bool {
+        switch status {
+        case .denied, .restricted: true
+        case .notDetermined, .authorized: false
+        @unknown default: false
+        }
+    }
+}
+
 struct ReportScanScreen: View {
     @State var model: ReportScanModel
     let onBack: () -> Void
@@ -132,7 +144,7 @@ struct ReportScanScreen: View {
     @ViewBuilder private var chooser: some View {
         SupportingText(text: L10n.string(.scan_intro))
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            if AVCaptureDevice.authorizationStatus(for: .video) == .denied {
+            if CameraAccess.isBlocked(AVCaptureDevice.authorizationStatus(for: .video)) {
                 SupportingText(text: L10n.string(.scan_camera_denied))
             } else {
                 PrimaryButton(text: L10n.string(.scan_camera)) { showsCamera = true }
@@ -177,7 +189,7 @@ struct ReportScanScreen: View {
         }
         SectionCard {
             QuestionTitle(text: L10n.string(.scan_title_label))
-            TextField(L10n.string(.scan_title_label), text: Binding(get: { model.title }, set: { model.setTitle($0) }), axis: .vertical)
+            TextField(L10n.string(.scan_title_label), text: Binding(get: { model.title }, set: { model.setTitle($0) }))
                 .font(.body)
                 .submitLabel(.done)
                 .padding(Spacing.md)

@@ -5719,6 +5719,28 @@
           }
         }
       }
+    },
+    "checkbox_checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcada"
+          }
+        }
+      }
+    },
+    "checkbox_unchecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin marcar"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

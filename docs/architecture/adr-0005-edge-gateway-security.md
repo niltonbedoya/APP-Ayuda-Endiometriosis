@@ -19,7 +19,7 @@ Pipeline: sanitize message → deterministic triage (`evaluateTriage`). `EMERGEN
 
 ### Identity and abuse
 
-- `POST /v1/install` issues `base64url(installId).base64url(HMAC-SHA256(installId, INSTALL_SIGNING_SECRET))`, with a random UUID and no personal data. Verification uses `crypto.subtle.verify` (constant time) and accepts only the canonical base64url encoding, so each token has one spelling. The endpoint is rate limited by client IP, used only as a transient key.
+- `POST /v1/install` issues `base64url(installId:issuedAtSeconds).base64url(HMAC-SHA256(payload, INSTALL_SIGNING_SECRET))`, with a random UUID and no personal data. Since Phase 10 a token expires 30 days after issue; an issue time more than 5 minutes ahead of the gateway clock, or a token without one, is refused. Every refused token gets the same 401, and the apps install again once. Verification uses `crypto.subtle.verify` (constant time) and accepts only the canonical base64url encoding, so each token has one spelling. The endpoint is rate limited by client IP, used only as a transient key.
 - Workers Rate Limiting bindings behind a `RateLimiter` port: `RATE_LIMITER` (30/60 s) keyed by install id, and `IP_RATE_LIMITER` (300/60 s) keyed by client IP for `/v1/install` and `/v1/agent`, so minting fresh tokens does not reset the budget. The per-IP limit is sized for shared NAT egress and for every app re-installing after a secret rotation.
 - CORS is closed: any request with an `Origin` header and every preflight gets 403, and no `Access-Control-*` header is ever sent. Native apps send no Origin.
 

@@ -59,7 +59,7 @@ npx wrangler secret put GEMINI_API_KEY
 # optional: ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY
 ```
 
-Rotating `INSTALL_SIGNING_SECRET` invalidates every install token; the apps then call `/v1/install` again.
+An install token is `base64url(<install id>:<issued at, epoch seconds>).base64url(HMAC-SHA256)`. It expires 30 days after issue; an issue time more than 5 minutes ahead of the gateway clock, or a token without one, is refused. Every refused token gets the same 401, and the apps then call `/v1/install` again, once. Rotating `INSTALL_SIGNING_SECRET` invalidates every install token the same way.
 
 ## Commands
 

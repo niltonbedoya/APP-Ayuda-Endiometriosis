@@ -9,10 +9,13 @@ struct AyudaEndoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let model {
-                RootView(app: model)
-            } else {
-                Color.clear
+            // P10-S4: a neutral cover hides every screen from the app-switcher snapshot while the scene is not active.
+            PrivacyCovered {
+                if let model {
+                    RootView(app: model)
+                } else {
+                    Color.clear
+                }
             }
         }
     }

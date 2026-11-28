@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
@@ -28,9 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,7 +50,11 @@ import com.ayudaendo.shared.model.EmergencyReason
 object EmergencyTags {
     const val SCREEN = "emergency_screen"
     const val CALL = "emergency_call"
+    const val BULLET = "emergency_bullet"
 }
+
+// The middle of capitals and ascenders, where a bullet reads as centred on the first line, at any font scale.
+private const val BULLET_RAISE_EM = 0.35f
 
 /** Opens the dialer prefilled with 112; needs no CALL_PHONE permission. Returns false when no dialer exists. */
 fun openEmergencyDialer(context: Context, number: String): Boolean = try {
@@ -112,16 +115,25 @@ fun EmergencyScreen(
                     color = onAlert,
                     modifier = Modifier.semantics { heading() },
                 )
+                val reasonStyle = MaterialTheme.typography.bodyLarge
+                // The bullet's centre sits this far above the text's first baseline, in sp so it follows the font scale.
+                val bulletRaise = with(LocalDensity.current) { (reasonStyle.fontSize * BULLET_RAISE_EM).roundToPx() }
                 reasons.forEach { reason ->
-                    Row(verticalAlignment = Alignment.Top) {
+                    Row {
                         Box(
                             Modifier
-                                .padding(top = 9.dp)
+                                .alignBy { it.measuredHeight / 2 + bulletRaise }
                                 .size(8.dp)
-                                .background(onAlert, MareaShapeTokens.action),
+                                .background(onAlert, MareaShapeTokens.action)
+                                .testTag(EmergencyTags.BULLET),
                         )
                         Spacer(Modifier.width(Marea.spacing.sm))
-                        Text(stringResource(Labels.reason(reason)), style = MaterialTheme.typography.bodyLarge, color = onAlert)
+                        Text(
+                            stringResource(Labels.reason(reason)),
+                            style = reasonStyle,
+                            color = onAlert,
+                            modifier = Modifier.alignByBaseline(),
+                        )
                     }
                 }
             }

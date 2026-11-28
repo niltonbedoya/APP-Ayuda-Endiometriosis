@@ -39,6 +39,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Marea
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        # P10-S1: iPhone only. The app is portrait-only, and XcodeGen's iOS default ('1,2') would also ship it to iPad.
+        TARGETED_DEVICE_FAMILY: "1"
         # P9-S2 (ADR-0008): the camera only photographs a report, read on the device; the photo is never kept.
         # The photo picker needs no permission.
         INFOPLIST_KEY_NSCameraUsageDescription: "Marea usa la cámara solo para fotografiar tus informes médicos. El texto se lee en este teléfono y la foto no se guarda."

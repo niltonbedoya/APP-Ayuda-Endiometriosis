@@ -261,8 +261,9 @@ final class ReportScanModel {
         step = .choose
     }
 
+    /// P10-S2: the shared title rule is applied while the user types, so a pasted block stays one short line.
     func setTitle(_ value: String) {
-        title = value
+        title = SharedRules.reportTitleInput(value)
         titleMissing = false
         saveFailed = false
     }
