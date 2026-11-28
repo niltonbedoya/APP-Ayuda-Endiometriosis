@@ -27,6 +27,27 @@ The cycle as a tide: it rises and falls, it can be read ahead. Calm and warm, ne
 
 Status colors never appear as decoration and are never the only signal (icon + label always). Dark theme derives from `ink` surfaces with `mist` text; contrast checked to WCAG 2.2 AA.
 
+### Derived tokens (Android `ui/theme/Color.kt`, iOS must mirror)
+
+Light: `paper` `#FCFBFD` (cards), `ink.muted` `#5B5168` (secondary text, 6.5:1 on mist), `outline` `#857C92` (3.8:1 on paper), `outline.variant` `#D9D3DF` (decorative dividers), `berry.container` `#F3DCE8` / `on` `#3E0F2A`, `sage.container` `#DCE9E1`. Status glyphs sit on a filled status shape: white on green (4.0:1) and red (5.6:1), `ink` on yellow (5.2:1).
+
+Dark: background `#211B2C`, surface `ink` `#2A2238`, raised surface `#362D46`, text `mist` (13.3:1 on surface), muted `#CBC3D4` (8.9:1), outline `#9A90A8` (5.0:1), primary `#F0A8CB` with `#4A1235` on it (7.8:1), status `#7BC09B` / `#E3B04B` / `#F08A98` (all ≥ 6.3:1 on surface) with dark glyphs. The emergency screen keeps `alert` `#9E1B2F` with white (7.9:1) in both themes on purpose.
+
+### Shapes
+
+Corner radius grows with the element's importance and shrinks with how often it repeats: calendar cells 6 dp, option chips 10 dp, cards 20 dp, hero panels 32 dp, actions are pills. Traffic-light icons differ in silhouette too: green circle with a check, yellow triangle with "!", red cut-corner octagon with "!".
+
+## Fit rules (S7)
+
+Nothing overflows its container and nothing is oversized:
+
+- No fixed heights on anything that holds text; only minimums (48 dp touch targets, 56 dp primary buttons). Text wraps; buttons grow with their label.
+- Every screen body scrolls; the scaffold insets are applied outside the scroll so content can never hide under the bottom bar.
+- Option sets wrap onto new rows (`FlowRow`), never scroll sideways.
+- The cycle ring scales with the available width (capped at 320 dp).
+- Bottom-navigation labels stay on one line inside their item, shrinking only as much as needed at large font scales (never below 11 dp).
+- Every screen has previews at font scale 1.0 and 2.0 and in dark theme, and Robolectric tests at 320 × 568 dp and 200 % font scale assert that primary actions are reachable and inside the screen and that labels are laid out without clipping.
+
 ## Type
 
 One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was designed for legibility under low vision, which also helps someone reading through pain or fatigue. Scale: 13 / 15 / 17 (body) / 22 / 28 / 40. Weights 400, 600, 700. Respect Dynamic Type and Android font scaling up to 200 %.
@@ -47,6 +68,8 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 └──────────────────────────┘
 ```
 
+The bottom navigation only lists destinations that exist. Phase 2 ships **Hoy · Calendario · Ajustes**; the risk-window line arrives with the predictive engine (Phase 3), and Comida / Movimiento with their phases.
+
 Left-aligned text, generous spacing, primary action always in the thumb zone. Check-in is a stack of four large controls (pain 0–10, energy 1–5, bloating, bleeding), no typing.
 
 ## Voice
@@ -55,4 +78,4 @@ Plain, validating, specific. "¿Cómo está tu dolor ahora?" not "Introduzca niv
 
 ## Motion
 
-One moment: the ring fills when a check-in is saved. Everything else is response-to-touch only. Respect reduce-motion.
+One moment: the ring fills when a check-in is saved. Everything else is response-to-touch only. Respect reduce-motion. (Phase 2 ships without the fill animation; the ring updates in place.)
