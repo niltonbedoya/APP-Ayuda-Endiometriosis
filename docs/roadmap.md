@@ -92,4 +92,5 @@ Each phase ends with its tests green, docs updated and an Engram sync.
 
 ### Phase 10 — Hardening and launch
 - Security review, GDPR art. 9 + DPIA, accessibility audit (WCAG 2.2 AA), regulatory opinion (MDR), clinical review of texts.
+- Prepared in [docs/launch/](launch/README.md): the DPIA draft, the MDR positioning note, the security and accessibility reviews, the clinical review checklist and the launch checklist. Each lists the human sign-off still open.
 - Closed beta, store listings, freemium via RevenueCat.
