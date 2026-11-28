@@ -37,8 +37,9 @@ export type PipelineEvent = {
   readonly type: 'agent_pipeline';
   readonly request_type: AgentRequestType;
   /**
-   * Absent for an emergency: a red flag is health data, so whether a request was triaged as an emergency
-   * is never logged (PRIV-1), and neither is its notice.
+   * Absent for an emergency: a red flag is health data, so the emergency outcome and its notice are not logged
+   * (PRIV-1). The event shape still differs from other runs (no outcome, no attempts), so Workers Logs access and
+   * retention must stay restricted (docs/launch/dpia.md).
    */
   readonly outcome?: Exclude<AgentOutcome, 'EMERGENCY_REDIRECT'>;
   readonly attempts: number;
