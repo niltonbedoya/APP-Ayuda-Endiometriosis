@@ -545,16 +545,19 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
     expect(PLANNER_CALL_TIMEOUT_MS + PLANNER_MIN_ATTEMPT_MS).toBeLessThanOrEqual(PLANNER_DEADLINE_MS);
   });
 
-  it('completes a planner request whose provider answers after 31 s', async () => {
+  // 99 s is a slow Anthropic plan with thinking: it must finish, not be cut and replaced by a fallback.
+  it.each([31_000, 99_000])('completes a planner request whose provider answers after %i ms', async (afterMs) => {
     const perCall: number[] = [];
-    const script = geminiFetch({ afterMs: 31_000, reply: weeklyNutritionPlan });
+    const script = geminiFetch({ afterMs, reply: weeklyNutritionPlan });
     const { state, response } = await start(planBody, script.fetch, perCall, planners);
     await script.started;
-    await vi.advanceTimersByTimeAsync(30_999);
+    await vi.advanceTimersByTimeAsync(afterMs - 1);
     expect(state.settled).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(await envelope(response)).toMatchObject({ outcome: 'COMPLETED', request_type: 'NUTRITION_PLAN' });
+    expect(state.at).toBe(afterMs);
     expect(perCall).toStrictEqual([PLANNER_CALL_TIMEOUT_MS]);
+    expect(script.signals).toHaveLength(1);
   });
 
   it('runs the audit retry with enough time left, its timeout capped by the time left', async () => {
