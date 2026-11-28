@@ -32,8 +32,9 @@ class PlatformConfigTest {
     }
 
     @Test
-    fun debugBuildsTalkToTheLocalWranglerDevServerByDefault() {
-        assertEquals("http://10.0.2.2:8787", BuildConfig.EDGE_BASE_URL)
+    fun debugBuildsTalkToAnHttpOriginWithoutATrailingSlash() {
+        // The default (the local wrangler dev server) can be overridden with -Pmarea.edgeBaseUrl, so only the shape is pinned.
+        assertTrue(BuildConfig.EDGE_BASE_URL, Regex("""https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*[^/])?""").matches(BuildConfig.EDGE_BASE_URL))
     }
 
     @Test

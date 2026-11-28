@@ -121,6 +121,23 @@ class HttpAgentGatewayTest {
     }
 
     @Test
+    fun aLate401KeepsATokenAnotherRequestAlreadyReplaced() = runTest {
+        tokens.token = "stale"
+        val scripted = ScriptedTransport(HttpReply(401, """{"error":"unauthorized"}"""), HttpReply(200, okBody()))
+        // While the stale token is being rejected, a concurrent request has already installed a fresh one.
+        val transport = HttpTransport { url, headers, body, timeout ->
+            scripted.post(url, headers, body, timeout).also { if (it.status == 401) tokens.token = "tok-fresh" }
+        }
+
+        val result = gateway(transport, dispatcher = StandardTestDispatcher(testScheduler)).send(planRequest)
+
+        assertTrue(result is GatewayResult.Success)
+        assertEquals("no second install", listOf("$BASE/v1/agent", "$BASE/v1/agent"), scripted.exchanges.map { it.url })
+        assertEquals("Bearer tok-fresh", scripted.exchanges.last().headers["Authorization"])
+        assertEquals("tok-fresh", tokens.token)
+    }
+
+    @Test
     fun aSecondUnauthorizedIsRejectedWithoutLooping() = runTest {
         tokens.token = "stale"
         val unauthorized = HttpReply(401, """{"error":"unauthorized"}""")

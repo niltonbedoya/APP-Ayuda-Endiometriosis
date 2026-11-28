@@ -122,7 +122,7 @@ class HttpAgentGateway(
         var reply = post("/v1/agent", body, timeout, token)
         if (reply.status == HttpURLConnection.HTTP_UNAUTHORIZED) {
             // The signing secret was rotated or the token is stale: forget it and install again, once.
-            tokens.clear()
+            forget(token)
             token = when (val installed = currentToken()) {
                 is Token.Ready -> installed.value
                 is Token.Missing -> return GatewayResult.Failure(installed.reason)
@@ -136,6 +136,11 @@ class HttpAgentGateway(
         data class Ready(val value: String) : Token
 
         data class Missing(val reason: GatewayFailure) : Token
+    }
+
+    /** Clears [rejected] only if it is still stored: a concurrent request may already have replaced it. */
+    private suspend fun forget(rejected: String) = installLock.withLock {
+        if (tokens.get() == rejected) tokens.clear()
     }
 
     /** The stored token, or a fresh one from `/v1/install` (one install at a time). */
