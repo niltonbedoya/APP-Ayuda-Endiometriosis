@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -57,6 +58,8 @@ import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
+import com.ayudaendo.app.domain.knowledge.FindKnowledgeItemUseCase
+import com.ayudaendo.app.domain.knowledge.SearchKnowledgeUseCase
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
@@ -78,6 +81,13 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
 import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
 import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
 import com.ayudaendo.app.ui.screens.emergency.EmergencyRoute
+import com.ayudaendo.app.ui.screens.guide.GuideActions
+import com.ayudaendo.app.ui.screens.guide.GuideArticleScreen
+import com.ayudaendo.app.ui.screens.guide.GuideArticleViewModel
+import com.ayudaendo.app.ui.screens.guide.GuideScreen
+import com.ayudaendo.app.ui.screens.guide.GuideSheetScreen
+import com.ayudaendo.app.ui.screens.guide.GuideSheetViewModel
+import com.ayudaendo.app.ui.screens.guide.GuideViewModel
 import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
@@ -124,6 +134,14 @@ import kotlinx.serialization.Serializable
 @Serializable data object EditProfileDestination
 
 @Serializable data object ConsentReviewDestination
+
+/** "Guía" (P7-S6): reached from Home and Settings, never a sixth tab (five is the bottom bar maximum, S7). */
+@Serializable data object GuideDestination
+
+/** Detail destinations, keyed by the stable content id. */
+@Serializable data class GuideSheetDestination(val id: String)
+
+@Serializable data class GuideArticleDestination(val id: String)
 
 private data class TopLevel(val route: Any, @StringRes val label: Int, @DrawableRes val icon: Int, val tag: String)
 
@@ -232,7 +250,9 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
                 DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
-                state?.let { HomeScreen(it, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding) }
+                state?.let {
+                    HomeScreen(it, onCheckIn = { nav.navigate(CheckInDestination) }, onOpenGuide = { nav.navigate(GuideDestination) }, contentPadding = padding)
+                }
             }
             composable<CheckInDestination> {
                 val vm = viewModel {
@@ -309,6 +329,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     versionName = versionName,
                     onEditProfile = { nav.navigate(EditProfileDestination) },
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
+                    onOpenGuide = { nav.navigate(GuideDestination) },
                     contentPadding = padding,
                 )
             }
@@ -322,6 +343,39 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
                 val record by vm.record.collectAsStateWithLifecycle()
                 ConsentScreen(record, ConsentMode.Review(onBack = { nav.popBackStack() }), contentPadding = padding)
+            }
+            composable<GuideDestination> {
+                val vm = viewModel { GuideViewModel(SearchKnowledgeUseCase(container.knowledge)) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                val query by vm.query.collectAsStateWithLifecycle()
+                val actions = remember(vm, nav) {
+                    object : GuideActions {
+                        override fun onQueryChange(query: String) = vm.onQueryChange(query)
+
+                        override fun openSheet(id: String) = nav.navigate(GuideSheetDestination(id))
+
+                        override fun openArticle(id: String) = nav.navigate(GuideArticleDestination(id))
+
+                        override fun back() {
+                            nav.popBackStack()
+                        }
+                    }
+                }
+                GuideScreen(state.copy(query = query), actions, contentPadding = padding)
+            }
+            composable<GuideSheetDestination> { backStackEntry ->
+                val id = backStackEntry.toRoute<GuideSheetDestination>().id
+                val vm = viewModel {
+                    GuideSheetViewModel(FindKnowledgeItemUseCase(container.knowledge), ObserveProfileDisclaimersUseCase(container.profiles), id)
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                GuideSheetScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
+            composable<GuideArticleDestination> { backStackEntry ->
+                val id = backStackEntry.toRoute<GuideArticleDestination>().id
+                val vm = viewModel { GuideArticleViewModel(FindKnowledgeItemUseCase(container.knowledge), id) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                GuideArticleScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
         }
     }

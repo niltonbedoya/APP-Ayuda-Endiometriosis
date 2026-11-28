@@ -18,7 +18,7 @@ A native Android and iOS assistant for people living with endometriosis. It pair
 | Cycle forecast | Phase, cycle day and risk windows for the next 7–14 days, from the user's own records | Available (Android) |
 | Weekly menu | 7-day anti-inflammatory plan per projected phase. The user accepts it or discards it, and replaces any meal with one message. The grocery list is always derived on the device | Available (Android) |
 | Movement | Restorative work on RED days, progressive strength on GREEN/YELLOW days, from a curated catalog with posture cues and a set timer. Works offline; the optional AI personalization only picks catalog exercises and is checked on the device | Available (Android) |
-| Supplements | Informational fact sheets only, never doses | Planned |
+| Supplements | Curated fact sheets with the evidence level in words, warnings and sources, never doses, plus short articles. Bundled with the app, searched on the device, nothing sent; every item is marked pending clinical review | Available (Android) |
 | iOS app | Same features in SwiftUI, sharing the safety rules | Planned |
 
 Phase-by-phase plan: [`docs/roadmap.md`](./docs/roadmap.md).
