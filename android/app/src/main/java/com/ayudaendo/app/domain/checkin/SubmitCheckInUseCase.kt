@@ -40,7 +40,7 @@ class SubmitCheckInUseCase(
     ): SubmitResult {
         val checkIn = draft.toCheckIn()
         val note = draft.normalizedNote()
-        val risk = profiles.get()?.risk ?: RiskProfile()
+        val risk = riskProfileOrDefault()
         val evaluation = Triage.evaluate(checkIn, risk, note)
         if (evaluation.status == SafetyStatus.EMERGENCY_REDIRECT) onEmergency(evaluation.emergencyReasons)
 
@@ -62,4 +62,14 @@ class SubmitCheckInUseCase(
             SubmitResult.NotSaved(record, evaluation)
         }
     }
+
+    /** The profile only adds disclaimers: a failed read must not stop triage (SAF-1), so use the default. */
+    private suspend fun riskProfileOrDefault(): RiskProfile =
+        try {
+            profiles.get()?.risk ?: RiskProfile()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            RiskProfile()
+        }
 }

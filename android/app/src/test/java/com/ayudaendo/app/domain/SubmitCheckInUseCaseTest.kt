@@ -3,6 +3,8 @@ package com.ayudaendo.app.domain
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.checkin.SubmitResult
 import com.ayudaendo.app.domain.model.CheckInDraft
+import com.ayudaendo.app.domain.model.UserProfile
+import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.fakes.EventLog
 import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
@@ -99,6 +101,20 @@ class SubmitCheckInUseCaseTest {
 
         assertEquals(listOf(EmergencyReason.ABNORMAL_HEAVY_BLEEDING), emergency)
         assertTrue(result is SubmitResult.NotSaved)
+    }
+
+    @Test
+    fun emergencyIsStillRoutedWhenTheProfileCannotBeRead() = runTest {
+        val unreadable = object : ProfileRepository by profiles {
+            override suspend fun get(): UserProfile? = throw IllegalStateException("storage failure")
+        }
+        val submit = SubmitCheckInUseCase(checkIns, unreadable, fixedClock())
+        var emergency: List<EmergencyReason>? = null
+
+        val result = submit(calmDraft.copy(bleedingLevel = BleedingLevel.VERY_HEAVY)) { emergency = it }
+
+        assertEquals(listOf(EmergencyReason.ABNORMAL_HEAVY_BLEEDING), emergency)
+        assertEquals(SafetyStatus.EMERGENCY_REDIRECT, result.evaluation.status)
     }
 
     @Test
