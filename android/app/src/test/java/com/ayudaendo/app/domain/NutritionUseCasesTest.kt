@@ -231,7 +231,7 @@ class NutritionUseCasesTest {
         assertTrue(outcome.plan.groceryList.single { it.item == "pera" }.checked)
         assertTrue(outcome.plan.groceryList.any { it.item == "huevo" })
 
-        accept(outcome.plan)
+        accept(outcome.plan, replacement = true)
         assertGroceryParity(plans.active.value!!)
         assertTrue(plans.active.value!!.groceryList.single { it.item == "pera" }.checked)
     }
@@ -276,12 +276,24 @@ class NutritionUseCasesTest {
             .let { p -> p.copy(groceryList = p.groceryList.map { if (it.item == "pera") it.copy(checked = true) else it }) }
         toggle("pera", MeasureUnit.UNIT, checked = false)
 
-        accept(snapshot)
+        accept(snapshot, replacement = true)
 
         val stored = plans.active.value!!
         assertEquals(DAIRY_FREE_MEAL, stored.mealAt(2, 1))
         assertGroceryParity(stored)
         assertEquals(listOf("calabaza"), stored.groceryList.filter { it.checked }.map { it.item })
+    }
+
+    @Test
+    fun acceptingANewWeekStartsItsGroceryListUnticked() = runTest {
+        accept(samplePlan())
+        toggle("pera", MeasureUnit.UNIT, checked = true)
+
+        accept(samplePlan().replacing(2, 1, DAIRY_FREE_MEAL).withDeviceGroceryList())
+
+        val stored = plans.active.value!!
+        assertGroceryParity(stored)
+        assertTrue("last week's ticks must not carry into a new week", stored.groceryList.none { it.checked })
     }
 
     @Test
@@ -292,7 +304,7 @@ class NutritionUseCasesTest {
 
         // The toggle reads the old plan and is stored late; the accept starts while it is still in flight.
         val ticking = launch { toggle("pera", MeasureUnit.UNIT, checked = true) }
-        val accepting = launch { accept(proposal) }
+        val accepting = launch { accept(proposal, replacement = true) }
         runCurrent()
         plans.saveGate!!.complete(Unit)
         ticking.join()

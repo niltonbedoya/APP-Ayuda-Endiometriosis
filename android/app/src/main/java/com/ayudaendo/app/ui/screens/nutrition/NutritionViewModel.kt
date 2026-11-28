@@ -144,7 +144,7 @@ class NutritionViewModel(
         val proposal = local.value.proposal ?: return
         viewModelScope.launch {
             try {
-                acceptPlan(proposal.plan)
+                acceptPlan(proposal.plan, replacement = proposal.changed != null)
                 local.update { it.copy(proposal = null, saveFailed = false) }
             } catch (e: CancellationException) {
                 throw e

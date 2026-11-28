@@ -40,25 +40,26 @@ class ConsentUpdateFlowTest {
 
     private fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
 
-    private fun acceptedTheFirstText() = runBlocking {
-        container.consents.save(ConsentRecord(version = 1, acceptedAt = Instant.EPOCH))
+    private fun acceptedAnEarlierText(version: Int = 1) = runBlocking {
+        container.consents.save(ConsentRecord(version = version, acceptedAt = Instant.EPOCH))
         container.profiles.save(sampleProfile())
     }
 
     @Test
     fun anAcceptanceOfThePreviousTextRoutesBackToTheConsentScreen() {
-        acceptedTheFirstText()
+        // Version 2 did not yet name the external AI service nor cover sending in the explicit consent.
+        acceptedAnEarlierText(version = 2)
         rule.setMareaApp(container)
 
         rule.awaitTag(ConsentTags.ACCEPT)
         rule.onNodeWithText("Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea.").assertIsDisplayed()
         rule.onNodeWithTag(NavTags.HOME).assertDoesNotExist()
-        rule.onNodeWithText("Versión 2 del consentimiento").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Versión 3 del consentimiento").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun acceptingTheNewTextOpensTheApp() {
-        acceptedTheFirstText()
+        acceptedAnEarlierText()
         rule.setMareaApp(container)
         rule.awaitTag(ConsentTags.ACCEPT)
 
@@ -70,7 +71,7 @@ class ConsentUpdateFlowTest {
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().performClick()
 
         rule.awaitTag(HomeTags.CHECK_IN)
-        assertEquals(2, runBlocking { container.consents.observe().first() }!!.version)
+        assertEquals(3, runBlocking { container.consents.observe().first() }!!.version)
     }
 
     @Test
@@ -96,6 +97,6 @@ class ConsentUpdateFlowTest {
         ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("en el servidor no se guarda nada", substring = true).assertDoesNotExist()
         rule.onNodeWithText("Todo lo demás funciona sin conexión.").performScrollTo().assertIsDisplayed()
-        assertEquals(2, ConsentPolicy.CURRENT_VERSION)
+        assertEquals(3, ConsentPolicy.CURRENT_VERSION)
     }
 }

@@ -18,9 +18,10 @@ import java.time.Clock
  *
  * - 1 (Phase 2): fully offline.
  * - 2 (Phase 5): the menu feature sends a minimal, unnamed summary to the edge when the user asks for it.
+ * - 3 (Phase 5 review): the text names the external AI service and the explicit consent covers sending.
  */
 object ConsentPolicy {
-    const val CURRENT_VERSION: Int = 2
+    const val CURRENT_VERSION: Int = 3
 
     fun isCurrent(record: ConsentRecord?): Boolean = record?.version == CURRENT_VERSION
 }

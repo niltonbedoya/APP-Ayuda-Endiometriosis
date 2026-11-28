@@ -223,8 +223,12 @@ class ReplaceMealUseCase(
  * the tick nor the accepted plan is lost.
  */
 class AcceptPlanUseCase(private val plans: NutritionPlanRepository, private val planLock: Mutex) {
-    suspend operator fun invoke(plan: WeeklyNutritionPlan) = planLock.withLock {
-        val activeLines = plans.getActive()?.groceryList.orEmpty()
+    /**
+     * [replacement]: the proposal changes one meal of the active plan, so the ticks made while it was prepared
+     * carry over. A new week starts from its own list: last week's ticks never carry into it.
+     */
+    suspend operator fun invoke(plan: WeeklyNutritionPlan, replacement: Boolean = false) = planLock.withLock {
+        val activeLines = if (replacement) plans.getActive()?.groceryList.orEmpty() else emptyList()
         // The consolidator keeps the first line per item + unit, so the active plan's lines come first.
         plans.saveActive(plan.withDeviceGroceryList(activeLines + plan.groceryList))
     }
