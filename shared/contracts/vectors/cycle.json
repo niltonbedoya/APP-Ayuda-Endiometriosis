@@ -1,0 +1,262 @@
+{
+  "rules_version": "1",
+  "cases": [
+    {
+      "name": "no known period start gives no forecast",
+      "input": {
+        "today": 20454, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20457],
+        "checkins": [
+          {"day": 20454, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}}
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "cold start with only the profile and the onboarding period start",
+      "input": {
+        "today": 20463, "profile": {"average_cycle_length": 30, "period_length": 6}, "period_starts": [20454],
+        "checkins": []
+      },
+      "expected": {
+        "state": {"current_phase": "FOLLICULAR", "traffic_light_status": "GREEN", "cycle_day": 10, "confidence_score": 0.2, "projected_risk_window": {"start_day": 1, "end_day": 14, "risk_intensity": "LOW"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 30,
+        "complete_cycles": 0,
+        "cycle_start": 20454,
+        "is_overdue": false,
+        "period_starts": [20454],
+        "today_risk_score": 200,
+        "cycle_days": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+        "phases": ["FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "OVULATORY", "OVULATORY", "OVULATORY", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL"],
+        "risk_scores": [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "regular cycles with an observed check-in today",
+      "input": {
+        "today": 20558, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20482, 20510, 20538],
+        "checkins": [
+          {"day": 20558, "checkin": {"pain_score": 3, "pain_onset": "GRADUAL", "energy": 4, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}}
+        ]
+      },
+      "expected": {
+        "state": {"current_phase": "LUTEAL", "traffic_light_status": "GREEN", "cycle_day": 21, "confidence_score": 0.5, "projected_risk_window": {"start_day": 8, "end_day": 12, "risk_intensity": "HIGH"}},
+        "traffic_light_observed": true,
+        "estimated_cycle_length": 28,
+        "complete_cycles": 3,
+        "cycle_start": 20538,
+        "is_overdue": false,
+        "period_starts": [20454, 20482, 20510, 20538],
+        "today_risk_score": 187,
+        "cycle_days": [22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7],
+        "phases": ["LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "FOLLICULAR", "FOLLICULAR"],
+        "risk_scores": [187, 200, 200, 200, 500, 500, 500, 600, 600, 600, 600, 600, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "MEDIUM", "MEDIUM", "MEDIUM", "HIGH", "HIGH", "HIGH", "HIGH", "HIGH", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "irregular cycles lower the confidence",
+      "input": {
+        "today": 20583, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20478, 20510, 20538, 20574],
+        "checkins": []
+      },
+      "expected": {
+        "state": {"current_phase": "FOLLICULAR", "traffic_light_status": "GREEN", "cycle_day": 10, "confidence_score": 0.42, "projected_risk_window": {"start_day": 1, "end_day": 14, "risk_intensity": "LOW"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 30,
+        "complete_cycles": 4,
+        "cycle_start": 20574,
+        "is_overdue": false,
+        "period_starts": [20454, 20478, 20510, 20538, 20574],
+        "today_risk_score": 200,
+        "cycle_days": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+        "phases": ["FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "OVULATORY", "OVULATORY", "OVULATORY", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL"],
+        "risk_scores": [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "overdue cycle keeps counting in the luteal phase",
+      "input": {
+        "today": 20570, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20482, 20510, 20538],
+        "checkins": []
+      },
+      "expected": {
+        "state": {"current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 33, "confidence_score": 0.38, "projected_risk_window": {"start_day": 1, "end_day": 14, "risk_intensity": "MEDIUM"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 28,
+        "complete_cycles": 3,
+        "cycle_start": 20538,
+        "is_overdue": true,
+        "period_starts": [20454, 20482, 20510, 20538],
+        "today_risk_score": 500,
+        "cycle_days": [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
+        "phases": ["LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL"],
+        "risk_scores": [500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500],
+        "risk_intensities": ["MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM"]
+      }
+    },
+    {
+      "name": "recurring high pain on cycle days 1-2 produces a HIGH window",
+      "input": {
+        "today": 20558, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20482, 20510, 20538],
+        "checkins": [
+          {"day": 20454, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20455, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20456, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20479, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20480, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20481, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20482, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20483, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20484, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20507, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20508, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20509, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20510, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20511, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20512, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20535, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20536, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20537, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20538, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20539, "checkin": {"pain_score": 8, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20540, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}}
+        ]
+      },
+      "expected": {
+        "state": {"current_phase": "LUTEAL", "traffic_light_status": "GREEN", "cycle_day": 21, "confidence_score": 0.5, "projected_risk_window": {"start_day": 8, "end_day": 9, "risk_intensity": "HIGH"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 28,
+        "complete_cycles": 3,
+        "cycle_start": 20538,
+        "is_overdue": false,
+        "period_starts": [20454, 20482, 20510, 20538],
+        "today_risk_score": 200,
+        "cycle_days": [22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7],
+        "phases": ["LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "FOLLICULAR", "FOLLICULAR"],
+        "risk_scores": [200, 200, 200, 87, 162, 162, 162, 825, 625, 525, 225, 600, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "HIGH", "HIGH", "MEDIUM", "LOW", "HIGH", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "all-calm history produces a LOW window",
+      "input": {
+        "today": 20558, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20482, 20510, 20538],
+        "checkins": [
+          {"day": 20454, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20455, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20456, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20457, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20458, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20459, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20460, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20474, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20475, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20476, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20477, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20478, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20479, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20480, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20481, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20482, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20483, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20484, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20485, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20486, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20487, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20488, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20502, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20503, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20504, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20505, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20506, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20507, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20508, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20509, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20510, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20511, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20512, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20513, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20514, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20515, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20516, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20530, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20531, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20532, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20533, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20534, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20535, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20536, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20537, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}}
+        ]
+      },
+      "expected": {
+        "state": {"current_phase": "LUTEAL", "traffic_light_status": "GREEN", "cycle_day": 21, "confidence_score": 0.5, "projected_risk_window": {"start_day": 8, "end_day": 12, "risk_intensity": "LOW"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 28,
+        "complete_cycles": 3,
+        "cycle_start": 20538,
+        "is_overdue": false,
+        "period_starts": [20454, 20482, 20510, 20538],
+        "today_risk_score": 50,
+        "cycle_days": [22, 23, 24, 25, 26, 27, 28, 1, 2, 3, 4, 5, 6, 7],
+        "phases": ["LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "MENSTRUAL", "FOLLICULAR", "FOLLICULAR"],
+        "risk_scores": [50, 50, 50, 50, 125, 125, 125, 187, 187, 187, 187, 187, 87, 87],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "period starts detected from check-ins, spotting excluded",
+      "input": {
+        "today": 20489, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [],
+        "checkins": [
+          {"day": 20454, "checkin": {"pain_score": 5, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20455, "checkin": {"pain_score": 4, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20456, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20457, "checkin": {"pain_score": 1, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}},
+          {"day": 20481, "checkin": {"pain_score": 2, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "SPOTTING", "symptoms": []}},
+          {"day": 20482, "checkin": {"pain_score": 6, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "MODERATE", "symptoms": []}},
+          {"day": 20483, "checkin": {"pain_score": 3, "pain_onset": "GRADUAL", "energy": 5, "bloating": 0, "bleeding_level": "LIGHT", "symptoms": []}},
+          {"day": 20487, "checkin": {"pain_score": 0, "pain_onset": null, "energy": 5, "bloating": 0, "bleeding_level": "NONE", "symptoms": []}}
+        ]
+      },
+      "expected": {
+        "state": {"current_phase": "FOLLICULAR", "traffic_light_status": "GREEN", "cycle_day": 8, "confidence_score": 0.3, "projected_risk_window": {"start_day": 1, "end_day": 14, "risk_intensity": "LOW"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 28,
+        "complete_cycles": 1,
+        "cycle_start": 20482,
+        "is_overdue": false,
+        "period_starts": [20454, 20482],
+        "today_risk_score": 200,
+        "cycle_days": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+        "phases": ["FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "OVULATORY", "OVULATORY", "OVULATORY", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL", "LUTEAL"],
+        "risk_scores": [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW"]
+      }
+    },
+    {
+      "name": "implausible cycle lengths are ignored",
+      "input": {
+        "today": 20599, "profile": {"average_cycle_length": 28, "period_length": 5}, "period_starts": [20454, 20464, 20494, 20564, 20594],
+        "checkins": []
+      },
+      "expected": {
+        "state": {"current_phase": "FOLLICULAR", "traffic_light_status": "GREEN", "cycle_day": 6, "confidence_score": 0.4, "projected_risk_window": {"start_day": 1, "end_day": 14, "risk_intensity": "LOW"}},
+        "traffic_light_observed": false,
+        "estimated_cycle_length": 30,
+        "complete_cycles": 2,
+        "cycle_start": 20594,
+        "is_overdue": false,
+        "period_starts": [20454, 20464, 20494, 20564, 20594],
+        "today_risk_score": 200,
+        "cycle_days": [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+        "phases": ["FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "FOLLICULAR", "OVULATORY", "OVULATORY", "OVULATORY", "LUTEAL", "LUTEAL", "LUTEAL"],
+        "risk_scores": [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200],
+        "risk_intensities": ["LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW", "LOW"]
+      }
+    }
+  ]
+}

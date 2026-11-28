@@ -68,3 +68,6 @@ Thumbs.db
 
 # --- Machine-specific generated skill registry (gentle-ai) ---
 .atl/
+
+# Agent worktrees
+.claude/worktrees/

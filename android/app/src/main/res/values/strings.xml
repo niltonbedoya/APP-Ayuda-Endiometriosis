@@ -1,4 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Marea</string>
+    <!-- Language of this resource set; dates are formatted with it so they match the copy. -->
+    <string name="content_locale" translatable="false">es-ES</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Hoy</string>
+    <string name="nav_calendar">Calendario</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="action_back">Volver</string>
+
+    <!-- Traffic-light status: always shown with an icon -->
+    <string name="status_green">Día tranquilo</string>
+    <string name="status_yellow">Día de cuidado</string>
+    <string name="status_red">Día de crisis</string>
+
+    <plurals name="days_count">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+
+    <!-- Consent (versioned; bump ConsentPolicy.CURRENT_VERSION when this text changes materially) -->
+    <string name="consent_title">Antes de empezar</string>
+    <string name="consent_review_title">Consentimiento</string>
+    <string name="consent_intro">Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Es corto: léelo con calma.</string>
+    <string name="consent_updated_notice">Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea.</string>
+    <string name="consent_section_medical_title">Marea no es un dispositivo médico</string>
+    <string name="consent_section_medical_body">No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario.</string>
+    <string name="consent_section_emergency_title">Si es una urgencia</string>
+    <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
+    <string name="consent_section_data_title">Tus datos se quedan en tu teléfono</string>
+    <string name="consent_section_data_body">Lo que registras son datos de salud. Se guardan cifrados y solo en este dispositivo: sin cuenta, sin servidores, sin publicidad y sin analítica. No se incluyen en las copias de seguridad.</string>
+    <string name="consent_section_rights_title">Tú decides</string>
+    <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
+    <string name="consent_check_medical">Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
+    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo (artículo 9.2.a del RGPD).</string>
+    <string name="consent_accept">Aceptar y continuar</string>
+    <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
+    <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
+    <string name="consent_version" tools:ignore="PluralsCandidate">Versión %1$d del consentimiento</string>
+    <string name="consent_accepted_on">Lo aceptaste el %1$s.</string>
+
+    <!-- Profile -->
+    <string name="profile_title_onboarding">Cuéntanos sobre tu ciclo</string>
+    <string name="profile_title_edit">Tu perfil</string>
+    <string name="profile_intro">Con esto calculamos en qué día del ciclo estás. Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="profile_last_period_label">¿Cuándo empezó tu última regla?</string>
+    <string name="profile_last_period_choose">Elegir fecha</string>
+    <string name="profile_last_period_change">Cambiar fecha: %1$s</string>
+    <string name="profile_cycle_length_label">Duración media de tu ciclo</string>
+    <string name="profile_cycle_length_help">Desde el primer día de una regla hasta el día antes de la siguiente. Si no lo sabes, deja 28.</string>
+    <string name="profile_period_length_label">Duración media de tu regla</string>
+    <string name="profile_period_length_help">Cuántos días sueles sangrar. Si no lo sabes, deja 5.</string>
+    <string name="stepper_decrease">Restar un día a %1$s</string>
+    <string name="stepper_increase">Sumar un día a %1$s</string>
+    <string name="profile_risk_title">¿Alguna de estas situaciones es tu caso?</string>
+    <string name="profile_risk_help">Es opcional. Lo usamos para añadir avisos de seguridad importantes.</string>
+    <string name="profile_risk_pregnant">Estoy embarazada o podría estarlo</string>
+    <string name="profile_risk_breastfeeding">Estoy dando el pecho</string>
+    <string name="profile_risk_anticoagulants">Tomo anticoagulantes</string>
+    <string name="profile_save_onboarding">Empezar</string>
+    <string name="profile_save_edit">Guardar cambios</string>
+    <string name="profile_save_failed">No hemos podido guardar tus datos. Inténtalo de nuevo.</string>
+    <string name="profile_error_last_period_missing">Elige la fecha en que empezó tu última regla.</string>
+    <string name="profile_error_last_period_future">La fecha no puede ser posterior a hoy.</string>
+    <string name="profile_error_cycle_length">La duración del ciclo tiene que estar entre %1$d y %2$s.</string>
+    <string name="profile_error_period_length">La duración de la regla tiene que estar entre %1$d y %2$s.</string>
+    <string name="date_picker_confirm">Aceptar</string>
+    <string name="date_picker_cancel">Cancelar</string>
+
+    <!-- Home -->
+    <string name="home_cycle_day" tools:ignore="PluralsCandidate">Día %1$d del ciclo</string>
+    <plurals name="ring_of_days">
+        <item quantity="one">de %d día</item>
+        <item quantity="many">de %d días</item>
+        <item quantity="other">de %d días</item>
+    </plurals>
+    <string name="ring_cd_position">Anillo del ciclo: día %1$d de %2$d.</string>
+    <plurals name="ring_cd_logged">
+        <item quantity="one">%d día registrado en este ciclo.</item>
+        <item quantity="many">%d días registrados en este ciclo.</item>
+        <item quantity="other">%d días registrados en este ciclo.</item>
+    </plurals>
+    <string name="ring_cd_breakdown">Tranquilos: %1$d. De cuidado: %2$d. De crisis: %3$d.</string>
+    <string name="ring_cd_today_logged">Hoy: %1$s.</string>
+    <string name="ring_cd_today_unlogged">Hoy aún no hay registro.</string>
+    <string name="home_status_unlogged_title">Aún no has registrado cómo estás hoy</string>
+    <string name="home_status_unlogged_body">Te lleva menos de 30 segundos y no hace falta escribir.</string>
+    <string name="home_status_logged_title">Registrado hoy</string>
+    <string name="home_status_logged_body">Si cambia cómo te sientes, puedes actualizarlo.</string>
+    <string name="home_status_projected_label">Previsto para hoy</string>
+    <string name="home_status_projected_cd">Previsto para hoy: %1$s</string>
+    <string name="home_phase_menstrual">Fase menstrual: días de regla</string>
+    <string name="home_phase_follicular">Fase folicular: después de la regla</string>
+    <string name="home_phase_ovulatory">Fase ovulatoria: mitad del ciclo</string>
+    <string name="home_phase_luteal">Fase lútea: antes de la regla</string>
+    <string name="home_overdue">Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el sangrado en tu registro y la estimación se ajustará.</string>
+    <string name="home_risk_window_range" tools:ignore="PluralsCandidate">Días con más riesgo: dentro de %1$d a %2$d días</string>
+    <plurals name="home_risk_window_single">
+        <item quantity="one">Día con más riesgo: dentro de %d día</item>
+        <item quantity="many">Día con más riesgo: dentro de %d días</item>
+        <item quantity="other">Día con más riesgo: dentro de %d días</item>
+    </plurals>
+    <string name="home_risk_window_note">Es una estimación a partir de tus registros, no un diagnóstico.</string>
+    <string name="home_low_confidence">Estimación inicial: mejorará a medida que registres más días.</string>
+    <string name="home_cta">Registrar cómo estoy</string>
+
+    <!-- Check-in -->
+    <string name="checkin_title">¿Cómo estás ahora?</string>
+    <string name="checkin_pain_question">¿Cómo está tu dolor ahora?</string>
+    <string name="checkin_pain_hint">0 es nada de dolor y 10, el peor dolor que puedas imaginar.</string>
+    <string name="checkin_pain_option">Dolor %1$d de 10</string>
+    <string name="checkin_onset_question">¿Cómo ha empezado este dolor?</string>
+    <string name="checkin_onset_sudden">De golpe</string>
+    <string name="checkin_onset_gradual">Poco a poco</string>
+    <string name="checkin_energy_question">¿Cuánta energía tienes?</string>
+    <string name="energy_1">Sin energía</string>
+    <string name="energy_2">Muy poca</string>
+    <string name="energy_3">Algo</string>
+    <string name="energy_4">Bastante</string>
+    <string name="energy_5">Mucha</string>
+    <string name="checkin_bloating_question">¿Notas la tripa hinchada?</string>
+    <string name="bloating_0">Nada</string>
+    <string name="bloating_1">Un poco</string>
+    <string name="bloating_2">Bastante</string>
+    <string name="bloating_3">Mucho</string>
+    <string name="checkin_bleeding_question">¿Cómo es tu sangrado?</string>
+    <string name="bleeding_none">Sin sangrado</string>
+    <string name="bleeding_none_desc">Nada hoy</string>
+    <string name="bleeding_spotting">Manchado</string>
+    <string name="bleeding_spotting_desc">Unas gotas o manchas sueltas</string>
+    <string name="bleeding_light">Leve</string>
+    <string name="bleeding_light_desc">Me basta un salvaslip o una compresa fina</string>
+    <string name="bleeding_moderate">Moderado</string>
+    <string name="bleeding_moderate_desc">Cambio la compresa o el tampón cada pocas horas</string>
+    <string name="bleeding_heavy">Abundante</string>
+    <string name="bleeding_heavy_desc">Tengo que cambiarme cada dos horas o menos</string>
+    <string name="bleeding_very_heavy">Muy abundante</string>
+    <string name="bleeding_very_heavy_desc">Empapo una compresa o tampón en una hora</string>
+    <string name="checkin_flags_question">¿Tienes ahora alguno de estos síntomas?</string>
+    <string name="checkin_flags_hint">Márcalos solo si los tienes ahora mismo.</string>
+    <string name="symptom_fever">Fiebre</string>
+    <string name="symptom_syncope">Me he desmayado</string>
+    <string name="symptom_peritoneal">Abdomen duro o rígido</string>
+    <string name="checkin_note_label">Nota (opcional)</string>
+    <string name="checkin_note_placeholder">Algo que quieras recordar de hoy</string>
+    <string name="checkin_save">Guardar</string>
+    <string name="checkin_incomplete">Responde dolor, energía, hinchazón y sangrado para guardar.</string>
+    <string name="checkin_save_failed">No hemos podido guardar el registro. Inténtalo de nuevo.</string>
+
+    <!-- Emergency (SAF-1): no ordinary recommendations on this screen -->
+    <string name="emergency_title">Necesitas atención médica ahora</string>
+    <string name="emergency_intro">Por lo que has registrado, es importante que te vea un profesional cuanto antes.</string>
+    <string name="emergency_reasons_title">Lo que nos preocupa</string>
+    <string name="reason_sudden_severe_pain">Un dolor muy intenso que ha empezado de golpe.</string>
+    <string name="reason_abnormal_heavy_bleeding">Un sangrado muy abundante.</string>
+    <string name="reason_peritoneal_signs">El abdomen duro o rígido.</string>
+    <string name="reason_syncope">Un desmayo.</string>
+    <string name="reason_fever">Fiebre.</string>
+    <string name="emergency_call">Llamar al 112</string>
+    <string name="emergency_in_care">Ya estoy recibiendo atención</string>
+    <string name="emergency_footer">Si no puedes llamar, pide a alguien que lo haga por ti o ve a urgencias.</string>
+    <string name="emergency_no_dialer">Este dispositivo no puede hacer llamadas. Pide a alguien que llame al 112.</string>
+    <string name="emergency_number" translatable="false">112</string>
+
+    <!-- Calendar -->
+    <string name="calendar_previous_month">Mes anterior</string>
+    <string name="calendar_next_month">Mes siguiente</string>
+    <string name="calendar_day_logged">%1$s: %2$s</string>
+    <string name="calendar_day_unlogged">%1$s: sin registro</string>
+    <string name="calendar_hint">Toca un día para ver su registro.</string>
+    <string name="calendar_empty_month">Aún no hay registros este mes.</string>
+    <string name="calendar_detail_unlogged">No hay registro de este día.</string>
+    <string name="detail_pain">Dolor: %1$d de 10</string>
+    <string name="detail_onset">Inicio del dolor: %1$s</string>
+    <string name="detail_energy">Energía: %1$s</string>
+    <string name="detail_bloating">Hinchazón: %1$s</string>
+    <string name="detail_bleeding">Sangrado: %1$s</string>
+    <string name="detail_symptoms">Síntomas: %1$s</string>
+    <string name="detail_note">Nota: %1$s</string>
+    <string name="detail_emergency">Ese día te recomendamos atención urgente.</string>
+
+    <!-- Settings -->
+    <string name="settings_profile_title">Tu perfil</string>
+    <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>
+    <string name="settings_profile_edit">Editar perfil</string>
+    <string name="settings_privacy_title">Privacidad</string>
+    <string name="settings_privacy_body">Tus datos están cifrados y solo en este teléfono.</string>
+    <string name="settings_consent_read">Leer el consentimiento</string>
+    <string name="settings_reminder_title">Recordatorio diario</string>
+    <string name="settings_reminder_body">Un aviso a las %1$s para registrar cómo estás. La notificación no muestra datos de salud.</string>
+    <string name="settings_reminder_denied">Para recibir el recordatorio, permite las notificaciones de Marea en los ajustes del teléfono.</string>
+    <string name="settings_erase_title">Tus datos en este teléfono</string>
+    <string name="settings_erase_body">Elimina de este teléfono tus registros, tu perfil y tu consentimiento. No se puede deshacer.</string>
+    <string name="settings_erase_action">Borrar todos mis datos</string>
+    <string name="erase_dialog_title">¿Borrar todos tus datos?</string>
+    <string name="erase_dialog_body">Se eliminarán para siempre tus registros, tu perfil, tu consentimiento y la clave de cifrado. No existe ninguna copia.</string>
+    <string name="erase_dialog_confirm">Sí, borrar todo</string>
+    <string name="erase_dialog_cancel">Cancelar</string>
+    <string name="erase_failed">No hemos podido borrar todo. Inténtalo de nuevo.</string>
+    <string name="settings_about">Marea %1$s. No es un dispositivo médico.</string>
+
+    <!-- Reminder notification: neutral text, never health data -->
+    <string name="reminder_channel_name">Recordatorio diario</string>
+    <string name="reminder_channel_description">Un aviso al día para registrar cómo estás.</string>
+    <string name="reminder_title">¿Cómo estás hoy?</string>
+    <string name="reminder_text">Registrarlo te lleva menos de 30 segundos.</string>
+
+    <!-- Storage recovery: the key protecting local data is gone (no medical content). -->
+    <string name="recovery_title">No podemos abrir tus datos</string>
+    <string name="recovery_body">La clave con la que este teléfono protegía tus registros ya no está disponible, así que no se pueden volver a abrir.</string>
+    <string name="recovery_privacy">Tus datos nunca han salido de este teléfono y nadie puede leerlos.</string>
+    <string name="recovery_next">Para seguir usando Marea, empieza de nuevo: se borrará lo que queda guardado en este teléfono y volverás al principio.</string>
+    <string name="recovery_action">Empezar de nuevo</string>
+    <string name="recovery_retry">Reintentar</string>
+    <string name="recovery_temporary_title">Ahora mismo no podemos abrir tus datos</string>
+    <string name="recovery_temporary_body">Puede ser algo pasajero del teléfono. Tus datos siguen guardados aquí; vuelve a intentarlo en un momento.</string>
+    <string name="recovery_temporary_next">Si sigue sin funcionar, también puedes empezar de nuevo: se borrará lo que hay guardado en este teléfono.</string>
+    <string name="recovery_dialog_title">¿Empezar de nuevo?</string>
+    <string name="recovery_dialog_body">Se borrará para siempre todo lo que Marea guarda en este teléfono: registros, perfil, consentimiento y la clave de cifrado. No existe ninguna copia.</string>
+    <string name="recovery_dialog_confirm">Sí, empezar de nuevo</string>
 </resources>
