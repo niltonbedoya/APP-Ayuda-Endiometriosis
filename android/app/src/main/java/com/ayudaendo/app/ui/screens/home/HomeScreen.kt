@@ -39,6 +39,7 @@ object HomeTags {
     const val RISK_WINDOW = "home_risk_window"
     const val LOW_CONFIDENCE = "home_low_confidence"
     const val OVERDUE = "home_overdue"
+    const val LONG_OVERDUE = "home_long_overdue"
 }
 
 /**
@@ -62,7 +63,8 @@ fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, contentPadding: Paddin
             modifier = Modifier.testTag(HomeTags.PHASE),
         )
         CycleRing(
-            dayOfCycle = state.dayOfCycle,
+            // The ring is capped for a stale last period; today then sits on its last segment.
+            dayOfCycle = state.dayOfCycle.coerceAtMost(state.days.size),
             days = state.days,
             description = ringDescription(state),
             modifier = Modifier
@@ -90,7 +92,9 @@ fun HomeScreen(state: HomeUiState, onCheckIn: () -> Unit, contentPadding: Paddin
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(HomeTags.RISK_WINDOW),
             )
-            if (state.overdue) {
+            if (state.longOverdue) {
+                SupportingText(stringResource(R.string.home_long_overdue), modifier = Modifier.testTag(HomeTags.LONG_OVERDUE))
+            } else if (state.overdue) {
                 SupportingText(stringResource(R.string.home_overdue), modifier = Modifier.testTag(HomeTags.OVERDUE))
             }
             if (state.lowConfidence) {
@@ -120,7 +124,10 @@ private fun phaseLabel(phase: CyclePhase): Int = when (phase) {
  */
 @Composable
 private fun riskWindowText(window: RiskWindow): String =
-    if (window.startDay == window.endDay) {
+    if (window.riskIntensity == RiskIntensity.LOW) {
+        // A LOW window is only the calmest stretch ahead, not days of higher risk.
+        stringResource(R.string.home_risk_window_none)
+    } else if (window.startDay == window.endDay) {
         pluralStringResource(R.plurals.home_risk_window_single, window.startDay, window.startDay)
     } else {
         stringResource(R.string.home_risk_window_range, window.startDay, window.endDay)

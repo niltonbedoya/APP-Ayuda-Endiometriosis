@@ -104,6 +104,8 @@
         <item quantity="other">Día con más riesgo: dentro de %d días</item>
     </plurals>
     <string name="home_risk_window_note">Es una estimación a partir de tus registros, no un diagnóstico.</string>
+    <string name="home_long_overdue">Han pasado más de 45 días desde la última regla registrada. Si ya empezó otra, actualiza la fecha en Ajustes, en Editar perfil, y la estimación se ajustará.</string>
+    <string name="home_risk_window_none">No se prevén días de más riesgo en las próximas dos semanas.</string>
     <string name="home_low_confidence">Estimación inicial: mejorará a medida que registres más días.</string>
     <string name="home_cta">Registrar cómo estoy</string>
 

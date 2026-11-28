@@ -6,6 +6,7 @@ import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.shared.cycle.CycleForecast
+import com.ayudaendo.shared.cycle.CycleProfile
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.RiskWindow
 import com.ayudaendo.shared.model.TrafficLight
@@ -34,6 +35,8 @@ data class HomeUiState(
     val riskWindow: RiskWindow,
     val lowConfidence: Boolean,
     val overdue: Boolean,
+    /** The cycle runs past the longest plausible length, so the recorded last period is likely stale. */
+    val longOverdue: Boolean = false,
 )
 
 class HomeViewModel(
@@ -69,8 +72,9 @@ class HomeViewModel(
         byDate: Map<LocalDate, DailyCheckIn>,
     ): HomeUiState {
         val cycleDay = forecast.state.cycleDay
-        // An overdue cycle is longer than the estimate: the ring grows so today keeps its segment.
-        val ringLength = maxOf(forecast.estimatedCycleLength, cycleDay)
+        // An overdue cycle is longer than the estimate: the ring grows so today keeps its segment, but
+        // never past the longest plausible cycle (a stale last period must not draw hundreds of segments).
+        val ringLength = minOf(maxOf(forecast.estimatedCycleLength, cycleDay), MAX_RING_DAYS)
         // The stored status also covers what the engine cannot see (e.g. a note-only emergency is RED).
         val observed = byDate[today]?.trafficLight
         return HomeUiState(
@@ -82,6 +86,7 @@ class HomeViewModel(
             riskWindow = forecast.state.projectedRiskWindow,
             lowConfidence = forecast.state.confidenceScore < LOW_CONFIDENCE,
             overdue = forecast.isOverdue,
+            longOverdue = cycleDay > MAX_RING_DAYS,
         )
     }
 
@@ -90,5 +95,8 @@ class HomeViewModel(
 
         /** Below this the forecast is labelled as an initial estimate. */
         const val LOW_CONFIDENCE = 0.5
+
+        /** Longest cycle the engine accepts as plausible. */
+        val MAX_RING_DAYS = CycleProfile.CYCLE_LENGTH_RANGE.last
     }
 }
