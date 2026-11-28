@@ -16,7 +16,7 @@ Core features as they stand today (original spec: `docs/architecture/bootstrap-s
 4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
 5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
 6. **Supplements & phytochemicals** — informational fact sheets only. Never closed pharmacological doses.
-7. **Red-flag circuit breaker** — triage blocks ordinary recommendations and routes to emergency care.
+7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. The app never evaluates what the user records.
 
 ## 2. Safety invariants (NON-NEGOTIABLE)
 
@@ -24,8 +24,7 @@ These rules outrank every feature request. Each one MUST be pinned by a determin
 
 | ID | Invariant | Test location |
 |----|-----------|---------------|
-| SAF-1 | Triage runs **first** on every input. Red flags (sudden pain 10/10, abnormal heavy bleeding, peritoneal signs, syncope, fever) return `EMERGENCY_REDIRECT` and stop the pipeline. | `*/invariants/triaje_safety` |
-| SAF-2 | Red-flag detection is **deterministic and on-device**. It works offline and never depends on an LLM response. | both native apps |
+| WEL-1 | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge response carries `wellness_notice: 'WELLNESS_V1'`. | `edge/tests/invariants/wellness_notice`, `shared/.../invariants/WellnessInvariantTest`, `WellnessFlowTest` (Android), `WellnessFlowTests` (iOS) |
 | SAF-3 | On RED status, no heavy strength work, no abdominal hyperpressure, no strenuous training. | `*/invariants/workout_safety` |
 | SAF-4 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in the list and nothing else does. | `*/invariants/grocery_parity` |
 | SAF-5 | Mandatory disclaimers on pregnancy, breastfeeding and anticoagulant interaction are always attached when the profile or request touches them. | `*/contracts/fitoterapista` |
@@ -40,21 +39,21 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
 
 ```
  android/ (Kotlin + Jetpack Compose)      ios/ (Swift + SwiftUI)
-        │  on-device: check-in, calendar, triage (SAF-2),
+        │  on-device: check-in, calendar, traffic light,
         │  cycle engine, encrypted SQLite, OCR (ML Kit / Vision)
         └──────────────┬───────────────────────┘
                        ▼  HTTPS, de-identified payload
             edge/ (Cloudflare Worker, TypeScript + Zod)
-            orchestrator → triage → analyzer / planner /
+            orchestrator → sanitize → analyzer / planner /
             trainer / phyto → auditor → response
                        │
      LlmProvider port: Gemini (default) · Anthropic · OpenAI · OpenRouter
 ```
 
 - **Apps are native**: Android in Kotlin + Jetpack Compose, iOS in Swift + SwiftUI. Clean/hexagonal layering per app: `ui` → `domain` (pure, testable) → `data` (SQLite, network adapters).
-- **Shared domain** (`shared/`): deterministic rules shared by both apps (triage red flags, traffic-light classification, cycle-phase engine, grocery consolidation). Kotlin Multiplatform module (ADR-0001).
+- **Shared domain** (`shared/`): deterministic rules shared by both apps (traffic-light classification, cycle-phase engine, grocery consolidation). Kotlin Multiplatform module (ADR-0001).
 - **Edge gateway** (`edge/`): holds API keys, rate limiting, OWASP LLM Top 10 defenses (prompt-injection filtering, input sanitization), runs the multi-agent pipeline and validates every artifact with Zod.
-- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `SafetyEvaluation`, `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `SupplementFactSheet`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
+- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `AgentResponse` (with `wellness_notice`), `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `SupplementFactSheet`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
 
 ## 4. Repository layout
 
@@ -65,7 +64,7 @@ shared/             Cross-platform deterministic domain + JSON Schemas
 edge/               Cloudflare Worker gateway + agent pipeline (TS, Zod, Vitest)
 docs/architecture/  ADRs and the original bootstrap spec
 docs/contracts/     Human-readable contract docs
-docs/safety/        Clinical safety rules, red-flag sources, disclaimers
+docs/safety/        Deterministic rules (traffic light, workout, grocery), disclaimers
 docs/design/        Design system (tokens, components, voice & tone)
 openspec/           Living specs (specs/) and change proposals (changes/)
 .engram/            Versioned Engram memory sync (do not ignore)
@@ -96,7 +95,7 @@ Audience: women living with chronic pelvic pain, often checking in while tired o
 
 - One-thumb check-in, completable in < 30 s, large targets, no typing required.
 - Traffic-light states use a soft, accessible palette plus icons and words.
-- Emergency (red-flag) screens break the visual calm on purpose: high contrast, one clear action (call emergency services / go to ER).
+- The wellness notice and "Cuándo consultar" stay calm: plain words, no alarm, one clear action (open the dialer with 112).
 - Copy is plain, validating and specific; no guilt, no "you should".
 
 ## 8. Decisions (ADRs in `docs/architecture/`)

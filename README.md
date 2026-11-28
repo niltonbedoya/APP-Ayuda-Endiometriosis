@@ -20,8 +20,10 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
 | Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality arrives in M4 |
 | Export my records | A PDF and a CSV of the user's own records, shared only when they choose | Planned (M2) |
-| "Cuándo consultar" | A static page of general guidance, always reachable and offline | Planned (M1) |
-| Red-flag triage, report scanner, supplement sheets | Clinical features | Being removed (M1–M3) |
+| "Cuándo consultar" | A static page of general guidance, always reachable and offline, with one button that opens the dialer with 112 | Available (Android) |
+| Wellness notice | A small, calm note on the menu, movement and calendar screens: Marea is a wellness and habits tool | Available (Android) |
+| Red-flag triage | Clinical feature | Removed (M1) |
+| Report scanner, supplement sheets | Clinical features | Being removed (M2–M3) |
 | iOS app | The same features in SwiftUI | In progress |
 
 Phase-by-phase plan: [`docs/roadmap.md`](./docs/roadmap.md).
@@ -81,13 +83,13 @@ INSTALL_SIGNING_SECRET=...   # at least 32 random characters
 
 ```
  android/  Kotlin + Jetpack Compose      ios/  Swift + SwiftUI
-     │  on device: check-in, calendar, triage, cycle engine,
+     │  on device: check-in, calendar, cycle engine,
      │  encrypted storage (Room + SQLCipher)
      └───────────────┬────────────────────────┘
                      │  shared/: Kotlin Multiplatform safety rules
                      ▼  HTTPS, minimal de-identified summary
           edge/  Cloudflare Worker (TypeScript + Zod)
-          triage → specialist agent → auditor → response
+          sanitize → specialist agent → auditor → response
                      │
       LLM provider port: Gemini (default) · Anthropic · OpenAI · OpenRouter
 ```
@@ -96,7 +98,7 @@ INSTALL_SIGNING_SECRET=...   # at least 32 random characters
 |---|---|
 | [`android/`](./android) | Native Android app, clean layering `ui` → `domain` → `data` |
 | [`ios/`](./ios) | Native iOS app, generated with XcodeGen |
-| [`shared/`](./shared) | Kotlin Multiplatform domain shared by both apps (triage, traffic light, cycle engine, grocery list) and the JSON Schemas exported from the edge contracts |
+| [`shared/`](./shared) | Kotlin Multiplatform domain shared by both apps (traffic light, cycle engine, grocery list) and the JSON Schemas exported from the edge contracts |
 | [`edge/`](./edge) | Gateway that holds the API keys, rate-limits, runs the agent pipeline and validates every model answer |
 | [`docs/`](./docs) | ADRs, contracts, safety rules and the design system |
 | [`openspec/`](./openspec) | Living specs and change proposals |
@@ -109,8 +111,7 @@ These rules outrank every feature. A deterministic test pins each one.
 
 | Rule | In practice |
 |---|---|
-| Triage first | Every input goes through red-flag triage before anything else. An emergency stops the pipeline |
-| Offline safety | Red-flag detection runs on the device and never depends on a model |
+| Wellness notice | Plans, menus and routines carry a calm note that Marea does not replace a health professional; every edge response carries it too. "Cuándo consultar" is static, offline and never reads the records |
 | Safe movement | No heavy or strenuous training on RED days |
 | Grocery parity | Every ingredient of the menu is on the grocery list and nothing else is |
 | Disclaimers | Pregnancy, breastfeeding and anticoagulant notes are always shown when they apply |

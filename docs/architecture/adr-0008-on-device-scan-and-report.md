@@ -2,6 +2,8 @@
 
 > **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** The report scan is removed, and the gynecologist PDF becomes "Exportar mis registros", in M2.
 
+> **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The report no longer has an emergency-days section, because triage results are no longer stored.
+
 - Status: accepted (2026-11-28)
 
 ## Context

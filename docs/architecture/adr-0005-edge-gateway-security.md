@@ -1,5 +1,7 @@
 # ADR-0005: Edge gateway security and agent pipeline
 
+> **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The pipeline no longer runs triage, and there is no `EMERGENCY_REDIRECT` envelope: after sanitizing the message, the orchestrator goes straight to the specialist. Every response carries `wellness_notice: 'WELLNESS_V1'` (WEL-1). The rest of the pipeline is unchanged: the auditor, the retry and the fallbacks.
+
 - Status: accepted (2026-11-28)
 - Related: ADR-0002 (LLM provider port), ADR-0003 (config and secrets), `docs/safety/rules-v1.md`
 

@@ -28,7 +28,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | M0 | S8 | inline | done, docs only | this branch (`docs/wellness-repositioning`) |
-| M1 | S2, S5 | inline | pending | — |
+| M1 | S2, S5 | inline | done | `63eb986` (contracts and apps), `a117f45` (migration, native review approved), docs commit on `feat/m1-remove-triage` |
 | M2 | S3 | inline | pending | — |
 | M3 | S4 | inline | pending | — |
 | M4 | S6 | inline | pending | — |
@@ -48,3 +48,21 @@ The route is inline because no Writer trigger reason applies: the milestones are
   - the edge has no Engram.
 - **L3:** Decision: remove triage, and add the static "Cuándo consultar" page with 112 that never reads the records. The owner was told the tradeoff and did not object.
 - **L4:** Next: M0 PR, then M1.
+- **L5 (2026-11-29, M1 done on `feat/m1-remove-triage`):**
+  - Commits:
+    - `63eb986` changes the contracts, vectors, edge, shared module and both apps together. Splitting them would have left the apps unable to compile.
+    - `a117f45` holds the migration alone. Native review (risk, reliability) approved it and it is acknowledged.
+  - Verification: edge typecheck plus 697 Vitest tests; `:shared:jvmTest` 297; Android unit tests 308; lint clean; `assembleDebug` OK. iOS could not be compiled here; its XCTests run on CI.
+  - Decisions:
+    - The traffic-light classifier moves to `shared/checkin` with the same thresholds. In `traffic_light.json`, the case "emergency symptom forces red" becomes "pain 10 with heavy bleeding is red", and every case drops `pain_onset` and `symptoms`.
+    - The SAF-5 profile disclaimers stay without triage (`OnDeviceSafety.profileDisclaimers`, edge `disclaimers.ts`) until M3. The triage text matching (`tokens`, `tokenize`, negation) is removed.
+    - `AgentResponse` decodes with `ignoreUnknownKeys`, so a stale `safety` key from an old edge is ignored. A missing `wellness_notice` or an `EMERGENCY_REDIRECT` outcome is rejected.
+    - `shared/wellness/WellnessContent` holds `EMERGENCY_NUMBER = "112"` and `DIAL_URI = "tel:112"`. Android opens it with `ACTION_DIAL`, iOS with `openURL`. Both only open the dialer and never call.
+    - The consent sentence that promised a red-flag reminder is dropped. The consent version is unchanged; consent v5 rewrites it in M6.
+    - Android removes the Nutrition and Movement event channels, which only carried the emergency route. iOS `SubmitCheckIn` no longer takes the profile repository.
+    - The iOS catalog and key lists are regenerated from `strings.xml`: 10 keys added and 26 removed.
+    - Deviation from `tasks.md`: there was no separate red-flag events table. The red-flag data lived in four `check_ins` columns, so the migration rebuilds `check_ins` without them (schema 4). Between the two commits, new rows wrote neutral values to those columns.
+  - Left for later:
+    - The urgent-care article in `knowledge/es-ES.json` is removed with the articles in M3.
+    - Review advisory (non-blocking): the iOS 3→4 migration test checks migrated rows with raw SQL, not through `SQLiteCheckInRepository`.
+  - Next: M2.
