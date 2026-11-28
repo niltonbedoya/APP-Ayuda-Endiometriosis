@@ -1,0 +1,136 @@
+package com.ayudaendo.shared.vectors
+
+import com.ayudaendo.shared.SharedInfo
+import com.ayudaendo.shared.model.CheckIn
+import com.ayudaendo.shared.model.GroceryItem
+import com.ayudaendo.shared.model.MenuDay
+import com.ayudaendo.shared.model.Modality
+import com.ayudaendo.shared.model.RiskProfile
+import com.ayudaendo.shared.model.SafetyEvaluation
+import com.ayudaendo.shared.model.TrafficLight
+import com.ayudaendo.shared.model.WorkoutPrescription
+import com.ayudaendo.shared.nutrition.GroceryConsolidator
+import com.ayudaendo.shared.nutrition.GroceryParity
+import com.ayudaendo.shared.triage.TrafficLightClassifier
+import com.ayudaendo.shared.triage.Triage
+import com.ayudaendo.shared.workout.WorkoutGate
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+/**
+ * Runs every case of the cross-language golden vectors in `shared/contracts/vectors/`.
+ * The directory comes from the `vectorsDir` system property set by `shared/build.gradle.kts`.
+ */
+class GoldenVectorTest {
+    private val json = Json { ignoreUnknownKeys = false }
+
+    private inline fun <reified T> load(fileName: String): T {
+        val dir = System.getProperty("vectorsDir") ?: fail("System property 'vectorsDir' is not set")
+        val file = File(dir, fileName)
+        assertTrue(file.isFile, "Missing vector file ${file.absolutePath}")
+        return json.decodeFromString<T>(file.readText(Charsets.UTF_8))
+    }
+
+    /** Evaluates every case, then fails once listing every mismatching case by name. */
+    private fun <C> runAll(fileName: String, rulesVersion: String, cases: List<C>, name: (C) -> String, check: (C) -> String?) {
+        assertEquals(SharedInfo.SAFETY_RULES_VERSION, rulesVersion, "$fileName rules_version")
+        assertTrue(cases.isNotEmpty(), "$fileName has no cases")
+        val failures = cases.mapNotNull { case ->
+            runCatching { check(case) }.getOrElse { "threw $it" }?.let { "${name(case)}: $it" }
+        }
+        println("$fileName: ${cases.size} cases executed, ${failures.size} failed")
+        assertTrue(failures.isEmpty(), "$fileName failures:\n" + failures.joinToString("\n"))
+    }
+
+    private fun <T> mismatch(expected: T, actual: T): String? =
+        if (expected == actual) null else "expected <$expected> but was <$actual>"
+
+    @Test
+    fun triageVectors() {
+        val file = load<VectorFile<TriageCase>>("triage.json")
+        runAll("triage.json", file.rulesVersion, file.cases, { it.name }) { case ->
+            val input = case.input
+            mismatch(case.expected, Triage.evaluate(input.checkIn, input.profile, input.message))
+        }
+    }
+
+    @Test
+    fun trafficLightVectors() {
+        val file = load<VectorFile<TrafficLightCase>>("traffic_light.json")
+        runAll("traffic_light.json", file.rulesVersion, file.cases, { it.name }) { case ->
+            mismatch(case.expected, TrafficLightClassifier.classify(case.input))
+        }
+    }
+
+    @Test
+    fun groceryVectors() {
+        val file = load<VectorFile<GroceryCase>>("grocery.json")
+        runAll("grocery.json", file.rulesVersion, file.cases, { it.name }) { case ->
+            val actual = GroceryConsolidator.consolidate(case.input.days, case.input.previous)
+            mismatch(case.expected, actual)
+                ?: GroceryParity.violations(case.input.days, actual).takeIf { it.isNotEmpty() }
+                    ?.let { "parity violations $it" }
+        }
+    }
+
+    @Test
+    fun workoutGateVectors() {
+        val file = load<WorkoutGateFile>("workout_gate.json")
+        runAll("workout_gate.json#modality_cases", file.rulesVersion, file.modalityCases, { it.status.name }) { case ->
+            mismatch(case.expected, WorkoutGate.modalityFor(case.status))
+        }
+        runAll("workout_gate.json#violation_cases", file.rulesVersion, file.violationCases, { it.name }) { case ->
+            mismatch(case.expected, WorkoutGate.violations(case.prescription, case.status))
+        }
+    }
+}
+
+@Serializable
+private data class VectorFile<C>(
+    @SerialName("rules_version") val rulesVersion: String,
+    val cases: List<C>,
+)
+
+@Serializable
+private data class TriageInput(
+    @SerialName("checkin") val checkIn: CheckIn,
+    val message: String? = null,
+    val profile: RiskProfile = RiskProfile(),
+)
+
+@Serializable
+private data class TriageCase(val name: String, val input: TriageInput, val expected: SafetyEvaluation)
+
+@Serializable
+private data class TrafficLightCase(val name: String, val input: CheckIn, val expected: TrafficLight)
+
+@Serializable
+private data class GroceryInput(val days: List<MenuDay>, val previous: List<GroceryItem>)
+
+@Serializable
+private data class GroceryCase(val name: String, val input: GroceryInput, val expected: List<GroceryItem>)
+
+@Serializable
+private data class WorkoutGateFile(
+    @SerialName("rules_version") val rulesVersion: String,
+    @SerialName("modality_cases") val modalityCases: List<ModalityCase>,
+    @SerialName("violation_cases") val violationCases: List<ViolationCase>,
+)
+
+@Serializable
+private data class ModalityCase(val status: TrafficLight, val expected: Modality)
+
+@Serializable
+private data class ViolationCase(
+    val name: String,
+    val status: TrafficLight,
+    val prescription: WorkoutPrescription,
+    val expected: List<String>,
+)
