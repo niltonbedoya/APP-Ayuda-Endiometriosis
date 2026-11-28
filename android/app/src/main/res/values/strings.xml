@@ -33,12 +33,12 @@
     <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
-    <string name="consent_section_data_menu_body">Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú. Nunca se envían tus notas, tu nombre ni tu historial.</string>
+    <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
     <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
     <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
     <string name="consent_check_medical">Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
-    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
+    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
     <string name="consent_accept">Aceptar y continuar</string>
     <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
     <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
@@ -192,7 +192,7 @@
     <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>
     <string name="settings_profile_edit">Editar perfil</string>
     <string name="settings_privacy_title">Privacidad</string>
-    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.</string>
+    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.</string>
     <string name="settings_consent_read">Leer el consentimiento</string>
     <string name="settings_reminder_title">Recordatorio diario</string>
     <string name="settings_reminder_body">Un aviso a las %1$s para registrar cómo estás. La notificación no muestra datos de salud.</string>

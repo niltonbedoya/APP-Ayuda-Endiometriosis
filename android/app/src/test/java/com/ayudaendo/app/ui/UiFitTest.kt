@@ -168,7 +168,7 @@ class UiFitTest {
         assertButtonLabelFits("Borrar todos mis datos")
         assertButtonLabelFits("Leer el consentimiento")
         rule.onNodeWithText(
-            "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un " +
+            "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un " +
                 "resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro " +
                 "servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.",
             useUnmergedTree = true,
