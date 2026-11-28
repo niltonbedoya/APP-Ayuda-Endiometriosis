@@ -71,6 +71,7 @@ final class EncryptedDatabaseTests: XCTestCase {
     func testANegativeSchemaVersionIsRefusedWithATypedError() throws {
         let path = directory.url.appendingPathComponent("negative.db").path
         let connection = try SQLiteConnection(path: path, key: Data(repeating: 1, count: 32))
+        defer { connection.close() }
         try connection.setUserVersion(-1)
         XCTAssertThrowsError(try DatabaseSchema.migrate(connection)) { error in
             XCTAssertEqual(error as? DatabaseSchema.InvalidSchemaVersionError, DatabaseSchema.InvalidSchemaVersionError(version: -1))
@@ -83,7 +84,35 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertTrue(SQLiteError(code: 266, message: "read").isTransient)
         XCTAssertTrue(SQLiteError(code: 5, message: "busy").isTransient)
         XCTAssertFalse(SQLiteError(code: 26, message: "notadb").isTransient)
+        // SQLITE_CANTOPEN 14 and SQLITE_CANTOPEN_ISDIR 526: a bad path or read-only volume never passes by itself.
+        XCTAssertFalse(SQLiteError(code: 14, message: "cantopen").isTransient)
+        XCTAssertFalse(SQLiteError(code: 526, message: "isdir").isTransient)
         XCTAssertFalse(SQLiteError(code: SQLiteError.notSQLCipherCode, message: "plain").isTransient)
+    }
+
+    func testADatabaseBusyAtOpenIsTemporarilyUnavailable() async throws {
+        let storage = TestStorage(directory: directory)
+        _ = try await storage.database.cipherVersion()
+        // Another connection holds an exclusive lock: the first read at open fails with SQLITE_BUSY (no busy timeout).
+        let locker = try SQLiteConnection(path: directory.location.databaseURL.path, key: try storage.passphrases.getOrCreate())
+        defer { locker.close() }
+        try locker.execute("BEGIN EXCLUSIVE")
+        do {
+            _ = try await storage.reopened().database.cipherVersion()
+            XCTFail("a busy database must not open")
+        } catch {
+            XCTAssertEqual(error as? StorageUnavailableError, .temporarilyUnavailable, "(error)")
+        }
+    }
+
+    func testAFileInTheWayOfTheDirectoryKeepsItsOwnErrorAndIsNotTemporary() async throws {
+        try Data("not a directory".utf8).write(to: directory.location.directory)
+        do {
+            _ = try await TestStorage(directory: directory).database.cipherVersion()
+            XCTFail("the directory cannot be prepared")
+        } catch {
+            XCTAssertNil(error as? StorageUnavailableError, "a permanent misconfiguration must keep its cause: (error)")
+        }
     }
 
     func testTheDatabaseFileIsEncryptedAndExcludedFromBackup() async throws {

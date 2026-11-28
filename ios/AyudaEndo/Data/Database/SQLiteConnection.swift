@@ -29,8 +29,9 @@ struct SQLiteError: Error, Equatable, Sendable {
 
     /// A failure that can pass by itself (a full disk, an I/O error, a busy or locked file, no memory): storage is
     /// TEMPORARILY unavailable, never a reason to erase. Extended codes are matched by their primary code.
+    /// `SQLITE_CANTOPEN` is not transient: it also means a bad path or a read-only volume, which never pass.
     var isTransient: Bool {
-        [SQLITE_FULL, SQLITE_IOERR, SQLITE_BUSY, SQLITE_LOCKED, SQLITE_CANTOPEN, SQLITE_NOMEM].contains(code & 0xFF)
+        [SQLITE_FULL, SQLITE_IOERR, SQLITE_BUSY, SQLITE_LOCKED, SQLITE_NOMEM].contains(code & 0xFF)
     }
 }
 

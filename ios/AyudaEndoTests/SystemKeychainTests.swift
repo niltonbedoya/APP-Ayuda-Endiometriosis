@@ -6,6 +6,7 @@ import XCTest
 final class SystemKeychainTests: XCTestCase {
     private var keychain: SystemKeychain!
     private let account = "test"
+    private var available = false
 
     override func setUpWithError() throws {
         keychain = SystemKeychain(service: "com.ayudaendo.tests.\(UUID().uuidString)")
@@ -13,13 +14,16 @@ final class SystemKeychainTests: XCTestCase {
         do {
             try keychain.add(Data([1]), account: "probe")
             try keychain.delete(account: "probe")
+            available = true
         } catch let error as KeychainError where error.status == errSecMissingEntitlement {
             throw XCTSkip("the simulator test host has no keychain entitlement (errSecMissingEntitlement)")
         }
     }
 
     override func tearDownWithError() throws {
-        try keychain?.delete(account: account)
+        // XCTest runs teardown after a skip too; there is nothing to clean without keychain access.
+        guard available else { return }
+        try keychain.delete(account: account)
     }
 
     func testAMissingItemReadsAsNilAndDeletingItIsNotAFailure() throws {

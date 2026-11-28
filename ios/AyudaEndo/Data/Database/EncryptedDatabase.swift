@@ -11,6 +11,7 @@ struct DatabaseShutDownError: Error, Equatable, Sendable {}
 /// keyed, checked to be SQLCipher, migrated, and kept open. Failures are classified:
 /// - `StorageUnavailableError` from the passphrase (`.locked` / `.temporarilyUnavailable`);
 /// - a key that does not open the existing file (`SQLITE_NOTADB`) is `.locked`: the data can never be read again;
+/// - a transient failure (full disk, I/O error, busy or locked file) is `.temporarilyUnavailable`;
 /// - anything else fails loudly with its own error (Android lets the same cases crash the gate).
 ///
 /// Every committed write notifies `changes()` subscribers with the tables it touched; repositories build their
@@ -83,7 +84,8 @@ actor EncryptedDatabase {
         let key = try passphrases.getOrCreate()
         do {
             try location.prepareDirectory()
-        } catch {
+        } catch let error as CocoaError where error.code == .fileWriteOutOfSpace {
+            // A full disk passes; any other failure (a file in the way, a bad container) keeps its own error.
             throw StorageUnavailableError.temporarilyUnavailable
         }
         let opened: SQLiteConnection
