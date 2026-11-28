@@ -113,7 +113,7 @@ Each contract change is breaking. It updates Zod, the exported JSON Schemas, the
 
 ## Stored data on the device
 
-The removals delete stored tables: red-flag events in M1, scanned reports in M2, the risk profile and supplement favorites in M3. Each milestone ships a Room migration and a GRDB migration, pinned by migration tests from the previous schema. The renamed check-in fields keep their values. Deleting stored data is high risk (item 1), so each migration gets its own commit and review.
+The removals delete stored tables: red-flag events in M1, scanned reports in M2, the risk profile and supplement favorites in M3. Each milestone ships a Room migration and a GRDB migration, pinned by migration tests from the previous schema. The renamed check-in fields keep their values. Deleting stored data is high risk (risk item 1 in `tasks.md`), so each migration gets its own commit and review.
 
 ## Consequences
 

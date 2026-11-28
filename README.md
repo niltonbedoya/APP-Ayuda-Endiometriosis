@@ -15,10 +15,10 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Feature | What the user gets | Status |
 |---|---|---|
 | Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); wording changes in M4–M5 |
-| Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android) |
-| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android) |
+| Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android); these labels arrive in M5 |
+| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android) as risk windows; becomes lower-energy days in M4 |
 | Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
-| Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android) |
+| Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality arrives in M4 |
 | Export my records | A PDF and a CSV of the user's own records, shared only when they choose | Planned (M2) |
 | "Cuándo consultar" | A static page of general guidance, always reachable and offline | Planned (M1) |
 | Red-flag triage, report scanner, supplement sheets | Clinical features | Being removed (M1–M3) |

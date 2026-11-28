@@ -6,6 +6,8 @@ Each milestone is one PR of about 400 changed lines or fewer; larger ones are ch
 2. Implement until they pass.
 3. Run the full suites: `:shared:jvmTest`, `:androidApp:testDebugUnitTest`, lint, edge `typecheck` and Vitest. iOS runs on CI.
 
+**Risk items** use the high-risk list of the project workflow: item 1 is deleting or migrating stored data, item 3 is a contract others consume, and item 5 is delivery, a dependency or a deploy. A milestone with a risk item puts that change in its own commit, and that commit gets a native review.
+
 Specs: [`spec-delta.md`](spec-delta.md). Decision: [ADR-0009](../../../docs/architecture/adr-0009-wellness-positioning.md).
 
 ## M0: Positioning and specs (docs only)

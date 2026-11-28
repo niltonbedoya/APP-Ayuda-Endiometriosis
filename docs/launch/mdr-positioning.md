@@ -1,6 +1,6 @@
 # Intended purpose and EU MDR position
 
-> **Engineering position, not legal advice.** It records why Marea is meant to stay outside Regulation (EU) 2017/745 after the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)). Until milestones M1–M3 land, the current build still contains the clinical features listed below.
+> **Engineering position, not legal advice.** It records why Marea is meant to stay outside Regulation (EU) 2017/745 after the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)). Until milestones M1–M5 land, the current build still contains the clinical features and the disease copy listed below.
 
 ## Intended purpose
 

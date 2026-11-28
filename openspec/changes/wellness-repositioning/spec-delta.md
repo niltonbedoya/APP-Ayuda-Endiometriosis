@@ -8,7 +8,7 @@ Changes to the invariants in `CLAUDE.md` §2 and to the product requirements. Ea
 |----|--------|-------------|-----------|
 | SAF-1 | **Removed** | Triage, red flags and `EMERGENCY_REDIRECT` no longer exist | M1 |
 | SAF-2 | **Removed** | No symptom evaluation, on or off the device | M1 |
-| WEL-1 | **Added** (replaces SAF-1/2) | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records | M1 |
+| WEL-1 | **Added** (replaces SAF-1/2) | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge response carries `wellness_notice: 'WELLNESS_V1'` | M1 |
 | SAF-3 | Kept, renamed **WEL-2** | On a RED day, no heavy load, no abdominal hyperpressure, no high intensity, no impact | M4 |
 | SAF-4 | Kept, renamed **WEL-3** | Every menu mutation recomputes the grocery list atomically: every ingredient appears in it, and nothing else does | M4 |
 | SAF-5 | **Removed** | No pregnancy, breastfeeding or medication data is collected, so there is nothing to cross-check | M3 |

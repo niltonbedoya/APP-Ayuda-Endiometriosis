@@ -4,7 +4,7 @@ Instructions for any AI coding agent working in this repository. `AGENTS.md` poi
 
 ## 1. Product
 
-A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. It is a lifestyle tool, not a medical device: it does not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
+A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
 
 > **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage, the report scanner, supplements or disease-specific copy.
 
