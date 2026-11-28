@@ -29,7 +29,10 @@ struct SQLiteError: Error, Equatable, Sendable {
 
     /// A failure that can pass by itself (a full disk, an I/O error, a busy or locked file, no memory): storage is
     /// TEMPORARILY unavailable, never a reason to erase. Extended codes are matched by their primary code.
-    /// `SQLITE_CANTOPEN` is not transient: it also means a bad path or a read-only volume, which never pass.
+    /// `SQLITE_CANTOPEN` is not transient: it also means a bad path or a read-only volume, which never pass. The one
+    /// passing cause on iOS, a file still protected before the first unlock, never reaches the open: the Keychain
+    /// passphrase (AfterFirstUnlock, the same window as the file's protection class) is read first and fails then
+    /// with `errSecInteractionNotAllowed`, which is already TEMPORARY.
     var isTransient: Bool {
         [SQLITE_FULL, SQLITE_IOERR, SQLITE_BUSY, SQLITE_LOCKED, SQLITE_NOMEM].contains(code & 0xFF)
     }

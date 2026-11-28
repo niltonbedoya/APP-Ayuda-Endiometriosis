@@ -93,15 +93,18 @@ final class EncryptedDatabaseTests: XCTestCase {
     func testADatabaseBusyAtOpenIsTemporarilyUnavailable() async throws {
         let storage = TestStorage(directory: directory)
         _ = try await storage.database.cipherVersion()
-        // Another connection holds an exclusive lock: the first read at open fails with SQLITE_BUSY (no busy timeout).
+        // Another connection holds an exclusive lock: the first read at open fails with SQLITE_BUSY. This needs the
+        // rollback journal (in WAL an exclusive transaction does not block readers) and no busy timeout, which is
+        // how the wrapper opens today; the journal mode is asserted so a change to WAL fails here first.
         let locker = try SQLiteConnection(path: directory.location.databaseURL.path, key: try storage.passphrases.getOrCreate())
         defer { locker.close() }
+        XCTAssertEqual(try locker.scalar("PRAGMA journal_mode"), .text("delete"))
         try locker.execute("BEGIN EXCLUSIVE")
         do {
             _ = try await storage.reopened().database.cipherVersion()
             XCTFail("a busy database must not open")
         } catch {
-            XCTAssertEqual(error as? StorageUnavailableError, .temporarilyUnavailable, "(error)")
+            XCTAssertEqual(error as? StorageUnavailableError, .temporarilyUnavailable, "\(error)")
         }
     }
 
@@ -111,7 +114,8 @@ final class EncryptedDatabaseTests: XCTestCase {
             _ = try await TestStorage(directory: directory).database.cipherVersion()
             XCTFail("the directory cannot be prepared")
         } catch {
-            XCTAssertNil(error as? StorageUnavailableError, "a permanent misconfiguration must keep its cause: (error)")
+            // The FileManager error itself reaches the caller, not a reclassified storage state.
+            XCTAssertTrue(error is CocoaError, "a permanent misconfiguration must keep its cause: \(error)")
         }
     }
 

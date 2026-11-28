@@ -11,7 +11,8 @@ struct DatabaseShutDownError: Error, Equatable, Sendable {}
 /// keyed, checked to be SQLCipher, migrated, and kept open. Failures are classified:
 /// - `StorageUnavailableError` from the passphrase (`.locked` / `.temporarilyUnavailable`);
 /// - a key that does not open the existing file (`SQLITE_NOTADB`) is `.locked`: the data can never be read again;
-/// - a transient failure (full disk, I/O error, busy or locked file) is `.temporarilyUnavailable`;
+/// - a transient SQLite failure (full disk, I/O error, busy or locked file, no memory) is `.temporarilyUnavailable`,
+///   and so is a full disk while preparing the directory; any other directory failure keeps its own error;
 /// - anything else fails loudly with its own error (Android lets the same cases crash the gate).
 ///
 /// Every committed write notifies `changes()` subscribers with the tables it touched; repositories build their
