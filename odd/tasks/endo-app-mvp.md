@@ -54,3 +54,15 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
     - New request type `NUTRITION_REPLACE` with required `current_plan`, `replace_target {day_index, meal_index}` and `message`.
     - `NUTRITION_PLAN` gains optional `projected_phases` (1–7 phases, day 1 first) and `batch_cooking`.
     - Menu consensus: on replace, the auditor rejects any change outside the target meal, and the fallback returns the current plan unchanged.
+- L12 (2026-11-28): T5a/T5b done and reviewed per commit (e92bc79, 2d21479, e7de1a1, 1c57d7e, 46ffdf6, 928910e, a8c9739; each RDD-granted and acknowledged). Review fixes:
+  - Body cap of 128 KiB applies only to `NUTRITION_REPLACE`; plan content bounds are enforced in Zod and mirrored in Kotlin.
+  - Attempts are deadline-aware (`PLANNER_MIN_ATTEMPT_MS` 20 s). The planner per-call timeout is 100 s, so a slow but successful answer (60–100 s) finishes; a hung call falls back with no retry.
+  - `MAX_GROCERY_ITEMS` = 7 × 6 × 25 = 1050, so a recomputed list from any valid plan fits.
+  - The replace fallback echo passes the dose audit (SAF-6).
+- L13 (2026-11-28): T5c Android done (delegated, context backstop):
+  - Room v1→v2 AutoMigration: `nutrition_plan`, `install_token`.
+  - `HttpAgentGateway` over `UrlConnectionTransport`.
+  - Nutrition HITL screen with accept/discard and meal replacement.
+  - Consent version 2: the copy says what leaves the phone, and a test checks the note is never in a request body.
+  - Verification: `:shared:jvmTest :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug` exit 0 (182 Android tests).
+  - Open legal question for the owner: naming the AI provider, and whether sending health data needs its own GDPR art. 9 consent.
