@@ -16,7 +16,7 @@ Core features as they stand today (original spec: `docs/architecture/bootstrap-s
 4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
 5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
 6. **Supplements & phytochemicals** — informational fact sheets only. Never closed pharmacological doses.
-7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. The app never evaluates what the user records.
+7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
 
 ## 2. Safety invariants (NON-NEGOTIABLE)
 

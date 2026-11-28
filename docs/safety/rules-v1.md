@@ -1,6 +1,6 @@
 # Deterministic safety rules — v1
 
-> **Being retired (ADR-0009).** M1 removed the red-flag rules (§2 triage and the emergency reasons): `triage.json` is gone, nothing evaluates the check-in or a message, and the traffic light no longer depends on triage. The profile disclaimers (§2.4, SAF-5) stay until M3. The traffic-light, workout and grocery rules move to `docs/wellness/rules-v2.md` in M4. Until then, the remaining sections stay normative.
+> **Being retired (ADR-0009).** M1 retired §2.1–§2.3 (emergency reasons, warning reasons, message matching) and the `SafetyEvaluation` output of §2. `triage.json` is gone, no check-in or message is evaluated for symptoms, and the §3 traffic light no longer has a triage condition. Only §2.4 (profile disclaimers, SAF-5) stays, until M3. The traffic-light, workout and grocery rules move to `docs/wellness/rules-v2.md` in M4. Until then, the remaining sections stay normative.
 
 Normative source for the shared domain (`shared/`) and the edge (`edge/`). Golden vectors in `shared/contracts/vectors/` pin every rule; both implementations must pass all of them. Changing a rule means changing this file, the vectors and both implementations in one change.
 
