@@ -107,14 +107,16 @@ class PastDatePickerTest {
 
     @Test
     @Config(qualifiers = "en-rUS-w320dp-h568dp")
-    fun aTypedFutureDateIsNeverPickedAndConfirmingCloses() {
+    fun aTypedFutureDateCannotBeConfirmedAndTheDialogStaysOpen() {
         showPicker()
 
         rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("03252026")
-        inDialog("Aceptar").performClick()
+        // The merged button node carries the enabled state; the unmerged text node never does.
+        rule.onNode(hasText("Aceptar") and hasAnyAncestor(isDialog())).assertIsNotEnabled().performClick()
 
         assertEquals(emptyList<LocalDate>(), picked)
-        assertEquals(1, dismissed)
+        assertEquals(0, dismissed)
+        inDialog("Cancelar").assertIsDisplayed()
     }
 
     @Test

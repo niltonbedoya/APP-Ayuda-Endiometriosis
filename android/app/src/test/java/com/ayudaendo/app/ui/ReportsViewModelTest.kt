@@ -160,7 +160,7 @@ class ScanReportViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun aTitleOfOnlyLineBreaksClearsTheBlankErrorButStillBlocksSaving() = runTest {
+    fun aTitleOfOnlyControlCharactersClearsTheBlankErrorButStillBlocksSaving() = runTest {
         val vm = viewModel()
         vm.onImage(PICKED)
         vm.setTitle("   ")

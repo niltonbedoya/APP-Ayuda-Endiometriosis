@@ -64,6 +64,9 @@ fun PastDatePicker(initial: LocalDate, today: LocalDate, onPicked: (LocalDate) -
     )
     val confirmButton = @Composable {
         TextButton(
+            // A typed date that is partial, invalid or in the future selects nothing: confirming then would drop the
+            // input silently, so it waits while the field shows its own error. The calendar keeps closing on no pick.
+            enabled = !compact || pickerState.selectedDateMillis != null,
             onClick = {
                 pickerState.selectedDateMillis?.let { onPicked(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } ?: onDismiss()
             },

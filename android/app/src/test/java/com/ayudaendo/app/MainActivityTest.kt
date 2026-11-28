@@ -41,6 +41,7 @@ class MainActivityTest {
         previousKnown = singleton.javaClass.getDeclaredField("mKnownInstance").apply { isAccessible = true }.get(singleton)
         delegate = client.getDeclaredMethod("getActivityClientController").apply { isAccessible = true }.invoke(null)
         val recorder = Proxy.newProxyInstance(controllerType.classLoader, arrayOf(controllerType)) { _, method, args ->
+            // Hidden signature: setRecentsScreenshotEnabled(IBinder activityToken, boolean enabled).
             if (method.name == "setRecentsScreenshotEnabled") recentsScreenshotCalls += args[1] as Boolean
             forward(method, args ?: emptyArray())
         }
