@@ -1,4 +1,5 @@
-import type { AgentRequest, AgentRequestType, RiskProfile } from '../core/contracts/index.ts';
+import type { AgentRequest, AgentRequestType } from '../core/contracts/index.ts';
+import { profileInput } from './prompting.ts';
 import type { SpecialistAgent, SpecialistContext } from './registry.ts';
 
 /**
@@ -40,18 +41,6 @@ const PLAN_DAYS = 7;
  */
 export function planDayCount(request: Pick<AgentRequest, 'projected_phases'>): number {
   return request.projected_phases?.length ?? PLAN_DAYS;
-}
-
-/**
- * The risk profile as planner input (SAF-5, PRIV-2): exactly the three booleans, `false` when absent, so the
- * menu can adapt without any other profile data reaching the model.
- */
-function profileInput(profile: RiskProfile | undefined): RiskProfile {
-  return {
-    pregnant: profile?.pregnant ?? false,
-    breastfeeding: profile?.breastfeeding ?? false,
-    anticoagulants: profile?.anticoagulants ?? false,
-  };
 }
 
 const SHARED_RULES = [

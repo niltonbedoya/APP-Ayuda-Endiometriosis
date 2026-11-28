@@ -13,6 +13,8 @@ import com.ayudaendo.shared.model.RiskProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.Instant
@@ -54,24 +56,36 @@ class FakeCheckInRepository(private val log: EventLog = EventLog()) : CheckInRep
     val records = MutableStateFlow<Map<LocalDate, DailyCheckIn>>(emptyMap())
     var failOnSave = false
 
+    /** Every read fails, e.g. storage that cannot be decrypted. */
+    var failOnRead = false
+
     override suspend fun save(record: DailyCheckIn) {
         log.events += "save"
         if (failOnSave) error("disk full")
         records.value = records.value + (record.date to record)
     }
 
-    override fun observe(date: LocalDate): Flow<DailyCheckIn?> = records.map { it[date] }
+    override fun observe(date: LocalDate): Flow<DailyCheckIn?> = readable({ failOnRead }, records.map { it[date] })
 
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<DailyCheckIn>> =
-        records.map { all -> all.values.filter { it.date in from..to }.sortedBy { it.date } }
+        readable({ failOnRead }, records.map { all -> all.values.filter { it.date in from..to }.sortedBy { it.date } })
+}
+
+/** [source], or a flow that fails when collected while [failing] is true. */
+private fun <T> readable(failing: () -> Boolean, source: Flow<T>): Flow<T> = flow {
+    if (failing()) error("storage unreadable")
+    emitAll(source)
 }
 
 class FakeProfileRepository(initial: UserProfile? = null) : ProfileRepository {
     val profile = MutableStateFlow(initial)
 
-    override fun observe(): Flow<UserProfile?> = profile
+    /** Every read fails, e.g. storage that cannot be decrypted. */
+    var failOnRead = false
 
-    override suspend fun get(): UserProfile? = profile.value
+    override fun observe(): Flow<UserProfile?> = readable({ failOnRead }, profile)
+
+    override suspend fun get(): UserProfile? = if (failOnRead) error("storage unreadable") else profile.value
 
     override suspend fun save(profile: UserProfile) {
         this.profile.value = profile
@@ -81,7 +95,10 @@ class FakeProfileRepository(initial: UserProfile? = null) : ProfileRepository {
 class FakeConsentRepository(initial: ConsentRecord? = null) : ConsentRepository {
     val record = MutableStateFlow(initial)
 
-    override fun observe(): Flow<ConsentRecord?> = record
+    /** Every read fails, e.g. storage that cannot be decrypted. */
+    var failOnRead = false
+
+    override fun observe(): Flow<ConsentRecord?> = readable({ failOnRead }, record)
 
     override suspend fun save(record: ConsentRecord) {
         this.record.value = record

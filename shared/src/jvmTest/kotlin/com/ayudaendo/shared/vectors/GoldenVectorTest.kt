@@ -10,7 +10,9 @@ import com.ayudaendo.shared.model.RiskIntensity
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
+import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.Ingredient
+import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Modality
@@ -23,6 +25,7 @@ import com.ayudaendo.shared.nutrition.GroceryParity
 import com.ayudaendo.shared.text.TextNormalizer
 import com.ayudaendo.shared.triage.TrafficLightClassifier
 import com.ayudaendo.shared.triage.Triage
+import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.WorkoutGate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -116,7 +119,18 @@ class GoldenVectorTest {
             mismatch(case.expected, WorkoutGate.modalityFor(case.status))
         }
         runAll("workout_gate.json#violation_cases", file.rulesVersion, file.violationCases, { it.name }) { case ->
-            mismatch(case.expected, WorkoutGate.violations(case.prescription, case.status))
+            mismatch(case.expected, WorkoutGate.violations(case.prescription.toDomain(), case.status))
+        }
+    }
+
+    @Test
+    fun catalogGateVectors() {
+        val file = load<CatalogGateFile>("catalog_gate.json")
+        runAll("catalog_gate.json", file.rulesVersion, file.cases, { it.name }) { case ->
+            val result = WorkoutGate.evaluate(case.prescription, case.status, case.pregnant, ExerciseCatalog.DEFAULT)
+            mismatch(case.expectedViolations, result.violations)?.let { "violations $it" }
+                ?: mismatch(case.expectedNormalized, result.normalized.exercises.map(NormalizedExercise::of))?.let { "normalized $it" }
+                ?: mismatch(case.prescription.modality, result.normalized.modality)?.let { "modality $it" }
         }
     }
 
@@ -168,9 +182,52 @@ private data class ModalityCase(val status: TrafficLight, val expected: Modality
 private data class ViolationCase(
     val name: String,
     val status: TrafficLight,
-    val prescription: WorkoutPrescription,
+    val prescription: LegacyPrescription,
     val expected: List<String>,
 )
+
+/**
+ * workout_gate.json predates catalog ids: its exercises carry only name and load tags. The legacy gate never reads
+ * the id, so each exercise gets a synthetic valid one.
+ */
+@Serializable
+private data class LegacyPrescription(val modality: Modality, val exercises: List<LegacyExercise>) {
+    fun toDomain(): WorkoutPrescription = WorkoutPrescription(
+        modality,
+        exercises.mapIndexed { i, it -> Exercise(exerciseId = "vector_exercise_$i", name = it.name, loadTags = it.loadTags) },
+    )
+}
+
+@Serializable
+private data class LegacyExercise(val name: String, @SerialName("load_tags") val loadTags: List<LoadTag>)
+
+@Serializable
+private data class CatalogGateFile(
+    @SerialName("rules_version") val rulesVersion: String,
+    val notes: String,
+    val cases: List<CatalogGateCase>,
+)
+
+@Serializable
+private data class CatalogGateCase(
+    val name: String,
+    val status: TrafficLight,
+    val pregnant: Boolean,
+    val prescription: WorkoutPrescription,
+    @SerialName("expected_violations") val expectedViolations: List<String>,
+    @SerialName("expected_normalized") val expectedNormalized: List<NormalizedExercise>,
+)
+
+@Serializable
+private data class NormalizedExercise(
+    @SerialName("exercise_id") val exerciseId: String,
+    @SerialName("load_tags") val loadTags: List<LoadTag>,
+    @SerialName("video_ref") val videoRef: String,
+) {
+    companion object {
+        fun of(exercise: Exercise): NormalizedExercise = NormalizedExercise(exercise.exerciseId, exercise.loadTags, exercise.videoRef)
+    }
+}
 
 @Serializable
 private data class TextNormalizationFile(

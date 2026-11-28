@@ -106,7 +106,7 @@ class CheckInFlowTest {
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
         tap(
             "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
-                "un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
+                "un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
         )
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsEnabled().performClick()
 

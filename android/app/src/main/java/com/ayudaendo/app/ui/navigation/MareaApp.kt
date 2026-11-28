@@ -3,17 +3,23 @@ package com.ayudaendo.app.ui.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -59,6 +65,13 @@ import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
+import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
+import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
+import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
+import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
+import com.ayudaendo.app.ui.screens.movement.MovementEvent
+import com.ayudaendo.app.ui.screens.movement.MovementScreen
+import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.app.ui.screens.calendar.CalendarScreen
 import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
 import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
@@ -99,6 +112,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object NutritionDestination
 
+@Serializable data object MovementDestination
+
 @Serializable data object SettingsDestination
 
 @Serializable data object CheckInDestination
@@ -116,6 +131,7 @@ private val TOP_LEVEL = listOf(
     TopLevel(HomeDestination, R.string.nav_home, R.drawable.ic_home, NavTags.HOME),
     TopLevel(CalendarDestination, R.string.nav_calendar, R.drawable.ic_calendar, NavTags.CALENDAR),
     TopLevel(NutritionDestination, R.string.nav_nutrition, R.drawable.ic_food, NavTags.NUTRITION),
+    TopLevel(MovementDestination, R.string.nav_movement, R.drawable.ic_movement, NavTags.MOVEMENT),
     TopLevel(SettingsDestination, R.string.nav_settings, R.drawable.ic_settings, NavTags.SETTINGS),
 )
 
@@ -123,6 +139,7 @@ object NavTags {
     const val HOME = "nav_home"
     const val CALENDAR = "nav_calendar"
     const val NUTRITION = "nav_nutrition"
+    const val MOVEMENT = "nav_movement"
     const val SETTINGS = "nav_settings"
     const val BAR = "nav_bar"
 }
@@ -194,7 +211,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface, modifier = Modifier.testTag(NavTags.BAR)) {
+                BottomBar(Modifier.testTag(NavTags.BAR)) {
                     TOP_LEVEL.forEach { item ->
                         NavigationBarItem(
                             selected = destination?.hierarchy?.any { it.hasRoute(item.route::class) } == true,
@@ -262,6 +279,24 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 }
                 NutritionScreen(state, vm, contentPadding = padding)
             }
+            composable<MovementDestination> {
+                val vm = viewModel { movementViewModel(container) }
+                // "Today" follows the clock, like Home: a personalized session never carries into the next day.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
+                DateChangeEffect(onDateChanged = vm::refreshToday)
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            // SAF-1: the same emergency screen as the check-in, whoever found the red flag.
+                            is MovementEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
+                                popUpTo(HomeDestination)
+                            }
+                        }
+                    }
+                }
+                MovementScreen(state, vm, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding)
+            }
             composable<SettingsDestination> {
                 val vm = viewModel {
                     SettingsViewModel(container.profiles, container.reminderSettings, container.reminderScheduler, container.dataEraser)
@@ -309,11 +344,50 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
     )
 }
 
+private fun movementViewModel(container: AppContainer): MovementViewModel = MovementViewModel(
+    observeDay = ObserveMovementDayUseCase(container.checkIns, container.profiles, container.consents),
+    defaultSession = DefaultSessionUseCase(),
+    requestWorkout = RequestWorkoutUseCase(
+        container.checkIns,
+        container.profiles,
+        container.consents,
+        ObserveCycleForecastUseCase(container.profiles, container.checkIns),
+        container.agentGateway,
+        container.clock,
+    ),
+    observeDisclaimers = ObserveProfileDisclaimersUseCase(container.profiles),
+    clock = container.clock,
+)
+
 private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true
 }
+
+/**
+ * The Material navigation bar without its 8 dp gap between items: with five destinations on a 320 dp phone each
+ * item gets 64 dp instead of about 58 dp, so "Movimiento" fits at the 11 dp label floor (S7). Same container,
+ * height, insets and selectable group as `NavigationBar`.
+ */
+@Composable
+private fun BottomBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = NavigationBarDefaults.Elevation, modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .defaultMinSize(minHeight = BOTTOM_BAR_HEIGHT)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
+
+// Mirrors the container height of Material 3 `NavigationBar` (80 dp). `UiFitTest` pins the bar: every item stays
+// at least 48 dp and its label fits inside it.
+private val BOTTOM_BAR_HEIGHT = 80.dp
 
 /**
  * Bottom-bar label that always stays inside its item: one line, shrinking only as much as needed

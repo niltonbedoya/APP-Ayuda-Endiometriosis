@@ -2,6 +2,7 @@ package com.ayudaendo.shared.model
 
 import com.ayudaendo.shared.checkIn
 import com.ayudaendo.shared.ingredient
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -121,12 +122,28 @@ class ModelContractTest {
 
     @Test
     fun workoutPrescriptionUsesSnakeCaseWireNames() {
-        val wire = """{"modality":"STRENGTH","exercises":[{"name":"Burpees","load_tags":["IMPACT","HIGH_INTENSITY"]}]}"""
+        val wire = """{"modality":"STRENGTH","exercises":[{"exercise_id":"burpees","name":"Burpees","load_tags":["IMPACT","HIGH_INTENSITY"]}]}"""
         val prescription = json.decodeFromString<WorkoutPrescription>(wire)
         assertEquals(
-            WorkoutPrescription(Modality.STRENGTH, listOf(Exercise("Burpees", listOf(LoadTag.IMPACT, LoadTag.HIGH_INTENSITY)))),
+            WorkoutPrescription(Modality.STRENGTH, listOf(Exercise("burpees", "Burpees", listOf(LoadTag.IMPACT, LoadTag.HIGH_INTENSITY)))),
             prescription,
         )
         assertEquals(wire, json.encodeToString(WorkoutPrescription.serializer(), prescription))
+    }
+
+    /** Same rule as the edge Zod schema `z.string().regex(/^[a-z][a-z0-9_]{1,63}$/)`, applied on construction and decode. */
+    @Test
+    fun exerciseIdFollowsTheEdgePattern() {
+        assertEquals("^[a-z][a-z0-9_]{1,63}$", ExerciseId.PATTERN)
+        for (id in listOf("ab", "a1", "glute_bridge", "a" + "b".repeat(63))) {
+            assertEquals(id, Exercise(id, "x", emptyList()).exerciseId)
+        }
+        for (id in listOf("", "a", "1ab", "_ab", "Ab", "a-b", "a b", "aé", "a" + "b".repeat(64), "ab\n", "\nab")) {
+            assertFailsWith<IllegalArgumentException>("accepted \"$id\"") { Exercise(id, "x", emptyList()) }
+        }
+        val bad = """{"modality":"STRENGTH","exercises":[{"exercise_id":"Burpees","name":"Burpees","load_tags":[]}]}"""
+        assertFailsWith<IllegalArgumentException> { json.decodeFromString<WorkoutPrescription>(bad) }
+        val missing = """{"modality":"STRENGTH","exercises":[{"name":"Burpees","load_tags":[]}]}"""
+        assertFailsWith<SerializationException> { json.decodeFromString<WorkoutPrescription>(missing) }
     }
 }

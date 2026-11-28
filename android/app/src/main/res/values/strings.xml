@@ -8,6 +8,7 @@
     <string name="nav_home">Hoy</string>
     <string name="nav_calendar">Calendario</string>
     <string name="nav_nutrition">Comida</string>
+    <string name="nav_movement">Movimiento</string>
     <string name="nav_settings">Ajustes</string>
     <string name="action_back">Volver</string>
 
@@ -33,12 +34,12 @@
     <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
-    <string name="consent_section_data_menu_body">Solo cuando pides un menú o cambiar un plato, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú. Nunca se envían tus notas, tu nombre ni tu historial.</string>
+    <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
     <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
     <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
     <string name="consent_check_medical">Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
-    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú o cambiar un plato, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
+    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
     <string name="consent_accept">Aceptar y continuar</string>
     <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
     <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
@@ -192,7 +193,7 @@
     <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>
     <string name="settings_profile_edit">Editar perfil</string>
     <string name="settings_privacy_title">Privacidad</string>
-    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú o cambiar un plato se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.</string>
+    <string name="settings_privacy_body">Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.</string>
     <string name="settings_consent_read">Leer el consentimiento</string>
     <string name="settings_reminder_title">Recordatorio diario</string>
     <string name="settings_reminder_body">Un aviso a las %1$s para registrar cómo estás. La notificación no muestra datos de salud.</string>
@@ -334,4 +335,183 @@
         <item quantity="many">%1$s pizcas</item>
         <item quantity="other">%1$s pizcas</item>
     </plurals>
+
+    <!-- Movement (Phase 6) -->
+    <string name="movement_title">Movimiento</string>
+    <string name="movement_disclaimer">Ejercicios para acompañarte según cómo estás hoy. Marea no es un dispositivo médico: esto no sustituye a tu equipo médico ni de fisioterapia.</string>
+    <string name="movement_stop">Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.</string>
+    <string name="movement_logged">Registrado hoy</string>
+    <string name="movement_no_checkin_title">Aún no has registrado cómo estás hoy</string>
+    <string name="movement_no_checkin_body">Mientras tanto, te proponemos una sesión suave de recuperación. Si registras cómo estás, la sesión se ajusta a tu día.</string>
+    <string name="movement_checkin">Registrar cómo estoy</string>
+    <string name="movement_modality_restorative">Recuperación suave</string>
+    <string name="movement_modality_strength">Fuerza progresiva</string>
+    <string name="movement_restorative_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
+    <string name="movement_strength_guidance">Fuerza a tu ritmo. Si hoy cuesta más, haz menos series o descansa más: también cuenta.</string>
+    <string name="movement_session_default">Tu sesión de hoy</string>
+    <string name="movement_session_personalized">Tu sesión personalizada</string>
+    <plurals name="movement_sets">
+        <item quantity="one">%1$d serie</item>
+        <item quantity="many">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <string name="movement_dose_seconds" tools:ignore="PluralsCandidate">%1$d s</string>
+    <plurals name="movement_dose_reps">
+        <item quantity="one">%1$d repetición</item>
+        <item quantity="many">%1$d repeticiones</item>
+        <item quantity="other">%1$d repeticiones</item>
+    </plurals>
+    <string name="movement_dose_line">%1$s · %2$s</string>
+    <string name="movement_rest" tools:ignore="PluralsCandidate">Descanso entre series: %1$d s</string>
+    <string name="movement_start">Empezar</string>
+    <string name="movement_start_cd">Empezar %1$s</string>
+    <string name="movement_personalize_title">Personalizar la sesión</string>
+    <string name="movement_personalize_body">Elegimos ejercicios de nuestro catálogo según tu registro de hoy. Siempre dentro de lo que tu día permite.</string>
+    <string name="movement_personalize_privacy">Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, la fase de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial.</string>
+    <string name="movement_personalize">Personalizar</string>
+    <string name="movement_personalize_needs_checkin">Para personalizar la sesión hace falta tu registro de hoy. La sesión de hoy funciona igual sin él y sin conexión.</string>
+    <string name="movement_personalize_needs_consent">Para personalizar la sesión hace falta aceptar el consentimiento actual. La sesión de hoy funciona igual sin él y sin conexión.</string>
+    <string name="movement_working">Eligiendo ejercicios para ti. Puede tardar unos segundos.</string>
+    <string name="movement_notice_offline">No hay conexión ahora mismo. Seguimos con la sesión de hoy.</string>
+    <string name="movement_notice_timeout">Está tardando más de lo normal. Seguimos con la sesión de hoy.</string>
+    <string name="movement_notice_kept">No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy.</string>
+    <string name="movement_dismiss">Entendido</string>
+    <string name="movement_use_default">Volver a la sesión de hoy</string>
+    <string name="movement_disclaimer_pregnancy">Como has indicado embarazo, consulta con tu equipo médico o de matronas antes de empezar o cambiar tu actividad física. Hemos quitado los ejercicios con peso o mucha presión en la tripa.</string>
+    <string name="movement_disclaimer_breastfeeding">Como has indicado lactancia, elige posturas en las que el pecho esté cómodo y consulta con tu equipo médico si tienes dudas.</string>
+    <string name="movement_disclaimer_anticoagulants">Como tomas anticoagulantes, presiona con suavidad en los ejercicios con pelota y consulta con tu equipo médico si te salen moratones con facilidad.</string>
+
+    <!-- Set timer -->
+    <string name="timer_set" tools:ignore="PluralsCandidate">Serie %1$d de %2$d</string>
+    <string name="timer_phase_work">Ejercicio</string>
+    <string name="timer_phase_reps">Haz las repeticiones a tu ritmo</string>
+    <string name="timer_phase_rest">Descanso</string>
+    <string name="timer_phase_paused">En pausa</string>
+    <string name="timer_phase_finished">Has terminado este ejercicio</string>
+    <string name="timer_announcement">%1$s. %2$s</string>
+    <string name="timer_seconds" tools:ignore="PluralsCandidate">%1$d s</string>
+    <plurals name="timer_seconds_cd">
+        <item quantity="one">Queda %1$d segundo</item>
+        <item quantity="many">Quedan %1$d segundos</item>
+        <item quantity="other">Quedan %1$d segundos</item>
+    </plurals>
+    <string name="timer_pause">Pausar</string>
+    <string name="timer_resume">Continuar</string>
+    <string name="timer_set_done">Serie hecha</string>
+    <string name="timer_skip_rest">Saltar descanso</string>
+    <string name="timer_finish">Terminar</string>
+    <string name="timer_close">Volver a la sesión</string>
+
+    <!-- Shown only if a catalog id has no copy yet, so a title and its spoken label are never blank -->
+    <string name="exercise_fallback_name">Ejercicio</string>
+
+    <!-- Exercise catalog copy, keyed by catalog id (shared/contracts/catalog/exercises.json) -->
+    <string name="exercise_diaphragmatic_breathing_name">Respiración diafragmática</string>
+    <string-array name="exercise_diaphragmatic_breathing_cues">
+        <item>Túmbate boca arriba con las rodillas dobladas.</item>
+        <item>Al tomar aire, deja que la tripa suba y el suelo pélvico baje.</item>
+        <item>Suelta el aire despacio, sin empujar.</item>
+    </string-array>
+    <string name="exercise_pelvic_floor_relaxation_name">Relajación del suelo pélvico</string>
+    <string-array name="exercise_pelvic_floor_relaxation_cues">
+        <item>Apoya las rodillas sobre un cojín.</item>
+        <item>Al soltar el aire, deja que el suelo pélvico se afloje.</item>
+        <item>No aprietes: solo suelta.</item>
+    </string-array>
+    <string name="exercise_childs_pose_name">Postura del niño</string>
+    <string-array name="exercise_childs_pose_cues">
+        <item>Lleva la cadera hacia los talones y los brazos hacia delante.</item>
+        <item>Pon un cojín bajo el pecho si lo necesitas.</item>
+        <item>Respira hacia la parte baja de la espalda.</item>
+    </string-array>
+    <string name="exercise_supine_knee_rock_name">Balanceo de rodillas boca arriba</string>
+    <string-array name="exercise_supine_knee_rock_cues">
+        <item>Boca arriba, con las rodillas dobladas y juntas.</item>
+        <item>Balancéalas despacio de un lado a otro.</item>
+        <item>Muévete solo hasta donde te resulte cómodo.</item>
+    </string-array>
+    <string name="exercise_cat_cow_name">Gato-vaca</string>
+    <string-array name="exercise_cat_cow_cues">
+        <item>A cuatro patas, con las manos bajo los hombros.</item>
+        <item>Redondea la espalda al soltar el aire.</item>
+        <item>Arquéala un poco al tomarlo, sin forzar.</item>
+    </string-array>
+    <string name="exercise_supported_butterfly_name">Mariposa con apoyo</string>
+    <string-array name="exercise_supported_butterfly_cues">
+        <item>Boca arriba, junta las plantas de los pies.</item>
+        <item>Deja que las rodillas descansen sobre cojines.</item>
+        <item>Respira despacio y suelta la cadera.</item>
+    </string-array>
+    <string name="exercise_legs_up_the_wall_name">Piernas en la pared</string>
+    <string-array name="exercise_legs_up_the_wall_cues">
+        <item>Túmbate con las piernas apoyadas en la pared.</item>
+        <item>Pon una toalla doblada bajo la cadera si te sienta bien.</item>
+        <item>Deja que la espalda baja descanse en el suelo.</item>
+    </string-array>
+    <string name="exercise_glute_ball_release_name">Masaje de glúteo con pelota</string>
+    <string-array name="exercise_glute_ball_release_cues">
+        <item>Coloca una pelota blanda bajo un glúteo, tumbada o contra una pared.</item>
+        <item>Presiona despacio: nunca debe doler.</item>
+        <item>Respira con calma mientras la zona se suelta.</item>
+    </string-array>
+    <string name="exercise_supine_piriformis_stretch_name">Estiramiento del piriforme</string>
+    <string-array name="exercise_supine_piriformis_stretch_cues">
+        <item>Boca arriba, cruza un tobillo sobre la rodilla contraria.</item>
+        <item>Acerca con suavidad la pierna de abajo hacia el pecho.</item>
+        <item>Deja los hombros relajados en el suelo.</item>
+    </string-array>
+    <string name="exercise_glute_bridge_name">Puente de glúteos</string>
+    <string-array name="exercise_glute_bridge_cues">
+        <item>Boca arriba, con las rodillas dobladas y los pies apoyados.</item>
+        <item>Sube la cadera al soltar el aire.</item>
+        <item>Baja despacio.</item>
+    </string-array>
+    <string name="exercise_bird_dog_name">Perro de muestra</string>
+    <string-array name="exercise_bird_dog_cues">
+        <item>A cuatro patas, con la espalda larga.</item>
+        <item>Estira el brazo y la pierna contrarios sin arquearte.</item>
+        <item>Alterna los lados despacio.</item>
+    </string-array>
+    <string name="exercise_side_lying_clam_name">Almeja de lado</string>
+    <string-array name="exercise_side_lying_clam_cues">
+        <item>Túmbate de lado con las rodillas dobladas.</item>
+        <item>Abre la rodilla de arriba sin girar la pelvis hacia atrás.</item>
+        <item>Ciérrala despacio.</item>
+    </string-array>
+    <string name="exercise_dead_bug_name">Bicho muerto</string>
+    <string-array name="exercise_dead_bug_cues">
+        <item>Boca arriba, con los brazos arriba y las rodillas sobre la cadera.</item>
+        <item>Baja el brazo y la pierna contrarios al soltar el aire.</item>
+        <item>Mantén la espalda baja apoyada.</item>
+    </string-array>
+    <string name="exercise_bodyweight_squat_name">Sentadilla hacia una silla</string>
+    <string-array name="exercise_bodyweight_squat_cues">
+        <item>Pies separados al ancho de la cadera.</item>
+        <item>Siéntate hacia atrás, hacia la silla.</item>
+        <item>Ponte de pie al soltar el aire.</item>
+    </string-array>
+    <string name="exercise_wall_push_up_name">Flexiones en la pared</string>
+    <string-array name="exercise_wall_push_up_cues">
+        <item>Manos en la pared a la altura de los hombros.</item>
+        <item>Dobla y estira los codos con el cuerpo en línea.</item>
+        <item>Suelta el aire al empujar.</item>
+    </string-array>
+    <string name="exercise_band_row_name">Remo con banda elástica</string>
+    <string-array name="exercise_band_row_cues">
+        <item>Tira de la banda hacia las costillas.</item>
+        <item>Hombros abajo, lejos de las orejas.</item>
+        <item>Vuelve despacio.</item>
+    </string-array>
+    <string name="exercise_forearm_plank_name">Plancha sobre antebrazos</string>
+    <string-array name="exercise_forearm_plank_cues">
+        <item>Apoya los antebrazos y las rodillas o las puntas de los pies.</item>
+        <item>Cuerpo en una línea.</item>
+        <item>Respira de forma continua, sin aguantar el aire.</item>
+    </string-array>
+    <string name="exercise_dumbbell_romanian_deadlift_name">Peso muerto rumano con mancuernas</string>
+    <string-array name="exercise_dumbbell_romanian_deadlift_cues">
+        <item>De pie con las mancuernas, la espalda larga.</item>
+        <item>Lleva la cadera hacia atrás y baja hasta media espinilla.</item>
+        <item>Sube al soltar el aire.</item>
+    </string-array>
 </resources>

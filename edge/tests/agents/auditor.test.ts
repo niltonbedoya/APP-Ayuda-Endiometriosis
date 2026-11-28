@@ -9,7 +9,15 @@ const red: AuditContext = { ...green, traffic_light_status: 'RED' };
 
 const strength: WorkoutPrescription = {
   modality: 'STRENGTH',
-  exercises: [{ ...workoutPrescription.exercises[0]!, name: 'Sentadilla', load_tags: ['HEAVY_LOAD'] }],
+  exercises: [
+    {
+      ...workoutPrescription.exercises[0]!,
+      exercise_id: 'dumbbell_romanian_deadlift',
+      name: 'Sentadilla',
+      video_ref: 'catalog/dumbbell_romanian_deadlift',
+      load_tags: ['HEAVY_LOAD', 'HIGH_INTRA_ABDOMINAL_PRESSURE'],
+    },
+  ],
   contraindicated_movements: [],
 };
 
@@ -27,7 +35,7 @@ describe('auditor: Zod contract', () => {
 
   it.each([
     ['WEEKLY_NUTRITION_PLAN', weeklyNutritionPlan],
-    ['WORKOUT_PRESCRIPTION', workoutPrescription],
+    ['WORKOUT_PRESCRIPTION', strength],
     ['SUPPLEMENT_FACT_SHEET', supplementFactSheet],
   ] as const)('approves a valid %s', (kind, artifact) => {
     const report = auditArtifact(kind, artifact, green);
@@ -49,18 +57,44 @@ describe('auditor: SAF-3 workout gate', () => {
   it('rejects strength and loaded exercises on RED', () => {
     const report = auditArtifact('WORKOUT_PRESCRIPTION', strength, red);
     expect(report.status).toBe('REJECTED_WITH_RETRY');
-    expect(report.safety_violations).toEqual(['FORBIDDEN_LOAD_ON_RED:Sentadilla', 'STRENGTH_ON_RED']);
+    expect(report.safety_violations).toEqual(['FORBIDDEN_LOAD_ON_RED:Sentadilla', 'MODALITY_MISMATCH', 'STRENGTH_ON_RED']);
     expect(report.payload).toBeNull();
   });
 
-  it('rejects a restorative session carrying a load tag on RED', () => {
-    const loaded: WorkoutPrescription = {
+  it('rejects a loaded catalog exercise hidden in a restorative session on RED', () => {
+    const hidden: WorkoutPrescription = {
       ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, load_tags: ['IMPACT'] }],
+      exercises: [{ ...workoutPrescription.exercises[0]!, exercise_id: 'forearm_plank', name: 'Plancha', load_tags: [] }],
     };
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', loaded, red).safety_violations).toEqual([
-      'FORBIDDEN_LOAD_ON_RED:Respiración diafragmática',
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', hidden, red).safety_violations).toEqual([
+      'CATALOG_MODALITY:forearm_plank',
+      'FORBIDDEN_LOAD_ON_RED:Plancha',
     ]);
+  });
+
+  it('overwrites model load tags and video refs from the catalog in the approved payload (P6-S3)', () => {
+    const tagged: WorkoutPrescription = {
+      ...workoutPrescription,
+      exercises: [{ ...workoutPrescription.exercises[0]!, load_tags: ['IMPACT'], video_ref: 'https://example.invalid/v' }],
+    };
+    const report = auditArtifact('WORKOUT_PRESCRIPTION', tagged, red);
+    expect(report.status).toBe('APPROVED');
+    expect(report.payload).toStrictEqual(workoutPrescription);
+  });
+
+  it('rejects an id outside the catalog', () => {
+    const unknown: WorkoutPrescription = {
+      ...workoutPrescription,
+      exercises: [{ ...workoutPrescription.exercises[0]!, exercise_id: 'burpees' }],
+    };
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', unknown, red).safety_violations).toEqual(['UNKNOWN_EXERCISE:burpees']);
+  });
+
+  it('applies the pregnancy load rule only when the context says pregnant', () => {
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, { ...green, pregnant: true }).safety_violations).toEqual([
+      'PREGNANCY_LOAD:dumbbell_romanian_deadlift',
+    ]);
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, { ...green, pregnant: false }).status).toBe('APPROVED');
   });
 
   it('approves restorative work on RED and strength on GREEN or YELLOW', () => {
@@ -134,7 +168,7 @@ describe('auditor: SAF-5 disclaimers', () => {
 
   it('leaves disclaimer rendering to the envelope for artifacts without disclaimer text', () => {
     const context = withDisclaimers('PREGNANCY');
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', workoutPrescription, context).status).toBe('APPROVED');
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, context).status).toBe('APPROVED');
   });
 });
 
@@ -253,7 +287,9 @@ describe('auditor report', () => {
     expect(auditArtifact('WORKOUT_PRESCRIPTION', workout, red).safety_violations).toEqual([
       'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.0.safety_notes',
       'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.1.safety_notes',
+      'DUPLICATE_EXERCISE:dumbbell_romanian_deadlift',
       'FORBIDDEN_LOAD_ON_RED:Sentadilla',
+      'MODALITY_MISMATCH',
       'STRENGTH_ON_RED',
     ]);
   });

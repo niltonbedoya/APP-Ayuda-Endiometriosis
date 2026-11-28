@@ -5,7 +5,6 @@ import type {
   AgentResponse,
   AuditReport,
   NoticeCode,
-  SafetyEvaluation,
   TriageInput,
 } from '../core/contracts/index.ts';
 import { classifyTrafficLight, evaluateTriage } from '../core/safety/index.ts';
@@ -16,8 +15,8 @@ import {
   ProviderError,
   ProviderExhaustedError,
 } from '../providers/index.ts';
-import { ARTIFACT_SCHEMAS, REQUEST_ARTIFACTS } from './artifacts.ts';
-import { auditArtifact, auditedEcho } from './auditor.ts';
+import { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifacts.ts';
+import { type AuditContext, auditArtifact, auditedEcho, pickRejection } from './auditor.ts';
 import type { MenuReplacement } from './menu-consensus.ts';
 import { NOTICE_MESSAGES } from './messages.ts';
 import { planDayCount } from './planner.ts';
@@ -41,6 +40,8 @@ export type PipelineEvent = {
   readonly notice?: NoticeCode;
   readonly provider?: string;
   readonly model?: string;
+  /** Set when a composer's deterministic safe artifact failed its own audit and was dropped from a fallback. */
+  readonly fallback_rejected?: true;
 };
 
 export interface PipelineDeps {
@@ -104,6 +105,7 @@ class Pipeline {
   /** Set after triage (SAF-1 runs first, whatever the request), before any provider work. */
   #replacement: MenuReplacement | undefined;
   #attempts = 0;
+  #fallbackRejected = false;
 
   constructor(request: AgentRequest, deps: PipelineDeps) {
     this.#request = request;
@@ -123,18 +125,39 @@ class Pipeline {
     const agent = this.#deps.registry.get(this.#request.type);
     if (agent === undefined) return { kind: 'unsupported_request_type', type: this.#request.type };
     this.#replacement = menuReplacement(this.#request);
+    const context: SpecialistContext = {
+      request: this.#request,
+      safety,
+      traffic_light_status: classifyTrafficLight(this.#request.checkin),
+    };
     try {
-      return await this.#generate(agent, safety);
+      return await this.#generate(agent, context);
     } catch (error) {
       if (!isProviderFailure(error)) throw error;
-      return this.#fallback(safety, fallbackCode(error), undefined, undefined);
+      return this.#fallback(agent, context, fallbackCode(error), undefined, undefined);
     }
   }
 
-  async #generate(agent: SpecialistAgent, safety: SafetyEvaluation): Promise<PipelineResult> {
+  #auditContext({ safety, traffic_light_status }: SpecialistContext): AuditContext {
+    return {
+      traffic_light_status,
+      required_disclaimers: safety.required_disclaimers,
+      replacement: this.#replacement,
+      day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
+      pregnant: this.#request.profile?.pregnant ?? false,
+    };
+  }
+
+  /** A composing specialist's answer is checked against its pick schema, then composed and audited. */
+  #audit(agent: SpecialistAgent, kind: ArtifactKind, output: unknown, context: SpecialistContext): AuditReport {
+    const { composer } = agent;
+    if (composer === undefined) return auditArtifact(kind, output, this.#auditContext(context));
+    return pickRejection(composer.schema, output) ?? auditArtifact(kind, composer.compose(output, context), this.#auditContext(context));
+  }
+
+  async #generate(agent: SpecialistAgent, context: SpecialistContext): Promise<PipelineResult> {
     const provider = this.#deps.provider();
-    const traffic_light_status = classifyTrafficLight(this.#request.checkin);
-    const context: SpecialistContext = { request: this.#request, safety, traffic_light_status };
+    const { safety } = context;
     const kind = REQUEST_ARTIFACTS[this.#request.type];
     const input: LlmMessage = { role: 'user', content: dataBlock('request', agent.buildInput(context)) };
     let feedback: readonly string[] = [];
@@ -154,20 +177,15 @@ class Pipeline {
         tier: agent.tier,
         system: `${SYSTEM_PREAMBLE}\n\n${agent.systemPrompt}`,
         messages,
-        schema: ARTIFACT_SCHEMAS[kind],
-        schemaName: kind.toLowerCase(),
+        schema: agent.composer?.schema ?? ARTIFACT_SCHEMAS[kind],
+        schemaName: agent.composer?.schemaName ?? kind.toLowerCase(),
         ...(agent.temperature === undefined ? {} : { temperature: agent.temperature }),
         ...(agent.maxOutputTokens === undefined ? {} : { maxOutputTokens: agent.maxOutputTokens }),
         ...(agent.callTimeoutMs === undefined ? {} : { timeoutMs: agent.callTimeoutMs }),
         ...(deadlineAt === undefined ? {} : { deadlineAt, minAttemptMs }),
         ...(this.#deps.signal === undefined ? {} : { signal: this.#deps.signal }),
       });
-      const report = auditArtifact(kind, generated.data, {
-        traffic_light_status,
-        required_disclaimers: safety.required_disclaimers,
-        replacement: this.#replacement,
-        day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
-      });
+      const report = this.#audit(agent, kind, generated.data, context);
       const served = { provider: generated.provider, model: generated.model };
       if (report.status === 'APPROVED') {
         return this.#respond({
@@ -182,23 +200,37 @@ class Pipeline {
       last = { report, served };
       feedback = [...report.contract_violations, ...report.safety_violations];
     }
-    return this.#fallback(safety, 'AUDIT_REJECTED', last?.report, last?.served);
+    return this.#fallback(agent, context, 'AUDIT_REJECTED', last?.report, last?.served);
+  }
+
+  /**
+   * What a fallback carries, if anything. A replace that cannot be completed keeps the user's plan (nothing
+   * changes but the recomputed list), unless that plan fails the edge's own contract or dose audit (SAF-6):
+   * then nothing is echoed. A composing specialist carries its deterministic safe artifact, audited first.
+   */
+  #fallbackResult(agent: SpecialistAgent, context: SpecialistContext): unknown {
+    if (this.#replacement !== undefined) return auditedEcho(this.#replacement.current_plan);
+    if (agent.composer === undefined) return undefined;
+    const kind = REQUEST_ARTIFACTS[this.#request.type];
+    const report = auditArtifact(kind, agent.composer.fallback(context), this.#auditContext(context));
+    if (report.status === 'APPROVED') return report.payload;
+    this.#fallbackRejected = true;
+    return undefined;
   }
 
   #fallback(
-    safety: SafetyEvaluation,
+    agent: SpecialistAgent,
+    context: SpecialistContext,
     code: NoticeCode,
     report: AuditReport | undefined,
     served: Served | undefined,
   ): PipelineResult {
-    // A replace that cannot be completed keeps the user's plan (nothing changes but the recomputed list),
-    // unless that plan fails the edge's own contract or dose audit (SAF-6): then nothing is echoed.
-    const current = this.#replacement === undefined ? undefined : auditedEcho(this.#replacement.current_plan);
+    const result = this.#fallbackResult(agent, context);
     return this.#respond({
       outcome: 'FALLBACK',
       request_type: this.#request.type,
-      safety,
-      ...(current === undefined ? {} : { result: current }),
+      safety: context.safety,
+      ...(result === undefined ? {} : { result }),
       ...(report === undefined ? {} : { audit: summary(report) }),
       notice: { code, message: NOTICE_MESSAGES[code] },
       ...served,
@@ -214,6 +246,7 @@ class Pipeline {
       ...(response.notice === undefined || response.outcome === 'EMERGENCY_REDIRECT' ? {} : { notice: response.notice.code }),
       ...(response.provider === undefined ? {} : { provider: response.provider }),
       ...(response.model === undefined ? {} : { model: response.model }),
+      ...(this.#fallbackRejected ? { fallback_rejected: true as const } : {}),
     });
     return { kind: 'response', response };
   }

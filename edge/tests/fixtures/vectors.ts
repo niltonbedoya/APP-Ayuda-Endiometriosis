@@ -78,6 +78,27 @@ const workoutVectors = loadVectors<
 export const modalityCases = workoutVectors.modality_cases;
 export const workoutViolationCases = workoutVectors.violation_cases;
 
+/** One exercise as a prescription sends it; load_tags and video_ref are what the gate overwrites. */
+export interface CatalogGateExercise {
+  readonly exercise_id: string;
+  readonly name: string;
+  readonly sets?: number;
+  readonly load_tags: readonly LoadTag[];
+  readonly video_ref: string;
+}
+
+/** P6-S3 catalog gate vectors (`catalog_gate.json`), shared with the Kotlin domain. */
+export interface CatalogGateCase {
+  readonly name: string;
+  readonly status: TrafficLightStatus;
+  readonly pregnant: boolean;
+  readonly prescription: { readonly modality: Modality; readonly exercises: readonly CatalogGateExercise[] };
+  readonly expected_violations: readonly string[];
+  readonly expected_normalized: ReadonlyArray<Pick<CatalogGateExercise, 'exercise_id' | 'load_tags' | 'video_ref'>>;
+}
+
+export const catalogGateCases = loadVectors<VectorFile & { cases: CatalogGateCase[] }>('catalog_gate.json').cases;
+
 
 export interface TextNormalizationCase {
   readonly name: string;

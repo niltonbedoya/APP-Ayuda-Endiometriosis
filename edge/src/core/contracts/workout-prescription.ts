@@ -8,7 +8,11 @@ export type Modality = z.infer<typeof ModalitySchema>;
 export const LoadTagSchema = z.enum(['HEAVY_LOAD', 'HIGH_INTRA_ABDOMINAL_PRESSURE', 'HIGH_INTENSITY', 'IMPACT']);
 export type LoadTag = z.infer<typeof LoadTagSchema>;
 
+/** A curated catalog id (`shared/contracts/catalog/exercises.json`); the apps key names and cues by it. */
+export const ExerciseIdSchema = z.string().regex(/^[a-z][a-z0-9_]{1,63}$/);
+
 export const ExerciseSchema = z.strictObject({
+  exercise_id: ExerciseIdSchema,
   name: NonBlankStringSchema,
   biomechanical_target: z.string(),
   sets: z.int().min(1).optional(),

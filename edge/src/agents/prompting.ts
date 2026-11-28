@@ -1,4 +1,18 @@
+import type { RiskProfile } from '../core/contracts/index.ts';
+
 export { foldLookalikes, sanitizeUserText } from '../core/contracts/index.ts';
+
+/**
+ * The risk profile as specialist input (SAF-5, PRIV-2): exactly the three booleans, `false` when absent, so
+ * the planner and the trainer can adapt without any other profile data reaching the model.
+ */
+export function profileInput(profile: RiskProfile | undefined): RiskProfile {
+  return {
+    pregnant: profile?.pregnant ?? false,
+    breastfeeding: profile?.breastfeeding ?? false,
+    anticoagulants: profile?.anticoagulants ?? false,
+  };
+}
 
 const LABEL = /^[a-z][a-z0-9_]{0,31}$/;
 

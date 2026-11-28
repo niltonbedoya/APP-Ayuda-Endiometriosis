@@ -68,6 +68,36 @@ class AgentRequestTest {
     }
 
     @Test
+    fun minimalWorkoutPlanRequestCarriesOnlyTheCheckIn() {
+        assertEquals(
+            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE","symptoms":[]}}""",
+            encode(workoutPlanRequest(checkIn())),
+        )
+    }
+
+    @Test
+    fun fullWorkoutPlanRequestSendsTheRiskFlagsPhaseAndMessageAndRoundTrips() {
+        val request = workoutPlanRequest(
+            checkIn = checkIn(pain = 3, onset = PainOnset.GRADUAL),
+            profile = RiskProfile(pregnant = true, breastfeeding = true, anticoagulants = true),
+            currentPhase = CyclePhase.LUTEAL,
+            message = "Poco tiempo hoy",
+        )
+        val wire =
+            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":3,"pain_onset":"GRADUAL","energy":5,"bloating":0,""" +
+                """"bleeding_level":"NONE","symptoms":[]},"profile":{"pregnant":true,"breastfeeding":true,"anticoagulants":true},""" +
+                """"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
+        assertEquals(wire, encode(request))
+        assertEquals(request, decode(wire))
+        assertEquals(
+            setOf("type", "checkin", "profile", "current_phase", "message"),
+            json.parseToJsonElement(encode(request)).jsonObject.keys,
+        )
+        assertTrue("at most 1000" in rejected { workoutPlanRequest(checkIn(), message = "a".repeat(1001)) })
+    }
+
+    @Test
     fun workoutAndSupplementRequestsKeepTheirPreviousShape() {
         assertEquals(
             """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"pain_onset":null,"energy":5,"bloating":0,""" +

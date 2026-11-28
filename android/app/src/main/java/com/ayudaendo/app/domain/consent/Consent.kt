@@ -19,9 +19,10 @@ import java.time.Clock
  * - 1 (Phase 2): fully offline.
  * - 2 (Phase 5): the menu feature sends a minimal, unnamed summary to the edge when the user asks for it.
  * - 3 (Phase 5 review): the text names the external AI service and the explicit consent covers sending.
+ * - 4 (Phase 6): sending also covers personalizing the movement session.
  */
 object ConsentPolicy {
-    const val CURRENT_VERSION: Int = 3
+    const val CURRENT_VERSION: Int = 4
 
     fun isCurrent(record: ConsentRecord?): Boolean = record?.version == CURRENT_VERSION
 }

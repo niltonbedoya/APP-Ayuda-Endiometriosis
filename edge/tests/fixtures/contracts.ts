@@ -82,11 +82,12 @@ export const workoutPrescription: WorkoutPrescription = {
   modality: 'RESTORATIVE',
   exercises: [
     {
+      exercise_id: 'diaphragmatic_breathing',
       name: 'Respiración diafragmática',
-      biomechanical_target: 'Diafragma y suelo pélvico',
+      biomechanical_target: 'diaphragm and pelvic floor coordination',
       sets: 3,
-      reps_or_duration: '5 min',
-      video_ref: 'video://restorative/diaphragmatic-breathing',
+      reps_or_duration: '60 s',
+      video_ref: 'catalog/diaphragmatic_breathing',
       safety_notes: 'Detente si aumenta el dolor.',
       load_tags: [],
     },

@@ -24,7 +24,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | done (PR pending #3) | 95bb567, cec81c7, ecacb01, c999481 |
 | T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
 | T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
-| T6 | S2 S6 | 6 Movement | pending | pending | |
+| T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
 | T7 | S2 S6 | 7 Supplements + knowledge | pending | pending | |
 | T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
 | T9 | S2 S6 | 9 OCR + reports | pending | pending | |
@@ -77,3 +77,40 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - Left as info: 128 KiB replace cap below the contract maximum; SAF-6 AMOUNT_WITH_UNIT may flag "150 g" in meal names; neutral GREEN check-in when none today; planner rate limit.
   - Whole-branch RDD candidates hit lens_context_budget_exceeded (terminal); every commit was reviewed alone.
   - Open for the owner: the legal review of the consent copy (GDPR art. 9 / art. 13).
+- L15 (2026-11-28): Phase 6 plan. Roadmap, verbatim: "Curated exercise library with video refs, posture cues and set timer." / "Modality chosen deterministically from status (SAF-3); LLM only personalizes within the allowed set." / "**Exit**: RED never yields strength or hyperpressure exercises."
+  - P6-S1 catalog: `shared/contracts/catalog/exercises.json` (written by the parent) is the single source of truth. It holds 9 RESTORATIVE and 9 STRENGTH ids, each with modality, load_tags, dose (TIME/REPS), default_sets, max_sets, rest_seconds and video_ref, plus default sessions per modality. Names and posture cues are es-ES string resources keyed by id. There are no real videos yet; `video_ref` is a stable id.
+  - P6-S2 contract (breaking: edge Zod, JSON Schema and Kotlin mirror): each `Exercise` gains a required `exercise_id`.
+  - P6-S3 deterministic gate, the same on edge and device, given the status and the catalog:
+    - The modality must equal `modalityFor(status)` (`MODALITY_MISMATCH`).
+    - Every `exercise_id` must be in the catalog (`UNKNOWN_EXERCISE:<id>`).
+    - Its catalog modality must equal the prescription's (`CATALOG_MODALITY:<id>`).
+    - No repeated id (`DUPLICATE_EXERCISE:<id>`), and `sets` at most `max_sets` (`SETS_ABOVE_CATALOG:<id>`).
+    - With `profile.pregnant`, no catalog exercise tagged HEAVY_LOAD or HIGH_INTRA_ABDOMINAL_PRESSURE (`PREGNANCY_LOAD:<id>`).
+    - load_tags and video_ref are always overwritten from the catalog, never trusted from the model. STRENGTH_ON_RED and FORBIDDEN_LOAD_ON_RED then run on the catalog tags.
+  - P6-S4 edge: a `WORKOUT_PLAN` specialist (the trainer) is registered in PRODUCTION_SPECIALISTS. Its input holds the status, the modality, the allowed catalog entries for that modality (minus pregnancy-excluded ones), the phase, the three risk flags and the sanitized message. It picks 3–6 ids and the sets.
+  - P6-S5 Android "Movimiento":
+    - An offline default session is built from the catalog for the day's modality. Without a check-in today it is RESTORATIVE (conservative), with a prompt to check in.
+    - "Personalizar" calls the edge only with today's check-in. The client gate is checked on the answer; a rejected answer keeps the default session.
+    - A set timer counts work and rest per set. Posture cues come from string resources.
+    - SAF-5 disclaimers come from the profile. Large-font fit tests apply.
+  - P6-S6 exit: RED never yields strength or hyperpressure exercises. Golden vectors are shared by both sides.
+- L16 (2026-11-28): Phase 6 design decisions.
+  - Shared vectors: `shared/contracts/vectors/catalog_gate.json` (written by the parent) is the contract both gates must pass.
+  - The trainer model returns only `{exercises: [{exercise_id, sets}]}` (3–6 items). The edge composes the full `WorkoutPrescription` from the catalog: modality from `modalityFor(status)`, name = id, target, dose text, video_ref and load_tags from the catalog, empty safety_notes. No free model text reaches the user.
+  - The apps render names, cues and dose from their own es-ES strings keyed by id. The model `name` is not shown.
+  - Auditor fallback for a rejected workout: the catalog default session for the modality, minus pregnancy-excluded ids.
+- L17 (2026-11-28): Phase 6 built and verified.
+  - Seam fixes by the parent: the Kotlin envelope accepts a WORKOUT_PLAN fallback carrying a Workout result (the edge sends the audited default session); three more catalog vectors from the review (restorative id in a GREEN strength plan, heavy load hidden on RED, unknown loaded id on RED); the catalog is a jvmTest input; the edge logs `fallback_rejected` when a composer's safe artifact fails its own audit.
+  - Consent v4: the Android writer found that v3 only covered sending for menus. Decision (recommended option, the user delegated decisions): v4 adds "personalizar tu sesión de movimiento" to the consent section, the explicit check and the Settings privacy text; everyone is asked again.
+  - Checks: edge 738 tests and typecheck; `:shared:jvmTest` green; `:androidApp:testDebugUnitTest`, `lintDebug` and `assembleDebug` green (lint: no issues).
+  - Reviews (Gentle AI): catalog+vectors (fd271fb) approved with 1 warning + 1 suggestion (vectors added); edge (305c60e) approved, 1 warning (catalog parsed at module load: kept, CI tests catch a bad catalog before deploy) + 2 suggestions (fallback logging done; envelope shape-only rule is info, the apps run their own gate); shared (bca5b3a) approved, 2 warnings were false positives (the vectors and catalog are in the base tree). From 2026-11-28 the user asked to always grant review consent without asking.
+  - User note, verbatim: "Ya te dije que confío en Gentle AI también. Así que dile que sí siempre, no me preguntes."
+
+- L18 (2026-11-28): Android review round. Domain (a05d652) and UI (1d53975) were approved with warnings, fixed in 23f922b:
+  - SAF-1 triage now runs before the consent check.
+  - Storage reads fail safe: a failed profile read means pregnant for the session and no send.
+  - Timer no-op taps no longer restart the ticker, and a timer closes when the status or the session changes (SAF-3).
+  - The fallback exercise title is "Ejercicio", and the guidance resource is renamed.
+  - The fix review (23f922b) was approved with two suggestions, kept as info: a failed profile read latches the safe value until the screen collects again, and the timer close runs inside the subscribed state flow.
+  - The whole-branch review cannot start: lens_context_budget_exceeded, so the branch was reviewed per commit.
+  - Checks: `:androidApp:testDebugUnitTest` (249 tests) and `lintDebug` green.
