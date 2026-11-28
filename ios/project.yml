@@ -39,6 +39,9 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Marea
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        # P9-S2 (ADR-0008): the camera only photographs a report, read on the device; the photo is never kept.
+        # The photo picker needs no permission.
+        INFOPLIST_KEY_NSCameraUsageDescription: "Marea usa la cámara solo para fotografiar tus informes médicos. El texto se lee en este teléfono y la foto no se guarda."
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"

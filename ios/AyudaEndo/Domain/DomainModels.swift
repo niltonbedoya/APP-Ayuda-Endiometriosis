@@ -185,3 +185,21 @@ struct ConsentRecord: Sendable, Equatable {
 
     var acceptedAtEpochMs: Int64 { Int64((acceptedAt.timeIntervalSince1970 * 1000).rounded()) }
 }
+
+/// A saved medical report (P9-S3, ADR-0008): the text recognized on the device, the title and date the user
+/// confirmed, and when it was saved. The photo itself is never kept, and the text is never interpreted.
+struct MedicalReport: Sendable, Equatable, Identifiable {
+    /// A random UUID string (`medical_report.id`, like Android).
+    let id: String
+    var title: String
+    var reportDate: LocalDate
+    var recognizedText: String
+    /// Milliseconds since 1970 (`created_at`, like Android).
+    var createdAtEpochMs: Int64
+}
+
+/// One line from the on-device text recognizer (Vision), confidence 0...1. Mirrors the shared `RecognizedLine`.
+struct RecognizedTextLine: Sendable, Equatable {
+    var text: String
+    var confidence: Double
+}

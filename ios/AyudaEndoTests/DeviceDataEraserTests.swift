@@ -84,6 +84,7 @@ final class DeviceDataEraserTests: XCTestCase {
         try await SQLiteCheckInRepository(database: database).save(Fixtures.checkIn())
         try await SQLiteNutritionPlanRepository(database: database).saveActive(XCTUnwrap(StoredNutritionPlan(validating: Fixtures.planJson)))
         try await SQLiteInstallTokenStore(database: database).save("install-token")
+        try await SQLiteMedicalReportRepository(database: database).save(Fixtures.report())
         let oldKey = try XCTUnwrap(storage.keychain.item())
 
         let eraser = DeviceDataEraser(
@@ -109,10 +110,27 @@ final class DeviceDataEraserTests: XCTestCase {
         let checkIn = try await SQLiteCheckInRepository(database: rebuilt.database).get(date: Fixtures.day)
         let plan = try await SQLiteNutritionPlanRepository(database: rebuilt.database).getActive()
         let token = try await SQLiteInstallTokenStore(database: rebuilt.database).get()
+        let reports = try await SQLiteMedicalReportRepository(database: rebuilt.database).all()
         XCTAssertNil(checkIn)
         XCTAssertNil(plan)
         XCTAssertNil(token)
+        XCTAssertEqual(reports, [])
         XCTAssertNotEqual(storage.keychain.item(), oldKey)
+    }
+
+    /// P9-S3: erase step 2 deletes the saved reports too, before the files go, so no report row survives even if
+    /// deleting the file fails.
+    func testClearAndCloseDeletesTheSavedReportsRows() async throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let storage = TestStorage(directory: directory)
+        try await SQLiteMedicalReportRepository(database: storage.database).save(Fixtures.report())
+        try await storage.database.clearAndClose()
+
+        // Same files and key, as if deleting the file had failed: the table is there and empty.
+        let reopened = storage.reopened()
+        let reports = try await SQLiteMedicalReportRepository(database: reopened.database).all()
+        XCTAssertEqual(reports, [])
     }
 
     func testClearAndCloseClosesEvenWhenTheDatabaseCannotOpen() async throws {

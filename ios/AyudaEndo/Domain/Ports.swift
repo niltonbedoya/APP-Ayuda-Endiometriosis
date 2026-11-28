@@ -67,6 +67,26 @@ protocol NutritionPlanRepository: Sendable {
     func saveActive(_ plan: StoredNutritionPlan) async throws
 }
 
+/// Saved medical reports (P9-S3), kept only in the encrypted database (PRIV-1). Mirrors Android `ReportPorts.kt`.
+protocol MedicalReportRepository: Sendable {
+    /// Inserts or replaces the report with `report.id`.
+    func save(_ report: MedicalReport) async throws
+
+    /// Newest report date first; reports with the same date, the most recently saved first.
+    func all() async throws -> [MedicalReport]
+
+    func observeAll() -> AsyncThrowingStream<[MedicalReport], any Error>
+
+    func delete(id: String) async throws
+}
+
+/// On-device text recognition (Vision on iOS). The image only lives in memory for the call: it is never written
+/// to disk, and nothing it reads leaves the device (PRIV-1, PRIV-2).
+protocol TextRecognizer: Sendable {
+    /// The recognized lines in reading order. Throws when the image cannot be opened or read.
+    func recognize(_ image: Data) async throws -> [RecognizedTextLine]
+}
+
 /// Where the anonymous install token from `/v1/install` is kept (the encrypted database in production).
 protocol InstallTokenStore: Sendable {
     func get() async throws -> String?
