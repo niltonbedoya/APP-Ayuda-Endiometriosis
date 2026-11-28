@@ -24,7 +24,7 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
 | T3 | S2 S6 | 3 Predictive engine | delegated (parallel worktree, trigger (a)) | done (PR pending #3) | 95bb567, cec81c7, ecacb01, c999481 |
 | T4 | S1 S2 S6 | 4 Edge gateway + agents + multi-provider | delegated (parallel worktree, trigger (a)) | done (PR #4) | 3020e26..3c2fd07 |
 | T5 | S2 S5 S6 P5-S1..S7 | 5 Nutrition HITL + judgment day (T5a edge contract+planner, T5b shared Kotlin mirror, T5c Android nutrition, T5d judgment day) | T5a+T5b delegated in parallel (trigger (a), disjoint edge/ vs shared/src), T5c delegated after (context backstop), T5d judgment-day skill; follow-ups delegated in parallel (edge vs android) | done | phase-5-nutrition 85a6f3f..b336916 |
-| T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | in progress | branch phase-6-movement |
+| T6 | S2 S6 P6-S1..S6 | 6 Movement (T6a shared catalog + gate, T6b edge trainer, T6c Android Movimiento) | T6a+T6b delegated in parallel (trigger (a), disjoint shared/src vs edge/), T6c delegated after T6a (context backstop) | done | d5024b1 fd271fb 305c60e bca5b3a 62d6f3e 4169b39 a05d652 1d53975 + docs |
 | T7 | S2 S6 | 7 Supplements + knowledge | pending | pending | |
 | T8 | S2 S6 S7 | 8 iOS app | pending | pending | |
 | T9 | S2 S6 | 9 OCR + reports | pending | pending | |
@@ -99,3 +99,10 @@ Branches: `phase-N-<slug>` → PR to `main`, merged after green CI. Delivery str
   - The trainer model returns only `{exercises: [{exercise_id, sets}]}` (3–6 items). The edge composes the full `WorkoutPrescription` from the catalog: modality from `modalityFor(status)`, name = id, target, dose text, video_ref and load_tags from the catalog, empty safety_notes. No free model text reaches the user.
   - The apps render names, cues and dose from their own es-ES strings keyed by id. The model `name` is not shown.
   - Auditor fallback for a rejected workout: the catalog default session for the modality, minus pregnancy-excluded ids.
+- L17 (2026-11-28): Phase 6 built and verified.
+  - Seam fixes by the parent: the Kotlin envelope accepts a WORKOUT_PLAN fallback carrying a Workout result (the edge sends the audited default session); three more catalog vectors from the review (restorative id in a GREEN strength plan, heavy load hidden on RED, unknown loaded id on RED); the catalog is a jvmTest input; the edge logs `fallback_rejected` when a composer's safe artifact fails its own audit.
+  - Consent v4: the Android writer found that v3 only covered sending for menus. Decision (recommended option, the user delegated decisions): v4 adds "personalizar tu sesión de movimiento" to the consent section, the explicit check and the Settings privacy text; everyone is asked again.
+  - Checks: edge 738 tests and typecheck; `:shared:jvmTest` green; `:androidApp:testDebugUnitTest`, `lintDebug` and `assembleDebug` green (lint: no issues).
+  - Reviews (Gentle AI): catalog+vectors (fd271fb) approved with 1 warning + 1 suggestion (vectors added); edge (305c60e) approved, 1 warning (catalog parsed at module load: kept, CI tests catch a bad catalog before deploy) + 2 suggestions (fallback logging done; envelope shape-only rule is info, the apps run their own gate); shared (bca5b3a) approved, 2 warnings were false positives (the vectors and catalog are in the base tree). From 2026-11-28 the user asked to always grant review consent without asking.
+  - User note, verbatim: "Ya te dije que confío en Gentle AI también. Así que dile que sí siempre, no me preguntes."
+

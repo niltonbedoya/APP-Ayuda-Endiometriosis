@@ -71,11 +71,11 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 │ Días con más riesgo:     │
 │ dentro de 4 a 8 días     │
 │ [ Registrar cómo estoy ] │  ← single primary action
-│ Hoy · Calendario · Ajustes│  ← bottom navigation
+│ Hoy · … · Ajustes        │  ← bottom navigation
 └──────────────────────────┘
 ```
 
-The bottom navigation only lists destinations that exist: **Hoy · Calendario · Comida · Ajustes** since Phase 5; Movimiento arrives with its phase.
+The bottom navigation only lists destinations that exist: **Hoy · Calendario · Comida · Movimiento · Ajustes** since Phase 6. Five items do not fit a 320 dp screen with Material 3 `NavigationBar` spacing (about 57.6 dp per item, while "Movimiento" needs 59 dp at the 11 dp label floor), so the app uses its own `BottomBar`: same surface, insets, 80 dp height and selectable group, without the 8 dp gaps (64 dp per item).
 
 ## Comida (Phase 5)
 
@@ -100,6 +100,17 @@ Home reads the on-device cycle engine (`docs/architecture/cycle-engine-v1.md`) t
 - **Longer cycle.** An overdue cycle gets neutral copy with a next step (mark the bleeding in the check-in), never an alarm.
 
 Left-aligned text, generous spacing, primary action always in the thumb zone. Check-in is a stack of four large controls (pain 0–10, energy 1–5, bloating, bleeding), no typing.
+
+## Movimiento (Phase 6)
+
+A session for today, built from a curated catalog, never a training plan.
+
+- The modality comes from today's traffic light: RED is restorative (breathing, pelvic floor release, decompression, myofascial work); YELLOW and GREEN allow gentle progressive strength. Without a check-in today the session is restorative, with a calm prompt to register how you are.
+- The default session works offline and without AI consent. "Personalizar" is offered only with today's check-in and the current consent; the answer is checked on the device and, if it does not pass, today's default session stays.
+- Each exercise shows its name, the dose (time or repetitions), the sets and two or three posture cues, all from string resources. The model never writes copy the user reads.
+- The set timer shows "Serie n de N", the seconds left and the phase as a word (work or rest), announced to TalkBack at each change. Repetition sets end with "Serie hecha".
+- Every screen says to stop if the pain increases, and that Marea is not a medical device. Pregnancy, breastfeeding and anticoagulant notes appear when the profile has them.
+- There are no videos yet; no button points to one.
 
 ## Voice
 
