@@ -51,6 +51,12 @@ import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.AppGate
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
+import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
+import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
+import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
+import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
+import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
+import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
 import com.ayudaendo.app.ui.screens.calendar.CalendarScreen
 import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
@@ -61,6 +67,9 @@ import com.ayudaendo.app.ui.screens.emergency.EmergencyRoute
 import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
+import com.ayudaendo.app.ui.screens.nutrition.NutritionEvent
+import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
+import com.ayudaendo.app.ui.screens.nutrition.NutritionViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ConsentMode
 import com.ayudaendo.app.ui.screens.onboarding.ConsentScreen
 import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
@@ -87,6 +96,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object CalendarDestination
 
+@Serializable data object NutritionDestination
+
 @Serializable data object SettingsDestination
 
 @Serializable data object CheckInDestination
@@ -103,12 +114,14 @@ private data class TopLevel(val route: Any, @StringRes val label: Int, @Drawable
 private val TOP_LEVEL = listOf(
     TopLevel(HomeDestination, R.string.nav_home, R.drawable.ic_home, NavTags.HOME),
     TopLevel(CalendarDestination, R.string.nav_calendar, R.drawable.ic_calendar, NavTags.CALENDAR),
+    TopLevel(NutritionDestination, R.string.nav_nutrition, R.drawable.ic_food, NavTags.NUTRITION),
     TopLevel(SettingsDestination, R.string.nav_settings, R.drawable.ic_settings, NavTags.SETTINGS),
 )
 
 object NavTags {
     const val HOME = "nav_home"
     const val CALENDAR = "nav_calendar"
+    const val NUTRITION = "nav_nutrition"
     const val SETTINGS = "nav_settings"
     const val BAR = "nav_bar"
 }
@@ -233,6 +246,21 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val state by vm.state.collectAsStateWithLifecycle()
                 CalendarScreen(state, vm, contentPadding = padding)
             }
+            composable<NutritionDestination> {
+                val vm = viewModel { nutritionViewModel(container) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(vm) {
+                    vm.events.collect { event ->
+                        when (event) {
+                            // SAF-1: the same emergency screen as the check-in, whoever found the red flag.
+                            is NutritionEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
+                                popUpTo(HomeDestination)
+                            }
+                        }
+                    }
+                }
+                NutritionScreen(state, vm, contentPadding = padding)
+            }
             composable<SettingsDestination> {
                 val vm = viewModel {
                     SettingsViewModel(container.profiles, container.reminderSettings, container.reminderScheduler, container.dataEraser)
@@ -261,6 +289,22 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
             }
         }
     }
+}
+
+private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
+    val context = LoadNutritionContextUseCase(
+        container.profiles,
+        container.checkIns,
+        ObserveCycleForecastUseCase(container.profiles, container.checkIns),
+        container.clock,
+    )
+    return NutritionViewModel(
+        observeActive = ObserveActivePlanUseCase(container.nutritionPlans),
+        requestPlan = RequestNutritionPlanUseCase(context, container.agentGateway),
+        replaceMeal = ReplaceMealUseCase(context, container.agentGateway, container.nutritionPlans),
+        acceptPlan = AcceptPlanUseCase(container.nutritionPlans),
+        toggleGrocery = ToggleGroceryItemUseCase(container.nutritionPlans),
+    )
 }
 
 private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {

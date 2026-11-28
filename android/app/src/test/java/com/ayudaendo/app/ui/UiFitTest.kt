@@ -7,13 +7,17 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.unit.dp
+import com.ayudaendo.app.domain.nutrition.withDeviceGroceryList
+import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.fakes.TODAY
+import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -26,11 +30,16 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInTags
 import com.ayudaendo.app.ui.screens.emergency.EmergencyScreen
 import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
+import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
+import com.ayudaendo.app.ui.screens.nutrition.NutritionUiState
+import com.ayudaendo.app.ui.screens.nutrition.PlanProposal
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.EmergencyReason
+import com.ayudaendo.shared.model.ReplaceTarget
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +73,7 @@ class UiFitTest {
     }
 
     private fun assertNavigationFits() {
-        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
+        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Comida", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
             val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule)
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
                 .assertIsDisplayed()
@@ -185,6 +194,76 @@ class UiFitTest {
         rule.onNodeWithText("28 días").assertTextFits().assertHorizontallyInside(rule)
         assertActionFits(ProfileTags.SAVE)
         assertButtonLabelFits("Guardar cambios")
+    }
+
+private fun setNutrition(state: NutritionUiState) {
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme { NutritionScreen(state, NoNutritionActions, contentPadding = PaddingValues()) }
+            }
+        }
+    }
+
+    @Test
+    fun nutritionIntroFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.NUTRITION)
+        rule.onNodeWithTag(NavTags.NUTRITION).performClick()
+        rule.awaitTag(NutritionTags.GENERATE)
+
+        assertActionFits(NutritionTags.BATCH)
+        rule.onNodeWithText("Cocinar por lotes", useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        assertActionFits(NutritionTags.GENERATE)
+        assertButtonLabelFits("Crear mi menú de 7 días")
+        assertNavigationFits()
+    }
+
+    @Test
+    fun nutritionProposalFitsWithLargeText() {
+        setNutrition(NutritionUiState(loading = false, proposal = PlanProposal(samplePlan().withDeviceGroceryList(), ReplaceTarget(2, 1))))
+
+        rule.onNodeWithTag(NutritionTags.meal(2, 1)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(NutritionTags.CHANGED_LABEL, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onAllNodesWithText("Salmón al horno con calabacín y arroz integral", useUnmergedTree = true)[0]
+            .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onAllNodesWithText("Sin lácteos ni caseína", useUnmergedTree = true)[0].performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithText("La calabaza y la pera están en temporada en otoño.", useUnmergedTree = true).performScrollTo().assertTextFits()
+        assertActionFits(NutritionTags.ACCEPT)
+        assertButtonLabelFits("Usar este menú")
+        assertActionFits(NutritionTags.DISCARD)
+        assertButtonLabelFits("Mantener mi menú actual")
+    }
+
+    @Test
+    fun nutritionActivePlanAndGroceryListFitWithLargeText() {
+        container.onboarded()
+        runBlocking { container.nutritionPlans.saveActive(samplePlan().withDeviceGroceryList()) }
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.NUTRITION)
+        rule.onNodeWithTag(NavTags.NUTRITION).performClick()
+        rule.awaitTag(NutritionTags.ACTIVE)
+
+        rule.onNodeWithTag(NutritionTags.meal(7, 2)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
+        val plan = runBlocking { container.nutritionPlans.getActive()!! }
+        plan.groceryList.forEach { item ->
+            rule.onNodeWithTag(NutritionTags.grocery(item)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
+        }
+        rule.onNodeWithText("Aceite de oliva virgen extra ·", substring = true, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithText("Verduras y hortalizas", useUnmergedTree = true).performScrollTo().assertTextFits()
+        assertActionFits(NutritionTags.GENERATE)
+        assertButtonLabelFits("Crear un menú nuevo")
+        assertNavigationFits()
+    }
+
+    @Test
+    fun nutritionFailureAndWorkingStatesFitWithLargeText() {
+        setNutrition(NutritionUiState(loading = false, active = samplePlan().withDeviceGroceryList(), failure = GatewayFailure.TIMEOUT, replaceUnchanged = true))
+
+        rule.onNodeWithText("Está tardando más de lo normal. Inténtalo de nuevo en un rato.", useUnmergedTree = true).performScrollTo().assertTextFits()
+        rule.onNodeWithText("No hemos podido cambiar el plato ahora. Tu menú sigue igual.", useUnmergedTree = true).performScrollTo().assertTextFits()
+        assertActionFits(NutritionTags.RETRY)
+        assertButtonLabelFits("Reintentar")
     }
 
     @Test

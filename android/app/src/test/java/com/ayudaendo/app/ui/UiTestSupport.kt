@@ -146,3 +146,30 @@ fun SemanticsNodeInteraction.assertTextFits(): SemanticsNodeInteraction {
 
 // One pixel absorbs sub-pixel rounding between glyph advances and the integer layout size.
 private const val TOLERANCE = 1f
+
+/** For rendering the nutrition screen from a fixed state. */
+object NoNutritionActions : com.ayudaendo.app.ui.screens.nutrition.NutritionActions {
+    override fun setBatchCooking(enabled: Boolean) = Unit
+
+    override fun generate() = Unit
+
+    override fun accept() = Unit
+
+    override fun discard() = Unit
+
+    override fun retry() = Unit
+
+    override fun dismissNotice() = Unit
+
+    override fun openMeal(target: com.ayudaendo.shared.model.ReplaceTarget) = Unit
+
+    override fun startReplace() = Unit
+
+    override fun setMessage(message: String) = Unit
+
+    override fun sendReplace() = Unit
+
+    override fun closeEditor() = Unit
+
+    override fun setChecked(item: com.ayudaendo.shared.model.GroceryItem, checked: Boolean) = Unit
+}

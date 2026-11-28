@@ -13,9 +13,14 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import java.time.Clock
 
-/** Bump [CURRENT_VERSION] whenever the consent text changes materially: everyone is asked again. */
+/**
+ * Bump [CURRENT_VERSION] whenever the consent text changes materially: everyone is asked again.
+ *
+ * - 1 (Phase 2): fully offline.
+ * - 2 (Phase 5): the menu feature sends a minimal, unnamed summary to the edge when the user asks for it.
+ */
 object ConsentPolicy {
-    const val CURRENT_VERSION: Int = 1
+    const val CURRENT_VERSION: Int = 2
 
     fun isCurrent(record: ConsentRecord?): Boolean = record?.version == CURRENT_VERSION
 }

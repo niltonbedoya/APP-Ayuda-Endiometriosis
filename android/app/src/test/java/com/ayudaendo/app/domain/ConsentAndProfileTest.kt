@@ -93,6 +93,15 @@ class ConsentGateTest {
     }
 
     @Test
+    fun anAcceptanceOfTheTextBeforeTheMenuFeatureIsAskedAgain() = runTest {
+        // Version 2: the menu feature sends a minimal summary to the edge, so version 1 no longer describes the app.
+        consents.record.value = ConsentRecord(1, Instant.EPOCH)
+        profiles.profile.value = sampleProfile()
+
+        gate().test { assertEquals(AppGate.CONSENT_REQUIRED, awaitItem()) }
+    }
+
+    @Test
     fun acceptingStoresTheCurrentVersionAndTimestamp() = runTest {
         val clock = fixedClock()
 

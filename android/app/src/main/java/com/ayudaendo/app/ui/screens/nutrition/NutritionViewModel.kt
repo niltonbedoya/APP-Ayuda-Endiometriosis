@@ -1,0 +1,214 @@
+package com.ayudaendo.app.ui.screens.nutrition
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
+import com.ayudaendo.app.domain.nutrition.NutritionOutcome
+import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
+import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
+import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
+import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
+import com.ayudaendo.app.domain.port.GatewayFailure
+import com.ayudaendo.shared.model.EmergencyReason
+import com.ayudaendo.shared.model.GroceryItem
+import com.ayudaendo.shared.model.ReplaceTarget
+import com.ayudaendo.shared.model.WeeklyNutritionPlan
+import com.ayudaendo.shared.text.isBlankAfterEdgeSanitizing
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** A plan the user still has to choose (HITL). [changed] is the replaced meal, highlighted on screen. */
+data class PlanProposal(val plan: WeeklyNutritionPlan, val changed: ReplaceTarget?)
+
+/** The meal dialog: first the meal and "Cambiar este plato", then ([writing]) one message to send. */
+data class MealEditor(val target: ReplaceTarget, val writing: Boolean = false, val message: String = "") {
+    val canSend: Boolean get() = !message.isBlankAfterEdgeSanitizing()
+}
+
+enum class NutritionWork { GENERATING, REPLACING }
+
+data class NutritionUiState(
+    /** True until the stored plan has been read once. */
+    val loading: Boolean = true,
+    val active: WeeklyNutritionPlan? = null,
+    val proposal: PlanProposal? = null,
+    val batchCooking: Boolean = false,
+    val working: NutritionWork? = null,
+    /** The last request failed; the screen offers a retry. */
+    val failure: GatewayFailure? = null,
+    /** A replacement did not happen ("Tu menú sigue igual"). */
+    val replaceUnchanged: Boolean = false,
+    val editor: MealEditor? = null,
+)
+
+sealed interface NutritionEvent {
+    /** SAF-1: the emergency screen replaces this one. */
+    data class Emergency(val reasons: List<EmergencyReason>) : NutritionEvent
+}
+
+interface NutritionActions {
+    fun setBatchCooking(enabled: Boolean)
+
+    fun generate()
+
+    fun accept()
+
+    fun discard()
+
+    fun retry()
+
+    fun dismissNotice()
+
+    fun openMeal(target: ReplaceTarget)
+
+    fun startReplace()
+
+    fun setMessage(message: String)
+
+    fun sendReplace()
+
+    fun closeEditor()
+
+    fun setChecked(item: GroceryItem, checked: Boolean)
+}
+
+private data class LocalState(
+    val proposal: PlanProposal? = null,
+    val batchCooking: Boolean = false,
+    val working: NutritionWork? = null,
+    val failure: GatewayFailure? = null,
+    val replaceUnchanged: Boolean = false,
+    val editor: MealEditor? = null,
+)
+
+class NutritionViewModel(
+    observeActive: ObserveActivePlanUseCase,
+    private val requestPlan: RequestNutritionPlanUseCase,
+    private val replaceMeal: ReplaceMealUseCase,
+    private val acceptPlan: AcceptPlanUseCase,
+    private val toggleGrocery: ToggleGroceryItemUseCase,
+) : ViewModel(), NutritionActions {
+    private val local = MutableStateFlow(LocalState())
+    private val _events = Channel<NutritionEvent>(Channel.BUFFERED)
+    val events: Flow<NutritionEvent> = _events.receiveAsFlow()
+
+    /** What "Reintentar" repeats. */
+    private var lastRequest: (() -> Unit)? = null
+
+    val state: StateFlow<NutritionUiState> = combine(
+        observeActive().catch { emit(null) },
+        local,
+    ) { active, s ->
+        NutritionUiState(
+            loading = false,
+            active = active,
+            proposal = s.proposal,
+            batchCooking = s.batchCooking,
+            working = s.working,
+            failure = s.failure,
+            replaceUnchanged = s.replaceUnchanged,
+            editor = s.editor,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NutritionUiState())
+
+    override fun setBatchCooking(enabled: Boolean) = local.update { it.copy(batchCooking = enabled) }
+
+    override fun generate() {
+        val batch = local.value.batchCooking
+        run(NutritionWork.GENERATING, retry = ::generate) { requestPlan(batch) }
+    }
+
+    override fun accept() {
+        val proposal = local.value.proposal ?: return
+        viewModelScope.launch {
+            try {
+                acceptPlan(proposal.plan)
+                local.update { it.copy(proposal = null) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Not logged (PRIV-1). The proposal stays, so the user can try again.
+                local.update { it.copy(failure = GatewayFailure.UNAVAILABLE) }
+            }
+        }
+    }
+
+    override fun discard() = local.update { it.copy(proposal = null) }
+
+    override fun retry() {
+        lastRequest?.invoke()
+    }
+
+    override fun dismissNotice() = local.update { it.copy(replaceUnchanged = false, failure = null) }
+
+    override fun openMeal(target: ReplaceTarget) = local.update { it.copy(editor = MealEditor(target)) }
+
+    override fun startReplace() = local.update { s -> s.copy(editor = s.editor?.copy(writing = true)) }
+
+    override fun setMessage(message: String) =
+        local.update { s -> s.copy(editor = s.editor?.copy(message = message.take(MESSAGE_MAX_LENGTH))) }
+
+    override fun sendReplace() {
+        val editor = local.value.editor ?: return
+        if (!editor.canSend) return
+        val send = { run(NutritionWork.REPLACING, retry = null) { replaceMeal(editor.target, editor.message) } }
+        lastRequest = send
+        local.update { it.copy(editor = null) }
+        send()
+    }
+
+    override fun closeEditor() = local.update { it.copy(editor = null) }
+
+    override fun setChecked(item: GroceryItem, checked: Boolean) {
+        viewModelScope.launch {
+            try {
+                toggleGrocery(item.item, item.unit, checked)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The stored list is unchanged and still shown as it is; nothing to retry.
+            }
+        }
+    }
+
+    private fun run(work: NutritionWork, retry: (() -> Unit)?, call: suspend () -> NutritionOutcome) {
+        if (local.value.working != null) return
+        if (retry != null) lastRequest = retry
+        local.update { it.copy(working = work, failure = null, replaceUnchanged = false) }
+        viewModelScope.launch {
+            val outcome = try {
+                call()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // E.g. storage could not be read. Not logged (PRIV-1); shown as a calm failure with a retry.
+                NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
+            }
+            when (outcome) {
+                is NutritionOutcome.Emergency -> {
+                    local.update { it.copy(working = null) }
+                    _events.send(NutritionEvent.Emergency(outcome.reasons))
+                }
+                is NutritionOutcome.Proposal -> local.update { it.copy(working = null, proposal = PlanProposal(outcome.plan, outcome.changed)) }
+                NutritionOutcome.Unchanged -> local.update { it.copy(working = null, replaceUnchanged = true) }
+                is NutritionOutcome.Failed -> local.update { it.copy(working = null, failure = outcome.reason) }
+            }
+        }
+    }
+
+    companion object {
+        /** Keeps the dialog short; the edge accepts up to 1000 characters. */
+        const val MESSAGE_MAX_LENGTH: Int = 300
+        private const val STOP_TIMEOUT_MS = 5_000L
+    }
+}
