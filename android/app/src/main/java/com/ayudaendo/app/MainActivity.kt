@@ -1,6 +1,7 @@
 package com.ayudaendo.app
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +13,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // P10-S4 (PRIV-1): the app-switcher snapshot must not show health data. FLAG_SECURE is not used, so the
+        // user can still take her own screenshots. Below API 33 there is no such switch.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         val app = application as MareaApplication
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {

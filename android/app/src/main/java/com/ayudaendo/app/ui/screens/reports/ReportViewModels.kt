@@ -16,6 +16,7 @@ import com.ayudaendo.app.domain.report.ScanReportUseCase
 import com.ayudaendo.app.domain.report.entry
 import com.ayudaendo.shared.report.ReportRules
 import com.ayudaendo.shared.report.ReportSummary
+import com.ayudaendo.shared.scan.ReportTitle
 import com.ayudaendo.shared.scan.ScanResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -98,7 +99,10 @@ class ScanReportViewModel(
         _state.value = ScanUiState(today = LocalDate.now(clock))
     }
 
-    fun setTitle(title: String) = _state.update { it.copy(title = title, errors = it.errors - ReportInputError.TITLE_BLANK, saveFailed = false) }
+    /** P10-S2: one line of at most 120 characters while the user types (a pasted block of scan text included). */
+    fun setTitle(title: String) = _state.update {
+        it.copy(title = ReportTitle.input(title), errors = it.errors - ReportInputError.TITLE_BLANK, saveFailed = false)
+    }
 
     fun setDate(date: LocalDate) = _state.update {
         it.copy(date = date, errors = it.errors - ReportInputError.DATE_MISSING - ReportInputError.DATE_IN_FUTURE, saveFailed = false)

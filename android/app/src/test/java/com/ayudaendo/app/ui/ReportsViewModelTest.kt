@@ -127,6 +127,57 @@ class ScanReportViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun aPastedTitleWithLineBreaksIsStoredAsOneLine() = runTest {
+        val vm = viewModel()
+        vm.onImage(PICKED)
+
+        vm.setTitle("Ecografía\nde control\t2026\r\n")
+
+        // P10-S2: ReportTitle.input turns every control character into a space while the user types.
+        assertEquals("Ecografía de control 2026  ", vm.state.value.title)
+        vm.events.test {
+            vm.save()
+            assertEquals(ScanEvent.Saved, awaitItem())
+        }
+        // Saving still trims the ends.
+        assertEquals(listOf("Ecografía de control 2026"), reports.reports.value.map { it.title })
+    }
+
+    @Test
+    fun aTitleLongerThan120CharactersIsCutAt120() = runTest {
+        val vm = viewModel()
+        vm.onImage(PICKED)
+
+        vm.setTitle("a".repeat(200))
+
+        assertEquals("a".repeat(120), vm.state.value.title)
+        assertEquals(emptySet<ReportInputError>(), vm.state.value.errors)
+        vm.events.test {
+            vm.save()
+            assertEquals(ScanEvent.Saved, awaitItem())
+        }
+        assertEquals(listOf("a".repeat(120)), reports.reports.value.map { it.title })
+    }
+
+    @Test
+    fun aTitleOfOnlyLineBreaksClearsTheBlankErrorButStillBlocksSaving() = runTest {
+        val vm = viewModel()
+        vm.onImage(PICKED)
+        vm.setTitle("   ")
+        vm.save()
+        assertEquals(setOf(ReportInputError.TITLE_BLANK), vm.state.value.errors)
+
+        vm.setTitle("\n\t")
+
+        assertEquals("  ", vm.state.value.title)
+        assertEquals(emptySet<ReportInputError>(), vm.state.value.errors)
+        vm.save()
+        assertEquals(setOf(ReportInputError.TITLE_BLANK), vm.state.value.errors)
+        assertEquals(ScanStep.REVIEW, vm.state.value.step)
+        assertEquals(emptyList<MedicalReport>(), reports.reports.value)
+    }
+
+    @Test
     fun aFutureDateIsRejected() = runTest {
         val vm = viewModel()
         vm.onImage(PICKED)
