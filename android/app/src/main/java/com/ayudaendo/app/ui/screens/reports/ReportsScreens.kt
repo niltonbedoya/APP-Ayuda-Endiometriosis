@@ -394,13 +394,13 @@ interface GynecologistReportActions {
 }
 
 /**
- * Opens the system share sheet for the PDF the view model exported, and deletes the file as soon as the share flow
- * returns, whether or not anything was shared.
+ * Opens the system share sheet for the PDF the view model exported. The file is kept for the receiving app; the view
+ * model deletes it the next time the screen opens.
  */
 @Composable
 fun GynecologistReportRoute(viewModel: GynecologistReportViewModel, state: GynecologistReportUiState, onBack: () -> Unit, contentPadding: PaddingValues) {
     val chooserTitle = stringResource(R.string.report_share_chooser)
-    val shareFlow = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.onShareFinished() }
+    val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -413,9 +413,9 @@ fun GynecologistReportRoute(viewModel: GynecologistReportViewModel, state: Gynec
                     // The chooser passes the read grant on to the app the user picks.
                     send.clipData = ClipData.newRawUri(null, uri)
                     try {
-                        shareFlow.launch(Intent.createChooser(send, chooserTitle))
+                        context.startActivity(Intent.createChooser(send, chooserTitle))
                     } catch (_: ActivityNotFoundException) {
-                        viewModel.onShareFinished()
+                        // No app can receive a PDF: the file stays until the next visit or erase.
                     }
                 }
             }

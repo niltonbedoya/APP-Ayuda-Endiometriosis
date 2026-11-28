@@ -271,7 +271,7 @@ class GynecologistReportViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun sharingExportsTitlesAndDatesOnlyAndDeletesTheFileWhenTheShareFlowReturns() = runTest {
+    fun sharingExportsTitlesAndDatesOnlyAndKeepsTheFileForTheReceivingApp() = runTest {
         reports.save(MedicalReport("a", "Ecografía", TODAY.minusDays(10), "TEXTO PRIVADO DEL INFORME", Instant.EPOCH))
         val vm = viewModel()
 
@@ -285,7 +285,13 @@ class GynecologistReportViewModelTest : MainDispatcherTest() {
         assertEquals(vm.state.value.summary, document.summary)
         assertFalse(document.toString().contains("TEXTO PRIVADO"))
 
-        vm.onShareFinished()
+        // Only the leftover cleanup when the screen opened: the app the user picks may read the file later.
+        assertEquals(1, exporter.discards)
+    }
+
+    @Test
+    fun openingTheScreenDeletesALeftoverFile() = runTest {
+        viewModel()
         assertEquals(1, exporter.discards)
     }
 
@@ -298,6 +304,7 @@ class GynecologistReportViewModelTest : MainDispatcherTest() {
 
         assertTrue(vm.state.value.exportFailed)
         assertFalse(vm.state.value.exporting)
-        assertEquals(1, exporter.discards)
+        // The leftover cleanup when the screen opened, then the half-written file.
+        assertEquals(2, exporter.discards)
     }
 }

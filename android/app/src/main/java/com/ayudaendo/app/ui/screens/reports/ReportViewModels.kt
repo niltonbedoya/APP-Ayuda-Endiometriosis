@@ -169,13 +169,15 @@ data class GynecologistReportUiState(
 )
 
 sealed interface GynecologistReportEvent {
-    /** Opens the system share sheet for [uri]; call [GynecologistReportViewModel.onShareFinished] when it returns. */
+    /** Opens the system share sheet for [uri]. */
     data class Share(val uri: String) : GynecologistReportEvent
 }
 
 /**
  * P9-S4/S5. The summary for the chosen period (by default the last [ReportRules.DEFAULT_DAYS] days) comes from the
- * shared rule; the PDF is written only when the user taps share, and deleted as soon as the share flow returns.
+ * shared rule; the PDF is written only when the user taps share. The file is kept after the share sheet returns,
+ * because the app the user picked may read it later; it is deleted the next time this screen opens or exports, and on
+ * erase.
  */
 class GynecologistReportViewModel(
     observeSummary: ObserveReportSummaryUseCase,
@@ -186,6 +188,11 @@ class GynecologistReportViewModel(
     private val today = LocalDate.now(clock)
     private val range = MutableStateFlow(LocalDate.ofEpochDay(ReportRules.defaultFrom(Math.toIntExact(today.toEpochDay())).toLong()) to today)
     private val export = MutableStateFlow(ExportState())
+
+    init {
+        // A file left from an earlier share: by now the receiving app has read it.
+        exporter.discard()
+    }
 
     private val _events = Channel<GynecologistReportEvent>(Channel.BUFFERED)
     val events: Flow<GynecologistReportEvent> = _events.receiveAsFlow()
@@ -239,13 +246,6 @@ class GynecologistReportViewModel(
             export.value = ExportState()
             _events.send(GynecologistReportEvent.Share(uri))
         }
-    }
-
-    /** The share sheet returned (shared or not): the temporary PDF is deleted. */
-    fun onShareFinished() = exporter.discard()
-
-    override fun onCleared() {
-        exporter.discard()
     }
 
     private data class ExportState(val running: Boolean = false, val failed: Boolean = false)

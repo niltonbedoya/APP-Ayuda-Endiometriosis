@@ -10,7 +10,8 @@ import java.io.File
 
 /**
  * Writes the gynecologist PDF (P9-S5) to one cache file, `cacheDir/reports/`, and hands out its content URI for the
- * system share sheet. Any older file is deleted first, and [discard] deletes it once the share flow returns.
+ * system share sheet. Any older file is deleted first; [discard] deletes it when the report screen opens again and
+ * on erase, never right after sharing, because the receiving app may read it later.
  */
 class PdfReportExporter(private val context: Context) : ReportExporter {
     override suspend fun export(document: ReportDocument): String = withContext(Dispatchers.IO) {
