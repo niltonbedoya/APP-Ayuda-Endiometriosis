@@ -8,13 +8,18 @@ import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomInstallTokenStore
+import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.data.db.clearAndClose
+import com.ayudaendo.app.data.network.HttpAgentGateway
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import com.ayudaendo.app.data.settings.DataStoreReminderSettings
+import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.LocalDataEraser
+import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
@@ -31,6 +36,8 @@ interface AppContainer {
     val reminderSettings: ReminderSettings
     val reminderScheduler: ReminderScheduler
     val dataEraser: LocalDataEraser
+    val nutritionPlans: NutritionPlanRepository
+    val agentGateway: AgentGateway
 }
 
 private val Context.settingsStore by preferencesDataStore(name = "marea_settings")
@@ -63,6 +70,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val consents: ConsentRepository by lazy { RoomConsentRepository(database.consentDao()) }
     override val reminderSettings: ReminderSettings by lazy { DataStoreReminderSettings(context.settingsStore) }
     override val reminderScheduler: ReminderScheduler by lazy { WorkManagerReminderScheduler(context, clock) }
+    override val nutritionPlans: NutritionPlanRepository by lazy { RoomNutritionPlanRepository(database.nutritionPlanDao()) }
+
+    /** PRIV-2: no keys in the app. The install token is kept in the encrypted database and erased with it. */
+    override val agentGateway: AgentGateway by lazy {
+        HttpAgentGateway(BuildConfig.EDGE_BASE_URL, RoomInstallTokenStore(database.installTokenDao()))
+    }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(

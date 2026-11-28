@@ -18,9 +18,11 @@ import com.ayudaendo.app.AppContainer
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.model.ConsentRecord
+import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeEraser
 import com.ayudaendo.app.fakes.FakeReminderScheduler
 import com.ayudaendo.app.fakes.FakeReminderSettings
@@ -54,6 +56,8 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val reminderSettings = FakeReminderSettings()
     override val reminderScheduler = FakeReminderScheduler()
     override val dataEraser = FakeEraser()
+    override val nutritionPlans = RoomNutritionPlanRepository(database.nutritionPlanDao())
+    override val agentGateway = FakeAgentGateway()
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */
     fun onboarded(): TestAppContainer = apply {
