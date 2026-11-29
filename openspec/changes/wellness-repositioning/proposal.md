@@ -52,6 +52,6 @@ Each point below was checked against the law or the code.
 
 ## Open decisions
 
-- **The application ID `com.ayudaendo.app`.** It appears in the public Play Store URL, and "endo" hints at the disease. Google Play never lets an ID change after the first upload, so this has to be decided in M5, before any store upload. Changing it now costs one reinstall on the test phone, which loses its data unless it is exported first.
-- **The new edge subdomain.** `endometriosis.services-nba.com` is public and names the disease. Its replacement is named in M5. The old domain is retired only once every installed app points to the new one.
+- **The application ID `com.ayudaendo.app`.** It appears in the public Play Store URL, and "endo" hints at the disease. Google Play never lets an ID change after the first upload, so this has to be decided in M5, before any store upload. Changing it now costs one reinstall on the test phone, which loses its data unless it is exported first. Decided in M5: `com.servicesnba.marea` ([ADR-0010](../../../docs/architecture/adr-0010-application-id-and-domain.md)).
+- **The new edge subdomain.** `endometriosis.services-nba.com` is public and names the disease. Its replacement is named in M5. The old domain is retired only once every installed app points to the new one. Decided in M5: `marea.services-nba.com` (ADR-0010).
 - **New wellness articles to replace the removed knowledge content.** That is a separate content task after M3.

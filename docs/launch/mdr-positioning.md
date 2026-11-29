@@ -1,6 +1,6 @@
 # Intended purpose and EU MDR position
 
-> **Engineering position, not legal advice.** It records why Marea is meant to stay outside Regulation (EU) 2017/745 after the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)). Until milestones M1–M5 land, the current build still contains the clinical features and the disease copy listed below.
+> **Engineering position, not legal advice.** It records why Marea is meant to stay outside Regulation (EU) 2017/745 after the repositioning ([ADR-0009](../architecture/adr-0009-wellness-positioning.md)). Milestones M1–M5 have removed the clinical features and the disease copy listed below.
 
 ## Intended purpose
 
@@ -27,5 +27,5 @@ Applied by the WEL-6 test from M5:
 
 ## Open items
 
-- [ ] Review the store listing and onboarding copy against the intended purpose (M5–M6).
+- [ ] Review the store listing and onboarding copy against the intended purpose (M5–M6). M5 wrote the draft listing in [`docs/store/listing-es.md`](../store/listing-es.md) and the WEL-6 test checks it; the onboarding consent text changes again in M6.
 - [ ] Optional: a short written opinion from a regulatory consultant once M5 lands. It is not required by the law for a non-device; it is useful if a store reviewer asks.

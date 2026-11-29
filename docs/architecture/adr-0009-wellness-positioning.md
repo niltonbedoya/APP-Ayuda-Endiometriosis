@@ -1,6 +1,6 @@
 # ADR-0009: Wellness positioning, no clinical features
 
-- **Status:** Accepted (2026-11-28). It is applied milestone by milestone; see [`tasks.md`](../../openspec/changes/wellness-repositioning/tasks.md). M1 to M4 have landed: the contracts below are the ones in force since M4 (2026-11-29).
+- **Status:** Accepted (2026-11-28). It is applied milestone by milestone; see [`tasks.md`](../../openspec/changes/wellness-repositioning/tasks.md). M1 to M5 have landed: the contracts below are the ones in force since M4 (2026-11-29). M5 added the wellness-language rules (WEL-6) and moved the application ID and the edge domain ([ADR-0010](adr-0010-application-id-and-domain.md)).
 - **Supersedes in part:** the clinical scope of [`bootstrap-spec.md`](bootstrap-spec.md), [ADR-0006](adr-0006-curated-knowledge-and-local-search.md) (supplement catalog) and [ADR-0008](adr-0008-on-device-scan-and-report.md) (report scan).
 
 ## Decision

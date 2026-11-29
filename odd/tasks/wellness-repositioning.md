@@ -32,7 +32,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | M2 | S3 | inline | done | `d2bdd8d` (shared export rules and vectors), `4c365cb` (export screens, scanner and ML Kit removed), `9c07c08` (migration alone), docs commit on `feat/m2-export` |
 | M3 | S4 | inline | done | `e174e83` (contracts, auditor WEL-4, prompts), `cdb5c73` (guide, risk questions and SAF-5 disclaimers removed), `81d834f` (migration alone), docs commit on `feat/m3-remove-supplements` |
 | M4 | S6 | inline | done | `df4fe53` (contracts on every side, WEL-2), `0bdcdb8` (migration alone), docs commit on `feat/m4-wellness-contracts` |
-| M5 | S1, S6 | inline | pending | — |
+| M5 | S1, S6 | inline | done | `b444bc6` (WEL-6 glossary test, copy rewrite, iOS strings), `849d2db` (prompts and auditor WEL-6 rules), `f5c540f` (domain and application ID alone, risk item 5), docs commit on `feat/m5-copy-domain` |
 | M6 | S7 | inline | pending | — |
 | M7 | all | judges + inline | pending | — |
 
@@ -123,3 +123,25 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - No other table or stored JSON holds the renamed fields, and no `RESTORATIVE` value is stored, so the migration only rebuilds `check_ins`.
   - Left for later: the user-facing copy still says "dolor", "sangrado" and "Días con más riesgo" (M5).
   - Next: M5.
+- **L9 (2026-11-29, M5 done on `feat/m5-copy-domain`, based on `feat/m4-wellness-contracts`):**
+  - Commits:
+    - `b444bc6`: the WEL-6 test `edge/tests/invariants/wellness_language.test.ts` reads the glossary table of `spec-delta.md` (`edge/tests/fixtures/glossary.ts`) and scans `strings.xml`, `Localizable.xcstrings`, the exercise catalog and `docs/store/*.md`. Every caught string is rewritten on both platforms ("molestia física", "flujo menstrual", "días de menor energía", R2 labels "Buen día", "Día moderado", "Día de descanso"); the consent screen lists no symptoms or emergencies. Keys renamed on both platforms: `checkin_pain_*` → `checkin_discomfort_*`, `checkin_bleeding_question` → `checkin_flow_question`, `bleeding_*` → `flow_*`, `home_risk_window_*` → `home_low_energy_*`, `detail_pain`/`detail_bleeding` → `detail_discomfort`/`detail_flow`, `consent_section_emergency_*` → `consent_section_help_*`. iOS strings regenerated with `l10ngen.js` and `l10nmerge.js` (the six hand-tuned unit plurals kept). New `docs/store/listing-es.md`. The edge workflow also runs on the strings, the listing and `spec-delta.md`.
+    - `849d2db`: the system preamble names no condition; the trainer prompt and four catalog targets drop "pelvic floor down-training", "lumbopelvic decompression" and "myofascial". `CONDITION_TERMS` and `DIAGNOSTIC_TERMS` in `safety-patterns.ts`; the auditor reports `CONDITION_TERM:<path>` and `DIAGNOSTIC_TERM:<path>` and holds the replace echo to them. The WEL-6 test also scans the prompts and the edge notice messages.
+    - `f5c540f` (risk item 5): `marea.services-nba.com` as a second custom-domain route, the old one kept; release URL defaults `https://marea.services-nba.com` on Android and iOS; application and bundle ID `com.servicesnba.marea`; iOS Keychain service `com.servicesnba.marea.database`.
+    - Docs commit: ADR-0010, CLAUDE.md §1, §2 (WEL-6), §4, §7, §8, README, edge README, contracts README, rules-v2 §7, design audience, launch notes, ADR-0009 status and proposal decisions.
+  - RED evidence:
+    - WEL-6 on today's copy: `npx vitest run tests/invariants/wellness_language.test.ts`: 3 failures, "expected [ 'status_red: crisis', …(22) ] to deeply equal []" (Android), the same 22 on iOS, and `ENOENT … docs/store` (no listing yet). With the prompts input: "expected [ 'SYSTEM_PREAMBLE: endometriosis' ] to deeply equal []".
+    - Auditor: `condition_language.test.ts`: 41 failures; the glossary coverage case "expected [ 'endometriosis', 'patología', …(25) ] to deeply equal []" (27 glossary terms approved).
+    - Application ID: `PlatformConfigTest.theApplicationIdIsTheStoreIdAndKeysTheFileProvider`: "expected:<com.[servicesnba.marea]> but was:<com.[ayudaendo.app]>". Routes: `wrangler_routes.test.ts` failed on the single old route. The iOS `AppIdentityTests` are written but run only on CI.
+  - Verification: `:shared:jvmTest` 272 tests, Android unit tests 272, lint "No issues found", `assembleDebug` OK; edge typecheck and 845 Vitest tests in 32 files. `generateReleaseBuildConfig` shows `APPLICATION_ID = "com.servicesnba.marea"`. iOS could not be compiled here.
+  - Decisions:
+    - The glossary is read straight from `spec-delta.md`, not mirrored. Terms with a parenthetical qualifier ("antiinflamatorio (as a treatment claim)") are context-dependent and skipped by the lexical scan.
+    - Inflections: a word ending in `s` is invariant, `a`/`o` take either gender and the plural, `e` takes `s`, other consonants take `es`; words under four letters (`EVA`, `de`) match as written.
+    - The only allowlisted key is `help_emergency`, and the test checks its exact text on both platforms.
+    - One Vitest test covers every input, so `.github/workflows/edge.yml` now also triggers on `strings.xml`, `Localizable.xcstrings`, `docs/store/**` and `spec-delta.md`.
+    - The auditor adds English disease and diagnostic words (`disease`, `symptoms`, `diagnosis`, `flare`, `triage`) and `diagnóstico`, beyond the glossary. Sprouts stay allowed (`brotes de soja`, `ensalada de brotes`, `brotes tiernos`).
+    - The catalog stays at `catalog_version` "1": only English `target`/`summary` text changed, mirrored in `ExerciseCatalog.DEFAULT`.
+    - Kept: the Kotlin namespace and packages, the Swift module, the Worker name `ayudaendo-edge` (not public; renaming it would create a new Worker), test tag `home_risk_window` and identifiers such as `riskStart`.
+    - The consent version is unchanged; M6 bumps it with the legal texts.
+  - Left for later: remove the `endometriosis.services-nba.com` route once no installed build uses it; deploy the new route (manual `wrangler deploy`); the user's `~/.gradle/gradle.properties` sets `marea.edgeBaseUrlRelease` to the old host and overrides the new default.
+  - Next: M6.

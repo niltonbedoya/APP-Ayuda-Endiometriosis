@@ -4,7 +4,7 @@ Status: proposal, pending owner approval. Tokens below are the seed for `ui/them
 
 ## Who and when
 
-People with endometriosis, often opening the app tired, in pain, or lying down. The primary job is a check-in done with one thumb in under 30 seconds; the second job is "what should I expect this week and what helps today".
+Women who follow their energy across the menstrual cycle, often opening the app tired, uncomfortable or lying down. The primary job is a check-in done with one thumb in under 30 seconds; the second job is "what should I expect this week and what helps today".
 
 ## Concept
 

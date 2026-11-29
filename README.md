@@ -8,15 +8,15 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 
 > **Not a medical device.** Marea is a lifestyle and wellbeing tool. It does not evaluate symptoms, diagnose or replace a health professional. If something worries you, talk to your health professional; in an emergency, call 112 (Spain and the EU).
 
-> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner, the supplement sheets and the risk profile are gone; the rest changes milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
+> **Repositioning.** Marea is a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner, the supplement sheets and the risk profile are gone, and since M5 no copy, prompt or store listing names a condition (WEL-6). The legal texts and consent v5 come in M6. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
 
 ## What it does
 
 | Feature | What the user gets | Status |
 |---|---|---|
-| Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); the fields are `discomfort` and `flow_level` since M4, the wording changes in M5 |
-| Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android); these labels arrive in M5 |
-| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android); the data model holds lower-energy days since M4, the wording changes in M5 |
+| Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); "molestia física" and "flujo menstrual" since M5 |
+| Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android), since M5 |
+| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android); "días de menor energía" since M5 |
 | Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
 | Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality since M4 |
 | Exportar mis registros | A PDF and a CSV of the user's own records for the dates they choose, shared only through the system share sheet, with the temporary file deleted afterwards | Available (Android) |
@@ -25,6 +25,7 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Red-flag triage | Clinical feature | Removed (M1) |
 | Report scanner | Clinical feature | Removed (M2) |
 | Supplement sheets and guide | Clinical feature | Removed (M3) |
+| Disease and diagnostic wording | Copy, prompts and LLM output | Removed (M5): the WEL-6 glossary test and the auditor's `CONDITION_TERM` / `DIAGNOSTIC_TERM` rules |
 | Pregnancy, breastfeeding and medication questions | Clinical profile data | Removed (M3) |
 | iOS app | The same features in SwiftUI | In progress |
 
@@ -59,7 +60,8 @@ marea.signing.storeFile=/path/to/marea-release.jks
 marea.signing.keyAlias=marea
 # A file holding the store and key password
 marea.signing.passwordFile=/path/to/store.pass
-marea.edgeBaseUrlRelease=https://your-edge.example.com
+# Optional: the release edge URL defaults to https://marea.services-nba.com (ADR-0010)
+marea.edgeBaseUrlRelease=https://marea.services-nba.com
 ```
 
 With none of the signing properties set, `assembleRelease` gives an unsigned APK. With only some of them, the build fails. Then run:
@@ -69,6 +71,8 @@ With none of the signing properties set, `assembleRelease` gives an unsigned APK
 ```
 
 Keep the keystore and its password backed up: every update must be signed with the same key. A release APK cannot be installed over a debug build, because the signatures differ. Uninstall the debug build first; this erases its data.
+
+Since M5 the application ID is `com.servicesnba.marea` ([ADR-0010](./docs/architecture/adr-0010-application-id-and-domain.md)). A build with the new ID cannot update one with the old `com.ayudaendo.app`: it installs as a separate app with empty data. Export the records first ("Exportar mis registros"), then uninstall the old build.
 
 The app works offline. Only the weekly menu needs the edge gateway. To run the gateway locally, put your keys in a root `.env` file (git-ignored; see [`edge/README.md`](./edge/README.md)):
 
