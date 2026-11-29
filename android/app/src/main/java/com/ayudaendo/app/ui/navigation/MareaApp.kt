@@ -25,7 +25,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -66,6 +69,11 @@ import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
+import com.ayudaendo.app.domain.reminder.DeleteReminderUseCase
+import com.ayudaendo.app.domain.reminder.MarkReminderDoneUseCase
+import com.ayudaendo.app.domain.reminder.ObserveReminderDayUseCase
+import com.ayudaendo.app.domain.reminder.SaveReminderUseCase
+import com.ayudaendo.app.domain.reminder.UndoReminderUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
@@ -92,6 +100,10 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.recovery.StorageProblem
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorRoute
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorViewModel
+import com.ayudaendo.app.ui.screens.reminders.RemindersRoute
+import com.ayudaendo.app.ui.screens.reminders.RemindersViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
@@ -124,6 +136,12 @@ import kotlinx.serialization.Serializable
 
 /** "Exportar mis registros" (R4): reached from Home and Settings, never a sixth tab (five is the bottom bar maximum, S7). */
 @Serializable data object ExportDestination
+
+/** "Recordatorios" (S2, S3): reached from Settings and from a reminder notification, never a tab. */
+@Serializable data object RemindersDestination
+
+/** Add ([reminderId] null) or edit a personal reminder (S2). */
+@Serializable data class ReminderEditorDestination(val reminderId: String? = null)
 
 /** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
 @Serializable data object HelpDestination
@@ -164,7 +182,7 @@ class AppGateViewModel(private val observeGate: ObserveAppGateUseCase) : ViewMod
 
 /** Root: locked-storage recovery → consent gate → profile gate → main destinations. */
 @Composable
-fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> Unit) {
+fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> Unit, openReminders: Boolean = false) {
     // Repositories are resolved inside the gate flow: opening locked storage becomes STORAGE_LOCKED, not a crash.
     val gateViewModel = viewModel { AppGateViewModel(ObserveAppGateUseCase({ container.consents }, { container.profiles })) }
     val gate by gateViewModel.gate.collectAsStateWithLifecycle()
@@ -194,7 +212,7 @@ fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> U
                 val state by vm.state.collectAsStateWithLifecycle()
                 ProfileScreen(state, vm, onBack = null, contentPadding = insets)
             }
-            AppGate.READY -> MainScaffold(container, versionName, onDataErased)
+            AppGate.READY -> MainScaffold(container, versionName, onDataErased, openReminders)
         }
     }
 }
@@ -205,8 +223,16 @@ private fun profileViewModel(container: AppContainer, key: String): ProfileViewM
 }
 
 @Composable
-private fun MainScaffold(container: AppContainer, versionName: String, onDataErased: () -> Unit) {
+private fun MainScaffold(container: AppContainer, versionName: String, onDataErased: () -> Unit, openReminders: Boolean) {
     val nav = rememberNavController()
+    // A tapped reminder notification opens "Recordatorios" once, above Home, so back returns to the app.
+    var openedReminders by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openReminders) {
+        if (openReminders && !openedReminders) {
+            openedReminders = true
+            nav.navigate(RemindersDestination)
+        }
+    }
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val showBar = TOP_LEVEL.any { destination?.hasRoute(it.route::class) == true }
@@ -295,8 +321,44 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
                     onOpenExport = { nav.navigate(ExportDestination) },
                     onOpenHelp = { nav.navigate(HelpDestination) },
+                    onOpenReminders = { nav.navigate(RemindersDestination) },
                     contentPadding = padding,
                 )
+            }
+            composable<RemindersDestination> {
+                val vm = viewModel {
+                    RemindersViewModel(
+                        ObserveReminderDayUseCase(container.reminders, container.reminderLog),
+                        MarkReminderDoneUseCase(container.reminders, container.reminderLog, container.clock),
+                        UndoReminderUseCase(container.reminderLog, container.clock),
+                        container.reminderAlarms,
+                        container.clock,
+                    )
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                RemindersRoute(
+                    viewModel = vm,
+                    state = state,
+                    onBack = { nav.popBackStack() },
+                    onAdd = { nav.navigate(ReminderEditorDestination()) },
+                    onEdit = { id -> nav.navigate(ReminderEditorDestination(id)) },
+                    onExport = {},
+                    contentPadding = padding,
+                )
+            }
+            composable<ReminderEditorDestination> { entry ->
+                val reminderId = entry.toRoute<ReminderEditorDestination>().reminderId
+                val vm = viewModel {
+                    ReminderEditorViewModel(
+                        reminderId,
+                        container.reminders,
+                        SaveReminderUseCase(container.reminders, container.reminderAlarms),
+                        DeleteReminderUseCase(container.reminders, container.reminderAlarms),
+                        createSavedStateHandle(),
+                    )
+                }
+                val state by vm.state.collectAsStateWithLifecycle()
+                ReminderEditorRoute(vm, state, onClose = { nav.popBackStack() }, contentPadding = padding)
             }
             composable<EditProfileDestination> {
                 val vm = profileViewModel(container, key = "edit")

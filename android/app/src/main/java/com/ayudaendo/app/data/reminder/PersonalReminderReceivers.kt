@@ -34,9 +34,9 @@ class ReminderNotifier(private val context: Context) {
     fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            context.getString(R.string.reminders_channel_name),
+            context.getString(R.string.reminders_title),
             NotificationManager.IMPORTANCE_HIGH,
-        ).apply { description = context.getString(R.string.reminders_channel_description) }
+        )
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -60,19 +60,19 @@ class ReminderNotifier(private val context: Context) {
         )
         val public = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.reminders_notification_public))
+            .setContentTitle(context.getString(R.string.reminders_title))
             .build()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(name)
-            .setContentText(context.getString(R.string.reminders_notification_text, time))
+            .setContentText(context.getString(R.string.reminders_notification_body, time))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(0, context.getString(R.string.reminders_done), done)
+            .addAction(0, context.getString(R.string.reminders_notification_done), done)
             .build()
         try {
             NotificationManagerCompat.from(context).notify(target.key, NOTIFICATION_ID, notification)

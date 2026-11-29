@@ -92,11 +92,12 @@ fun ComposeContentTestRule.setMareaApp(
     fontScale: Float = 1f,
     darkTheme: Boolean = false,
     onDataErased: () -> Unit = {},
+    openReminders: Boolean = false,
 ) {
     setContent {
         WithFontScale(fontScale) {
             MareaTheme(darkTheme = darkTheme) {
-                MareaApp(container = container, versionName = "test", onDataErased = onDataErased)
+                MareaApp(container = container, versionName = "test", onDataErased = onDataErased, openReminders = openReminders)
             }
         }
     }

@@ -4,10 +4,14 @@ import com.ayudaendo.app.domain.port.PersonalReminderRepository
 import com.ayudaendo.app.domain.port.ReminderAlarms
 import com.ayudaendo.app.domain.port.ReminderLogRepository
 import com.ayudaendo.shared.reminder.AlertOffset
+import com.ayudaendo.shared.reminder.DayItem
 import com.ayudaendo.shared.reminder.Occurrence
+import com.ayudaendo.shared.reminder.Reminder
 import com.ayudaendo.shared.reminder.ReminderLog
 import com.ayudaendo.shared.reminder.ReminderRules
 import com.ayudaendo.shared.reminder.ReminderValidation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDateTime
@@ -75,5 +79,25 @@ class MarkReminderDoneUseCase(
         // The alert moment is not part of an entry; the occurrence is identified by its scheduled day and minute.
         val occurrence = Occurrence(reminder.id, reminder.name, epochDay, minuteOfDay, epochDay, minuteOfDay)
         return log.add(ReminderLog.entry(occurrence, now.epochDay, now.minuteOfDay))
+    }
+}
+
+/** What the reminders screen lists for one day: every reminder, and that day's occurrences with their entries. */
+data class ReminderDay(val reminders: List<Reminder>, val items: List<DayItem>)
+
+/** The "Hoy" list (S3): the occurrences of [epochDay] by time, each with its "Hecho" entry or none, from [ReminderLog.dayItems]. */
+class ObserveReminderDayUseCase(private val reminders: PersonalReminderRepository, private val log: ReminderLogRepository) {
+    operator fun invoke(epochDay: Int): Flow<ReminderDay> = combine(reminders.observeAll(), log.observeDay(epochDay)) { all, entries ->
+        ReminderDay(all, ReminderLog.dayItems(all, entries, epochDay))
+    }
+}
+
+/** "Deshacer" (S3): removes the entry of [key] only while [ReminderLog.canUndo] allows it, on its scheduled day. */
+class UndoReminderUseCase(private val log: ReminderLogRepository, private val clock: Clock) {
+    suspend operator fun invoke(key: String): Boolean {
+        val entry = log.get(key) ?: return false
+        if (!ReminderLog.canUndo(entry, LocalMoment.now(clock).epochDay)) return false
+        log.delete(key)
+        return true
     }
 }

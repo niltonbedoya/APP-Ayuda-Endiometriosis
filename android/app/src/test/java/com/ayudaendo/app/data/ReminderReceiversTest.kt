@@ -93,7 +93,7 @@ class ReminderReceiversTest {
 
         val notification = notifications.single()
         assertEquals("Paseo 🌿", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
-        assertEquals("A las 10:00", notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertEquals("Previsto a las 10:00", notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
         assertEquals(ReminderNotifier.CHANNEL_ID, notification.channelId)
         assertEquals("Hecho", notification.actions.single().title.toString())
         assertEquals(Notification.VISIBILITY_PRIVATE, notification.visibility)
