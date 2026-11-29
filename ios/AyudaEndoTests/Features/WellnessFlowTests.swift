@@ -32,6 +32,10 @@ final class WellnessFlowTests: XCTestCase {
 
         let app = FakeApp()
         let model = CheckInModel(checkIns: app.checkIns, clock: app.clock)
+        model.setPain(0)
+        await model.save()
+        XCTAssertEqual(HelpContent.texts, Self.mandated, "same copy after a discomfort 0 day")
+
         model.setPain(10)
         model.setEnergy(1)
         model.setBloating(3)

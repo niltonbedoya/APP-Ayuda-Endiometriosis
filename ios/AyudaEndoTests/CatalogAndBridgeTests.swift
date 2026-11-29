@@ -85,6 +85,7 @@ final class CatalogAndBridgeTests: XCTestCase {
     }
 
     /// SAF-5: the shared profile disclaimers run on bridged values.
+    @MainActor
     func testTheSharedProfileDisclaimersRunOnBridgedValues() {
         XCTAssertTrue(SharedRules.profileDisclaimers(RiskFlags(pregnant: true)).contains(.pregnancy))
         XCTAssertFalse(SharedRules.profileDisclaimers(nil).contains(.pregnancy))

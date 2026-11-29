@@ -24,7 +24,7 @@ These rules outrank every feature request. Each one MUST be pinned by a determin
 
 | ID | Invariant | Test location |
 |----|-----------|---------------|
-| WEL-1 | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge response carries `wellness_notice: 'WELLNESS_V1'`. | `edge/tests/invariants/wellness_notice`, `shared/.../invariants/WellnessInvariantTest`, `WellnessFlowTest` (Android), `WellnessFlowTests` (iOS) |
+| WEL-1 | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge `AgentResponse` (completed or fallback) carries `wellness_notice: 'WELLNESS_V1'`; plain HTTP error bodies (`{error}`) are transport errors, not agent responses. | `edge/tests/invariants/wellness_notice`, `shared/.../invariants/WellnessInvariantTest`, `WellnessFlowTest` (Android), `WellnessFlowTests` (iOS) |
 | SAF-3 | On RED status, no heavy strength work, no abdominal hyperpressure, no strenuous training. | `*/invariants/workout_safety` |
 | SAF-4 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in the list and nothing else does. | `*/invariants/grocery_parity` |
 | SAF-5 | Mandatory disclaimers on pregnancy, breastfeeding and anticoagulant interaction are always attached when the profile or request touches them. | `*/contracts/fitoterapista` |
