@@ -28,7 +28,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             return tables
         }
         XCTAssertEqual(schema, [
-            "check_ins": ["date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"],
+            "check_ins": ["date", "discomfort", "energy", "bloating", "flow_level", "note", "traffic_light"],
             "profile": ["id", "last_period_start", "cycle_length", "period_length"],
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
@@ -36,7 +36,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 6)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 7)
         XCTAssertFalse(DatabaseSchema.tables.contains("medical_report"), "erase never names the dropped table")
     }
 
@@ -116,15 +116,15 @@ final class EncryptedDatabaseTests: XCTestCase {
             let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('check_ins') ORDER BY cid") { row -> String in
                 "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
             }
-            // The same columns, types and primary key as Android's Room `CheckInEntity` (schema 4.json).
+            // The same columns, types and primary key as Android's Room `CheckInEntity` (schema 4.json, renamed in 7.json).
             XCTAssertEqual(columns, [
-                "date TEXT 1 1", "pain_score INTEGER 1 0", "energy INTEGER 1 0", "bloating INTEGER 1 0",
-                "bleeding_level TEXT 1 0", "note TEXT 0 0", "traffic_light TEXT 1 0",
+                "date TEXT 1 1", "discomfort INTEGER 1 0", "energy INTEGER 1 0", "bloating INTEGER 1 0",
+                "flow_level TEXT 1 0", "note TEXT 0 0", "traffic_light TEXT 1 0",
             ])
             XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
             XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v3"))
             XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "step 5 drops the saved scans")
-            let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+            let rows = try connection.query("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
                 "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
             }
             XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
@@ -158,7 +158,7 @@ final class EncryptedDatabaseTests: XCTestCase {
 
         XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "the scanned reports table is gone")
-        let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+        let rows = try connection.query("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
             "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
         }
         XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
@@ -196,7 +196,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         defer { connection.close() }
         try DatabaseSchema.migrate(connection)
 
-        XCTAssertEqual(try connection.userVersion(), 6)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('profile') ORDER BY cid") { row -> String in
             "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
         }
@@ -208,7 +208,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
         }
         XCTAssertEqual(profile, ["0 2026-11-06 29 6"])
-        let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+        let rows = try connection.query("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
             "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
         }
         XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
@@ -216,6 +216,60 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertEqual(try connection.scalar("SELECT version FROM consent"), .integer(4))
         XCTAssertEqual(try connection.scalar("SELECT plan_json FROM nutrition_plan"), .text("{\"plan\":\"sintético\"}"))
         XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v5"))
+    }
+
+    /// Version 7 (M4, ADR-0009, Android `MIGRATION_6_7`): the check-in columns take the wellness names `discomfort`
+    /// and `flow_level`. Every row keeps every value, every flow value included, and no other table is touched.
+    func testAVersion6DatabaseRenamesTheCheckInColumnsAndKeepsEveryValue() throws {
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 3, count: 32)
+        let flows = FlowLevelValue.allCases
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps.prefix(6).flatMap({ $0 }) {
+                try connection.execute(statement)
+            }
+            try connection.setUserVersion(6)
+            for (index, flow) in flows.enumerated() {
+                let note = index % 2 == 0 ? "'nota \(index)'" : "NULL"
+                try connection.run(
+                    "INSERT INTO check_ins VALUES ('2026-11-\(10 + index)', \(index * 2), \(1 + index % 5), \(index % 4), '\(flow.rawValue)', \(note), 'RED')"
+                )
+            }
+            try connection.run("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6)")
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            try connection.run("INSERT INTO nutrition_plan VALUES (0, 1, '{\"plan\":\"sintético\"}')")
+            try connection.run("INSERT INTO install_token (id, token) VALUES (0, 'token-v6')")
+            connection.close()
+        }
+        let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+        defer { connection.close() }
+        try DatabaseSchema.migrate(connection)
+
+        XCTAssertEqual(try connection.userVersion(), 7)
+        let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('check_ins') ORDER BY cid") { row -> String in
+            "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
+        }
+        // The same columns, types and primary key as Android's Room `CheckInEntity` (schema 7.json).
+        XCTAssertEqual(columns, [
+            "date TEXT 1 1", "discomfort INTEGER 1 0", "energy INTEGER 1 0", "bloating INTEGER 1 0",
+            "flow_level TEXT 1 0", "note TEXT 0 0", "traffic_light TEXT 1 0"
+        ])
+        let rows = try connection.query("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+            "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
+        }
+        let expected = flows.enumerated().map { index, flow in
+            "2026-11-\(10 + index) \(index * 2) \(1 + index % 5) \(index % 4) \(flow.rawValue) \(index % 2 == 0 ? "nota \(index)" : "NULL") RED"
+        }
+        XCTAssertEqual(rows, expected)
+        let profile = try connection.query("SELECT * FROM profile") { row -> String in
+            "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
+        }
+        XCTAssertEqual(profile, ["0 2026-11-06 29 6"])
+        XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+        XCTAssertEqual(try connection.scalar("SELECT plan_json FROM nutrition_plan"), .text("{\"plan\":\"sintético\"}"))
+        XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v6"))
     }
 
     func testANewerSchemaIsRefusedInsteadOfMisread() throws {
@@ -301,7 +355,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         let loaded = try await repository.get(date: Fixtures.day)
         XCTAssertEqual(loaded, record)
         let raw: [String] = try await storage.database.read { connection in
-            try connection.query("SELECT date, bleeding_level, traffic_light FROM check_ins") { row in
+            try connection.query("SELECT date, flow_level, traffic_light FROM check_ins") { row in
                 [row.text(0) ?? "", row.text(1) ?? "", row.text(2) ?? ""]
             }.first ?? []
         }

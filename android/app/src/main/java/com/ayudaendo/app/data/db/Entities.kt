@@ -12,10 +12,10 @@ import java.time.LocalDate
 @Entity(tableName = "check_ins")
 data class CheckInEntity(
     @PrimaryKey val date: LocalDate,
-    @ColumnInfo(name = "pain_score") val discomfort: Int,
+    @ColumnInfo(name = "discomfort") val discomfort: Int,
     val energy: Int,
     val bloating: Int,
-    @ColumnInfo(name = "bleeding_level") val flowLevel: FlowLevel,
+    @ColumnInfo(name = "flow_level") val flowLevel: FlowLevel,
     val note: String?,
     @ColumnInfo(name = "traffic_light") val trafficLight: TrafficLight,
 )

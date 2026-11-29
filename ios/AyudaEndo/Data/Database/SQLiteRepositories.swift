@@ -12,7 +12,7 @@ struct CorruptRowError: Error, Equatable, Sendable {
 
 struct SQLiteCheckInRepository: CheckInRepository {
     static let table = "check_ins"
-    private static let columns = "date, pain_score, energy, bloating, bleeding_level, note, traffic_light"
+    private static let columns = "date, discomfort, energy, bloating, flow_level, note, traffic_light"
 
     let database: EncryptedDatabase
 
