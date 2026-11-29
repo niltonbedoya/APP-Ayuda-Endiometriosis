@@ -43,10 +43,6 @@ data class CatalogExercise(
         require(defaultSets in 1..maxSets) { "$id: default_sets must be in 1..max_sets, was $defaultSets of $maxSets" }
         require(restSeconds >= 0) { "$id: rest_seconds must be >= 0, was $restSeconds" }
     }
-
-    /** True when pregnancy excludes this exercise (P6-S3 `PREGNANCY_LOAD`). */
-    val isPregnancyExcluded: Boolean
-        get() = loadTags.any { it in ExerciseCatalog.PREGNANCY_EXCLUDED_LOAD_TAGS }
 }
 
 /**
@@ -74,20 +70,15 @@ class ExerciseCatalog(
     fun byId(id: String): CatalogExercise? = index[id]
 
     /**
-     * The offline default session for [modality]: the catalog default ids in order, minus pregnancy-excluded ones
-     * when [pregnant], each with its default sets. Name is the id; target, video_ref and load tags come from the
+     * The offline default session for [modality]: the catalog default ids in order, each with its default sets. Name is the id; target, video_ref and load tags come from the
      * catalog. The apps render names, cues and dose from their own string resources keyed by id.
      */
-    fun defaultSession(modality: Modality, pregnant: Boolean): List<Exercise> =
+    fun defaultSession(modality: Modality): List<Exercise> =
         defaultSessions.getValue(modality)
             .map { index.getValue(it) }
-            .filter { !(pregnant && it.isPregnancyExcluded) }
             .map { Exercise(exerciseId = it.id, name = it.id, loadTags = it.loadTags, biomechanicalTarget = it.target, sets = it.defaultSets, videoRef = it.videoRef) }
 
     companion object {
-        /** Load tags that pregnancy excludes from any session (P6-S3). */
-        val PREGNANCY_EXCLUDED_LOAD_TAGS: Set<LoadTag> = setOf(LoadTag.HEAVY_LOAD, LoadTag.HIGH_INTRA_ABDOMINAL_PRESSURE)
-
         private fun restorative(id: String, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int) =
             CatalogExercise(id, Modality.RESTORATIVE, emptyList(), target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
 

@@ -29,14 +29,14 @@ final class EncryptedDatabaseTests: XCTestCase {
         }
         XCTAssertEqual(schema, [
             "check_ins": ["date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"],
-            "profile": ["id", "last_period_start", "cycle_length", "period_length", "pregnant", "breastfeeding", "anticoagulants"],
+            "profile": ["id", "last_period_start", "cycle_length", "period_length"],
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
             "install_token": ["id", "token"],
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 5)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 6)
         XCTAssertFalse(DatabaseSchema.tables.contains("medical_report"), "erase never names the dropped table")
     }
 
@@ -156,20 +156,66 @@ final class EncryptedDatabaseTests: XCTestCase {
         defer { connection.close() }
         try DatabaseSchema.migrate(connection)
 
-        XCTAssertEqual(try connection.userVersion(), 5)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "the scanned reports table is gone")
         let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
             "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
         }
         XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
-        let profile = try connection.query("SELECT id, last_period_start, cycle_length, period_length, pregnant, breastfeeding, anticoagulants FROM profile") { row -> String in
-            "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3)) \(row.int(4)) \(row.int(5)) \(row.int(6))"
+        let profile = try connection.query("SELECT id, last_period_start, cycle_length, period_length FROM profile") { row -> String in
+            "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
         }
-        XCTAssertEqual(profile, ["0 2026-11-06 29 6 0 1 1"])
+        XCTAssertEqual(profile, ["0 2026-11-06 29 6"])
         XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
         XCTAssertEqual(try connection.scalar("SELECT version FROM consent"), .integer(4))
         XCTAssertEqual(try connection.scalar("SELECT plan_json FROM nutrition_plan"), .text("{\"plan\":\"sintético\"}"))
         XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v4"))
+    }
+
+    /// M3 (WEL-4): Android's version 5 with a row in every table, then step 6 drops the retired pregnancy,
+    /// breastfeeding and anticoagulant columns from `profile`. The cycle data and every other table keep every value.
+    func testAVersion5DatabaseDropsTheRiskProfileColumnsAndKeepsEveryOtherValue() throws {
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 2, count: 32)
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps.prefix(5).flatMap({ $0 }) {
+                try connection.execute(statement)
+            }
+            try connection.setUserVersion(5)
+            try connection.run("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            try connection.run("INSERT INTO check_ins VALUES ('2026-11-28', 2, 4, 0, 'NONE', NULL, 'YELLOW')")
+            try connection.run("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 1, 1, 1)")
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            try connection.run("INSERT INTO nutrition_plan VALUES (0, 1, '{\"plan\":\"sintético\"}')")
+            try connection.run("INSERT INTO install_token (id, token) VALUES (0, 'token-v5')")
+            connection.close()
+        }
+        let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+        defer { connection.close() }
+        try DatabaseSchema.migrate(connection)
+
+        XCTAssertEqual(try connection.userVersion(), 6)
+        let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('profile') ORDER BY cid") { row -> String in
+            "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
+        }
+        // The same columns, types and primary key as Android's Room `ProfileEntity` (schema 6.json).
+        XCTAssertEqual(columns, [
+            "id INTEGER 1 1", "last_period_start TEXT 1 0", "cycle_length INTEGER 1 0", "period_length INTEGER 1 0",
+        ])
+        let profile = try connection.query("SELECT * FROM profile") { row -> String in
+            "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
+        }
+        XCTAssertEqual(profile, ["0 2026-11-06 29 6"])
+        let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+            "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
+        }
+        XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
+        XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+        XCTAssertEqual(try connection.scalar("SELECT version FROM consent"), .integer(4))
+        XCTAssertEqual(try connection.scalar("SELECT plan_json FROM nutrition_plan"), .text("{\"plan\":\"sintético\"}"))
+        XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v5"))
     }
 
     func testANewerSchemaIsRefusedInsteadOfMisread() throws {
@@ -287,8 +333,7 @@ final class EncryptedDatabaseTests: XCTestCase {
 
         let noProfile = try await profiles.get()
         XCTAssertNil(noProfile)
-        let profile = UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 30, periodLength: 6,
-                                  risk: RiskFlags(pregnant: true, breastfeeding: false, anticoagulants: true))
+        let profile = UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 30, periodLength: 6)
         try await profiles.save(profile)
         let loadedProfile = try await profiles.get()
         XCTAssertEqual(loadedProfile, profile)

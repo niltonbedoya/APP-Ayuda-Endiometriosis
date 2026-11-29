@@ -123,19 +123,11 @@ struct DailyCheckIn: Sendable, Equatable {
     var trafficLight: TrafficLightValue
 }
 
-/// Conditions that require extra disclaimers (shared `RiskProfile`).
-struct RiskFlags: Sendable, Equatable {
-    var pregnant: Bool = false
-    var breastfeeding: Bool = false
-    var anticoagulants: Bool = false
-}
-
-/// Cycle data and risk flags entered during onboarding or in Settings.
+/// Cycle data entered during onboarding or in Settings. Nothing about pregnancy or medication.
 struct UserProfile: Sendable, Equatable {
     var lastPeriodStart: LocalDate
     var cycleLength: Int
     var periodLength: Int
-    var risk: RiskFlags
 
     static let cycleLengthRange: ClosedRange<Int> = 21...45
     static let periodLengthRange: ClosedRange<Int> = 2...10

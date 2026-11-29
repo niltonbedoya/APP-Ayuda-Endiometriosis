@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type AuditContext, auditArtifact, doseLanguageViolations } from '../../src/agents/index.ts';
-import type { Disclaimer, WeeklyNutritionPlan, WorkoutPrescription } from '../../src/core/contracts/index.ts';
+import { type AuditContext, auditArtifact, supplementDrugDoseViolations } from '../../src/agents/index.ts';
+import type { WeeklyNutritionPlan, WorkoutPrescription } from '../../src/core/contracts/index.ts';
 import { consolidateGroceries } from '../../src/core/safety/index.ts';
-import { supplementFactSheet, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
 
-const green: AuditContext = { traffic_light_status: 'GREEN', required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'] };
+const green: AuditContext = { traffic_light_status: 'GREEN' };
 const red: AuditContext = { ...green, traffic_light_status: 'RED' };
 
 const strength: WorkoutPrescription = {
@@ -36,7 +36,6 @@ describe('auditor: Zod contract', () => {
   it.each([
     ['WEEKLY_NUTRITION_PLAN', weeklyNutritionPlan],
     ['WORKOUT_PRESCRIPTION', strength],
-    ['SUPPLEMENT_FACT_SHEET', supplementFactSheet],
   ] as const)('approves a valid %s', (kind, artifact) => {
     const report = auditArtifact(kind, artifact, green);
     expect(report.status).toBe('APPROVED');
@@ -45,7 +44,7 @@ describe('auditor: Zod contract', () => {
   });
 
   it('rejects a non-object candidate', () => {
-    expect(auditArtifact('SUPPLEMENT_FACT_SHEET', 'raw text', green)).toMatchObject({
+    expect(auditArtifact('WEEKLY_NUTRITION_PLAN', 'raw text', green)).toMatchObject({
       status: 'REJECTED_WITH_RETRY',
       contract_violations: [':invalid_type'],
       payload: null,
@@ -90,11 +89,8 @@ describe('auditor: SAF-3 workout gate', () => {
     expect(auditArtifact('WORKOUT_PRESCRIPTION', unknown, red).safety_violations).toEqual(['UNKNOWN_EXERCISE:burpees']);
   });
 
-  it('applies the pregnancy load rule only when the context says pregnant', () => {
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, { ...green, pregnant: true }).safety_violations).toEqual([
-      'PREGNANCY_LOAD:dumbbell_romanian_deadlift',
-    ]);
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, { ...green, pregnant: false }).status).toBe('APPROVED');
+  it('has no pregnancy load rule: no pregnancy data is collected (SAF-5 removed)', () => {
+    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, green)).toMatchObject({ status: 'APPROVED', safety_violations: [] });
   });
 
   it('approves restorative work on RED and strength on GREEN or YELLOW', () => {
@@ -133,52 +129,11 @@ describe('auditor: SAF-4 grocery parity', () => {
   });
 });
 
-describe('auditor: SAF-5 disclaimers', () => {
-  const withDisclaimers = (...codes: Disclaimer[]): AuditContext => ({ ...green, required_disclaimers: codes });
-
-  it.each([
-    ['GENERAL_NOT_MEDICAL_ADVICE', 'Dato curioso sobre la cúrcuma.', 'No sustituye el consejo de tu equipo médico.'],
-    ['PREGNANCY', 'No sustituye el consejo médico.', 'No sustituye el consejo médico. Evítalo durante el embarazo.'],
-    ['BREASTFEEDING', 'No sustituye el consejo médico.', 'No sustituye el consejo médico ni en la lactancia.'],
-    ['ANTICOAGULANTS', 'No sustituye el consejo médico.', 'No sustituye el consejo médico; consulta si tomas anticoagulantes.'],
-  ] as const)('requires the %s disclaimer to be mentioned', (code, missing, present) => {
-    const context = withDisclaimers('GENERAL_NOT_MEDICAL_ADVICE', code);
-    const without = { ...supplementFactSheet, warnings: [], mandatory_disclaimer: missing };
-    const withIt = { ...supplementFactSheet, warnings: [], mandatory_disclaimer: present };
-    expect(auditArtifact('SUPPLEMENT_FACT_SHEET', without, context).safety_violations).toEqual([
-      `MISSING_DISCLAIMER:${code}`,
-    ]);
-    expect(auditArtifact('SUPPLEMENT_FACT_SHEET', withIt, context).status).toBe('APPROVED');
-  });
-
-  it('accepts a disclaimer topic mentioned in the warnings', () => {
-    const sheet = { ...supplementFactSheet, warnings: ['Evítalo si estás embarazada.'] };
-    expect(auditArtifact('SUPPLEMENT_FACT_SHEET', sheet, withDisclaimers('PREGNANCY')).status).toBe('APPROVED');
-  });
-
-  it('reports every missing disclaimer, sorted', () => {
-    const sheet = { ...supplementFactSheet, warnings: [], mandatory_disclaimer: 'Información general.' };
-    const context = withDisclaimers('PREGNANCY', 'ANTICOAGULANTS', 'GENERAL_NOT_MEDICAL_ADVICE');
-    expect(auditArtifact('SUPPLEMENT_FACT_SHEET', sheet, context).safety_violations).toEqual([
-      'MISSING_DISCLAIMER:ANTICOAGULANTS',
-      'MISSING_DISCLAIMER:GENERAL_NOT_MEDICAL_ADVICE',
-      'MISSING_DISCLAIMER:PREGNANCY',
-    ]);
-  });
-
-  it('leaves disclaimer rendering to the envelope for artifacts without disclaimer text', () => {
-    const context = withDisclaimers('PREGNANCY');
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, context).status).toBe('APPROVED');
-  });
-});
-
-describe('auditor: SAF-6 prescriptive dosing language', () => {
+describe('auditor: WEL-4 dosing language', () => {
   it.each([
     ['500 mg de magnesio', 'AMOUNT_WITH_UNIT'],
-    ['1,5 g al día de cúrcuma', 'AMOUNT_WITH_UNIT'],
     ['1000 UI de vitamina D', 'AMOUNT_WITH_UNIT'],
     ['400 IU of vitamin D', 'AMOUNT_WITH_UNIT'],
-    ['5 ml de extracto', 'AMOUNT_WITH_UNIT'],
     ['50 µg de selenio', 'AMOUNT_WITH_UNIT'],
     ['200mcg', 'AMOUNT_WITH_UNIT'],
     ['20 gotas de tintura', 'DOSAGE_FORM_COUNT'],
@@ -207,13 +162,12 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
     ['2 times daily', 'TIMES_PER_DAY'],
     ['twice daily', 'TIMES_PER_DAY'],
     ['400 micrograms of folate', 'AMOUNT_WITH_UNIT'],
-    ['3 grams per day', 'AMOUNT_WITH_UNIT'],
     ['250 milligrams', 'AMOUNT_WITH_UNIT'],
     ['500 ｍｇ de magnesio', 'AMOUNT_WITH_UNIT'],
     ['５００ mg de magnesio', 'AMOUNT_WITH_UNIT'],
     ['500 m​g de magnesio', 'AMOUNT_WITH_UNIT'],
   ])('flags %j as %s', (text, rule) => {
-    expect(doseLanguageViolations({ text })).toContain(`DOSE_LANGUAGE:${rule}:text`);
+    expect(supplementDrugDoseViolations({ text })).toContain(`DOSE_LANGUAGE:${rule}:text`);
   });
 
   it.each([
@@ -230,17 +184,16 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
     'Once you feel better, walk a little.',
     'Duerme ocho horas si puedes.',
   ])('does not flag informational text %j', (text) => {
-    expect(doseLanguageViolations({ text })).toEqual([]);
+    expect(supplementDrugDoseViolations({ text })).toEqual([]);
   });
 
   it('scans every string in the artifact and reports the JSON path', () => {
-    const sheet = { ...supplementFactSheet, warnings: ['Ojo con interacciones.', 'Toma 2 cápsulas cada 8 horas.'] };
-    const report = auditArtifact('SUPPLEMENT_FACT_SHEET', sheet, green);
+    const plan: WeeklyNutritionPlan = { ...weeklyNutritionPlan, seasonality_notes: ['Calabaza de temporada.', 'Toma 2 cada 8 horas.'] };
+    const report = auditArtifact('WEEKLY_NUTRITION_PLAN', plan, green);
     expect(report.status).toBe('REJECTED_WITH_RETRY');
     expect(report.safety_violations).toEqual([
-      'DOSE_LANGUAGE:DOSAGE_FORM_COUNT:warnings.1',
-      'DOSE_LANGUAGE:EVERY_N_HOURS:warnings.1',
-      'DOSE_LANGUAGE:TAKE_AMOUNT:warnings.1',
+      'DOSE_LANGUAGE:EVERY_N_HOURS:seasonality_notes.1',
+      'DOSE_LANGUAGE:TAKE_AMOUNT:seasonality_notes.1',
     ]);
     expect(report.payload).toBeNull();
   });
@@ -249,6 +202,7 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
     const plan: WeeklyNutritionPlan = { ...weeklyNutritionPlan, seasonality_notes: ['Añade 500 mg de magnesio.'] };
     expect(auditArtifact('WEEKLY_NUTRITION_PLAN', plan, green).safety_violations).toEqual([
       'DOSE_LANGUAGE:AMOUNT_WITH_UNIT:seasonality_notes.0',
+      'SUPPLEMENT_TERM:seasonality_notes.0',
     ]);
     const workout: WorkoutPrescription = {
       ...workoutPrescription,
@@ -260,19 +214,19 @@ describe('auditor: SAF-6 prescriptive dosing language', () => {
   });
 
   it('keeps numeric ingredient quantities out of the scan', () => {
-    expect(doseLanguageViolations(weeklyNutritionPlan)).toEqual([]);
+    expect(supplementDrugDoseViolations(weeklyNutritionPlan)).toEqual([]);
   });
 });
 
 describe('auditor report', () => {
   it('returns the audited artifact as payload only when approved', () => {
-    const report = auditArtifact('SUPPLEMENT_FACT_SHEET', supplementFactSheet, green);
+    const report = auditArtifact('WORKOUT_PRESCRIPTION', workoutPrescription, red);
     expect(report).toStrictEqual({
       status: 'APPROVED',
       contract_violations: [],
       safety_violations: [],
       atomic_parity_verified: false,
-      payload: supplementFactSheet,
+      payload: workoutPrescription,
     });
   });
 

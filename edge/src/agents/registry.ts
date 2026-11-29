@@ -26,7 +26,7 @@ export interface ArtifactComposer {
 }
 
 /**
- * A specialist agent (Phases 5–7: nutrition, workout, supplements). It never calls the provider itself:
+ * A specialist agent (Phases 5–6: nutrition and workout). It never calls the provider itself:
  * the orchestrator does, with the artifact schema of `requestType` (or the composer's pick schema), and
  * audits the result.
  */
@@ -65,6 +65,6 @@ export function createSpecialistRegistry(agents: readonly SpecialistAgent[]): Sp
 
 /**
  * Production specialists: the nutrition planner (Phase 5) in plan and replace mode and the workout trainer
- * (Phase 6). Supplements (Phase 7) register here; until then the gateway answers `unsupported_request_type`.
+ * (Phase 6). Every request type has a specialist; there is no supplement agent (WEL-4).
  */
 export const PRODUCTION_SPECIALISTS: readonly SpecialistAgent[] = [NUTRITION_PLANNER, NUTRITION_REPLACER, WORKOUT_TRAINER];

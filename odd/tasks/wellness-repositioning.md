@@ -30,7 +30,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | M0 | S8 | inline | done, docs only | this branch (`docs/wellness-repositioning`) |
 | M1 | S2, S5 | inline | done | `63eb986` (contracts and apps), `a117f45` (migration, native review approved), docs commit on `feat/m1-remove-triage` |
 | M2 | S3 | inline | done | `d2bdd8d` (shared export rules and vectors), `4c365cb` (export screens, scanner and ML Kit removed), `9c07c08` (migration alone), docs commit on `feat/m2-export` |
-| M3 | S4 | inline | pending | — |
+| M3 | S4 | inline | done | `e174e83` (contracts, auditor WEL-4, prompts), `cdb5c73` (guide, risk questions and SAF-5 disclaimers removed), `81d834f` (migration alone), docs commit on `feat/m3-remove-supplements` |
 | M4 | S6 | inline | pending | — |
 | M5 | S1, S6 | inline | pending | — |
 | M6 | S7 | inline | pending | — |
@@ -85,3 +85,23 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - The edge is untouched: it never read the scan or report vectors.
   - Left for later: the DPIA and launch checklists still describe the scanner and ML Kit; M6 rewrites them.
   - Next: M3.
+- **L7 (2026-11-29, M3 done on `feat/m3-remove-supplements`, based on `feat/m2-export`):**
+  - Commits:
+    - `e174e83` (contract, risk item 3): `AgentRequestType` is `NUTRITION_PLAN | NUTRITION_REPLACE | WORKOUT_PLAN` and the request has no `profile` field, on the edge, in Kotlin and in Swift. The auditor widens SAF-6 into WEL-4 (`SUPPLEMENT_TERM`, `DRUG_TERM`, `DOSE_LANGUAGE`). The prompts ask for real foods only. The catalog gate loses its pregnancy check (`PREGNANCY_LOAD`).
+    - `cdb5c73` (contract, risk item 3): removes `SupplementFactSheet`, `KnowledgeContent`, `RiskProfile`, `Disclaimer`, `OnDeviceSafety`, `catalog/knowledge/`, the guide on both apps, the onboarding and profile risk questions, and every SAF-5 disclaimer, including the general "not medical advice" lines on the menu and movement screens. The WEL-1 notice is untouched. The exercise library stays.
+    - `81d834f` (stored data, risk item 1): Room schema 6 with `MIGRATION_5_6` and the iOS step 6 rebuild `profile` without `pregnant`, `breastfeeding` and `anticoagulants`, keeping the cycle data and every other table.
+  - RED evidence:
+    - Edge: `no_supplements.test.ts` and `agent_request.test.ts` before the change: 81 failed, 36 passed.
+    - Kotlin `AgentRequestTest`: 1 failure, the request types still listed `SUPPLEMENT_INFO`.
+    - Android `ProfileQuestionsTest` (onboarding and Ajustes > Editar perfil): 2 tests, 2 failures, the risk question was still on screen.
+    - `AppDatabaseMigrationTest` before the migration: 6 tests, 2 failures (`expected:<6> but was:<5>`).
+    - iOS `ProfileQuestionsTests` and the version 5 → 6 migration test are written but could not run here; they run on CI.
+  - Verification: `:shared:jvmTest` 270 tests, Android unit tests 270, lint clean, `assembleDebug` OK; edge typecheck and 699 Vitest tests in 28 files. iOS could not be compiled here.
+  - Decisions:
+    - WEL-4 terms: `antiinflamatorio` alone and `cúrcuma` alone are allowed; only "antiinflamatorio no esteroideo" is a drug class. `dosis` and a number with mg, mcg, µg, UI or IU are rejected; g and ml are allowed.
+    - A failed profile read no longer blocks "Personalizar": the movement request only leaves the phase out.
+    - The privacy and consent copy now says only the check-in values and the cycle phases leave the phone. The consent version is unchanged; consent v5 comes in M6.
+    - There never was a supplement favorites table, so the migration only rebuilds `profile`.
+    - `docs/launch/clinical-review-checklist.md` is deleted, as its own note planned.
+  - Left for later: the prompting preamble still names endometriosis (M5); the DPIA is redone in M6.
+  - Next: M4.

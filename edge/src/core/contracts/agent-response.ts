@@ -43,7 +43,7 @@ const isReplace = (e: EnvelopeFields): boolean => e.request_type === 'NUTRITION_
 const isWorkout = (e: EnvelopeFields): boolean => e.request_type === 'WORKOUT_PLAN';
 /**
  * A replace that cannot be completed returns the user's current plan unchanged, so nothing changes; the
- * result is absent only when that plan fails the edge's own contract or dose-language audit (SAF-6). A
+ * result is absent only when that plan fails the edge's own contract or WEL-4 audit. A
  * workout fallback may carry the catalog default session for the status (P6-S4), audited like any artifact.
  */
 const FALLBACK_RESULT: readonly Rule[] = [
@@ -73,12 +73,11 @@ const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
 
 /**
  * Response of `POST /v1/agent`. `result` is the audited artifact for `request_type` (NUTRITION_PLAN and
- * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription, SUPPLEMENT_INFO →
- * SupplementFactSheet); the apps validate it with that contract. A NUTRITION_REPLACE fallback carries the
- * request's current plan unchanged (grocery list recomputed), or no result when that plan fails the dose
- * audit (SAF-6). A WORKOUT_PLAN fallback carries the catalog default session for the status, minus
- * pregnancy-excluded exercises (P6-S4). Raw model output never appears here (SAF-7). Every envelope carries
- * `wellness_notice` (WEL-1); the edge evaluates nothing the user entered.
+ * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription); the apps validate it with that
+ * contract. A NUTRITION_REPLACE fallback carries the request's current plan unchanged (grocery list recomputed), or
+ * no result when that plan fails the WEL-4 audit. A WORKOUT_PLAN fallback carries the catalog default session for
+ * the status (P6-S4). Raw model output never appears here (SAF-7). Every envelope carries `wellness_notice`
+ * (WEL-1); the edge evaluates nothing the user entered.
  */
 export const AgentResponseSchema = z
   .strictObject({

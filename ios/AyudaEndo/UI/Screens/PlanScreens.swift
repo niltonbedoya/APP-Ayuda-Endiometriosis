@@ -15,7 +15,6 @@ struct NutritionScreen: View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.nutrition_title))
             WellnessNotice()
-            SupportingText(text: L10n.string(.nutrition_disclaimer))
             if !model.loading {
                 content
             }
@@ -50,11 +49,6 @@ struct NutritionScreen: View {
                     BodyText(text: L10n.string(work == .generating ? .nutrition_working_plan : .nutrition_working_replace))
                 }
                 .accessibilityElement(children: .combine)
-            }
-        }
-        if (model.proposal != nil || model.active != nil), !model.disclaimers.isEmpty {
-            SectionCard {
-                ForEach(model.disclaimers.compactMap(NutritionCopy.disclaimer), id: \.self) { BodyText(text: $0) }
             }
         }
         if let proposal = model.proposal {
@@ -360,18 +354,12 @@ struct MovementScreen: View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.movement_title))
             WellnessNotice()
-            SupportingText(text: L10n.string(.movement_disclaimer))
             if !model.loading, let day = model.day {
                 if let timer = model.shownTimer {
                     TimerCard(timer: timer, controller: model.timer)
                     BodyText(text: L10n.string(.movement_stop))
                 } else {
                     dayCard(day)
-                    if !model.disclaimers.isEmpty {
-                        SectionCard {
-                            ForEach(model.disclaimers.compactMap(ExerciseCopy.disclaimer), id: \.self) { BodyText(text: $0) }
-                        }
-                    }
                     BodyText(text: L10n.string(.movement_stop))
                     if let notice = model.notice {
                         SectionCard {

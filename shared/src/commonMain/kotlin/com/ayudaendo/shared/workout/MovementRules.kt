@@ -61,8 +61,8 @@ object MovementRules {
     fun canPersonalize(checkIn: TrafficLight?, aiConsent: Boolean): Boolean = checkIn != null && aiConsent
 
     /** The offline default session for the day: no network and no consent needed. */
-    fun defaultSession(checkIn: TrafficLight?, pregnant: Boolean, catalog: ExerciseCatalog): List<SessionExercise> =
-        catalog.defaultSession(modality(checkIn), pregnant).toSession(catalog)
+    fun defaultSession(checkIn: TrafficLight?, catalog: ExerciseCatalog): List<SessionExercise> =
+        catalog.defaultSession(modality(checkIn)).toSession(catalog)
 }
 
 /** How a `WORKOUT_PLAN` envelope or a transport failure becomes a [WorkoutOutcome]. */
@@ -76,9 +76,9 @@ object WorkoutRules {
 
     /**
      * The answer is shown only when the shared client gate ([WorkoutGate.evaluate]) finds no violation for today's
-     * [status] and [pregnant], and the session is not empty; the session holds catalog values only.
+     * [status], and the session is not empty; the session holds catalog values only.
      */
-    fun outcome(response: AgentResponse, status: TrafficLight, pregnant: Boolean, catalog: ExerciseCatalog): WorkoutOutcome =
+    fun outcome(response: AgentResponse, status: TrafficLight, catalog: ExerciseCatalog): WorkoutOutcome =
         when (response) {
             is AgentResponse.Fallback -> WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
             is AgentResponse.Completed -> {
@@ -86,7 +86,7 @@ object WorkoutRules {
                 if (prescription == null) {
                     WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
                 } else {
-                    val gate = WorkoutGate.evaluate(prescription, status, pregnant, catalog)
+                    val gate = WorkoutGate.evaluate(prescription, status, catalog)
                     val session = gate.normalized.exercises.toSession(catalog)
                     if (gate.violations.isEmpty() && session.isNotEmpty()) {
                         WorkoutOutcome.Personalized(status, session)

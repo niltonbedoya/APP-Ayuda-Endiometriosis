@@ -19,7 +19,6 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -103,7 +102,7 @@ class AppDatabaseMigrationTest {
                 checkIns,
             )
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -142,7 +141,7 @@ class AppDatabaseMigrationTest {
             assertEquals(listOf(TODAY.minusDays(1), TODAY), checkIns.map { it.date })
             assertEquals(TrafficLight.RED, checkIns.first().trafficLight)
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -190,7 +189,7 @@ class AppDatabaseMigrationTest {
             }
             assertEquals(listOf("date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"), columns)
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -221,7 +220,7 @@ class AppDatabaseMigrationTest {
 
         val db = AppDatabase.create(context, name, openHelperFactory = null)
         try {
-            assertEquals(5, db.openHelper.readableDatabase.version)
+            assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf(
                     DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
@@ -237,7 +236,7 @@ class AppDatabaseMigrationTest {
                 db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
             )
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
@@ -250,12 +249,62 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Version 6 (M3, WEL-4) drops the retired pregnancy, breastfeeding and anticoagulant columns from `profile`: no
+     * such data is collected any more, so none stays on the device. The cycle data and every other table keep every
+     * row and value. There never was a supplement favorites table, so there is nothing else to drop.
+     */
+    @Test
+    fun version5To6DropsTheRiskProfileColumnsAndKeepsEveryOtherValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(5) {
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-28', 2, 4, 0, 'NONE', NULL, 'YELLOW')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 1, 1, 1)")
+            execSQL("INSERT INTO consent VALUES (0, 1, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(6, db.openHelper.readableDatabase.version)
+            assertEquals(
+                listOf("id", "last_period_start", "cycle_length", "period_length"),
+                db.rows("SELECT name FROM pragma_table_info('profile') ORDER BY cid").map { it.single() },
+            )
+            assertEquals(listOf(listOf("0", "2026-11-06", "29", "6")), db.rows("SELECT * FROM profile"))
+            assertEquals(UserProfile(TODAY.minusDays(22), 29, 6), RoomProfileRepository(db.profileDao()).get())
+            assertEquals(
+                listOf(
+                    listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
+                    listOf("2026-11-28", "2", "4", "0", "NONE", null, "YELLOW"),
+                ),
+                db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
+            )
+            assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
-        val current = Json.parseToJsonElement(schema(5).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(5, current.getValue("version").jsonPrimitive.content.toInt())
-        val tables = current.getValue("entities").jsonArray.map { it.jsonObject.getValue("tableName").jsonPrimitive.content }.toSet()
-        assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"), tables)
+        val current = Json.parseToJsonElement(schema(AppDatabase.VERSION).readText()).jsonObject.getValue("database").jsonObject
+        assertEquals(6, AppDatabase.VERSION)
+        assertEquals(AppDatabase.VERSION, current.getValue("version").jsonPrimitive.content.toInt())
+        val entities = current.getValue("entities").jsonArray.map { it.jsonObject }
+        assertEquals(
+            setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"),
+            entities.map { it.getValue("tableName").jsonPrimitive.content }.toSet(),
+        )
+        val profile = entities.single { it.getValue("tableName").jsonPrimitive.content == "profile" }
+        assertEquals(
+            listOf("id", "last_period_start", "cycle_length", "period_length"),
+            profile.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
+        )
     }
 
     private companion object {

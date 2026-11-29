@@ -6,17 +6,15 @@ struct ProfileInput: Equatable, Sendable {
     var lastPeriodStart: LocalDate?
     var cycleLength: Int = UserProfile.defaultCycleLength
     var periodLength: Int = UserProfile.defaultPeriodLength
-    var risk = RiskFlags()
 
-    init(lastPeriodStart: LocalDate? = nil, cycleLength: Int = UserProfile.defaultCycleLength, periodLength: Int = UserProfile.defaultPeriodLength, risk: RiskFlags = RiskFlags()) {
+    init(lastPeriodStart: LocalDate? = nil, cycleLength: Int = UserProfile.defaultCycleLength, periodLength: Int = UserProfile.defaultPeriodLength) {
         self.lastPeriodStart = lastPeriodStart
         self.cycleLength = cycleLength
         self.periodLength = periodLength
-        self.risk = risk
     }
 
     init(_ profile: UserProfile) {
-        self.init(lastPeriodStart: profile.lastPeriodStart, cycleLength: profile.cycleLength, periodLength: profile.periodLength, risk: profile.risk)
+        self.init(lastPeriodStart: profile.lastPeriodStart, cycleLength: profile.cycleLength, periodLength: profile.periodLength)
     }
 }
 
@@ -52,7 +50,6 @@ final class ProfileModel {
     func setLastPeriodStart(_ date: LocalDate) { edit { $0.lastPeriodStart = date } }
     func setCycleLength(_ days: Int) { edit { $0.cycleLength = days } }
     func setPeriodLength(_ days: Int) { edit { $0.periodLength = days } }
-    func setRisk(_ risk: RiskFlags) { edit { $0.risk = risk } }
 
     private func edit(_ change: (inout ProfileInput) -> Void) {
         edited = true
@@ -77,7 +74,7 @@ final class ProfileModel {
             saving = false
             return
         }
-        let profile = UserProfile(lastPeriodStart: start, cycleLength: input.cycleLength, periodLength: input.periodLength, risk: input.risk)
+        let profile = UserProfile(lastPeriodStart: start, cycleLength: input.cycleLength, periodLength: input.periodLength)
         do {
             try await profiles.save(profile)
         } catch {

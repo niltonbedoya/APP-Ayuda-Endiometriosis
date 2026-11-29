@@ -22,7 +22,6 @@ import { type FakeProvider, fakeProvider } from '../fixtures/agents.ts';
 import { checkIn, issues } from '../fixtures/contracts.ts';
 import {
   greenWorkoutRequest,
-  pregnantProfile,
   redWorkoutRequest,
   restorativePicks,
   strengthPicks,
@@ -69,13 +68,12 @@ describe('P6-S4 trainer input', () => {
 
     const input = sentInput(provider);
     expect(Object.keys(input).sort()).toStrictEqual(
-      ['allowed_exercises', 'current_phase', 'message', 'modality', 'profile', 'traffic_light_status'].sort(),
+      ['allowed_exercises', 'current_phase', 'message', 'modality', 'traffic_light_status'].sort(),
     );
     expect(input).toMatchObject({
       traffic_light_status: classifyTrafficLight(redWorkoutRequest.checkin),
       modality: 'RESTORATIVE',
       current_phase: 'MENSTRUAL',
-      profile: { pregnant: false, breastfeeding: false, anticoagulants: false },
       message: 'Solo tengo diez minutos',
     });
     const allowed = input.allowed_exercises as Array<Record<string, unknown>>;
@@ -93,17 +91,15 @@ describe('P6-S4 trainer input', () => {
     });
   });
 
-  it('offers strength entries on GREEN without the ones pregnancy excludes', async () => {
+  it('offers every strength entry on GREEN, with no profile data (SAF-5 removed)', async () => {
     const provider = fakeProvider(strengthPicks);
-    await respond({ ...greenWorkoutRequest, profile: pregnantProfile }, provider);
+    await respond(greenWorkoutRequest, provider);
 
     const input = sentInput(provider);
     expect(input).toMatchObject({ traffic_light_status: 'GREEN', modality: 'STRENGTH', current_phase: null, message: null });
-    expect(input.profile).toStrictEqual({ pregnant: true, breastfeeding: false, anticoagulants: false });
+    expect(input).not.toHaveProperty('profile');
     const allowed = (input.allowed_exercises as Array<{ id: string }>).map((entry) => entry.id);
-    expect(allowed).toHaveLength(7);
-    expect(allowed).not.toContain('forearm_plank');
-    expect(allowed).not.toContain('dumbbell_romanian_deadlift');
+    expect(allowed).toStrictEqual(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'STRENGTH').map((entry) => entry.id));
   });
 
   it('asks the provider for the picks schema, never the full prescription', async () => {
@@ -203,13 +199,11 @@ describe('P6-S4 deterministic composition', () => {
 describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', () => {
   const unknownPicks = { exercises: [{ exercise_id: 'burpees', sets: 3 }, ...strengthPicks.exercises.slice(1)] };
   const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
-  const pregnancyLoad = strengthPicks;
-
-  function expectDefaultSession(response: AgentResponse, modality: 'RESTORATIVE' | 'STRENGTH', excluded: string[] = []) {
+  function expectDefaultSession(response: AgentResponse, modality: 'RESTORATIVE' | 'STRENGTH') {
     expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' } });
     const result = WorkoutPrescriptionSchema.parse(response.result);
     expect(result.modality).toBe(modality);
-    expect(ids(result)).toStrictEqual(EXERCISE_CATALOG.default_sessions[modality].filter((id) => !excluded.includes(id)));
+    expect(ids(result)).toStrictEqual(EXERCISE_CATALOG.default_sessions[modality]);
     for (const exercise of result.exercises) {
       expect(exercise.sets).toBe(EXERCISE_CATALOG.byId.get(exercise.exercise_id)?.default_sets);
     }
@@ -229,13 +223,6 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
     const response = await respond(redWorkoutRequest, fakeProvider(strengthOnRed, strengthOnRed));
     expect(response.audit?.safety_violations).toStrictEqual(['CATALOG_MODALITY:glute_bridge']);
     expectDefaultSession(response, 'RESTORATIVE');
-  });
-
-  it('a loaded pick in pregnancy is rejected and replaced by the default session minus excluded ids', async () => {
-    const request: AgentRequest = { ...greenWorkoutRequest, profile: pregnantProfile };
-    const response = await respond(request, fakeProvider(pregnancyLoad, pregnancyLoad));
-    expect(response.audit?.safety_violations).toStrictEqual(['PREGNANCY_LOAD:forearm_plank']);
-    expectDefaultSession(response, 'STRENGTH', ['forearm_plank', 'dumbbell_romanian_deadlift']);
   });
 
   it('sets above the catalog maximum are rejected', async () => {
@@ -280,17 +267,15 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
     expect(ids(response.result)).toStrictEqual(EXERCISE_CATALOG.default_sessions.RESTORATIVE);
   });
 
-  it('the fallback passes the catalog gate for every status and pregnancy flag', async () => {
+  it('the fallback passes the catalog gate for every status', async () => {
     for (const checkin of [redWorkoutRequest.checkin, yellowCheckIn, checkIn]) {
-      for (const pregnant of [false, true]) {
-        const request: AgentRequest = { ...greenWorkoutRequest, checkin, profile: { ...pregnantProfile, pregnant } };
-        const bad = { exercises: [{ exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }] };
-        const response = await respond(request, fakeProvider(bad, bad));
-        const result = WorkoutPrescriptionSchema.parse(response.result);
-        const status = classifyTrafficLight(checkin);
-        expect(catalogGate(result, status, pregnant, EXERCISE_CATALOG).violations, `${status} ${pregnant}`).toStrictEqual([]);
-        expect(workoutViolations(result, status)).toStrictEqual([]);
-      }
+      const request: AgentRequest = { ...greenWorkoutRequest, checkin };
+      const bad = { exercises: [{ exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }] };
+      const response = await respond(request, fakeProvider(bad, bad));
+      const result = WorkoutPrescriptionSchema.parse(response.result);
+      const status = classifyTrafficLight(checkin);
+      expect(catalogGate(result, status, EXERCISE_CATALOG).violations, status).toStrictEqual([]);
+      expect(workoutViolations(result, status)).toStrictEqual([]);
     }
   });
 });

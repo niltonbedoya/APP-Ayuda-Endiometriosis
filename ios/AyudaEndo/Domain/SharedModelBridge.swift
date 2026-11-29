@@ -44,7 +44,6 @@ extension AgentRequestKind {
         case .nutritionPlan: return AgentRequestType.nutritionPlan
         case .nutritionReplace: return AgentRequestType.nutritionReplace
         case .workoutPlan: return AgentRequestType.workoutPlan
-        case .supplementInfo: return AgentRequestType.supplementInfo
         }
     }
 }
@@ -83,12 +82,6 @@ extension CheckInValues {
             bloating: Int(shared.bloating),
             bleedingLevel: bleeding
         )
-    }
-}
-
-extension RiskFlags {
-    func toShared() -> RiskProfile {
-        RiskProfile(pregnant: pregnant, breastfeeding: breastfeeding, anticoagulants: anticoagulants)
     }
 }
 

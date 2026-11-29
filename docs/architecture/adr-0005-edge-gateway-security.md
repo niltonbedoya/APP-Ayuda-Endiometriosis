@@ -2,6 +2,8 @@
 
 > **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The pipeline no longer runs triage, and there is no `EMERGENCY_REDIRECT` envelope: after sanitizing the message, the orchestrator goes straight to the specialist. Every response carries `wellness_notice: 'WELLNESS_V1'` (WEL-1). The rest of the pipeline is unchanged: the auditor, the retry and the fallbacks.
 
+> **Update (M3, 2026-11-29).** `SUPPLEMENT_INFO`, the request `profile` and the `fitoterapista` agent are gone, and the auditor attaches no disclaimers (SAF-5 is retired). SAF-6 is widened into WEL-4: the auditor rejects any string that names a supplement or dosage form (`SUPPLEMENT_TERM`), a drug (`DRUG_TERM`) or a dose (`DOSE_LANGUAGE`, including `dosis` and amounts in mg, mcg, µg, UI or IU; g and ml stay allowed). The catalog gate no longer checks pregnancy.
+
 - Status: accepted (2026-11-28)
 - Related: ADR-0002 (LLM provider port), ADR-0003 (config and secrets), `docs/safety/rules-v1.md`
 

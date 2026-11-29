@@ -116,9 +116,9 @@ class AgentContractSchemaTest {
     fun existingRequestShapesMatchTheAgentRequestSchema() {
         val requests = listOf(
             nutritionPlanRequest(checkIn()),
-            nutritionPlanRequest(checkIn(pain = 6), profile = RiskProfile(anticoagulants = true), currentPhase = CyclePhase.MENSTRUAL, message = "Sin gluten"),
+            nutritionPlanRequest(checkIn(pain = 6), currentPhase = CyclePhase.MENSTRUAL, message = "Sin gluten"),
             AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn()),
-            AgentRequest(AgentRequestType.SUPPLEMENT_INFO, checkIn(), message = "a".repeat(1000)),
+            AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), message = "a".repeat(1000)),
         )
         requests.forEach { assertValid(requestSchema, json.encodeToJsonElement(AgentRequest.serializer(), it), it.type.name) }
     }
@@ -137,6 +137,9 @@ class AgentContractSchemaTest {
     @Test
     fun requestEnumsAndBoundsMatchTheSchema() {
         assertEquals(requestSchema.property("type").enumValues(), AgentRequestType.serializer().serialNames())
+        // WEL-4 and SAF-5 removed: no supplement request type and no risk profile in the committed schema.
+        assertEquals(setOf("NUTRITION_PLAN", "NUTRITION_REPLACE", "WORKOUT_PLAN"), requestSchema.property("type").enumValues())
+        assertTrue("profile" !in requestSchema.getValue("properties").jsonObject, "profile is still in the AgentRequest schema")
         assertEquals(AgentRequest.MAX_MESSAGE_CHARS, requestSchema.property("message").getValue("maxLength").jsonPrimitive.int)
         val phases = requestSchema.property("projected_phases")
         assertEquals(AgentRequest.PROJECTED_PHASES_RANGE.first, phases.getValue("minItems").jsonPrimitive.int)
@@ -171,7 +174,6 @@ class AgentContractSchemaTest {
             assertValid(planSchema, result, "nutrition result")
         }
         assertValid(schema("WorkoutPrescription"), json.parseToJsonElement(AgentSamples.WORKOUT), "workout result")
-        assertValid(schema("SupplementFactSheet"), json.parseToJsonElement(AgentSamples.SUPPLEMENT), "supplement result")
     }
 
     /** P6-S2: `exercise_id` is required in the exported schema and uses the same pattern as [ExerciseId]. */
@@ -190,10 +192,6 @@ class AgentContractSchemaTest {
         assertEquals(
             setOf(responseSchema.property("wellness_notice").getValue("const").jsonPrimitive.content),
             WellnessNotice.serializer().serialNames(),
-        )
-        assertEquals(
-            schema("SupplementFactSheet").property("evidence_level").enumValues(),
-            EvidenceLevel.serializer().serialNames(),
         )
     }
 

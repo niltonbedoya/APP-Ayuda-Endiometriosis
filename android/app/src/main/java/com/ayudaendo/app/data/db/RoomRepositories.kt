@@ -7,7 +7,6 @@ import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.RiskProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -60,14 +59,10 @@ private fun UserProfile.toEntity() = ProfileEntity(
     lastPeriodStart = lastPeriodStart,
     cycleLength = cycleLength,
     periodLength = periodLength,
-    pregnant = risk.pregnant,
-    breastfeeding = risk.breastfeeding,
-    anticoagulants = risk.anticoagulants,
 )
 
 private fun ProfileEntity.toDomain() = UserProfile(
     lastPeriodStart = lastPeriodStart,
     cycleLength = cycleLength,
     periodLength = periodLength,
-    risk = RiskProfile(pregnant = pregnant, breastfeeding = breastfeeding, anticoagulants = anticoagulants),
 )

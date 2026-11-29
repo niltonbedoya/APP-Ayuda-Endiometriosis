@@ -26,9 +26,6 @@ data class ProfileEntity(
     @ColumnInfo(name = "last_period_start") val lastPeriodStart: LocalDate,
     @ColumnInfo(name = "cycle_length") val cycleLength: Int,
     @ColumnInfo(name = "period_length") val periodLength: Int,
-    val pregnant: Boolean,
-    val breastfeeding: Boolean,
-    val anticoagulants: Boolean,
 )
 
 @Entity(tableName = "consent")

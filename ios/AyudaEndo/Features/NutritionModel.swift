@@ -7,19 +7,18 @@ import Observation
 // edge is only a proposal until the user chooses it. SAF-4: every grocery list shown or stored is rebuilt on the
 // device from the menu.
 
-/// Everything a menu request may use. Only [checkIn], [risk] and the phases are sent (PRIV-2); the day's note never
+/// Everything a menu request may use. Only [checkIn] and the phases are sent (PRIV-2); the day's note never
 /// leaves the device. [aiConsent] is the current consent to send that summary: the app gate already requires it, and
 /// each request checks it again (as Android does).
 @MainActor
 struct NutritionContext {
     let checkIn: CheckInValues
-    let risk: RiskFlags
     let currentPhase: CyclePhase?
     let projectedPhases: [CyclePhase]?
     let aiConsent: Bool
 }
 
-/// Today's check-in (or a neutral one), the risk profile and the on-device projection for plan days 1–7.
+/// Today's check-in (or a neutral one) and the on-device projection for plan days 1–7.
 @MainActor
 struct LoadNutritionContext {
     let profiles: any ProfileRepository
@@ -40,7 +39,6 @@ struct LoadNutritionContext {
         let phases = SharedRules.projectedPhases(forecast)
         return NutritionContext(
             checkIn: record?.checkIn ?? SharedRules.neutralCheckIn,
-            risk: profile?.risk ?? RiskFlags(),
             currentPhase: phases?.first,
             projectedPhases: phases,
             // A failed read counts as no consent: nothing is sent (the same safe side as the movement day).
@@ -60,7 +58,6 @@ struct RequestNutritionPlan {
         guard context.aiConsent else { return .failed(.unavailable) }
         guard let request = SharedRules.planRequest(
             checkIn: context.checkIn,
-            risk: context.risk,
             currentPhase: context.currentPhase,
             projectedPhases: context.projectedPhases,
             batchCooking: batchCooking
@@ -95,7 +92,6 @@ struct ReplaceMeal {
             target: target,
             message: message,
             checkIn: context.checkIn,
-            risk: context.risk,
             currentPhase: context.currentPhase
         ) else { return .unchanged }
         switch try await gateway.send(request) {
@@ -181,13 +177,10 @@ final class NutritionModel {
     /// A replacement did not happen ("Tu menú sigue igual").
     private(set) var replaceUnchanged = false
     private(set) var editor: MealEditor?
-    /// SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan.
-    private(set) var disclaimers: [DisclaimerValue] = []
 
     @ObservationIgnored private var proposalPlan: WeeklyNutritionPlan?
     @ObservationIgnored private var lastRequest: (@MainActor () async -> Void)?
     @ObservationIgnored private let plans: any NutritionPlanRepository
-    @ObservationIgnored private let profiles: any ProfileRepository
     @ObservationIgnored private let requestPlan: RequestNutritionPlan
     @ObservationIgnored private let replaceMeal: ReplaceMeal
     @ObservationIgnored private let acceptPlan: AcceptPlan
@@ -201,7 +194,6 @@ final class NutritionModel {
             consents: dependencies.consents
         )
         plans = dependencies.nutritionPlans
-        profiles = dependencies.profiles
         requestPlan = RequestNutritionPlan(loadContext: context, gateway: dependencies.gateway)
         replaceMeal = ReplaceMeal(loadContext: context, gateway: dependencies.gateway, plans: dependencies.nutritionPlans)
         acceptPlan = AcceptPlan(plans: dependencies.nutritionPlans, lock: dependencies.nutritionPlanLock)
@@ -213,12 +205,11 @@ final class NutritionModel {
         return !SharedRules.isBlankForEdge(editor.message)
     }
 
-    /// Observes the active plan (its list re-derived on every read, SAF-4) and the profile disclaimers.
+    /// Observes the active plan (its list re-derived on every read, SAF-4).
     func observe() async {
         let planStream = plans.observeActive()
-        let profileStream = profiles.observe()
         await withTaskGroup(of: Void.self) { group in
-            // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
+            // A nonisolated child that hops to the main actor per element (Swift 6 rejects a
             // `@MainActor [weak self]` group child).
             group.addTask { [weak self] in
                 do {
@@ -229,21 +220,7 @@ final class NutritionModel {
                     await self?.receive(active: nil)
                 }
             }
-            group.addTask { [weak self] in
-                do {
-                    for try await profile in profileStream {
-                        await self?.receive(profile: profile)
-                    }
-                } catch {
-                    // A failed profile read is treated like an empty profile, the same rule as the request itself.
-                    await self?.receive(profile: nil)
-                }
-            }
         }
-    }
-
-    private func receive(profile: UserProfile?) {
-        disclaimers = SharedRules.profileDisclaimers(profile?.risk)
     }
 
     private func receive(active stored: StoredNutritionPlan?) {
@@ -367,15 +344,6 @@ enum NutritionCopy {
         case .timeout: return L10n.string(.nutrition_failure_timeout)
         case .rejected: return L10n.string(.nutrition_failure_rejected)
         case .unavailable, .malformed: return L10n.string(.nutrition_failure_unavailable)
-        }
-    }
-
-    static func disclaimer(_ disclaimer: DisclaimerValue) -> String? {
-        switch disclaimer {
-        case .pregnancy: return L10n.string(.nutrition_disclaimer_pregnancy)
-        case .breastfeeding: return L10n.string(.nutrition_disclaimer_breastfeeding)
-        case .anticoagulants: return L10n.string(.nutrition_disclaimer_anticoagulants)
-        case .generalNotMedicalAdvice: return nil
         }
     }
 

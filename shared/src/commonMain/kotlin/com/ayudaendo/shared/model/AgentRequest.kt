@@ -7,10 +7,10 @@ import kotlinx.serialization.json.Json
 
 /**
  * What the app asks the edge for; each type maps to one specialist and one output contract.
- * `NUTRITION_REPLACE` swaps one meal of the active plan (menu consensus).
+ * `NUTRITION_REPLACE` swaps one meal of the active plan (menu consensus). There is no supplement request type (WEL-4).
  */
 @Serializable
-enum class AgentRequestType { NUTRITION_PLAN, NUTRITION_REPLACE, WORKOUT_PLAN, SUPPLEMENT_INFO }
+enum class AgentRequestType { NUTRITION_PLAN, NUTRITION_REPLACE, WORKOUT_PLAN }
 
 /**
  * The meal a `NUTRITION_REPLACE` request asks to change: [dayIndex] is the plan day's own `day_index` (not its
@@ -33,7 +33,8 @@ data class ReplaceTarget(
 
 /**
  * Body of `POST /v1/agent` (`edge/src/core/contracts/agent-request.ts`, PRIV-2: the minimum de-identified payload).
- * The edge schema is strict, so every cross-field rule is checked here, including on decode. Encode with
+ * The edge schema is strict, so every cross-field rule is checked here, including on decode. No pregnancy,
+ * breastfeeding or medication data is collected, so there is no profile field. Encode with
  * [AgentJson.json]: absent optionals are omitted.
  * Prefer [nutritionPlanRequest] and [nutritionReplaceRequest] for the nutrition flows and [workoutPlanRequest]
  * for the workout flow.
@@ -42,7 +43,6 @@ data class ReplaceTarget(
 data class AgentRequest(
     @SerialName("type") val type: AgentRequestType,
     @SerialName("checkin") val checkIn: CheckIn,
-    @SerialName("profile") val profile: RiskProfile? = null,
     @SerialName("current_phase") val currentPhase: CyclePhase? = null,
     @SerialName("message") val message: String? = null,
     @SerialName("projected_phases") val projectedPhases: List<CyclePhase>? = null,
@@ -97,13 +97,11 @@ fun nutritionPlanRequest(
     checkIn: CheckIn,
     projectedPhases: List<CyclePhase>? = null,
     batchCooking: Boolean? = null,
-    profile: RiskProfile? = null,
     currentPhase: CyclePhase? = null,
     message: String? = null,
 ): AgentRequest = AgentRequest(
     type = AgentRequestType.NUTRITION_PLAN,
     checkIn = checkIn,
-    profile = profile,
     currentPhase = currentPhase,
     message = message,
     projectedPhases = projectedPhases,
@@ -111,18 +109,15 @@ fun nutritionPlanRequest(
 )
 
 /**
- * A `WORKOUT_PLAN` request (Phase 6): only today's [checkIn], plus the three risk flags of [profile], the
- * [currentPhase] and an optional [message]. Nothing else leaves the device (PRIV-2).
+ * A `WORKOUT_PLAN` request (Phase 6): only today's [checkIn], the [currentPhase] and an optional [message]. Nothing else leaves the device (PRIV-2).
  */
 fun workoutPlanRequest(
     checkIn: CheckIn,
-    profile: RiskProfile? = null,
     currentPhase: CyclePhase? = null,
     message: String? = null,
 ): AgentRequest = AgentRequest(
     type = AgentRequestType.WORKOUT_PLAN,
     checkIn = checkIn,
-    profile = profile,
     currentPhase = currentPhase,
     message = message,
 )
@@ -134,12 +129,10 @@ fun nutritionReplaceRequest(
     mealIndex: Int,
     message: String,
     checkIn: CheckIn,
-    profile: RiskProfile? = null,
     currentPhase: CyclePhase? = null,
 ): AgentRequest = AgentRequest(
     type = AgentRequestType.NUTRITION_REPLACE,
     checkIn = checkIn,
-    profile = profile,
     currentPhase = currentPhase,
     message = message,
     currentPlan = currentPlan,

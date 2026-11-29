@@ -8,7 +8,7 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 
 > **Not a medical device.** Marea is a lifestyle and wellbeing tool. It does not evaluate symptoms, diagnose or replace a health professional. If something worries you, talk to your health professional; in an emergency, call 112 (Spain and the EU).
 
-> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage and the report scanner are gone, and the supplement sheets are being removed, milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
+> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner, the supplement sheets and the risk profile are gone; the rest changes milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
 
 ## What it does
 
@@ -24,7 +24,8 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Wellness notice | A small, calm note on the menu, movement and calendar screens: Marea is a wellness and habits tool | Available (Android) |
 | Red-flag triage | Clinical feature | Removed (M1) |
 | Report scanner | Clinical feature | Removed (M2) |
-| Supplement sheets | Clinical feature | Being removed (M3) |
+| Supplement sheets and guide | Clinical feature | Removed (M3) |
+| Pregnancy, breastfeeding and medication questions | Clinical profile data | Removed (M3) |
 | iOS app | The same features in SwiftUI | In progress |
 
 Phase-by-phase plan: [`docs/roadmap.md`](./docs/roadmap.md).
@@ -115,8 +116,7 @@ These rules outrank every feature. A deterministic test pins each one.
 | Wellness notice | Plans, menus and routines carry a calm note that Marea does not replace a health professional; every edge response carries it too. "Cuándo consultar" is static, offline and never reads the records |
 | Safe movement | No heavy or strenuous training on RED days |
 | Grocery parity | Every ingredient of the menu is on the grocery list and nothing else is |
-| Disclaimers | Pregnancy, breastfeeding and anticoagulant notes are always shown when they apply |
-| No dosing | Informational language only, never drug or supplement doses |
+| Real food only | No supplement, drug or dose is named or recommended, in any form: AI answers that name one are rejected |
 | Audited AI output | Every model answer is checked against its schema and the safety rules. Rejected answers are retried or replaced by a safe fallback, never shown raw |
 | Data on the device | Health data is stored only on the phone, encrypted, and is not part of backups |
 | No keys in the apps | All model calls go through the edge, which receives only a minimal summary without the user's name or notes |

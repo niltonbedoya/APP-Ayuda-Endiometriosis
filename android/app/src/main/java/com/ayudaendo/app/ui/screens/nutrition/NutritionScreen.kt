@@ -60,7 +60,6 @@ import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.DigestiveLevel
 import com.ayudaendo.shared.model.DigestiveTags
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.Ingredient
@@ -90,9 +89,7 @@ object NutritionTags {
     const val MESSAGE = "nutrition_message"
     const val SEND = "nutrition_send"
     const val CLOSE_DIALOG = "nutrition_close_dialog"
-    const val DISCLAIMERS = "nutrition_disclaimers"
 
-    fun disclaimer(disclaimer: Disclaimer): String = "nutrition_disclaimer_${disclaimer.name.lowercase()}"
 
     fun meal(dayIndex: Int, mealIndex: Int): String = "nutrition_meal_${dayIndex}_$mealIndex"
 
@@ -109,7 +106,6 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.nutrition_title))
         WellnessNotice()
-        SupportingText(stringResource(R.string.nutrition_disclaimer))
         if (state.loading) return@ScreenColumn
 
         state.failure?.let { FailureCard(failureText(it), onRetry = actions::retry) }
@@ -119,7 +115,6 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
 
         val proposal = state.proposal
         val active = state.active
-        if ((proposal != null || active != null) && state.disclaimers.isNotEmpty()) DisclaimersCard(state.disclaimers)
         when {
             proposal != null -> ProposalSection(proposal, actions)
             active != null -> {
@@ -132,31 +127,6 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
     val editor = state.editor
     val meal = editor?.let { state.active?.mealAt(it.target.dayIndex, it.target.mealIndex) }
     if (editor != null && meal != null) MealDialog(editor, meal, actions)
-}
-
-/** SAF-5: one sentence per profile flag, in words (never color alone), above whichever plan is shown. */
-@Composable
-private fun DisclaimersCard(disclaimers: List<Disclaimer>) {
-    SectionCard(Modifier.testTag(NutritionTags.DISCLAIMERS)) {
-        disclaimers.forEach { disclaimer ->
-            disclaimerText(disclaimer)?.let { text ->
-                Text(
-                    text = stringResource(text),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.testTag(NutritionTags.disclaimer(disclaimer)),
-                )
-            }
-        }
-    }
-}
-
-@StringRes
-private fun disclaimerText(disclaimer: Disclaimer): Int? = when (disclaimer) {
-    Disclaimer.PREGNANCY -> R.string.nutrition_disclaimer_pregnancy
-    Disclaimer.BREASTFEEDING -> R.string.nutrition_disclaimer_breastfeeding
-    Disclaimer.ANTICOAGULANTS -> R.string.nutrition_disclaimer_anticoagulants
-    // The screen always shows its own general line (nutrition_disclaimer).
-    Disclaimer.GENERAL_NOT_MEDICAL_ADVICE -> null
 }
 
 @Composable

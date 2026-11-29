@@ -9,7 +9,6 @@ import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
-import com.ayudaendo.shared.model.RiskProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,8 +43,7 @@ class MutableClock(date: LocalDate = TODAY) : Clock() {
 
 fun sampleProfile(
     lastPeriodStart: LocalDate = TODAY.minusDays(22),
-    risk: RiskProfile = RiskProfile(),
-): UserProfile = UserProfile(lastPeriodStart = lastPeriodStart, cycleLength = 28, periodLength = 5, risk = risk)
+): UserProfile = UserProfile(lastPeriodStart = lastPeriodStart, cycleLength = 28, periodLength = 5)
 
 /** Shared, ordered log so tests can assert that one side effect happened before another. */
 class EventLog {

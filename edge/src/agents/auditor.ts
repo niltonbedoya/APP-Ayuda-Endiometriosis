@@ -1,11 +1,4 @@
-import type {
-  AuditReport,
-  Disclaimer,
-  SupplementFactSheet,
-  TrafficLightStatus,
-  WeeklyNutritionPlan,
-  WorkoutPrescription,
-} from '../core/contracts/index.ts';
+import type { AuditReport, TrafficLightStatus, WeeklyNutritionPlan, WorkoutPrescription } from '../core/contracts/index.ts';
 import type { ZodType } from 'zod';
 import { catalogGate, groceryParityViolations } from '../core/safety/index.ts';
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
@@ -14,12 +7,11 @@ import { ARTIFACT_SCHEMAS, type ArtifactKind } from './artifacts.ts';
 import { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 import { planStructureViolations } from './plan-structure.ts';
 import { foldLookalikes } from './prompting.ts';
-import { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
+import { DOSE_PATTERNS, DRUG_TERMS, SUPPLEMENT_TERMS } from './safety-patterns.ts';
 
-/** What the auditor needs besides the artifact; both come from deterministic server-side rules. */
+/** What the auditor needs besides the artifact; it comes from deterministic server-side rules. */
 export interface AuditContext {
   readonly traffic_light_status: TrafficLightStatus;
-  readonly required_disclaimers: readonly Disclaimer[];
   /** Present for `NUTRITION_REPLACE`: the plan the candidate must keep, except for the target meal. */
   readonly replacement?: MenuReplacement | undefined;
   /**
@@ -27,11 +19,6 @@ export interface AuditContext {
    * match it, with `day_index` 1..day_count each once and no day without meals (`PLAN_STRUCTURE:<path>`).
    */
   readonly day_count?: number | undefined;
-  /**
-   * `profile.pregnant` of the request (false when absent): the workout catalog gate then rejects
-   * heavy-load and hyperpressure exercises (`PREGNANCY_LOAD:<id>`, P6-S3).
-   */
-  readonly pregnant?: boolean | undefined;
 }
 
 function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<readonly [string, string]> {
@@ -44,26 +31,27 @@ function* stringLeaves(value: unknown, path: readonly string[] = []): Generator<
   }
 }
 
-/** SAF-6: `DOSE_LANGUAGE:<rule>:<json path>` for every string in `value` that reads as a dosing instruction. */
-export function doseLanguageViolations(value: unknown): string[] {
+/** The micro sign and the Greek mu, both read as `u`, so `µg` is the `ug` dose unit and not a space before `g`. */
+const MICRO_SIGNS = /[µμ]/g;
+
+/**
+ * WEL-4: no supplement, drug or dose is named or recommended, in any form. Every string in `value` (meal and
+ * ingredient names, tags, notes, exercise fields) is checked, sorted and unique:
+ * - `SUPPLEMENT_TERM:<json path>` when it names a supplement or a dosage form (`SUPPLEMENT_TERMS`);
+ * - `DRUG_TERM:<json path>` when it names a drug (`DRUG_TERMS`);
+ * - `DOSE_LANGUAGE:<rule>:<json path>` when it reads as a dose (`DOSE_PATTERNS`).
+ */
+export function supplementDrugDoseViolations(value: unknown): string[] {
   const violations: string[] = [];
   for (const [path, text] of stringLeaves(value)) {
-    const normalized = normalizeText(foldLookalikes(text));
+    const normalized = normalizeText(foldLookalikes(text).replace(MICRO_SIGNS, 'u'));
+    if (SUPPLEMENT_TERMS.some((term) => term.test(normalized))) violations.push(`SUPPLEMENT_TERM:${path}`);
+    if (DRUG_TERMS.some((term) => term.test(normalized))) violations.push(`DRUG_TERM:${path}`);
     for (const [rule, pattern] of DOSE_PATTERNS) {
       if (pattern.test(normalized)) violations.push(`DOSE_LANGUAGE:${rule}:${path}`);
     }
   }
   return sortedUnique(violations);
-}
-
-/** SAF-5: every required disclaimer topic must be mentioned in the disclaimer or the warnings. */
-function disclaimerViolations(sheet: SupplementFactSheet, required: readonly Disclaimer[]): string[] {
-  const text = normalizeText([sheet.mandatory_disclaimer, ...sheet.warnings].join(' '));
-  return sortedUnique(
-    required
-      .filter((code) => !DISCLAIMER_TERMS[code].some((term) => term.test(text)))
-      .map((code) => `MISSING_DISCLAIMER:${code}`),
-  );
 }
 
 interface KindAudit {
@@ -84,7 +72,7 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
     case 'WEEKLY_NUTRITION_PLAN': {
       const { replacement, day_count } = context;
       // A replacement keeps the accepted plan's seasonality_notes, copied deterministically (they describe the
-      // whole plan, not the target meal); the copy is still held to the dose-language audit below.
+      // whole plan, not the target meal); the copy is still held to the WEL-4 audit below.
       const plan: WeeklyNutritionPlan = replacement === undefined
         ? (data as WeeklyNutritionPlan)
         : { ...(data as WeeklyNutritionPlan), seasonality_notes: replacement.current_plan.seasonality_notes };
@@ -105,7 +93,7 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
       // P6-S3: the catalog gate, which also runs the SAF-3 gate on the catalog's load tags. The artifact
       // passed on is the normalized one: load_tags and video_ref always come from the catalog.
       const prescription = data as WorkoutPrescription;
-      const gated = catalogGate(prescription, context.traffic_light_status, context.pregnant ?? false, EXERCISE_CATALOG);
+      const gated = catalogGate(prescription, context.traffic_light_status, EXERCISE_CATALOG);
       return {
         artifact: { ...prescription, exercises: gated.exercises },
         contract: [],
@@ -113,20 +101,13 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
         parity: false,
       };
     }
-    case 'SUPPLEMENT_FACT_SHEET':
-      return {
-        artifact: data,
-        contract: [],
-        violations: disclaimerViolations(data as SupplementFactSheet, context.required_disclaimers),
-        parity: false,
-      };
   }
 }
 
 /**
- * The auditor gate (SAF-7), pure and deterministic: Zod contract, then dose language (SAF-6) on every
- * string, then the kind's rules (P6-S3 catalog gate with the SAF-3 workout gate, SAF-4 grocery
- * recomputation, SAF-5 disclaimers) and, for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract
+ * The auditor gate (SAF-7), pure and deterministic: Zod contract, then no supplement, drug or dose (WEL-4) on
+ * every string, then the kind's rules (P6-S3 catalog gate with the SAF-3 workout gate, SAF-4 grocery
+ * recomputation) and, for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract
  * violations) or, for a new plan, its day structure (`PLAN_STRUCTURE:<path>` contract violations).
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
  * passed on. `atomic_parity_verified` is `false` for kinds without a grocery list.
@@ -153,12 +134,12 @@ export function pickRejection(schema: ZodType, output: unknown): AuditReport | u
 
 /**
  * The client's own plan as a replace fallback may echo it (R1): grocery list recomputed (SAF-4, `checked`
- * kept), then held to the same contract and dose-language audit (SAF-6) as any artifact. `undefined`
+ * kept), then held to the same contract and WEL-4 audit as any artifact. `undefined`
  * when it fails, so the fallback carries no `result`.
  */
 export function auditedEcho(plan: WeeklyNutritionPlan): WeeklyNutritionPlan | undefined {
   const echo = withRecomputedGroceries(plan, plan.grocery_list);
-  const clean = contractViolations('WEEKLY_NUTRITION_PLAN', echo).length === 0 && doseLanguageViolations(echo).length === 0;
+  const clean = contractViolations('WEEKLY_NUTRITION_PLAN', echo).length === 0 && supplementDrugDoseViolations(echo).length === 0;
   return clean ? echo : undefined;
 }
 
@@ -175,7 +156,7 @@ export function auditArtifact(kind: ArtifactKind, candidate: unknown, context: A
   }
   const audited = auditKind(kind, parsed.data, context);
   const contract_violations = sortedUnique(audited.contract);
-  const safety_violations = sortedUnique([...doseLanguageViolations(audited.artifact), ...audited.violations]);
+  const safety_violations = sortedUnique([...supplementDrugDoseViolations(audited.artifact), ...audited.violations]);
   const approved = contract_violations.length === 0 && safety_violations.length === 0;
   return {
     status: approved ? 'APPROVED' : 'REJECTED_WITH_RETRY',

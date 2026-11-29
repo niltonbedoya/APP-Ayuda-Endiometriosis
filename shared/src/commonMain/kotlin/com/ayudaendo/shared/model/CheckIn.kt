@@ -30,15 +30,3 @@ data class CheckIn(
         val BLOATING_RANGE: IntRange = 0..3
     }
 }
-
-/** Conditions that require extra disclaimers (rules-v1 §2.4). */
-@Serializable
-data class RiskProfile(
-    @SerialName("pregnant") val pregnant: Boolean = false,
-    @SerialName("breastfeeding") val breastfeeding: Boolean = false,
-    @SerialName("anticoagulants") val anticoagulants: Boolean = false,
-)
-
-/** Disclaimers a supplement fact sheet must carry for the profile (rules-v1 §2.4, SAF-5). The entry name is the wire code. */
-@Serializable
-enum class Disclaimer { GENERAL_NOT_MEDICAL_ADVICE, PREGNANCY, BREASTFEEDING, ANTICOAGULANTS }

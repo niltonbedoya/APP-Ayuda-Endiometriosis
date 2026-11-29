@@ -119,6 +119,27 @@ val MIGRATION_4_5: Migration = object : Migration(4, 5) {
 }
 
 /**
+ * Version 6 (M3, WEL-4): drops the retired `pregnant`, `breastfeeding` and `anticoagulants` columns from `profile`.
+ * No such data is collected any more, so none stays on the device. Rebuilt like [MIGRATION_3_4] (no `DROP COLUMN` on
+ * API 26): the singleton row keeps its cycle data unchanged, and no other table is touched. The new table is the
+ * statement Room exports in `6.json`.
+ */
+val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `profile_new` (`id` INTEGER NOT NULL, `last_period_start` TEXT NOT NULL, " +
+                "`cycle_length` INTEGER NOT NULL, `period_length` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "INSERT INTO `profile_new` (`id`, `last_period_start`, `cycle_length`, `period_length`) " +
+                "SELECT `id`, `last_period_start`, `cycle_length`, `period_length` FROM `profile`",
+        )
+        db.execSQL("DROP TABLE `profile`")
+        db.execSQL("ALTER TABLE `profile_new` RENAME TO `profile`")
+    }
+}
+
+/**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
@@ -126,6 +147,8 @@ val MIGRATION_4_5: Migration = object : Migration(4, 5) {
  * 3. Phase 9: `medical_report` (saved report scans), added by [MIGRATION_2_3]. Every existing row is kept.
  * 4. M1: `check_ins` without the removed triage columns, rebuilt by [MIGRATION_3_4]. Every row and kept value survive.
  * 5. M2: no `medical_report` (the report scanner is gone), dropped by [MIGRATION_4_5]. Every other row is kept.
+ * 6. M3: `profile` without the pregnancy, breastfeeding and anticoagulant columns, rebuilt by [MIGRATION_5_6]. The
+ *    cycle data and every other row survive.
  */
 @Database(
     entities = [
@@ -135,7 +158,7 @@ val MIGRATION_4_5: Migration = object : Migration(4, 5) {
         NutritionPlanEntity::class,
         InstallTokenEntity::class,
     ],
-    version = 5,
+    version = AppDatabase.VERSION,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
@@ -154,6 +177,9 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val NAME: String = "marea.db"
 
+        /** The schema version; every bump adds a migration and its exported schema (see the version history above). */
+        const val VERSION: Int = 6
+
         /**
          * [name] `null` builds an in-memory database. [openHelperFactory] is SQLCipher's factory in
          * production and `null` (the framework SQLite) in JVM tests.
@@ -164,7 +190,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

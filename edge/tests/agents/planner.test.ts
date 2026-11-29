@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   createSpecialistRegistry,
-  doseLanguageViolations,
   NUTRITION_PLANNER,
   NUTRITION_REPLACER,
   type PipelineDeps,
   PLANNER_MAX_OUTPUT_TOKENS,
   PRODUCTION_SPECIALISTS,
   runAgentPipeline,
+  supplementDrugDoseViolations,
 } from '../../src/agents/index.ts';
 import {
   type AgentRequest,
@@ -127,7 +127,6 @@ describe('planner: NUTRITION_PLAN (P5-S1)', () => {
       mode: 'PLAN',
       traffic_light_status: 'GREEN',
       current_phase: 'LUTEAL',
-      profile: { pregnant: false, breastfeeding: false, anticoagulants: false },
       projected_phases: ['LUTEAL', 'MENSTRUAL', 'MENSTRUAL'],
       day_count: 3,
       batch_cooking: true,
@@ -201,45 +200,24 @@ describe('planner: NUTRITION_PLAN (P5-S1)', () => {
   });
 });
 
-describe('planner: risk profile (SAF-5, PRIV-2)', () => {
-  const profile = { pregnant: true, breastfeeding: false, anticoagulants: true } as const;
-
-  it.each([
-    ['NUTRITION_PLAN', { ...planRequest, profile }, weekPlan],
-    ['NUTRITION_REPLACE', { ...replaceRequest, profile }, replacedPlan],
-  ] as const)('passes the three profile flags to the planner on %s', async (_type, request, output) => {
-    const provider = fakeProvider(output);
-    await respond(request, provider);
-    expect(requestData(provider).profile).toStrictEqual(profile);
-  });
-
+describe('planner: real foods only (WEL-4)', () => {
   it.each([
     ['NUTRITION_PLAN', planRequest, weekPlan],
     ['NUTRITION_REPLACE', replaceRequest, replacedPlan],
-  ] as const)('sends every flag as false on %s without a profile', async (_type, request, output) => {
+  ] as const)('sends no profile data to the planner on %s', async (_type, request, output) => {
     const provider = fakeProvider(output);
     await respond(request, provider);
-    expect(requestData(provider).profile).toStrictEqual({ pregnant: false, breastfeeding: false, anticoagulants: false });
+    expect(requestData(provider)).not.toHaveProperty('profile');
   });
 
   it.each([
-    ['pregnant', ['profile.pregnant', 'raw or undercooked fish, meat or eggs', 'unpasteurised dairy', 'swordfish, shark, bluefin tuna', 'no alcohol', 'liver']],
-    ['breastfeeding', ['profile.breastfeeding', 'no alcohol', 'high-mercury fish']],
-    ['anticoagulants', ['profile.anticoagulants', 'vitamin K-rich leafy greens', 'steady, moderate amounts', 'grapefruit']],
-  ] as const)('carries the %s food rules to the provider in both modes', async (flag, phrases) => {
-    for (const [request, output] of [
-      [planRequest, weekPlan],
-      [replaceRequest, replacedPlan],
-    ] as const) {
-      const provider = fakeProvider(output);
-      await respond({ ...request, profile: { pregnant: false, breastfeeding: false, anticoagulants: false, [flag]: true } }, provider);
-      for (const phrase of phrases) expect(provider.requests[0]?.system).toContain(phrase);
-    }
-  });
-
-  it('keeps the profile rules informational: no dose language in either prompt (SAF-6)', () => {
-    expect(doseLanguageViolations(NUTRITION_PLANNER.systemPrompt)).toStrictEqual([]);
-    expect(doseLanguageViolations(NUTRITION_REPLACER.systemPrompt)).toStrictEqual([]);
+    ['plan', NUTRITION_PLANNER.systemPrompt],
+    ['replace', NUTRITION_REPLACER.systemPrompt],
+  ])('the %s prompt asks for real foods and recipes and never a supplement, capsule, drug or dose', (_mode, prompt) => {
+    expect(prompt).toContain('Use only real foods and recipes.');
+    expect(prompt).toContain('Never name supplements, capsules, tablets, extracts, drugs, medication or doses, in any field.');
+    for (const removed of ['profile', 'pregnan', 'breastfeeding', 'anticoagulant', 'magnesium']) expect(prompt).not.toContain(removed);
+    expect(supplementDrugDoseViolations(prompt)).toStrictEqual([]);
   });
 });
 
@@ -259,7 +237,6 @@ describe('planner: NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
       mode: 'REPLACE',
       traffic_light_status: 'GREEN',
       current_phase: 'LUTEAL',
-      profile: { pregnant: false, breastfeeding: false, anticoagulants: false },
       current_plan: { days: currentPlan.days, seasonality_notes: currentPlan.seasonality_notes },
       replace_target: { day_index: 1, meal_index: 1 },
       target_meal: currentPlan.days[0]?.meals[1],
@@ -399,7 +376,7 @@ describe('planner: NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     });
   });
 
-  it('never returns a dosing replacement (SAF-6): the fallback keeps the current plan', async () => {
+  it('never returns a dosing replacement (WEL-4): the fallback keeps the current plan', async () => {
     const dosing = withMeal(currentPlan, 0, 1, { ...replacementMeal, name: 'Merluza y toma 500 mg de cúrcuma' });
     const response = await respond(replaceRequest, fakeProvider(dosing, dosing));
     expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' }, result: unchangedPlan });
@@ -434,7 +411,7 @@ describe('planner: NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
   it.each([
     ['a provider failure', [new ProviderExhaustedError([{ provider: 'gemini', kind: 'server_error' }])], 'PROVIDER_UNAVAILABLE'],
     ['two audit rejections', [currentPlanWithDose, currentPlanWithDose], 'AUDIT_REJECTED'],
-  ] as const)('never echoes a current plan with dose language (SAF-6): %s falls back without result', async (_label, outputs, code) => {
+  ] as const)('never echoes a current plan with dose language (WEL-4): %s falls back without result', async (_label, outputs, code) => {
     const request = { ...replaceRequest, current_plan: currentPlanWithDose };
     expect(AgentRequestSchema.safeParse(request).success).toBe(true);
     const response = await respond(request, fakeProvider(...outputs));

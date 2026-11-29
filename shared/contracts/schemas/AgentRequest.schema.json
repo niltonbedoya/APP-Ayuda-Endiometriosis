@@ -8,8 +8,7 @@
       "enum": [
         "NUTRITION_PLAN",
         "NUTRITION_REPLACE",
-        "WORKOUT_PLAN",
-        "SUPPLEMENT_INFO"
+        "WORKOUT_PLAN"
       ]
     },
     "checkin": {
@@ -48,24 +47,6 @@
         "bloating",
         "bleeding_level"
       ],
-      "additionalProperties": false
-    },
-    "profile": {
-      "type": "object",
-      "properties": {
-        "pregnant": {
-          "default": false,
-          "type": "boolean"
-        },
-        "breastfeeding": {
-          "default": false,
-          "type": "boolean"
-        },
-        "anticoagulants": {
-          "default": false,
-          "type": "boolean"
-        }
-      },
       "additionalProperties": false
     },
     "current_phase": {

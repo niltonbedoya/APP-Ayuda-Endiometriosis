@@ -99,7 +99,7 @@ describe('nutrition plan bounds (R1): the prompt is never bounded by bytes alone
     const report = auditArtifact(
       'WEEKLY_NUTRITION_PLAN',
       { days, grocery_list: [], seasonality_notes: [] },
-      { traffic_light_status: 'GREEN', required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'] },
+      { traffic_light_status: 'GREEN' },
     );
     expect(report).toMatchObject({ status: 'APPROVED', contract_violations: [] });
     expect((report.payload as { grocery_list: unknown[] }).grocery_list).toHaveLength(MAX_GROCERY_ITEMS);

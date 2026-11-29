@@ -54,7 +54,6 @@ import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.export.ExportDay
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.TrafficLight
@@ -125,8 +124,6 @@ class UiFitTest {
         rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
         assertActionFits(HomeTags.CHECK_IN)
         assertButtonLabelFits("Registrar cómo estoy")
-        rule.onNodeWithTag(HomeTags.GUIDE).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
-        assertButtonLabelFits("Guía: artículos y fichas de suplementos")
         assertNavigationFits()
     }
 
@@ -199,8 +196,6 @@ class UiFitTest {
         assertActionFits(SettingsTags.ERASE)
         assertButtonLabelFits("Borrar todos mis datos")
         assertButtonLabelFits("Leer el consentimiento")
-        assertActionFits(SettingsTags.GUIDE)
-        assertButtonLabelFits("Abrir la guía")
         rule.onNodeWithText(
             "Tus datos de salud están cifrados y solo en este teléfono. Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento se envía un " +
                 "resumen mínimo sin tu nombre ni tus notas (al cambiar un plato, también tu menú y el mensaje que escribas) a nuestro " +
@@ -269,14 +264,8 @@ private fun setNutrition(state: NutritionUiState) {
             NutritionUiState(
                 loading = false,
                 proposal = PlanProposal(samplePlan().withDeviceGroceryList(), ReplaceTarget(2, 1)),
-                disclaimers = listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
             ),
         )
-
-        listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY).forEach { disclaimer ->
-            rule.onNodeWithTag(NutritionTags.disclaimer(disclaimer), useUnmergedTree = true)
-                .performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
-        }
 
         rule.onNodeWithTag(NutritionTags.meal(2, 1)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
         rule.onNodeWithTag(NutritionTags.CHANGED_LABEL, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
@@ -364,9 +353,9 @@ private fun setNutrition(state: NutritionUiState) {
     }
 
     @Test
-    fun movementPersonalizedWithDisclaimersAndNoticeFitsWithLargeText() {
-        val day = MovementDay(TODAY, TrafficLight.GREEN, pregnant = true, aiConsent = true)
-        val ids = ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH && !it.isPregnancyExcluded }.map { it.id }
+    fun movementPersonalizedWithNoticeFitsWithLargeText() {
+        val day = MovementDay(TODAY, TrafficLight.GREEN, aiConsent = true)
+        val ids = ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH }.map { it.id }
         setMovement(
             MovementUiState(
                 loading = false,
@@ -374,14 +363,9 @@ private fun setNutrition(state: NutritionUiState) {
                 session = ids.map { ExerciseCatalog.DEFAULT.byId(it)!! }.map { pick(it.id, sets = it.maxSets) }.toSession(ExerciseCatalog.DEFAULT),
                 personalized = true,
                 notice = PersonalizeNotice.TIMEOUT,
-                disclaimers = listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
             ),
         )
 
-        listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY).forEach { disclaimer ->
-            rule.onNodeWithTag(MovementTags.disclaimer(disclaimer), useUnmergedTree = true)
-                .performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
-        }
         rule.onNodeWithTag(MovementTags.DAY).performScrollTo().assertHorizontallyInside(rule)
         rule.onNodeWithText("Día tranquilo", useUnmergedTree = true).performScrollTo().assertTextFits()
         rule.onNodeWithText("Está tardando más de lo normal. Seguimos con la sesión de hoy.", useUnmergedTree = true).performScrollTo().assertTextFits()
@@ -398,7 +382,7 @@ private fun setNutrition(state: NutritionUiState) {
     @Test
     fun movementTimerFitsWithLargeText() {
         val plan = ExerciseCatalog.DEFAULT.byId("dead_bug")!!.let { TimerPlan(it.id, it.maxSets, it.dose.kind, it.dose.amount, it.restSeconds) }
-        val day = MovementDay(TODAY, TrafficLight.YELLOW, pregnant = false, aiConsent = true)
+        val day = MovementDay(TODAY, TrafficLight.YELLOW, aiConsent = true)
         val states = listOf(
             SetTimerState(plan, set = 1, phase = TimerPhase.WORK, remainingSeconds = null),
             SetTimerState(plan, set = 3, phase = TimerPhase.REST, remainingSeconds = 45, paused = true),

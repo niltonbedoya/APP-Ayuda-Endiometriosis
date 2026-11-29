@@ -4,7 +4,6 @@ import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.GatewayFailure
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
@@ -24,10 +23,8 @@ import com.ayudaendo.app.fakes.workoutFallback
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -50,16 +47,12 @@ class MovementUseCasesTest {
     private val gateway = FakeAgentGateway()
     private val catalog = ExerciseCatalog.DEFAULT
 
-    private val observeDay = ObserveMovementDayUseCase(checkIns, profiles, consents)
-    private val request = RequestWorkoutUseCase(checkIns, profiles, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, fixedClock())
+    private val observeDay = ObserveMovementDayUseCase(checkIns, consents)
+    private val request = RequestWorkoutUseCase(checkIns, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, fixedClock())
 
     private suspend fun day(): MovementDay = observeDay(TODAY).first()
 
     private suspend fun save(light: TrafficLight) = checkIns.save(storedCheckIn(light))
-
-    private fun pregnant() {
-        profiles.profile.value = sampleProfile(risk = RiskProfile(pregnant = true))
-    }
 
     @Test
     fun withoutACheckInTodayTheDayIsConservativeRestorative() = runTest {
@@ -113,17 +106,14 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun pregnancyRemovesLoadedExercisesFromTheDefaultSession() = runTest {
-        pregnant()
+    fun aGreenDayGetsTheWholeStrengthDefaultSession() = runTest {
         save(TrafficLight.GREEN)
         val ids = DefaultSessionUseCase(catalog)(day()).map { it.exerciseId }
-        assertEquals(catalog.defaultSession(Modality.STRENGTH, pregnant = true).map { it.exerciseId }, ids)
-        assertTrue(ids.none { catalog.byId(it)!!.isPregnancyExcluded })
-        assertTrue(day().pregnant)
+        assertEquals(catalog.defaultSession(Modality.STRENGTH).map { it.exerciseId }, ids)
     }
 
     @Test
-    fun personalizeSendsOnlyTodaysCheckInProfileAndPhase() = runTest {
+    fun personalizeSendsOnlyTodaysCheckInAndPhase() = runTest {
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge", sets = 2), pick("bird_dog"), pick("wall_push_up", sets = 4))))
 
@@ -132,7 +122,7 @@ class MovementUseCasesTest {
         val sent = gateway.requests.single()
         assertEquals(AgentRequestType.WORKOUT_PLAN, sent.type)
         assertEquals(storedCheckIn(TrafficLight.GREEN).checkIn, sent.checkIn)
-        assertEquals(sampleProfile().risk, sent.profile)
+        assertFalse("profile" in AgentJson.json.encodeToString(AgentRequest.serializer(), sent))
         assertNull(sent.message)
         assertEquals(TrafficLight.GREEN, outcome.status)
         assertEquals(listOf("glute_bridge", "bird_dog", "wall_push_up"), outcome.session.map { it.exerciseId })
@@ -171,11 +161,10 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun pregnancyLoadIsRejectedByTheClientGate() = runTest {
-        pregnant()
+    fun aLoadedStrengthAnswerOnGreenPassesTheClientGate() = runTest {
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))))
-        assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), request())
+        assertTrue(request() is WorkoutOutcome.Personalized)
     }
 
     @Test
@@ -204,27 +193,6 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun profileDisclaimersAreSharedWithTheMenuScreen() = runTest {
-        val observe = ObserveProfileDisclaimersUseCase(profiles)
-        assertEquals(emptyList<Disclaimer>(), observe().first())
-        pregnant()
-        assertTrue(Disclaimer.PREGNANCY in observe().first())
-        assertFalse(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE in observe().first())
-    }
-
-    @Test
-    fun aFailedProfileReadCountsAsPregnantForTheSession() = runTest {
-        save(TrafficLight.GREEN)
-        profiles.failOnRead = true
-        val day = day()
-
-        assertTrue("a profile that cannot be read must not unlock loaded exercises", day.pregnant)
-        val ids = DefaultSessionUseCase(catalog)(day).map { it.exerciseId }
-        assertEquals(catalog.defaultSession(Modality.STRENGTH, pregnant = true).map { it.exerciseId }, ids)
-        assertTrue(ids.none { catalog.byId(it)!!.isPregnancyExcluded })
-    }
-
-    @Test
     fun checkInAndConsentReadFailuresSendNothing() = runTest {
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
@@ -239,13 +207,14 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun aProfileReadFailureKeepsTheDefaultSessionWithoutSending() = runTest {
+    fun aProfileReadFailureOnlyLeavesThePhaseOut() = runTest {
+        // Since M3 the profile holds no pregnancy flag, so the client gate no longer needs it: the request still goes.
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
         profiles.failOnRead = true
 
-        assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), request())
-        assertTrue(gateway.requests.isEmpty())
+        assertTrue(request() is WorkoutOutcome.Personalized)
+        assertNull(gateway.requests.single().currentPhase)
     }
 
     @Test
@@ -262,7 +231,7 @@ class MovementUseCasesTest {
     fun aForecastThatCannotBeReadStillSendsWithoutAPhase() = runTest {
         save(TrafficLight.GREEN)
         val unreadableHistory = FakeCheckInRepository().apply { failOnRead = true }
-        val request = RequestWorkoutUseCase(checkIns, profiles, consents, ObserveCycleForecastUseCase(profiles, unreadableHistory), gateway, fixedClock())
+        val request = RequestWorkoutUseCase(checkIns, consents, ObserveCycleForecastUseCase(profiles, unreadableHistory), gateway, fixedClock())
 
         request()
         val sent = gateway.requests.single()

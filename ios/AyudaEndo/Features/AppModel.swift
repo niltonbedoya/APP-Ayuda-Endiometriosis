@@ -66,7 +66,6 @@ struct AppDependencies {
     let reminderPermission: any ReminderPermission
     let eraser: any LocalDataEraser
     let clock: any AppClock
-    let guide: GuideLibrary
     let nutritionPlanLock: SerialLock
     let versionName: String
 }
@@ -88,7 +87,6 @@ final class AppModel {
     @ObservationIgnored private let reminderPermission: any ReminderPermission
     @ObservationIgnored private let exportFiles: ExportFiles
     @ObservationIgnored private let clock: any AppClock
-    @ObservationIgnored private let guide: GuideLibrary
     @ObservationIgnored private let versionName: String
 
     init(
@@ -97,7 +95,6 @@ final class AppModel {
         reminderPermission: any ReminderPermission = NotificationReminderPermission(),
         exportFiles: ExportFiles = .temporary,
         clock: any AppClock = SystemClock(),
-        guide: GuideLibrary = GuideLibrary(source: BundledKnowledgeSource()),
         versionName: String = AppModel.bundleVersion
     ) {
         self.makeContainer = makeContainer
@@ -105,20 +102,19 @@ final class AppModel {
         self.reminderPermission = reminderPermission
         self.exportFiles = exportFiles
         self.clock = clock
-        self.guide = guide
         self.versionName = versionName
         // R4: an export left by an earlier run (a share the system ended for the app) is deleted at launch.
         exportFiles.removeAll()
         let container = makeContainer()
         self.container = container
-        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, exportFiles, clock, guide, versionName)
+        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, exportFiles, clock, versionName)
     }
 
     /// Call once the eraser finished: a fresh, empty data stack and a restart at the gate.
     func dataErased() {
         let fresh = makeContainer()
         container = fresh
-        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, exportFiles, clock, guide, versionName)
+        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, exportFiles, clock, versionName)
         generation += 1
     }
 
@@ -132,7 +128,6 @@ final class AppModel {
         _ permission: any ReminderPermission,
         _ exportFiles: ExportFiles,
         _ clock: any AppClock,
-        _ guide: GuideLibrary,
         _ versionName: String
     ) -> AppDependencies {
         AppDependencies(
@@ -147,7 +142,6 @@ final class AppModel {
             reminderPermission: permission,
             eraser: container.makeEraser(reminders: scheduler),
             clock: clock,
-            guide: guide,
             nutritionPlanLock: SerialLock(),
             versionName: versionName
         )

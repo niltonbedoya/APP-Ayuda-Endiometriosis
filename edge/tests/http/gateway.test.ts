@@ -215,6 +215,16 @@ describe('gateway: authentication and abuse limits', () => {
     expect(await res.json()).toStrictEqual({ error: 'invalid_json' });
   });
 
+  it('rejects a supplement request and a risk profile (WEL-4)', async () => {
+    const supplement = await handleRequest(await agentRequest({ ...validBody, type: 'SUPPLEMENT_INFO' }), env, gatewayDeps());
+    expect(supplement.status).toBe(400);
+    expect(await supplement.json()).toStrictEqual({ error: 'invalid_request', issues: ['type:invalid_value'] });
+    const profile = { pregnant: true, breastfeeding: false, anticoagulants: true };
+    const flagged = await handleRequest(await agentRequest({ ...validBody, profile }), env, gatewayDeps());
+    expect(flagged.status).toBe(400);
+    expect(await flagged.json()).toStrictEqual({ error: 'invalid_request', issues: [':unrecognized_keys'] });
+  });
+
   it('rejects identity fields without echoing their values (PRIV-2)', async () => {
     const res = await handleRequest(
       await agentRequest({ ...validBody, name: 'Ana Pérez', email: 'ana@example.com' }),
@@ -422,7 +432,7 @@ describe('gateway: body caps per request type (R1)', () => {
     expect(MAX_REPLACE_BODY_BYTES).toBe(128 * 1024);
   });
 
-  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)(
+  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN'] as const)(
     'answers 413 for a %s body over 32 KiB, before validating it',
     async (type) => {
       const at = await handleRequest(await agentRequest(paddedBody({ type, checkin: checkIn }, MAX_BODY_BYTES)), env, gatewayDeps());

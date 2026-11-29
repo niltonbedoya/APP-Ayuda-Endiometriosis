@@ -18,7 +18,6 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.shared.consent.AppGate
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.profile.ProfileError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -164,7 +163,7 @@ class ProfileValidationTest {
     }
 
     @Test
-    fun saveStoresValidProfileWithRiskFlagsAndRejectsInvalidOnes() = runTest {
+    fun saveStoresValidProfileAndRejectsInvalidOnes() = runTest {
         val profiles = FakeProfileRepository()
         val save = SaveProfileUseCase(profiles, fixedClock())
 
@@ -172,13 +171,11 @@ class ProfileValidationTest {
         assertEquals(ProfileSaveResult.Invalid(setOf(ProfileError.CYCLE_LENGTH_OUT_OF_RANGE)), rejected)
         assertNull(profiles.profile.value)
 
-        val risk = RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)
-        val saved = save(valid.copy(cycleLength = 30, periodLength = 4, risk = risk))
+        val saved = save(valid.copy(cycleLength = 30, periodLength = 4))
         val stored = requireNotNull(profiles.profile.value)
         assertEquals(ProfileSaveResult.Saved(stored), saved)
         assertEquals(30, stored.cycleLength)
         assertEquals(4, stored.periodLength)
-        assertEquals(risk, stored.risk)
         assertEquals(TODAY.minusDays(3), stored.lastPeriodStart)
     }
 }

@@ -5,7 +5,7 @@ import { consolidateGroceries } from '../../src/core/safety/index.ts';
 import { weeklyNutritionPlan } from '../fixtures/contracts.ts';
 import { breakfast, currentPlan, replacedPlan, replacementMeal, replaceTarget, withMeal } from '../fixtures/nutrition.ts';
 
-const base: AuditContext = { traffic_light_status: 'GREEN', required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'] };
+const base: AuditContext = { traffic_light_status: 'GREEN' };
 const replace: AuditContext = { ...base, replacement: { current_plan: currentPlan, target: replaceTarget } };
 
 function audit(candidate: unknown, context: AuditContext = replace) {
@@ -141,7 +141,7 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     });
   });
 
-  it('holds the copied seasonality_notes to the dose-language audit (SAF-6)', () => {
+  it('holds the copied seasonality_notes to the WEL-4 audit', () => {
     const dosingPlan = { ...currentPlan, seasonality_notes: ['Toma 500 mg de cúrcuma al día.'] };
     const report = audit(replacedPlan, { ...base, replacement: { current_plan: dosingPlan, target: replaceTarget } });
     expect(report.status).toBe('REJECTED_WITH_RETRY');
@@ -153,7 +153,7 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days']);
   });
 
-  it('still applies SAF-6 dose language to the replacement meal', () => {
+  it('still applies WEL-4 to the replacement meal', () => {
     const candidate = withMeal(currentPlan, 0, 1, { ...replacementMeal, microbiota_tags: ['Toma 2 cápsulas de omega-3'] });
     const report = audit(candidate);
     expect(report.status).toBe('REJECTED_WITH_RETRY');
@@ -161,6 +161,7 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     expect(report.safety_violations).toStrictEqual([
       'DOSE_LANGUAGE:DOSAGE_FORM_COUNT:days.0.meals.1.microbiota_tags.0',
       'DOSE_LANGUAGE:TAKE_AMOUNT:days.0.meals.1.microbiota_tags.0',
+      'SUPPLEMENT_TERM:days.0.meals.1.microbiota_tags.0',
     ]);
     expect(report.payload).toBeNull();
   });

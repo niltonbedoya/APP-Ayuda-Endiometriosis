@@ -78,7 +78,7 @@ Each phase ends with its tests green, docs updated and an Engram sync.
 - Modality chosen deterministically from status (SAF-3); LLM only personalizes within the allowed set.
 - **Exit**: RED never yields strength or hyperpressure exercises.
 
-### Phase 7 — Supplements and knowledge
+### Phase 7 — Supplements and knowledge (removed in M3)
 - Curated fact sheets (turmeric, magnesium bisglycinate, omega-3, NAC…) with evidence level and warnings; editorial review workflow.
 - Local RAG (SQLite FTS5 + compact embeddings < 25 MB).
 - **Exit**: SAF-5/SAF-6 pinned; no dose language passes the auditor.

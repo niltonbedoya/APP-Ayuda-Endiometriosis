@@ -45,7 +45,6 @@ object HomeTags {
     const val LOW_CONFIDENCE = "home_low_confidence"
     const val OVERDUE = "home_overdue"
     const val LONG_OVERDUE = "home_long_overdue"
-    const val GUIDE = "home_guide"
     const val EXPORT = "home_export"
     const val HELP = "home_help"
 }
@@ -53,15 +52,13 @@ object HomeTags {
 /**
  * "Hoy": cycle day and phase, the cycle ring, today's status (recorded, or "previsto" from the
  * on-device forecast), the next risk window and the single primary action. The forecast is an
- * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to the "Guía"
- * (P7-S6), one to "Informes" (P9) and one to "Cuándo consultar" (WEL-1) sit below the primary action, so they never
- * compete with it.
+ * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to "Informes"
+ * (P9) and one to "Cuándo consultar" (WEL-1) sit below the primary action, so they never compete with it.
  */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
     onCheckIn: () -> Unit,
-    onOpenGuide: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
@@ -124,15 +121,6 @@ fun HomeScreen(
             onClick = onCheckIn,
             modifier = Modifier.testTag(HomeTags.CHECK_IN),
         )
-        TextButton(
-            onClick = onOpenGuide,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Marea.spacing.touchTarget)
-                .testTag(HomeTags.GUIDE),
-        ) {
-            Text(stringResource(R.string.guide_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        }
         TextButton(
             onClick = onOpenExport,
             modifier = Modifier
@@ -220,7 +208,6 @@ private fun HomeScreenPreview() {
                 overdue = false,
             ),
             onCheckIn = {},
-            onOpenGuide = {},
             onOpenExport = {},
             onOpenHelp = {},
             contentPadding = PaddingValues(),

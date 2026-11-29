@@ -50,11 +50,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case profile_period_length_help
     case stepper_decrease
     case stepper_increase
-    case profile_risk_title
-    case profile_risk_help
-    case profile_risk_pregnant
-    case profile_risk_breastfeeding
-    case profile_risk_anticoagulants
     case profile_save_onboarding
     case profile_save_edit
     case profile_save_failed
@@ -179,10 +174,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case recovery_dialog_body
     case recovery_dialog_confirm
     case nutrition_title
-    case nutrition_disclaimer
-    case nutrition_disclaimer_pregnancy
-    case nutrition_disclaimer_breastfeeding
-    case nutrition_disclaimer_anticoagulants
     case nutrition_intro_title
     case nutrition_intro_body
     case nutrition_privacy
@@ -261,7 +252,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case unit_bunch
     case unit_pinch
     case movement_title
-    case movement_disclaimer
     case movement_stop
     case movement_logged
     case movement_no_checkin_title
@@ -292,9 +282,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case movement_notice_kept
     case movement_dismiss
     case movement_use_default
-    case movement_disclaimer_pregnancy
-    case movement_disclaimer_breastfeeding
-    case movement_disclaimer_anticoagulants
     case timer_set
     case timer_phase_work
     case timer_phase_reps
@@ -383,35 +370,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case exercise_dumbbell_romanian_deadlift_cues_1
     case exercise_dumbbell_romanian_deadlift_cues_2
     case exercise_dumbbell_romanian_deadlift_cues_3
-    case guide_title
-    case guide_entry_home
-    case settings_guide_title
-    case settings_guide_body
-    case settings_guide_open
-    case guide_intro
-    case guide_search_label
-    case guide_search_cd
-    case guide_search_note
-    case guide_articles
-    case guide_supplements
-    case guide_no_results
-    case guide_unavailable
-    case guide_not_medical_device
-    case guide_draft_label
-    case guide_draft_cd
-    case guide_evidence_high
-    case guide_evidence_moderate
-    case guide_evidence_preliminary
-    case guide_sheet_target
-    case guide_sheet_bioavailability
-    case guide_sheet_warnings
-    case guide_sheet_disclaimer
-    case guide_sources
-    case guide_source_meta
-    case guide_profile_notes_title
-    case guide_profile_note_pregnancy
-    case guide_profile_note_breastfeeding
-    case guide_profile_note_anticoagulants
     case export_entry_home
     case settings_export_title
     case settings_export_body

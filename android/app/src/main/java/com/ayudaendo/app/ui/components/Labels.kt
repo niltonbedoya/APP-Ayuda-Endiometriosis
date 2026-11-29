@@ -3,7 +3,6 @@ package com.ayudaendo.app.ui.components
 import androidx.annotation.StringRes
 import com.ayudaendo.app.R
 import com.ayudaendo.shared.model.BleedingLevel
-import com.ayudaendo.shared.model.EvidenceLevel
 import com.ayudaendo.shared.model.TrafficLight
 
 /** Single mapping from domain values to Spanish copy, so every screen words them the same way. */
@@ -33,14 +32,6 @@ object Labels {
         BleedingLevel.MODERATE -> R.string.bleeding_moderate_desc
         BleedingLevel.HEAVY -> R.string.bleeding_heavy_desc
         BleedingLevel.VERY_HEAVY -> R.string.bleeding_very_heavy_desc
-    }
-
-    /** A supplement sheet's evidence level, always as a word (never color alone). */
-    @StringRes
-    fun evidence(level: EvidenceLevel): Int = when (level) {
-        EvidenceLevel.HIGH -> R.string.guide_evidence_high
-        EvidenceLevel.MODERATE -> R.string.guide_evidence_moderate
-        EvidenceLevel.PRELIMINARY -> R.string.guide_evidence_preliminary
     }
 
     /** Energy 1..5. */

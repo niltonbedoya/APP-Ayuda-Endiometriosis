@@ -241,7 +241,6 @@ final class ExportFlowTests: XCTestCase {
             reminderPermission: FakeReminderPermission(),
             exportFiles: files,
             clock: FixedClock(),
-            guide: GuideLibrary(source: MemoryKnowledge(text: nil)),
             versionName: "test"
         )
 

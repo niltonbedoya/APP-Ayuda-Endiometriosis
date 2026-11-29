@@ -23,13 +23,6 @@ enum RiskIntensityValue: String, Sendable {
     case high = "HIGH"
 }
 
-enum DisclaimerValue: String, Sendable, CaseIterable {
-    case generalNotMedicalAdvice = "GENERAL_NOT_MEDICAL_ADVICE"
-    case pregnancy = "PREGNANCY"
-    case breastfeeding = "BREASTFEEDING"
-    case anticoagulants = "ANTICOAGULANTS"
-}
-
 enum ProfileErrorValue: String, Sendable, CaseIterable {
     case lastPeriodMissing = "LAST_PERIOD_MISSING"
     case lastPeriodInFuture = "LAST_PERIOD_IN_FUTURE"
@@ -72,12 +65,6 @@ enum DigestiveLevelValue: String, Sendable {
     case low = "LOW"
     case medium = "MEDIUM"
     case high = "HIGH"
-}
-
-enum EvidenceLevelValue: String, Sendable {
-    case high = "HIGH"
-    case moderate = "MODERATE"
-    case preliminary = "PRELIMINARY"
 }
 
 enum GroceryCategoryValue: String, Sendable, CaseIterable {
@@ -212,41 +199,6 @@ struct TimerSnapshot: Equatable, Sendable {
     var counting: Bool
 }
 
-struct GuideSource: Equatable, Sendable {
-    var title: String
-    var publisher: String
-    var year: Int
-    var url: String?
-}
-
-struct GuideArticle: Equatable, Sendable, Identifiable {
-    var id: String
-    var title: String
-    var summary: String
-    var paragraphs: [String]
-    var sources: [GuideSource]
-    var draft: Bool
-}
-
-struct GuideSheet: Equatable, Sendable, Identifiable {
-    var id: String
-    var compound: String
-    var biologicalTarget: String
-    var evidence: EvidenceLevelValue
-    var bioavailability: String
-    var warnings: [String]
-    var mandatoryDisclaimer: String
-    /// SAF-5 topics this compound has a specific concern for (never the general disclaimer).
-    var disclaimerFlags: [DisclaimerValue]
-    var sources: [GuideSource]
-    var draft: Bool
-}
-
-struct GuideContent: Equatable, Sendable {
-    var articles: [GuideArticle]
-    var sheets: [GuideSheet]
-}
-
 // MARK: - Outcomes
 
 enum NutritionResult {
@@ -329,16 +281,11 @@ enum SharedRules {
     /// `tel:112`: the help page opens the dialer with it and never calls directly.
     static var helpDialURI: String { WellnessContent.shared.DIAL_URI }
 
-    // MARK: Profile disclaimers (SAF-5)
+    // MARK: Requests
 
     /// Sent when there is no check-in today: no discomfort, middle energy, no bloating, no bleeding (Android
     /// `LoadNutritionContextUseCase.NEUTRAL_CHECK_IN`).
     static let neutralCheckIn = CheckInValues(painScore: 0, energy: 3, bloating: 0, bleedingLevel: .none)
-
-    /// SAF-5: the pregnancy, breastfeeding and anticoagulant disclaimers the profile calls for (`nil` = no flags).
-    static func profileDisclaimers(_ risk: RiskFlags?) -> [DisclaimerValue] {
-        OnDeviceSafety.shared.profileDisclaimers(risk: risk?.toShared()).compactMap { DisclaimerValue(rawValue: $0.name) }
-    }
 
     // MARK: Cycle and Home
 
@@ -396,14 +343,13 @@ enum SharedRules {
 
     static var planDays: Int { Int(NutritionRules.shared.PLAN_DAYS) }
 
-    /// A `NUTRITION_PLAN` request: today's values, the three risk flags, the phases and batch cooking (PRIV-2).
-    static func planRequest(checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?, projectedPhases: [CyclePhase]?, batchCooking: Bool) -> AgentRequestPayload? {
+    /// A `NUTRITION_PLAN` request: today's values, the phases and batch cooking (PRIV-2).
+    static func planRequest(checkIn: CheckInValues, currentPhase: CyclePhase?, projectedPhases: [CyclePhase]?, batchCooking: Bool) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared() else { return nil }
         let phases = projectedPhases.flatMap { (1...7).contains($0.count) ? $0 : nil }
         let request = AgentRequest(
             type: AgentRequestType.nutritionPlan,
             checkIn: shared,
-            profile: risk.toShared(),
             currentPhase: currentPhase,
             message: nil,
             projectedPhases: phases,
@@ -415,14 +361,13 @@ enum SharedRules {
     }
 
     /// `nil` when there is nothing to send: a blank or overlong message, or a target that no longer exists.
-    static func replaceRequest(current: WeeklyNutritionPlan, target: MealTarget, message: String, checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?) -> AgentRequestPayload? {
+    static func replaceRequest(current: WeeklyNutritionPlan, target: MealTarget, message: String, checkIn: CheckInValues, currentPhase: CyclePhase?) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared(), let replaceTarget = replaceTarget(target) else { return nil }
         guard let request = NutritionRules.shared.replaceRequest(
             current: current,
             target: replaceTarget,
             message: message,
             checkIn: shared,
-            risk: risk.toShared(),
             currentPhase: currentPhase
         ) else { return nil }
         return AgentRequestPayload(request)
@@ -543,17 +488,16 @@ enum SharedRules {
         MovementRules.shared.canPersonalize(checkIn: checkIn?.asShared, aiConsent: aiConsent)
     }
 
-    static func defaultSession(_ checkIn: TrafficLightValue?, pregnant: Bool) -> [SessionItem] {
-        sessionItems(MovementRules.shared.defaultSession(checkIn: checkIn?.asShared, pregnant: pregnant, catalog: catalog))
+    static func defaultSession(_ checkIn: TrafficLightValue?) -> [SessionItem] {
+        sessionItems(MovementRules.shared.defaultSession(checkIn: checkIn?.asShared, catalog: catalog))
     }
 
-    /// A `WORKOUT_PLAN` request: only today's check-in values, the three risk flags and the phase (PRIV-2).
-    static func workoutRequest(checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?) -> AgentRequestPayload? {
+    /// A `WORKOUT_PLAN` request: only today's check-in values and the phase (PRIV-2).
+    static func workoutRequest(checkIn: CheckInValues, currentPhase: CyclePhase?) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared() else { return nil }
         let request = AgentRequest(
             type: AgentRequestType.workoutPlan,
             checkIn: shared,
-            profile: risk.toShared(),
             currentPhase: currentPhase,
             message: nil,
             projectedPhases: nil,
@@ -565,8 +509,8 @@ enum SharedRules {
     }
 
     /// The shared client gate (`WorkoutGate.evaluate` inside `WorkoutRules.outcome`) decides what is shown.
-    static func workoutOutcome(_ response: AgentResponse, status: TrafficLightValue, pregnant: Bool) -> WorkoutResult {
-        let outcome = WorkoutRules.shared.outcome(response: response, status: status.asShared, pregnant: pregnant, catalog: catalog)
+    static func workoutOutcome(_ response: AgentResponse, status: TrafficLightValue) -> WorkoutResult {
+        let outcome = WorkoutRules.shared.outcome(response: response, status: status.asShared, catalog: catalog)
         if let personalized = outcome as? WorkoutOutcomePersonalized {
             return .personalized(TrafficLightValue(personalized.status) ?? status, sessionItems(personalized.session))
         }
@@ -620,46 +564,6 @@ enum SharedRules {
             counting: state.counting
         )
     }
-
-    // MARK: Knowledge (P7)
-
-    /// The curated content, strictly decoded by the shared rules; `nil` when the file is broken.
-    static func decodeKnowledge(_ text: String) -> GuideContent? {
-        guard let content = SwiftInterop.shared.decodeKnowledge(text: text) else { return nil }
-        func sources(_ list: [KnowledgeSource]) -> [GuideSource] {
-            list.map { GuideSource(title: $0.title, publisher: $0.publisher, year: Int($0.year), url: $0.url) }
-        }
-        return GuideContent(
-            articles: content.articles.map { article in
-                GuideArticle(
-                    id: article.id,
-                    title: article.title,
-                    summary: article.summary,
-                    paragraphs: article.paragraphs,
-                    sources: sources(article.sources),
-                    draft: article.review.status.name == "DRAFT"
-                )
-            },
-            sheets: content.supplements.map { supplement in
-                let sheet = supplement.sheet
-                return GuideSheet(
-                    id: supplement.id,
-                    compound: sheet.compound,
-                    biologicalTarget: sheet.biologicalTarget,
-                    evidence: EvidenceLevelValue(rawValue: sheet.evidenceLevel.name) ?? .preliminary,
-                    bioavailability: sheet.suggestedBioavailabilityNotes,
-                    warnings: sheet.warnings,
-                    mandatoryDisclaimer: sheet.mandatoryDisclaimer,
-                    disclaimerFlags: supplement.disclaimerFlags.compactMap { DisclaimerValue(rawValue: $0.name) },
-                    sources: sources(supplement.sources),
-                    draft: supplement.review.status.name == "DRAFT"
-                )
-            }
-        )
-    }
-
-    /// The shared text normalizer (accents and case folded), as red-flag matching and grocery keys use it.
-    static func normalize(_ text: String) -> String { TextNormalizer.shared.normalize(text: text) }
 
     // MARK: Records export (R4)
 

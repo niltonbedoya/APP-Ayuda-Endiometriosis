@@ -32,7 +32,6 @@ import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.longDateFormatter
 import com.ayudaendo.app.ui.theme.MareaTheme
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.profile.ProfileError
 import java.time.LocalDate
 
@@ -96,15 +95,6 @@ fun ProfileScreen(
             },
         )
 
-        SectionCard {
-            QuestionTitle(stringResource(R.string.profile_risk_title))
-            SupportingText(stringResource(R.string.profile_risk_help))
-            val risk = input.risk
-            CheckboxRow(stringResource(R.string.profile_risk_pregnant), risk.pregnant, { actions.setRisk(risk.copy(pregnant = it)) })
-            CheckboxRow(stringResource(R.string.profile_risk_breastfeeding), risk.breastfeeding, { actions.setRisk(risk.copy(breastfeeding = it)) })
-            CheckboxRow(stringResource(R.string.profile_risk_anticoagulants), risk.anticoagulants, { actions.setRisk(risk.copy(anticoagulants = it)) })
-        }
-
         if (state.saveFailed) {
             Text(
                 text = stringResource(R.string.profile_save_failed),
@@ -164,7 +154,6 @@ private object NoProfileActions : ProfileActions {
     override fun setLastPeriodStart(date: LocalDate) = Unit
     override fun setCycleLength(days: Int) = Unit
     override fun setPeriodLength(days: Int) = Unit
-    override fun setRisk(risk: RiskProfile) = Unit
     override fun save() = Unit
 }
 

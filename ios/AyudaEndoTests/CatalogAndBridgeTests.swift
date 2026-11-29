@@ -30,21 +30,6 @@ final class CatalogAndBridgeTests: XCTestCase {
         XCTAssertEqual(sessions, kotlinSessions, "default_sessions")
     }
 
-    /// The bundled curated knowledge decodes through the shared strict decoder (`SwiftInterop`), entry by entry.
-    func testTheCuratedKnowledgeDecodesThroughTheSharedFramework() throws {
-        let url = try GoldenVectorTests.bundledFile("catalog", "knowledge/es-ES.json")
-        let text = try String(contentsOf: url, encoding: .utf8)
-        let file = try json("knowledge/es-ES.json")
-        let content = try XCTUnwrap(SwiftInterop.shared.decodeKnowledge(text: text), "the shared decoder rejected es-ES.json")
-        XCTAssertEqual(content.locale, "es-ES")
-        let sheetIds = try XCTUnwrap(file["supplements"] as? [[String: Any]]).compactMap { $0["id"] as? String }
-        let articleIds = try XCTUnwrap(file["articles"] as? [[String: Any]]).compactMap { $0["id"] as? String }
-        XCTAssertEqual(content.supplements.map { $0.id }, sheetIds)
-        XCTAssertEqual(content.articles.map { $0.id }, articleIds)
-        XCTAssertFalse(sheetIds.isEmpty)
-        XCTAssertFalse(articleIds.isEmpty)
-    }
-
     // MARK: Bridge
 
     func testSwiftCheckInRangesEqualTheSharedRanges() {
@@ -84,13 +69,6 @@ final class CatalogAndBridgeTests: XCTestCase {
         }
     }
 
-    /// SAF-5: the shared profile disclaimers run on bridged values.
-    @MainActor
-    func testTheSharedProfileDisclaimersRunOnBridgedValues() {
-        XCTAssertTrue(SharedRules.profileDisclaimers(RiskFlags(pregnant: true)).contains(.pregnancy))
-        XCTAssertFalse(SharedRules.profileDisclaimers(nil).contains(.pregnancy))
-    }
-
     /// The traffic light is the only thing computed from a check-in, with the shared classifier.
     func testTheSharedTrafficLightRunsOnBridgedValues() throws {
         var values = Fixtures.checkIn().checkIn
@@ -104,7 +82,6 @@ final class CatalogAndBridgeTests: XCTestCase {
         let request = AgentRequest(
             type: AgentRequestType.workoutPlan,
             checkIn: checkIn,
-            profile: nil,
             currentPhase: nil,
             message: nil,
             projectedPhases: nil,
@@ -117,6 +94,7 @@ final class CatalogAndBridgeTests: XCTestCase {
         let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: payload.body) as? [String: Any])
         XCTAssertEqual(object["type"] as? String, "WORKOUT_PLAN")
         XCTAssertNotNil(object["checkin"])
+        XCTAssertNil(object["profile"], "no risk profile is sent")
     }
 
     func testResponseValidationChecksTheContractAndTheRequestType() {

@@ -15,8 +15,7 @@
       "enum": [
         "NUTRITION_PLAN",
         "NUTRITION_REPLACE",
-        "WORKOUT_PLAN",
-        "SUPPLEMENT_INFO"
+        "WORKOUT_PLAN"
       ]
     },
     "wellness_notice": {

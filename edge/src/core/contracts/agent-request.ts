@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { CyclePhaseSchema } from './biological-state.ts';
 import { CheckInSchema } from './check-in.ts';
-import { RiskProfileSchema } from './risk-profile.ts';
 import { MAX_MESSAGE_CHARS, sanitizeUserText } from './user-text.ts';
 import { type WeeklyNutritionPlan, WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
 
 /**
  * What the app asks the edge for; each type maps to one specialist and one output contract.
- * `NUTRITION_REPLACE` swaps one meal of the active plan (menu consensus, Phase 5).
+ * `NUTRITION_REPLACE` swaps one meal of the active plan (menu consensus, Phase 5). There is no supplement
+ * request type (WEL-4).
  */
-export const AgentRequestTypeSchema = z.enum(['NUTRITION_PLAN', 'NUTRITION_REPLACE', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO']);
+export const AgentRequestTypeSchema = z.enum(['NUTRITION_PLAN', 'NUTRITION_REPLACE', 'WORKOUT_PLAN']);
 export type AgentRequestType = z.infer<typeof AgentRequestTypeSchema>;
 
 /** A weekly plan has at most 7 days, so at most 7 projected phases. */
@@ -65,7 +65,8 @@ function requestRuleIssues(request: {
 
 /**
  * Body of `POST /v1/agent` (PRIV-2): the minimum de-identified payload. Strict at every level, so names,
- * emails, birth dates, raw history or any other unknown key are rejected instead of reaching a model.
+ * emails, birth dates, raw history or any other unknown key are rejected instead of reaching a model. No
+ * pregnancy, breastfeeding or medication data is collected, so there is no profile key either.
  *
  * - `projected_phases` (index 0 = plan day 1) and `batch_cooking` are `NUTRITION_PLAN` options.
  * - `current_plan`, `replace_target` and a non-blank `message` are required for `NUTRITION_REPLACE` and
@@ -75,7 +76,6 @@ export const AgentRequestSchema = z
   .strictObject({
     type: AgentRequestTypeSchema,
     checkin: CheckInSchema,
-    profile: RiskProfileSchema.optional(),
     current_phase: CyclePhaseSchema.optional(),
     message: z.string().max(MAX_MESSAGE_CHARS).optional(),
     projected_phases: z.array(CyclePhaseSchema).min(1).max(MAX_PROJECTED_PHASES).optional(),

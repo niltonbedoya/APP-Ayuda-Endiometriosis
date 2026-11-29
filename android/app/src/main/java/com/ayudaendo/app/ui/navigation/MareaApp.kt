@@ -58,17 +58,13 @@ import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.export.ObserveExportRowsUseCase
-import com.ayudaendo.app.domain.knowledge.FindKnowledgeItemUseCase
-import com.ayudaendo.app.domain.knowledge.SearchKnowledgeUseCase
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
-import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
@@ -79,13 +75,6 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
 import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
 import com.ayudaendo.app.ui.screens.export.ExportRoute
 import com.ayudaendo.app.ui.screens.export.ExportViewModel
-import com.ayudaendo.app.ui.screens.guide.GuideActions
-import com.ayudaendo.app.ui.screens.guide.GuideArticleScreen
-import com.ayudaendo.app.ui.screens.guide.GuideArticleViewModel
-import com.ayudaendo.app.ui.screens.guide.GuideScreen
-import com.ayudaendo.app.ui.screens.guide.GuideSheetScreen
-import com.ayudaendo.app.ui.screens.guide.GuideSheetViewModel
-import com.ayudaendo.app.ui.screens.guide.GuideViewModel
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.help.HelpRoute
 import com.ayudaendo.app.ui.screens.home.HomeScreen
@@ -132,15 +121,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object ConsentReviewDestination
 
-/** "Guía" (P7-S6): reached from Home and Settings, never a sixth tab (five is the bottom bar maximum, S7). */
-@Serializable data object GuideDestination
-
-/** Detail destinations, keyed by the stable content id. */
-@Serializable data class GuideSheetDestination(val id: String)
-
-@Serializable data class GuideArticleDestination(val id: String)
-
-/** "Exportar mis registros" (R4): reached from Home and Settings like the guide, never a tab. */
+/** "Exportar mis registros" (R4): reached from Home and Settings, never a sixth tab (five is the bottom bar maximum, S7). */
 @Serializable data object ExportDestination
 
 /** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
@@ -257,7 +238,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     HomeScreen(
                         it,
                         onCheckIn = { nav.navigate(CheckInDestination) },
-                        onOpenGuide = { nav.navigate(GuideDestination) },
                         onOpenExport = { nav.navigate(ExportDestination) },
                         onOpenHelp = { nav.navigate(HelpDestination) },
                         contentPadding = padding,
@@ -311,7 +291,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     versionName = versionName,
                     onEditProfile = { nav.navigate(EditProfileDestination) },
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
-                    onOpenGuide = { nav.navigate(GuideDestination) },
                     onOpenExport = { nav.navigate(ExportDestination) },
                     onOpenHelp = { nav.navigate(HelpDestination) },
                     contentPadding = padding,
@@ -328,39 +307,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val record by vm.record.collectAsStateWithLifecycle()
                 ConsentScreen(record, ConsentMode.Review(onBack = { nav.popBackStack() }), contentPadding = padding)
             }
-            composable<GuideDestination> {
-                val vm = viewModel { GuideViewModel(SearchKnowledgeUseCase(container.knowledge)) }
-                val state by vm.state.collectAsStateWithLifecycle()
-                val query by vm.query.collectAsStateWithLifecycle()
-                val actions = remember(vm, nav) {
-                    object : GuideActions {
-                        override fun onQueryChange(query: String) = vm.onQueryChange(query)
-
-                        override fun openSheet(id: String) = nav.navigate(GuideSheetDestination(id))
-
-                        override fun openArticle(id: String) = nav.navigate(GuideArticleDestination(id))
-
-                        override fun back() {
-                            nav.popBackStack()
-                        }
-                    }
-                }
-                GuideScreen(state.copy(query = query), actions, contentPadding = padding)
-            }
-            composable<GuideSheetDestination> { backStackEntry ->
-                val id = backStackEntry.toRoute<GuideSheetDestination>().id
-                val vm = viewModel {
-                    GuideSheetViewModel(FindKnowledgeItemUseCase(container.knowledge), ObserveProfileDisclaimersUseCase(container.profiles), id)
-                }
-                val state by vm.state.collectAsStateWithLifecycle()
-                GuideSheetScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
-            }
-            composable<GuideArticleDestination> { backStackEntry ->
-                val id = backStackEntry.toRoute<GuideArticleDestination>().id
-                val vm = viewModel { GuideArticleViewModel(FindKnowledgeItemUseCase(container.knowledge), id) }
-                val state by vm.state.collectAsStateWithLifecycle()
-                GuideArticleScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
-            }
             composable<ExportDestination> {
                 val vm = viewModel { ExportViewModel(ObserveExportRowsUseCase(container.checkIns), container.recordExporter, container.clock) }
                 val state by vm.state.collectAsStateWithLifecycle()
@@ -372,7 +318,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
 
 private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
     val context = LoadNutritionContextUseCase(
-        container.profiles,
         container.checkIns,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.clock,
@@ -384,22 +329,19 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
         replaceMeal = ReplaceMealUseCase(context, container.agentGateway, container.nutritionPlans),
         acceptPlan = AcceptPlanUseCase(container.nutritionPlans, container.nutritionPlanLock),
         toggleGrocery = ToggleGroceryItemUseCase(container.nutritionPlans, container.nutritionPlanLock),
-        observeDisclaimers = ObserveNutritionDisclaimersUseCase(container.profiles),
     )
 }
 
 private fun movementViewModel(container: AppContainer): MovementViewModel = MovementViewModel(
-    observeDay = ObserveMovementDayUseCase(container.checkIns, container.profiles, container.consents),
+    observeDay = ObserveMovementDayUseCase(container.checkIns, container.consents),
     defaultSession = DefaultSessionUseCase(),
     requestWorkout = RequestWorkoutUseCase(
         container.checkIns,
-        container.profiles,
         container.consents,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.agentGateway,
         container.clock,
     ),
-    observeDisclaimers = ObserveProfileDisclaimersUseCase(container.profiles),
     clock = container.clock,
 )
 

@@ -32,25 +32,23 @@ class WorkoutSafetyTest {
      */
     @Test
     fun redNeverYieldsStrengthOrLoadedExercisesThroughTheCatalogGate() {
-        val sessions = Modality.entries.flatMap { modality -> listOf(false, true).map { catalog.defaultSession(modality, it) } }
+        val sessions = Modality.entries.map { modality -> catalog.defaultSession(modality) }
         val singles = catalog.exercises.map { entry -> listOf(Exercise(entry.id, entry.id, entry.loadTags, sets = entry.defaultSets)) }
         val forged = catalog.exercises.map { entry -> listOf(Exercise(entry.id, entry.id, emptyList(), videoRef = "forged")) }
         val candidates = sessions.flatMap(::subsets).filter { it.isNotEmpty() } + singles + forged
         var accepted = 0
         for (exercises in candidates) {
             for (label in Modality.entries) {
-                for (pregnant in listOf(false, true)) {
-                    val result = WorkoutGate.evaluate(WorkoutPrescription(label, exercises), TrafficLight.RED, pregnant, catalog)
-                    val entries = exercises.map { catalog.byId(it.exerciseId) }
-                    val safe = label == Modality.RESTORATIVE &&
-                        entries.all { it != null && it.modality == Modality.RESTORATIVE && it.loadTags.isEmpty() }
-                    if (result.violations.isEmpty()) {
-                        accepted++
-                        assertTrue(safe, "RED accepted $label $exercises")
-                        assertTrue(result.normalized.exercises.all { it.loadTags.isEmpty() }, "RED accepted loaded $exercises")
-                    } else {
-                        assertTrue(!safe, "RED rejected a safe restorative plan $exercises: ${result.violations}")
-                    }
+                val result = WorkoutGate.evaluate(WorkoutPrescription(label, exercises), TrafficLight.RED, catalog)
+                val entries = exercises.map { catalog.byId(it.exerciseId) }
+                val safe = label == Modality.RESTORATIVE &&
+                    entries.all { it != null && it.modality == Modality.RESTORATIVE && it.loadTags.isEmpty() }
+                if (result.violations.isEmpty()) {
+                    accepted++
+                    assertTrue(safe, "RED accepted $label $exercises")
+                    assertTrue(result.normalized.exercises.all { it.loadTags.isEmpty() }, "RED accepted loaded $exercises")
+                } else {
+                    assertTrue(!safe, "RED rejected a safe restorative plan $exercises: ${result.violations}")
                 }
             }
         }
@@ -58,11 +56,9 @@ class WorkoutSafetyTest {
     }
 
     @Test
-    fun theRedDefaultSessionIsAcceptedWhenPregnantOrNot() {
-        for (pregnant in listOf(false, true)) {
-            val session = WorkoutPrescription(Modality.RESTORATIVE, catalog.defaultSession(Modality.RESTORATIVE, pregnant))
-            assertEquals(emptyList(), WorkoutGate.evaluate(session, TrafficLight.RED, pregnant, catalog).violations)
-        }
+    fun theRedDefaultSessionIsAccepted() {
+        val session = WorkoutPrescription(Modality.RESTORATIVE, catalog.defaultSession(Modality.RESTORATIVE))
+        assertEquals(emptyList(), WorkoutGate.evaluate(session, TrafficLight.RED, catalog).violations)
     }
 
     @Test

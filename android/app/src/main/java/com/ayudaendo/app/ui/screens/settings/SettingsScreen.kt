@@ -45,7 +45,6 @@ import com.ayudaendo.app.ui.components.contentLocale
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaShapeTokens
 import com.ayudaendo.app.ui.theme.MareaTheme
-import com.ayudaendo.shared.model.RiskProfile
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -55,7 +54,6 @@ object SettingsTags {
     const val ERASE = "settings_erase"
     const val ERASE_CONFIRM = "settings_erase_confirm"
     const val ERASE_CANCEL = "settings_erase_cancel"
-    const val GUIDE = "settings_guide"
     const val EXPORT = "settings_export"
     const val HELP = "settings_help"
 }
@@ -68,7 +66,6 @@ fun SettingsRoute(
     versionName: String,
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
-    onOpenGuide: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
@@ -94,7 +91,6 @@ fun SettingsRoute(
         },
         onEditProfile = onEditProfile,
         onReadConsent = onReadConsent,
-        onOpenGuide = onOpenGuide,
         onOpenExport = onOpenExport,
         onOpenHelp = onOpenHelp,
         onEraseConfirmed = viewModel::eraseAll,
@@ -110,7 +106,6 @@ fun SettingsScreen(
     onReminderChange: (Boolean) -> Unit,
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
-    onOpenGuide: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     onEraseConfirmed: () -> Unit,
@@ -138,12 +133,6 @@ fun SettingsScreen(
             QuestionTitle(stringResource(R.string.settings_privacy_title))
             SupportingText(stringResource(R.string.settings_privacy_body))
             SecondaryButton(stringResource(R.string.settings_consent_read), onReadConsent)
-        }
-
-        SectionCard {
-            QuestionTitle(stringResource(R.string.settings_guide_title))
-            SupportingText(stringResource(R.string.settings_guide_body))
-            SecondaryButton(stringResource(R.string.settings_guide_open), onOpenGuide, modifier = Modifier.testTag(SettingsTags.GUIDE))
         }
 
         SectionCard {
@@ -224,7 +213,7 @@ private fun SettingsScreenPreview() {
     MareaTheme {
         SettingsScreen(
             state = SettingsUiState(
-                profile = UserProfile(LocalDate.of(2026, 11, 6), 28, 5, RiskProfile()),
+                profile = UserProfile(LocalDate.of(2026, 11, 6), 28, 5),
                 reminderEnabled = true,
             ),
             permissionDenied = false,
@@ -232,7 +221,6 @@ private fun SettingsScreenPreview() {
             onReminderChange = {},
             onEditProfile = {},
             onReadConsent = {},
-            onOpenGuide = {},
             onOpenExport = {},
             onOpenHelp = {},
             onEraseConfirmed = {},

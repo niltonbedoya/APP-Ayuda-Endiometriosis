@@ -9,8 +9,6 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
@@ -23,7 +21,7 @@ import kotlin.test.assertNull
 class SwiftInteropTest {
     @Test
     fun aRequestEncodesToTheSameJsonTheAndroidGatewaySends() {
-        val request = nutritionPlanRequest(checkIn(pain = 3), listOf(CyclePhase.LUTEAL), batchCooking = true, profile = RiskProfile(pregnant = true))
+        val request = nutritionPlanRequest(checkIn(pain = 3), listOf(CyclePhase.LUTEAL), batchCooking = true, currentPhase = CyclePhase.LUTEAL)
 
         val text = SwiftInterop.encodeAgentRequest(request)
 
@@ -61,19 +59,10 @@ class SwiftInteropTest {
     }
 
     @Test
-    fun brokenKnowledgeContentIsNull() {
-        assertNull(SwiftInterop.decodeKnowledge(""))
-        assertNull(SwiftInterop.decodeKnowledge("{"))
-        assertNull(SwiftInterop.decodeKnowledge("""{"locale":null}"""))
-        assertNull(SwiftInterop.decodeKnowledge("""{"unexpected":1}"""))
-    }
-
-    @Test
     fun enumEntriesAreListedInDeclarationOrder() {
         assertEquals(BleedingLevel.entries, SwiftInterop.bleedingLevels)
         assertEquals(TrafficLight.entries, SwiftInterop.trafficLights)
         assertEquals(CyclePhase.entries, SwiftInterop.cyclePhases)
-        assertEquals(Disclaimer.entries, SwiftInterop.disclaimers)
         assertEquals(ProfileError.entries, SwiftInterop.profileErrors)
         assertEquals(AppGate.entries, SwiftInterop.appGates)
         assertEquals(GatewayFailure.entries, SwiftInterop.gatewayFailures)

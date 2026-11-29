@@ -200,11 +200,6 @@ struct FixedClock: AppClock {
     }
 }
 
-struct MemoryKnowledge: KnowledgeTextSource {
-    let text: String?
-    func load() async -> String? { text }
-}
-
 /// Every port faked, wired like the app wires the real ones.
 @MainActor
 final class FakeApp {
@@ -236,16 +231,15 @@ final class FakeApp {
             reminderPermission: reminderPermission,
             eraser: eraser,
             clock: clock,
-            guide: GuideLibrary(source: MemoryKnowledge(text: nil)),
             nutritionPlanLock: SerialLock(),
             versionName: "test"
         )
     }
 
-    /// A current consent and a non-pregnant profile whose last period started [daysAgo] days before today.
-    func onboard(daysAgo: Int = 3, risk: RiskFlags = RiskFlags()) {
+    /// A current consent and a profile whose last period started [daysAgo] days before today.
+    func onboard(daysAgo: Int = 3) {
         consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: clock.now()))
-        profiles.store.set(UserProfile(lastPeriodStart: clock.today().adding(days: -daysAgo), cycleLength: 28, periodLength: 5, risk: risk))
+        profiles.store.set(UserProfile(lastPeriodStart: clock.today().adding(days: -daysAgo), cycleLength: 28, periodLength: 5))
     }
 
     func store(_ record: DailyCheckIn) {

@@ -262,7 +262,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial."
+            "value": "Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial."
           }
         }
       }
@@ -505,61 +505,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sumar un día a %1$@"
-          }
-        }
-      }
-    },
-    "profile_risk_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Alguna de estas situaciones es tu caso?"
-          }
-        }
-      }
-    },
-    "profile_risk_help": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es opcional. Lo usamos para añadir avisos de seguridad importantes."
-          }
-        }
-      }
-    },
-    "profile_risk_pregnant": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estoy embarazada o podría estarlo"
-          }
-        }
-      }
-    },
-    "profile_risk_breastfeeding": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estoy dando el pecho"
-          }
-        }
-      }
-    },
-    "profile_risk_anticoagulants": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tomo anticoagulantes"
           }
         }
       }
@@ -1964,50 +1909,6 @@
         }
       }
     },
-    "nutrition_disclaimer": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ideas de menú para orientarte según tu fase. No sustituyen a tu equipo médico ni a una consulta de nutrición."
-          }
-        }
-      }
-    },
-    "nutrition_disclaimer_pregnancy": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado embarazo, revisa estos menús con tu equipo médico o de matronas antes de cambiar tu alimentación."
-          }
-        }
-      }
-    },
-    "nutrition_disclaimer_breastfeeding": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado lactancia, revisa estos menús con tu equipo médico antes de cambiar tu alimentación."
-          }
-        }
-      }
-    },
-    "nutrition_disclaimer_anticoagulants": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como tomas anticoagulantes, consulta con tu equipo médico antes de cambiar mucho cuánta verdura de hoja verde u otros alimentos ricos en vitamina K comes."
-          }
-        }
-      }
-    },
     "nutrition_intro_title": {
       "extractionState": "manual",
       "localizations": {
@@ -2036,7 +1937,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono."
+            "value": "Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono."
           }
         }
       }
@@ -2998,17 +2899,6 @@
         }
       }
     },
-    "movement_disclaimer": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ejercicios para acompañarte según cómo estás hoy. Marea no es un dispositivo médico: esto no sustituye a tu equipo médico ni de fisioterapia."
-          }
-        }
-      }
-    },
     "movement_stop": {
       "extractionState": "manual",
       "localizations": {
@@ -3259,7 +3149,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, la fase de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial."
+            "value": "Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y la fase de tu ciclo. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial."
           }
         }
       }
@@ -3359,39 +3249,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volver a la sesión de hoy"
-          }
-        }
-      }
-    },
-    "movement_disclaimer_pregnancy": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado embarazo, consulta con tu equipo médico o de matronas antes de empezar o cambiar tu actividad física. Hemos quitado los ejercicios con peso o mucha presión en la tripa."
-          }
-        }
-      }
-    },
-    "movement_disclaimer_breastfeeding": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado lactancia, elige posturas en las que el pecho esté cómodo y consulta con tu equipo médico si tienes dudas."
-          }
-        }
-      }
-    },
-    "movement_disclaimer_anticoagulants": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como tomas anticoagulantes, presiona con suavidad en los ejercicios con pelota y consulta con tu equipo médico si te salen moratones con facilidad."
           }
         }
       }
@@ -4372,325 +4229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sube al soltar el aire."
-          }
-        }
-      }
-    },
-    "guide_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guía"
-          }
-        }
-      }
-    },
-    "guide_entry_home": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guía: artículos y fichas de suplementos"
-          }
-        }
-      }
-    },
-    "settings_guide_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guía"
-          }
-        }
-      }
-    },
-    "settings_guide_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artículos breves y fichas informativas de suplementos. Funciona sin conexión."
-          }
-        }
-      }
-    },
-    "settings_guide_open": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir la guía"
-          }
-        }
-      }
-    },
-    "guide_intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Información para entender mejor lo que vives. Lee a tu ritmo."
-          }
-        }
-      }
-    },
-    "guide_search_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en la guía"
-          }
-        }
-      }
-    },
-    "guide_search_cd": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en la guía. Lo que escribes se queda en este teléfono."
-          }
-        }
-      }
-    },
-    "guide_search_note": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que escribes no se guarda ni se envía."
-          }
-        }
-      }
-    },
-    "guide_articles": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artículos"
-          }
-        }
-      }
-    },
-    "guide_supplements": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suplementos"
-          }
-        }
-      }
-    },
-    "guide_no_results": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hemos encontrado nada con esas palabras. Prueba con otra, por ejemplo «sueño» o «magnesio»."
-          }
-        }
-      }
-    },
-    "guide_unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hemos podido abrir la guía ahora. Vuelve a intentarlo más tarde."
-          }
-        }
-      }
-    },
-    "guide_not_medical_device": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marea no es un dispositivo médico. Esta guía es información general y no sustituye a tu equipo médico."
-          }
-        }
-      }
-    },
-    "guide_draft_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente de revisión clínica"
-          }
-        }
-      }
-    },
-    "guide_draft_cd": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente de revisión clínica: este contenido aún no lo ha revisado un equipo sanitario."
-          }
-        }
-      }
-    },
-    "guide_evidence_high": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evidencia alta"
-          }
-        }
-      }
-    },
-    "guide_evidence_moderate": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evidencia moderada"
-          }
-        }
-      }
-    },
-    "guide_evidence_preliminary": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evidencia preliminar"
-          }
-        }
-      }
-    },
-    "guide_sheet_target": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué se sabe"
-          }
-        }
-      }
-    },
-    "guide_sheet_bioavailability": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo se absorbe"
-          }
-        }
-      }
-    },
-    "guide_sheet_warnings": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Precauciones"
-          }
-        }
-      }
-    },
-    "guide_sheet_disclaimer": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antes de empezar"
-          }
-        }
-      }
-    },
-    "guide_sources": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuentes"
-          }
-        }
-      }
-    },
-    "guide_source_meta": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$lld"
-          }
-        }
-      }
-    },
-    "guide_profile_notes_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importante para ti"
-          }
-        }
-      }
-    },
-    "guide_profile_note_pregnancy": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado embarazo: esta ficha tiene un aviso sobre el embarazo. Habla con tu equipo médico o de matronas antes de usar este suplemento."
-          }
-        }
-      }
-    },
-    "guide_profile_note_breastfeeding": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como has indicado lactancia: esta ficha tiene un aviso sobre la lactancia. Habla con tu equipo médico antes de usar este suplemento."
-          }
-        }
-      }
-    },
-    "guide_profile_note_anticoagulants": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento."
           }
         }
       }

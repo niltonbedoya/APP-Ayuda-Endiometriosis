@@ -119,7 +119,6 @@ enum AgentRequestKind: String, Sendable, CaseIterable {
     case nutritionPlan = "NUTRITION_PLAN"
     case nutritionReplace = "NUTRITION_REPLACE"
     case workoutPlan = "WORKOUT_PLAN"
-    case supplementInfo = "SUPPLEMENT_INFO"
 
     /// Planner requests wait for the 120 s edge deadline.
     var isPlanner: Bool { self == .nutritionPlan || self == .nutritionReplace }

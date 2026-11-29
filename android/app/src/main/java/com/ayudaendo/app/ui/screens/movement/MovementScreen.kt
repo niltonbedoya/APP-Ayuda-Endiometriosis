@@ -36,7 +36,6 @@ import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.WellnessNotice
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.DoseKind
@@ -55,7 +54,6 @@ object MovementTags {
     const val CHECK_IN = "movement_check_in"
     const val GUIDANCE = "movement_guidance"
     const val STOP = "movement_stop"
-    const val DISCLAIMERS = "movement_disclaimers"
     const val SESSION = "movement_session"
     const val USE_DEFAULT = "movement_use_default"
     const val PERSONALIZE = "movement_personalize"
@@ -74,7 +72,6 @@ object MovementTags {
     const val TIMER_FINISH = "movement_timer_finish"
     const val TIMER_CLOSE = "movement_timer_close"
 
-    fun disclaimer(disclaimer: Disclaimer): String = "movement_disclaimer_${disclaimer.name.lowercase()}"
 
     fun exercise(id: String): String = "movement_exercise_$id"
 
@@ -96,7 +93,6 @@ fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: 
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.movement_title))
         WellnessNotice()
-        SupportingText(stringResource(R.string.movement_disclaimer))
         val day = state.day
         if (state.loading || day == null) return@ScreenColumn
 
@@ -108,7 +104,6 @@ fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: 
         }
 
         DayCard(day, onCheckIn)
-        if (state.disclaimers.isNotEmpty()) DisclaimersCard(state.disclaimers)
         StopNote()
         state.notice?.let { NoticeCard(it, onDismiss = actions::dismissNotice) }
         if (state.working) WorkingCard()
@@ -144,27 +139,6 @@ private fun DayCard(day: MovementDay, onCheckIn: () -> Unit) {
 private fun modalityText(modality: Modality): Int = when (modality) {
     Modality.RESTORATIVE -> R.string.movement_modality_restorative
     Modality.STRENGTH -> R.string.movement_modality_strength
-}
-
-/** SAF-5: one sentence per profile flag, in words (never color alone). */
-@Composable
-private fun DisclaimersCard(disclaimers: List<Disclaimer>) {
-    SectionCard(Modifier.testTag(MovementTags.DISCLAIMERS)) {
-        disclaimers.forEach { disclaimer ->
-            disclaimerText(disclaimer)?.let { text ->
-                Text(stringResource(text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag(MovementTags.disclaimer(disclaimer)))
-            }
-        }
-    }
-}
-
-@StringRes
-private fun disclaimerText(disclaimer: Disclaimer): Int? = when (disclaimer) {
-    Disclaimer.PREGNANCY -> R.string.movement_disclaimer_pregnancy
-    Disclaimer.BREASTFEEDING -> R.string.movement_disclaimer_breastfeeding
-    Disclaimer.ANTICOAGULANTS -> R.string.movement_disclaimer_anticoagulants
-    // The screen always shows its own general line (movement_disclaimer).
-    Disclaimer.GENERAL_NOT_MEDICAL_ADVICE -> null
 }
 
 @Composable
@@ -352,7 +326,7 @@ private fun TimerButtons(timer: SetTimerState, actions: MovementActions) {
     SecondaryButton(stringResource(R.string.timer_finish), onClick = actions::finishTimer, modifier = Modifier.testTag(MovementTags.TIMER_FINISH))
 }
 
-private val PREVIEW_DAY = MovementDay(LocalDate.of(2026, 11, 28), TrafficLight.RED, pregnant = true, aiConsent = true)
+private val PREVIEW_DAY = MovementDay(LocalDate.of(2026, 11, 28), TrafficLight.RED, aiConsent = true)
 
 @MareaPreviews
 @Composable
@@ -363,8 +337,7 @@ private fun MovementScreenPreview() {
             state = MovementUiState(
                 loading = false,
                 day = PREVIEW_DAY,
-                session = catalog.defaultSession(PREVIEW_DAY.modality, PREVIEW_DAY.pregnant).toSession(catalog),
-                disclaimers = listOf(Disclaimer.PREGNANCY),
+                session = catalog.defaultSession(PREVIEW_DAY.modality).toSession(catalog),
             ),
             actions = NoMovementActions,
             onCheckIn = {},

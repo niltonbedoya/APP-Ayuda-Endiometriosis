@@ -31,11 +31,6 @@ object AgentSamples {
             """"video_ref":"diaphragmatic-breathing","safety_notes":"Para si notas dolor.","load_tags":[]}],""" +
             """"contraindicated_movements":["Abdominales tipo crunch"]}"""
 
-    const val SUPPLEMENT: String =
-        """{"compound":"Cúrcuma","biological_target":"Vías inflamatorias","evidence_level":"PRELIMINARY",""" +
-            """"suggested_bioavailability_notes":"Se absorbe mejor con grasa.","warnings":["Consulta si tomas anticoagulantes."],""" +
-            """"mandatory_disclaimer":"Información general, no es consejo médico."}"""
-
     /** WEL-1: every edge response carries this notice code. */
     const val WELLNESS: String = """"wellness_notice":"WELLNESS_V1""""
 
@@ -53,7 +48,7 @@ object AgentSamples {
             """"notice":{"code":"PROVIDER_UNAVAILABLE","message":"El servicio no está disponible ahora mismo."}}"""
 
     const val FALLBACK_INVALID_MODEL_OUTPUT: String =
-        """{"outcome":"FALLBACK","request_type":"SUPPLEMENT_INFO",$WELLNESS,""" +
+        """{"outcome":"FALLBACK","request_type":"NUTRITION_PLAN",$WELLNESS,""" +
             """"notice":{"code":"INVALID_MODEL_OUTPUT","message":"No hemos podido preparar tu recomendación."}}"""
 
     /** A replacement that cannot be completed carries the user's current plan unchanged. */
@@ -70,9 +65,6 @@ object AgentSamples {
     const val COMPLETED_WORKOUT: String =
         """{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN",$WELLNESS,"result":$WORKOUT,"audit":$APPROVED_AUDIT,$SERVED}"""
 
-    const val COMPLETED_SUPPLEMENT: String =
-        """{"outcome":"COMPLETED","request_type":"SUPPLEMENT_INFO",$WELLNESS,"result":$SUPPLEMENT,"audit":$APPROVED_AUDIT,$SERVED}"""
-
     /** Every response sample, by name, so tests can cover each status the edge can return. */
     val RESPONSES: Map<String, String> = mapOf(
         "FALLBACK/PROVIDER_UNAVAILABLE" to FALLBACK_PROVIDER_UNAVAILABLE,
@@ -81,6 +73,5 @@ object AgentSamples {
         "COMPLETED/NUTRITION_PLAN" to COMPLETED_NUTRITION_PLAN,
         "COMPLETED/NUTRITION_REPLACE" to COMPLETED_NUTRITION_REPLACE,
         "COMPLETED/WORKOUT_PLAN" to COMPLETED_WORKOUT,
-        "COMPLETED/SUPPLEMENT_INFO" to COMPLETED_SUPPLEMENT,
     )
 }

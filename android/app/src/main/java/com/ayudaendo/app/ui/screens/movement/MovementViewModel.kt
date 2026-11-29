@@ -2,13 +2,11 @@ package com.ayudaendo.app.ui.screens.movement
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
 import com.ayudaendo.app.domain.workout.SetTimerController
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -38,8 +36,6 @@ data class MovementUiState(
     val personalized: Boolean = false,
     val working: Boolean = false,
     val notice: PersonalizeNotice? = null,
-    /** SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile. */
-    val disclaimers: List<Disclaimer> = emptyList(),
     val timer: SetTimerState? = null,
 )
 
@@ -103,7 +99,6 @@ class MovementViewModel(
     observeDay: ObserveMovementDayUseCase,
     private val defaultSession: DefaultSessionUseCase,
     private val requestWorkout: RequestWorkoutUseCase,
-    observeDisclaimers: ObserveProfileDisclaimersUseCase,
     private val clock: Clock,
 ) : ViewModel(), MovementActions {
     /** Follows the clock: the screen calls [refreshToday] when it resumes and when the date changes. */
@@ -117,11 +112,9 @@ class MovementViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<MovementUiState> = combine(
         today.flatMapLatest { observeDay(it) },
-        // A failed profile read is treated like an empty profile, the same rule as the menu screen.
-        observeDisclaimers().catch { emit(emptyList()) },
         local,
         timer.state,
-    ) { day, disclaimers, s, timerState ->
+    ) { day, s, timerState ->
         // SAF-3: a personalized session is shown only for the exact day and status the client gate checked.
         val personal = s.personal?.takeIf { it.date == day.date && it.status == day.checkIn }
         val session = personal?.session ?: defaultSession(day)
@@ -136,7 +129,6 @@ class MovementViewModel(
             personalized = personal != null,
             working = s.working,
             notice = s.notice,
-            disclaimers = disclaimers,
             timer = shownTimer,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MovementUiState())
