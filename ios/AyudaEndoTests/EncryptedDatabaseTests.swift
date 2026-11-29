@@ -225,6 +225,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         try location.prepareDirectory()
         let key = Data(repeating: 3, count: 32)
         let flows = FlowLevelValue.allCases
+        let lights = ["GREEN", "YELLOW", "RED"]
         do {
             let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
             for statement in DatabaseSchema.steps.prefix(6).flatMap({ $0 }) {
@@ -234,7 +235,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             for (index, flow) in flows.enumerated() {
                 let note = index % 2 == 0 ? "'nota \(index)'" : "NULL"
                 try connection.run(
-                    "INSERT INTO check_ins VALUES ('2026-11-\(10 + index)', \(index * 2), \(1 + index % 5), \(index % 4), '\(flow.rawValue)', \(note), 'RED')"
+                    "INSERT INTO check_ins VALUES ('2026-11-\(10 + index)', \(index * 2), \(1 + index % 5), \(index % 4), '\(flow.rawValue)', \(note), '\(lights[index % lights.count])')"
                 )
             }
             try connection.run("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6)")
@@ -260,7 +261,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
         }
         let expected = flows.enumerated().map { index, flow in
-            "2026-11-\(10 + index) \(index * 2) \(1 + index % 5) \(index % 4) \(flow.rawValue) \(index % 2 == 0 ? "nota \(index)" : "NULL") RED"
+            "2026-11-\(10 + index) \(index * 2) \(1 + index % 5) \(index % 4) \(flow.rawValue) \(index % 2 == 0 ? "nota \(index)" : "NULL") \(lights[index % lights.count])"
         }
         XCTAssertEqual(rows, expected)
         let profile = try connection.query("SELECT * FROM profile") { row -> String in
