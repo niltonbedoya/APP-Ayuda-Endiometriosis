@@ -472,4 +472,12 @@ enum L10nKey: String, CaseIterable, Sendable {
     case reminders_error_time_out_of_range
     case reminders_error_no_days
     case reminders_error_day_out_of_range
+    case reminders_export
+    case reminders_export_intro
+    case reminders_export_empty
+    case reminders_pdf_title
+    case reminders_column_date
+    case reminders_column_scheduled
+    case reminders_column_name
+    case reminders_column_marked
 }

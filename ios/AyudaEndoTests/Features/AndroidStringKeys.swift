@@ -3,7 +3,7 @@
 
 /// The Android resource names, expanded like the catalog: string-arrays become numbered keys (`_1`, `_2`, …).
 enum AndroidStringKeys {
-    /// 333 strings, 18 string-arrays, 13 plurals.
+    /// 408 strings, 18 string-arrays, 13 plurals.
     static let all: [String] = [
         "app_name",
         "content_locale",
@@ -472,6 +472,14 @@ enum AndroidStringKeys {
         "reminders_error_time_out_of_range",
         "reminders_error_no_days",
         "reminders_error_day_out_of_range",
+        "reminders_export",
+        "reminders_export_intro",
+        "reminders_export_empty",
+        "reminders_pdf_title",
+        "reminders_column_date",
+        "reminders_column_scheduled",
+        "reminders_column_name",
+        "reminders_column_marked",
     ]
 
     static let plurals: [String] = [

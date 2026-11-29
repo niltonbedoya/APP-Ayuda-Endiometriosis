@@ -8,6 +8,7 @@ import SwiftUI
 struct RemindersScreen: View {
     @State var model: RemindersModel
     let onBack: () -> Void
+    let onOpenExport: () -> Void
     @State private var editing: ReminderEditorModel?
 
     var body: some View {
@@ -27,6 +28,7 @@ struct RemindersScreen: View {
                 listCard
             }
             PrimaryButton(text: L10n.string(.reminders_add)) { editing = model.newReminder() }
+            SecondaryButton(text: L10n.string(.reminders_export), action: onOpenExport)
         }
         .followsToday { model.refreshToday() }
         .task(id: model.today) { await model.observe() }

@@ -71,6 +71,7 @@ enum AppRoute: Hashable {
     case export
     case help
     case reminders
+    case reminderExport
 }
 
 /// Tab selection and one navigation path per tab.
@@ -199,7 +200,14 @@ private struct MainTabView: View {
             case .help:
                 HelpScreen(onBack: pop)
             case .reminders:
-                RemindersScreen(model: RemindersModel(dependencies: dependencies), onBack: pop)
+                RemindersScreen(model: RemindersModel(dependencies: dependencies), onBack: pop) {
+                    router.settingsPath.append(.reminderExport)
+                }
+            case .reminderExport:
+                ReminderExportScreen(
+                    model: ReminderExportModel(log: dependencies.reminderLog, clock: dependencies.clock, files: dependencies.exportFiles),
+                    onBack: pop
+                )
             }
         }
         .toolbar(.hidden, for: .navigationBar)
