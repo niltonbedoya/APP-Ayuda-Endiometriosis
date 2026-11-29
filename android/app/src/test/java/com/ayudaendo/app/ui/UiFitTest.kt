@@ -56,6 +56,10 @@ import com.ayudaendo.app.ui.screens.reminders.NotificationNote
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorScreen
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorTags
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorUiState
+import com.ayudaendo.app.ui.screens.reminders.NoReminderExportActions
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportScreen
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportTags
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportUiState
 import com.ayudaendo.app.ui.screens.reminders.ReminderLabels
 import com.ayudaendo.app.ui.screens.reminders.RemindersScreen
 import com.ayudaendo.app.ui.screens.reminders.RemindersTags
@@ -66,6 +70,7 @@ import com.ayudaendo.shared.reminder.DayItem
 import com.ayudaendo.shared.reminder.Reminder
 import com.ayudaendo.shared.reminder.ReminderError
 import com.ayudaendo.shared.reminder.ReminderLog
+import com.ayudaendo.shared.reminder.ReminderLogEntry
 import com.ayudaendo.shared.reminder.ReminderSchedule
 import androidx.test.core.app.ApplicationProvider
 import com.ayudaendo.app.ui.theme.MareaTheme
@@ -560,6 +565,47 @@ private fun setNutrition(state: NutritionUiState) {
             rule.onNodeWithText(ApplicationProvider.getApplicationContext<android.content.Context>().let { ReminderLabels.errorText(it.resources, error) }, useUnmergedTree = true)
                 .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         }
+    }
+
+    /** S4: "Exportar recordatorios" at 320 dp and 200 %: both ranges, the action and every message fit. */
+    @Test
+    fun reminderExportFitsWithLargeText() {
+        val day = Math.toIntExact(TODAY.toEpochDay())
+        val row = ReminderLogEntry("r-1", LONG_REMINDER_NAME, day, 510, day, 515)
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme {
+                    ReminderExportScreen(
+                        ReminderExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false, rows = listOf(row), exportFailed = true),
+                        NoReminderExportActions,
+                        PaddingValues(),
+                    )
+                }
+            }
+        }
+
+        listOf(ReminderExportTags.FROM, ReminderExportTags.TO, ReminderExportTags.PDF).forEach(::assertTargetFits)
+        assertButtonLabelFits("Exportar PDF")
+        assertMessageFits(ReminderExportTags.EXPORT_FAILED)
+        assertMessageFits(ReminderExportTags.SHARE_NOTE)
+        rule.onNodeWithText("Crea un PDF con lo que marcaste como hecho entre las fechas que elijas. Solo sale del teléfono si tú lo compartes.", useUnmergedTree = true)
+            .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+    }
+
+    @Test
+    fun reminderExportMessagesFitWithLargeText() {
+        var shown by mutableStateOf(ReminderExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false))
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { ReminderExportScreen(shown, NoReminderExportActions, PaddingValues()) } } }
+        assertMessageFits(ReminderExportTags.EMPTY)
+
+        shown = shown.copy(from = TODAY, to = TODAY.minusDays(1))
+        assertMessageFits(ReminderExportTags.RANGE_INVALID)
+
+        shown = shown.copy(from = TODAY.minusDays(1), to = TODAY, failed = true)
+        assertMessageFits(ReminderExportTags.UNAVAILABLE)
+
+        shown = shown.copy(failed = false, rows = listOf(ReminderLogEntry("r-1", "Paseo", 1, 510, 1, 515)), exporting = true)
+        assertMessageFits(ReminderExportTags.EXPORTING)
     }
 
     private companion object {

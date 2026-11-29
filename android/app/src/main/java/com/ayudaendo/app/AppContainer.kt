@@ -15,6 +15,7 @@ import com.ayudaendo.app.data.db.RoomProfileRepository
 import com.ayudaendo.app.data.db.RoomReminderLogRepository
 import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.export.CacheRecordExporter
+import com.ayudaendo.app.data.export.CacheReminderLogExporter
 import com.ayudaendo.app.data.export.ExportFiles
 import com.ayudaendo.app.data.network.HttpAgentGateway
 import com.ayudaendo.app.data.reminder.AlarmManagerReminderAlarms
@@ -29,6 +30,7 @@ import com.ayudaendo.app.domain.port.PersonalReminderRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.RecordExporter
 import com.ayudaendo.app.domain.port.ReminderAlarms
+import com.ayudaendo.app.domain.port.ReminderLogExporter
 import com.ayudaendo.app.domain.port.ReminderLogRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
@@ -61,6 +63,7 @@ interface AppContainer {
 
     /** One pending system alarm per personal reminder, for its next alert (S3). */
     val reminderAlarms: ReminderAlarms
+    val reminderExporter: ReminderLogExporter
 }
 
 /** The application that holds the [AppContainer]; broadcast receivers reach their collaborators through it. */
@@ -116,6 +119,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     /** Turns local moments into instants with the device's zone at the time of scheduling, never a cached one. */
     override val reminderAlarms: ReminderAlarms by lazy { AlarmManagerReminderAlarms(context, reminders, clock) }
+    override val reminderExporter: ReminderLogExporter by lazy { CacheReminderLogExporter(context) }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(
@@ -124,6 +128,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             passphrases = passphrases,
             reminderSettings = reminderSettings,
             reminderScheduler = reminderScheduler,
+            // Read from the reminders table, so before it is cleared.
+            cancelReminderAlarms = { reminderAlarms.cancelAll() },
             deleteDatabaseFiles = { context.deleteDatabase(AppDatabase.NAME) },
             // An export left behind by an interrupted share.
             deleteCachedFiles = { ExportFiles.deleteAll(context) },

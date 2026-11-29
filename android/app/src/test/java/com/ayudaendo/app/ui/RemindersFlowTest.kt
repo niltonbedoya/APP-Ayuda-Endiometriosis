@@ -2,6 +2,8 @@ package com.ayudaendo.app.ui
 
 import android.Manifest
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -23,7 +25,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.ui.components.TimePickerTags
 import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.export.ExportTags
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorTags
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportTags
 import com.ayudaendo.app.ui.screens.reminders.RemindersTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.shared.reminder.AlertOffset
@@ -69,6 +73,9 @@ class RemindersFlowTest {
         rule.awaitTag(SettingsTags.REMINDERS)
         click(SettingsTags.REMINDERS)
         rule.awaitTag(RemindersTags.ADD)
+        // Loaded: the cards are in place, so a later scroll and tap land where they aim.
+        rule.awaitTag(RemindersTags.TODAY)
+        rule.waitForIdle()
     }
 
     /** Adds a time through the picker dialog, typed into its "HH:MM" field (the compact picker of a 320 dp window). */
@@ -204,5 +211,59 @@ class RemindersFlowTest {
         click(RemindersTags.EXACT_OPEN)
         val started = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
         assertEquals(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, started.action)
+    }
+
+    /** S4: "Exportar recordatorios" lists the last 90 days and shares "Mis recordatorios" through the share sheet. */
+    @Test
+    fun exportSharesMisRecordatoriosThroughTheShareSheet() {
+        val entry = ReminderLogEntry("r-1", "Paseo", today - 1, 510, today - 1, 512)
+        runBlocking { container.reminderLog.add(entry) }
+        openReminders()
+        click(RemindersTags.EXPORT)
+
+        rule.awaitTag(ReminderExportTags.PDF)
+        rule.onNode(hasText("Exportar recordatorios") and isHeading()).assertIsDisplayed()
+        rule.awaitText("Desde: 31 de agosto de 2026")
+        rule.awaitText("Hasta: 28 de noviembre de 2026")
+        click(ReminderExportTags.PDF)
+
+        rule.waitUntil(5_000) { container.reminderExporter.exported.size == 1 }
+        assertEquals(listOf(entry), container.reminderExporter.exported.single().rows)
+        val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
+        rule.waitUntil(5_000) { app.peekNextStartedActivity() != null }
+        val chooser = app.nextStartedActivity
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals("Exportar recordatorios", chooser.getStringExtra(Intent.EXTRA_TITLE))
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(listOf(Intent.ACTION_SEND, "application/pdf"), listOf(send.action, send.type))
+        assertEquals(container.reminderExporter.uri, send.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java).toString())
+
+        rule.onNodeWithContentDescription("Volver").performClick()
+        rule.awaitTag(RemindersTags.ADD)
+    }
+
+    @Test
+    fun anEmptyRangeSaysSoCalmlyAndOffersNothingToShare() {
+        openReminders()
+        click(RemindersTags.EXPORT)
+
+        rule.awaitTag(ReminderExportTags.EMPTY)
+        rule.onNodeWithText("No hay recordatorios marcados como hechos en estas fechas.").performScrollTo().assertIsDisplayed()
+        assertTrue(noNodes(ReminderExportTags.PDF))
+        assertEquals(0, container.reminderExporter.exported.size)
+    }
+
+    /** S4: what is marked as done never enters "Exportar mis registros". */
+    @Test
+    fun theRecordsExportNeverListsReminders() {
+        runBlocking { container.reminderLog.add(ReminderLogEntry("r-1", "Paseo", today - 1, 510, today - 1, 512)) }
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.SETTINGS)
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitTag(SettingsTags.EXPORT)
+        click(SettingsTags.EXPORT)
+
+        rule.awaitTag(ExportTags.EMPTY)
+        assertTrue(noNodes(ExportTags.PDF))
     }
 }

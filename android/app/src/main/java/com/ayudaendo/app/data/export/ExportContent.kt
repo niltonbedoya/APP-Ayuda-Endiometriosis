@@ -15,8 +15,11 @@ sealed interface ExportBlock {
 
     data class Paragraph(val text: String) : ExportBlock
 
-    /** A plain table: [header] labels, then one row of cells per stored day, in the same column order. */
-    data class Table(val header: List<String>, val rows: List<List<String>>) : ExportBlock
+    /**
+     * A plain table: [header] labels, then one row of cells per entry, in the same column order. [weights] are the
+     * column widths as parts of the content width; without them the records-export widths apply.
+     */
+    data class Table(val header: List<String>, val rows: List<List<String>>, val weights: List<Float>? = null) : ExportBlock
 }
 
 /**

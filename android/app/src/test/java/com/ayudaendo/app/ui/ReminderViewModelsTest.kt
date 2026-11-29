@@ -46,7 +46,7 @@ class ReminderViewModelsTest : MainDispatcherTest() {
         ReminderEditorViewModel(id, reminders, SaveReminderUseCase(reminders, alarms), DeleteReminderUseCase(reminders, alarms), saved) { "new-id" }
 
     @Test
-    fun todayListsTheOccurrencesOfTheDayByTimeAndTheRemindersByName() = runTest {
+    fun todayListsTheOccurrencesOfTheDayByTimeAndTheRemindersInTheOrderTheyWereCreated() = runTest {
         val walk = Reminder("r-1", "Paseo", listOf(1_200, 510), listOf(6), AlertOffset.AT_TIME)
         val water = Reminder("r-2", "Agua", listOf(600), listOf(1, 6), AlertOffset.MIN_5)
         val monday = Reminder("r-3", "Lunes", listOf(480), listOf(1), AlertOffset.AT_TIME)
@@ -56,7 +56,7 @@ class ReminderViewModelsTest : MainDispatcherTest() {
 
         assertFalse(state.loading)
         assertEquals(listOf(510 to "Paseo", 600 to "Agua", 1_200 to "Paseo"), state.todayItems.map { it.occurrence.minuteOfDay to it.occurrence.name })
-        assertEquals(listOf("Agua", "Lunes", "Paseo"), state.reminders.map { it.name })
+        assertEquals(listOf("Paseo", "Agua", "Lunes"), state.reminders.map { it.name })
     }
 
     @Test

@@ -2,7 +2,9 @@ package com.ayudaendo.app.fakes
 
 import com.ayudaendo.app.domain.port.PersonalReminderRepository
 import com.ayudaendo.app.domain.port.ReminderAlarms
+import com.ayudaendo.app.domain.port.ReminderLogExporter
 import com.ayudaendo.app.domain.port.ReminderLogRepository
+import com.ayudaendo.app.domain.reminder.ReminderLogDocument
 import com.ayudaendo.shared.reminder.Reminder
 import com.ayudaendo.shared.reminder.ReminderLogEntry
 import kotlinx.coroutines.flow.Flow
@@ -45,7 +47,8 @@ class FakePersonalReminderRepository : PersonalReminderRepository {
     /** Every read fails, e.g. storage that cannot be decrypted. */
     var failOnRead = false
 
-    private fun sorted(all: Map<String, Reminder>) = all.values.sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
+    /** In the order of creation, as the Room table (`position`): an edit keeps its place. */
+    private fun sorted(all: Map<String, Reminder>) = all.values.toList()
 
     override fun observeAll(): Flow<List<Reminder>> = flow {
         if (failOnRead) error("storage unreadable")
@@ -84,5 +87,24 @@ class FakeReminderLogRepository : ReminderLogRepository {
 
     override suspend fun delete(key: String) {
         entries.value = entries.value.filterNot { it.key == key }
+    }
+}
+
+/** Records each "Mis recordatorios" document instead of writing a file; [uri] is the share path the screen receives. */
+class FakeReminderLogExporter : ReminderLogExporter {
+    val exported = mutableListOf<ReminderLogDocument>()
+    var failure: Exception? = null
+    var discards = 0
+        private set
+    val uri = "content://com.servicesnba.marea.fileprovider/exports/mis-recordatorios.pdf"
+
+    override suspend fun export(document: ReminderLogDocument): String {
+        failure?.let { throw it }
+        exported += document
+        return uri
+    }
+
+    override fun discard() {
+        discards++
     }
 }

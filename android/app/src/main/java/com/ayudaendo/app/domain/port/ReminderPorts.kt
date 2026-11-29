@@ -1,5 +1,6 @@
 package com.ayudaendo.app.domain.port
 
+import com.ayudaendo.app.domain.reminder.ReminderLogDocument
 import com.ayudaendo.shared.reminder.Reminder
 import com.ayudaendo.shared.reminder.ReminderLogEntry
 import kotlinx.coroutines.flow.Flow
@@ -66,4 +67,16 @@ interface ReminderAlarms {
 
     /** Cancels the alarm of every stored reminder and removes every reminder notification on screen. */
     suspend fun cancelAll()
+}
+
+/**
+ * Writes "Mis recordatorios" (S4) into a temporary file the user can share, with the records-export file rules of M2.
+ * Nothing is uploaded, and reminders never enter "Exportar mis registros".
+ */
+interface ReminderLogExporter {
+    /** Deletes every earlier export, writes [document] as a PDF to a fresh cache file and returns its shareable content URI. Throws when writing fails. */
+    suspend fun export(document: ReminderLogDocument): String
+
+    /** Deletes every exported file. Never throws. */
+    fun discard()
 }

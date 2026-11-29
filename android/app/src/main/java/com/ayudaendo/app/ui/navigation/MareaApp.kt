@@ -70,6 +70,7 @@ import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
 import com.ayudaendo.app.domain.reminder.DeleteReminderUseCase
+import com.ayudaendo.app.domain.reminder.ObserveReminderExportRowsUseCase
 import com.ayudaendo.app.domain.reminder.MarkReminderDoneUseCase
 import com.ayudaendo.app.domain.reminder.ObserveReminderDayUseCase
 import com.ayudaendo.app.domain.reminder.SaveReminderUseCase
@@ -101,6 +102,8 @@ import com.ayudaendo.app.ui.screens.recovery.StorageProblem
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorRoute
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportRoute
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportViewModel
 import com.ayudaendo.app.ui.screens.reminders.ReminderEditorViewModel
 import com.ayudaendo.app.ui.screens.reminders.RemindersRoute
 import com.ayudaendo.app.ui.screens.reminders.RemindersViewModel
@@ -142,6 +145,9 @@ import kotlinx.serialization.Serializable
 
 /** Add ([reminderId] null) or edit a personal reminder (S2). */
 @Serializable data class ReminderEditorDestination(val reminderId: String? = null)
+
+/** "Exportar recordatorios" (S4), opened from "Recordatorios". */
+@Serializable data object ReminderExportDestination
 
 /** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
 @Serializable data object HelpDestination
@@ -342,7 +348,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onBack = { nav.popBackStack() },
                     onAdd = { nav.navigate(ReminderEditorDestination()) },
                     onEdit = { id -> nav.navigate(ReminderEditorDestination(id)) },
-                    onExport = {},
+                    onExport = { nav.navigate(ReminderExportDestination) },
                     contentPadding = padding,
                 )
             }
@@ -370,6 +376,11 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock), createSavedStateHandle()) }
                 val record by vm.record.collectAsStateWithLifecycle()
                 ConsentScreen(record, ConsentMode.Review(onBack = { nav.popBackStack() }), contentPadding = padding)
+            }
+            composable<ReminderExportDestination> {
+                val vm = viewModel { ReminderExportViewModel(ObserveReminderExportRowsUseCase(container.reminderLog), container.reminderExporter, container.clock) }
+                val state by vm.state.collectAsStateWithLifecycle()
+                ReminderExportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
             composable<ExportDestination> {
                 val vm = viewModel { ExportViewModel(ObserveExportRowsUseCase(container.checkIns), container.recordExporter, container.clock) }

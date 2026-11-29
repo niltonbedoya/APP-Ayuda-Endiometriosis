@@ -28,6 +28,7 @@ import com.ayudaendo.app.fakes.FakeAgentGateway
 import com.ayudaendo.app.fakes.FakeEraser
 import com.ayudaendo.app.fakes.FakeRecordExporter
 import com.ayudaendo.app.fakes.FakeReminderAlarms
+import com.ayudaendo.app.fakes.FakeReminderLogExporter
 import com.ayudaendo.app.fakes.FakeReminderScheduler
 import com.ayudaendo.app.fakes.FakeReminderSettings
 import com.ayudaendo.app.fakes.fixedClock
@@ -68,6 +69,7 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val reminders = RoomPersonalReminderRepository(database.personalReminderDao())
     override val reminderLog = RoomReminderLogRepository(database.reminderLogDao())
     override val reminderAlarms = FakeReminderAlarms { reminders.getAll() }
+    override val reminderExporter = FakeReminderLogExporter()
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */
     fun onboarded(): TestAppContainer = apply {
