@@ -33,13 +33,15 @@ final class EncryptedDatabaseTests: XCTestCase {
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
             "install_token": ["id", "token"],
-            "medical_report": ["id", "title", "report_date", "recognized_text", "created_at"],
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 4)
-        XCTAssertEqual(DatabaseSchema.tables.last, "medical_report")
+        XCTAssertEqual(DatabaseSchema.currentVersion, 5)
+        XCTAssertFalse(DatabaseSchema.tables.contains("medical_report"), "erase never names the dropped table")
     }
+
+    /// The `medical_report` table's entry in `sqlite_master`: 0 once step 5 dropped it.
+    private static let medicalReportTable = "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'medical_report'"
 
     func testAVersion1DatabaseKeepsItsRowsWhenMigrated() throws {
         // Build Android's version 1 by hand (step 1 only), then open it with the current schema.
@@ -58,11 +60,11 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
         XCTAssertEqual(try connection.scalar("SELECT count(*) FROM nutrition_plan"), .integer(0))
-        XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
+        XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "step 5 drops the table step 3 made")
     }
 
     func testAVersion2DatabaseKeepsEveryRowWhenMigrated() throws {
-        // P9-S3: Android's version 2 (steps 1 and 2), with a row in each table, then the additive step 3 (and step 4).
+        // Android's version 2 (steps 1 and 2), with a row in each table, then steps 3 to 5.
         let location = directory.location
         try location.prepareDirectory()
         let key = Data(repeating: 7, count: 32)
@@ -80,16 +82,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
         XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v2"))
-        XCTAssertEqual(try connection.scalar("SELECT count(*) FROM medical_report"), .integer(0))
-        let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('medical_report') ORDER BY cid") { row -> String in
-            let name = row.text(0) ?? ""
-            let type = row.text(1) ?? ""
-            return "\(name) \(type) \(row.int(2)) \(row.int(3))"
-        }
-        // The same columns, types and primary key as Android's Room `MedicalReportEntity` (schema 3.json).
-        XCTAssertEqual(columns, [
-            "id TEXT 1 1", "title TEXT 1 0", "report_date INTEGER 1 0", "recognized_text TEXT 1 0", "created_at INTEGER 1 0",
-        ])
+        XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0))
     }
 
     /// M1 (WEL-1): Android's version 3 with two stored check-ins, then step 4 drops the removed triage columns.
@@ -119,7 +112,7 @@ final class EncryptedDatabaseTests: XCTestCase {
             let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
             defer { connection.close() }
             try DatabaseSchema.migrate(connection)
-            XCTAssertEqual(try connection.userVersion(), 4)
+            XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
             let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('check_ins') ORDER BY cid") { row -> String in
                 "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
             }
@@ -130,12 +123,53 @@ final class EncryptedDatabaseTests: XCTestCase {
             ])
             XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
             XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v3"))
-            XCTAssertEqual(try connection.scalar("SELECT title FROM medical_report"), .text("Ecografía"))
+            XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "step 5 drops the saved scans")
             let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
                 "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
             }
             XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
         }
+    }
+
+    /// M2 (ADR-0009): Android's version 4 with a row in every table, then step 5 drops `medical_report` and every
+    /// saved scan in it. Every other table keeps every row and value.
+    func testAVersion4DatabaseDropsTheMedicalReportTableAndKeepsEveryOtherValue() throws {
+        let location = directory.location
+        try location.prepareDirectory()
+        let key = Data(repeating: 3, count: 32)
+        do {
+            let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+            for statement in DatabaseSchema.steps.prefix(4).flatMap({ $0 }) {
+                try connection.execute(statement)
+            }
+            try connection.setUserVersion(4)
+            try connection.run("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            try connection.run("INSERT INTO check_ins VALUES ('2026-11-28', 2, 4, 0, 'NONE', NULL, 'YELLOW')")
+            try connection.run("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 0, 1, 1)")
+            try connection.run("INSERT INTO consent (id, version, accepted_at_epoch_ms) VALUES (0, 4, 1234)")
+            try connection.run("INSERT INTO nutrition_plan VALUES (0, 1, '{\"plan\":\"sintético\"}')")
+            try connection.run("INSERT INTO install_token (id, token) VALUES (0, 'token-v4')")
+            try connection.run("INSERT INTO medical_report VALUES ('r-1', 'Ecografía', 20785, 'Texto sintético', 1234)")
+            connection.close()
+        }
+        let connection = try SQLiteConnection(path: location.databaseURL.path, key: key)
+        defer { connection.close() }
+        try DatabaseSchema.migrate(connection)
+
+        XCTAssertEqual(try connection.userVersion(), 5)
+        XCTAssertEqual(try connection.scalar(Self.medicalReportTable), .integer(0), "the scanned reports table is gone")
+        let rows = try connection.query("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date") { row -> String in
+            "\(row.text(0) ?? "") \(row.int(1)) \(row.int(2)) \(row.int(3)) \(row.text(4) ?? "") \(row.text(5) ?? "NULL") \(row.text(6) ?? "")"
+        }
+        XCTAssertEqual(rows, ["2026-11-27 10 2 1 VERY_HEAVY nota sintética RED", "2026-11-28 2 4 0 NONE NULL YELLOW"])
+        let profile = try connection.query("SELECT id, last_period_start, cycle_length, period_length, pregnant, breastfeeding, anticoagulants FROM profile") { row -> String in
+            "\(row.int(0)) \(row.text(1) ?? "") \(row.int(2)) \(row.int(3)) \(row.int(4)) \(row.int(5)) \(row.int(6))"
+        }
+        XCTAssertEqual(profile, ["0 2026-11-06 29 6 0 1 1"])
+        XCTAssertEqual(try connection.scalar("SELECT accepted_at_epoch_ms FROM consent"), .integer(1234))
+        XCTAssertEqual(try connection.scalar("SELECT version FROM consent"), .integer(4))
+        XCTAssertEqual(try connection.scalar("SELECT plan_json FROM nutrition_plan"), .text("{\"plan\":\"sintético\"}"))
+        XCTAssertEqual(try connection.scalar("SELECT token FROM install_token"), .text("token-v4"))
     }
 
     func testANewerSchemaIsRefusedInsteadOfMisread() throws {

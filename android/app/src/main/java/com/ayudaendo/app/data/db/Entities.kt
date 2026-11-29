@@ -66,16 +66,3 @@ data class InstallTokenEntity(
     @PrimaryKey val id: Int = SINGLETON_ID,
     val token: String,
 )
-
-/**
- * A saved medical report (P9-S3, ADR-0008): the recognized text the user confirmed, never the photo. [reportDate] is
- * an epoch day and [createdAt] epoch milliseconds, so rows sort by number on every platform.
- */
-@Entity(tableName = "medical_report")
-data class MedicalReportEntity(
-    @PrimaryKey val id: String,
-    val title: String,
-    @ColumnInfo(name = "report_date") val reportDate: Long,
-    @ColumnInfo(name = "recognized_text") val recognizedText: String,
-    @ColumnInfo(name = "created_at") val createdAt: Long,
-)
