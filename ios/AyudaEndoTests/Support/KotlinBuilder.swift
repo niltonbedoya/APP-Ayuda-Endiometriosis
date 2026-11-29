@@ -66,6 +66,40 @@ enum KotlinBuilder {
         try array(value).map { try build($0) }
     }
 
+    // MARK: Personal reminders (reminder_rules.json)
+
+    static func alertOffset(_ v: Any?) throws -> AlertOffset {
+        try pick(v, [AlertOffset.atTime, AlertOffset.min5, AlertOffset.min10, AlertOffset.min15,
+                     AlertOffset.min30, AlertOffset.min60]) { $0.name }
+    }
+
+    static func kotlinInts(_ value: Any?) throws -> [KotlinInt] {
+        try array(value).map { KotlinInt(int: try int($0)) }
+    }
+
+    static func reminder(_ value: Any?) throws -> Reminder {
+        let o = try object(value)
+        return Reminder(
+            id: try string(o["id"]),
+            name: try string(o["name"]),
+            times: try kotlinInts(o["times"]),
+            days: try kotlinInts(o["days"]),
+            alertOffset: try alertOffset(o["alert_offset"])
+        )
+    }
+
+    static func reminderLogEntry(_ value: Any?) throws -> ReminderLogEntry {
+        let o = try object(value)
+        return ReminderLogEntry(
+            reminderId: try string(o["reminder_id"]),
+            name: try string(o["name"]),
+            scheduledEpochDay: try int(o["scheduled_day"]),
+            scheduledMinute: try int(o["scheduled_minute"]),
+            markedEpochDay: try int(o["marked_day"]),
+            markedMinute: try int(o["marked_minute"])
+        )
+    }
+
     // MARK: Enums (entries listed explicitly; the lookup compares the Kotlin wire name)
 
     static func pick<E>(_ value: Any?, _ entries: [E], _ name: (E) -> String) throws -> E {

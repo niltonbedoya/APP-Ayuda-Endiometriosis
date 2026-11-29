@@ -93,6 +93,36 @@ protocol ReminderScheduler: Sendable {
     func cancel() async throws
 }
 
+/// The personal reminders (S2), stored encrypted on the device (PRIV-1) and never sent anywhere.
+protocol PersonalReminderRepository: Sendable {
+    /// Every reminder, in the order they were created.
+    func all() async throws -> [ReminderValue]
+
+    func get(id: String) async throws -> ReminderValue?
+
+    func observeAll() -> AsyncThrowingStream<[ReminderValue], any Error>
+
+    /// Inserts a new reminder, or replaces the one with the same id; a replaced one keeps its place in the list.
+    func save(_ reminder: ReminderValue) async throws
+
+    /// Deletes the reminder. Its log entries stay (S3).
+    func delete(id: String) async throws
+}
+
+/// The log "Hecho" writes (S3): at most one entry per occurrence key, the first one kept.
+protocol ReminderLogRepository: Sendable {
+    /// Writes [entry] unless its occurrence already has one. True when it was written.
+    func mark(_ entry: ReminderLogValue) async throws -> Bool
+
+    /// Removes the entry of [key] only while [today] is its scheduled day (undo is same-day only).
+    func undo(key: String, today: Int) async throws
+
+    /// The entries scheduled on [from]...[to], in no particular order (the shared rules sort them).
+    func entries(scheduledFrom from: Int, to: Int) async throws -> [ReminderLogValue]
+
+    func observeEntries(scheduledFrom from: Int, to: Int) -> AsyncThrowingStream<[ReminderLogValue], any Error>
+}
+
 /// Irreversibly removes every piece of local data: database, its passphrase and preferences.
 protocol LocalDataEraser: Sendable {
     func eraseAll() async throws
