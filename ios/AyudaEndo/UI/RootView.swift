@@ -70,6 +70,7 @@ enum AppRoute: Hashable {
     case consentReview
     case export
     case help
+    case reminders
 }
 
 /// Tab selection and one navigation path per tab.
@@ -85,6 +86,12 @@ final class AppRouter {
 
     /// "Cuándo consultar" (WEL-1) from Settings.
     func openHelpFromSettings() { settingsPath.append(.help) }
+
+    /// "Recordatorios" from a tap on a reminder notification: Settings, with the reminders screen on top.
+    func openRemindersFromNotification() {
+        tab = .settings
+        settingsPath = [.reminders]
+    }
 }
 
 private struct MainTabView: View {
@@ -155,6 +162,7 @@ private struct MainTabView: View {
                     onEditProfile: { router.settingsPath.append(.editProfile) },
                     onReadConsent: { router.settingsPath.append(.consentReview) },
                     onOpenExport: { router.settingsPath.append(.export) },
+                    onOpenReminders: { router.settingsPath.append(.reminders) },
                     onOpenHelp: { router.openHelpFromSettings() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
@@ -166,6 +174,11 @@ private struct MainTabView: View {
             .tag(AppTab.settings)
         }
         .tint(Color.mPrimary)
+        .onChange(of: app.remindersRequested, initial: true) { _, requested in
+            guard requested else { return }
+            router.openRemindersFromNotification()
+            app.remindersOpened()
+        }
     }
 
     /// Pushed screens hide the tab bar, like Android's full-screen destinations.
@@ -185,6 +198,8 @@ private struct MainTabView: View {
                 )
             case .help:
                 HelpScreen(onBack: pop)
+            case .reminders:
+                RemindersScreen(model: RemindersModel(dependencies: dependencies), onBack: pop)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
