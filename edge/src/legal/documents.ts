@@ -17,7 +17,26 @@
 export const LEGAL_VERSION = 'v5';
 /** The date the v5 texts take effect: the date of the commit that wrote them. */
 export const LEGAL_EFFECTIVE_DATE = '2026-11-29';
-export const LEGAL_EFFECTIVE_DATE_TEXT = '29 de noviembre de 2026';
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** The effective date in words, derived from [LEGAL_EFFECTIVE_DATE] so the two can never disagree. */
+export const LEGAL_EFFECTIVE_DATE_TEXT = ((iso: string): string => {
+  const [year = 0, month = 1, day = 1] = iso.split('-').map(Number);
+  return `${day} de ${MONTHS[month - 1]} de ${year}`;
+})(LEGAL_EFFECTIVE_DATE);
+
+/**
+ * The page chrome: every user-facing string the renderer adds around the documents. It lives here, beside the
+ * documents, so the WEL-6 scan of [legalTextEntries] covers it too.
+ */
+export const LEGAL_CHROME = {
+  indexTitle: 'Textos legales',
+  indexHeading: 'Textos legales de Marea',
+  indexIdentity: 'Responsable: {responsable}. Contacto: {contacto}.',
+  versionPrefix: 'Versión',
+  effectiveFrom: 'en vigor desde el',
+  privacyLink: 'política de privacidad',
+  termsLink: 'términos de uso y aviso de bienestar',
+} as const;
 
 /** The fragment of the wellness disclaimer inside the terms; shared `ConsentDocument.WELLNESS_DISCLAIMER` links to it. */
 export const WELLNESS_DISCLAIMER_ID = 'aviso-de-bienestar';
@@ -211,7 +230,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [PRIVACY_POLICY, TERMS_
 
 /** Every user-facing string of the legal texts, keyed by where it is, for the WEL-6 scan. */
 export function legalTextEntries(): LegalTextEntry[] {
-  return LEGAL_DOCUMENTS.flatMap((doc): LegalTextEntry[] => [
+  const chrome = Object.entries(LEGAL_CHROME).map(([key, text]): LegalTextEntry => [`chrome.${key}`, text]);
+  return chrome.concat(LEGAL_DOCUMENTS.flatMap((doc): LegalTextEntry[] => [
     [`${doc.path}.title`, doc.title],
     [`${doc.path}.summary`, doc.summary],
     ...doc.sections.flatMap((section, s): LegalTextEntry[] => [
@@ -222,7 +242,7 @@ export function legalTextEntries(): LegalTextEntry[] {
           : block.list.map((item, i): LegalTextEntry => [`${doc.path}.sections[${s}].blocks[${b}][${i}]`, item]),
       ),
     ]),
-  ]);
+  ]));
 }
 
 export type LegalTextEntry = readonly [source: string, text: string];

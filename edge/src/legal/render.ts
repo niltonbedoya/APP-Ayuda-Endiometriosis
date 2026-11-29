@@ -1,4 +1,5 @@
 import {
+  LEGAL_CHROME,
   LEGAL_DOCUMENTS,
   LEGAL_EFFECTIVE_DATE,
   LEGAL_EFFECTIVE_DATE_TEXT,
@@ -64,8 +65,8 @@ function inline(text: string, identity: LegalIdentity): string {
   const placeholders: Readonly<Record<string, string>> = {
     '{responsable}': escapeHtml(identity.controllerName),
     '{contacto}': link(`mailto:${email}`, email),
-    '{privacidad}': link(PRIVACY_POLICY.path, 'política de privacidad'),
-    '{terminos}': link(TERMS_OF_USE.path, 'términos de uso y aviso de bienestar'),
+    '{privacidad}': link(PRIVACY_POLICY.path, LEGAL_CHROME.privacyLink),
+    '{terminos}': link(TERMS_OF_USE.path, LEGAL_CHROME.termsLink),
     '{aepd}': link('https://www.aepd.es/', 'www.aepd.es'),
   };
   return escapeHtml(text).replace(/\{[a-z]+\}/g, (token) => placeholders[token] ?? token);
@@ -88,14 +89,14 @@ function page(title: string, body: string): string {
     `<style>${LEGAL_STYLE}</style>`,
     '</head>',
     `<body><main>${body}`,
-    `<nav aria-label="Textos legales">${link('/legal', 'Textos legales')}${LEGAL_DOCUMENTS.map((doc) => link(doc.path, doc.title)).join('')}</nav>`,
+    `<nav aria-label="${LEGAL_CHROME.indexTitle}">${link('/legal', LEGAL_CHROME.indexTitle)}${LEGAL_DOCUMENTS.map((doc) => link(doc.path, doc.title)).join('')}</nav>`,
     '</main></body>',
     '</html>',
   ].join('\n');
 }
 
 function meta(): string {
-  return `<p class="meta">Versión ${LEGAL_VERSION}, en vigor desde el <time datetime="${LEGAL_EFFECTIVE_DATE}">${LEGAL_EFFECTIVE_DATE_TEXT}</time>.</p>`;
+  return `<p class="meta">${LEGAL_CHROME.versionPrefix} ${LEGAL_VERSION}, ${LEGAL_CHROME.effectiveFrom} <time datetime="${LEGAL_EFFECTIVE_DATE}">${LEGAL_EFFECTIVE_DATE_TEXT}</time>.</p>`;
 }
 
 export function renderLegalDocument(doc: LegalDocument, identity: LegalIdentity): string {
@@ -111,7 +112,7 @@ export function renderLegalDocument(doc: LegalDocument, identity: LegalIdentity)
 export function renderLegalIndex(identity: LegalIdentity): string {
   const items = LEGAL_DOCUMENTS.map((doc) => `<li>${link(doc.path, doc.title)}: ${escapeHtml(doc.summary)}</li>`).join('');
   return page(
-    'Textos legales',
-    `<h1>Textos legales de Marea</h1>${meta()}<ul>${items}</ul><p>${inline('Responsable: {responsable}. Contacto: {contacto}.', identity)}</p>`,
+    LEGAL_CHROME.indexTitle,
+    `<h1>${LEGAL_CHROME.indexHeading}</h1>${meta()}<ul>${items}</ul><p>${inline(LEGAL_CHROME.indexIdentity, identity)}</p>`,
   );
 }

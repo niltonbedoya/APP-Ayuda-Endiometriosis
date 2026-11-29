@@ -82,7 +82,7 @@ describe('M6: legal pages', () => {
     }
   });
 
-  it('the privacy policy lists every field the AgentRequest contract can carry, and the terms point to "Cuándo consultar"', async () => {
+  it('the privacy policy names, in plain words, each kind of data the app sends today (a fixed list, not read from the contract), and the terms point to "Cuándo consultar"', async () => {
     const privacy = await (await handleRequest(navigate('/legal/privacidad'), configured, deps)).text();
     for (const words of ['molestia física', 'energía', 'hinchazón', 'flujo menstrual', 'fase actual de tu ciclo', 'fases previstas', 'cocinar por lotes', 'tu menú actual', 'el mensaje que escribas', 'artículo 9.2.a', 'Agencia Española de Protección de Datos', 'Borrar todos mis datos', 'Exportar mis registros', 'SQLCipher', 'Google Gemini', 'Cloudflare', '18 años']) {
       expect(privacy).toContain(words);
