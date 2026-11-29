@@ -1,3 +1,4 @@
+@preconcurrency import Shared
 import Foundation
 import Observation
 
@@ -90,8 +91,12 @@ final class ExportModel {
         self.today = today
         from = SharedRules.exportDefaultFrom(today: today)
         to = today
-        // A file left from an earlier share: by now the receiving app has read it.
-        files.removeAll()
+    }
+
+    /// Called once the screen appears, never from `init`: SwiftUI may build and drop extra models while a share is
+    /// open. A file left from an earlier share is removed, since by now the receiving app has read it.
+    func appeared() {
+        if shareFile == nil { files.removeAll() }
     }
 
     /// The `.task(id:)` key: a new range loads its rows again.

@@ -1,4 +1,5 @@
 @testable import AyudaEndo
+@preconcurrency import Shared
 import PDFKit
 import XCTest
 
@@ -211,7 +212,10 @@ final class ExportFlowTests: XCTestCase {
         defer { app.exportFiles.removeAll() }
         let stray = try plantStrayFile(in: app.exportFiles)
 
-        _ = exportModel(app)
+        let model = exportModel(app)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: stray.path), "building a model has no side effect")
+
+        model.appeared()
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: stray.path))
     }
