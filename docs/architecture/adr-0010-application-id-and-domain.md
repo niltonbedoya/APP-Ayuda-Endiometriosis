@@ -9,7 +9,7 @@
 |------|--------|-------|
 | Android `applicationId` | `com.ayudaendo.app` | `com.servicesnba.marea` |
 | iOS `PRODUCT_BUNDLE_IDENTIFIER` (`ios/project.yml`) | `com.ayudaendo.app` (prefix `com.ayudaendo`) | `com.servicesnba.marea` (prefix `com.servicesnba`) |
-| Edge custom domain (`edge/wrangler.jsonc`) | `endometriosis.services-nba.com` | `marea.services-nba.com`, with the old host kept as a second route |
+| Edge custom domain (`edge/wrangler.jsonc`) | `endometriosis.services-nba.com` | `marea.services-nba.com` (the old host was kept as a second route until its retirement on 2026-11-29) |
 | Release edge URL default | none (Android), empty (iOS) | `https://marea.services-nba.com` on both |
 
 What follows the ID:
@@ -20,7 +20,7 @@ What follows the ID:
 
 What stays: the Kotlin `namespace` and packages (`com.ayudaendo.app`, `com.ayudaendo.shared`) and the Swift module and target (`AyudaEndo`). They are internal and never shown in a store.
 
-The tests pin the decision: `PlatformConfigTest` (Android ID and FileProvider authority), `AppIdentityTests` (iOS bundle ID and Keychain service) and `edge/tests/config/wrangler_routes.test.ts` (both routes, workers.dev off).
+The tests pin the decision: `PlatformConfigTest` (Android ID and FileProvider authority), `AppIdentityTests` (iOS bundle ID and Keychain service) and `edge/tests/config/wrangler_routes.test.ts` (only the new route, workers.dev off).
 
 ## Why
 
@@ -32,5 +32,5 @@ The tests pin the decision: `PlatformConfigTest` (Android ID and FileProvider au
 
 - **The test phone loses its local data on reinstall.** A build with the new ID is a different app: it cannot update the old one, and the old app's encrypted database and keys stay behind with it. Before uninstalling the old build, export the records with "Exportar mis registros" (PDF or CSV). There is no import, so the export is a copy for the user, not a restore.
 - The release builds reach the new host by default. A `marea.edgeBaseUrlRelease` property in the user's own `~/.gradle/gradle.properties` still overrides the Android default; point it at `https://marea.services-nba.com` or remove it.
-- Retire the old route (a later change to `edge/wrangler.jsonc` and its test) once no installed build uses it. Deploying the new route is a separate, manual step (`wrangler deploy`): Wrangler creates the DNS record and certificate, because the zone is in the same Cloudflare account.
+- The old route was retired on 2026-11-29, once no installed build used it. Deploying the new route is a separate, manual step (`wrangler deploy`): Wrangler creates the DNS record and certificate, because the zone is in the same Cloudflare account.
 - **The Keychain service rename needs no migration.** Keychain items belong to the app's bundle, and a build with the new bundle ID is a new app: it never sees the old app's items. No iOS build was ever shipped to users, so no device holds a key under the old service for this bundle.

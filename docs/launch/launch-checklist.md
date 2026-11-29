@@ -26,7 +26,7 @@ Steps that need accounts, people or devices, in order. Nothing here is done yet.
 
 - The application ID is `com.servicesnba.marea` on both stores. It is permanent once the first build is uploaded, so check it in the console before that upload.
 - The release apps call `https://marea.services-nba.com`. Deploy the Worker (`wrangler deploy`, manual) so the new custom domain exists before a build that uses it ships. Remove a `marea.edgeBaseUrlRelease` override from `~/.gradle/gradle.properties`, or point it at the new host.
-- Keep the `endometriosis.services-nba.com` route until no installed build uses it; then remove it from `edge/wrangler.jsonc` and its test.
+- The old `endometriosis.services-nba.com` route was retired on 2026-11-29.
 - On the test phone, export the records ("Exportar mis registros") before uninstalling the old `com.ayudaendo.app` build: the new ID installs as a separate app with empty data.
 
 ## Store listings

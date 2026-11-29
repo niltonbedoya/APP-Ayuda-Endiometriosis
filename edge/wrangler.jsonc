@@ -9,10 +9,9 @@
   "observability": { "enabled": true },
   // Production origin for the apps (marea.edgeBaseUrlRelease / EDGE_BASE_URL): marea.services-nba.com (ADR-0010).
   // Wrangler creates the DNS record and certificate on deploy, because the zone is in the same Cloudflare account.
-  // The old host stays only until every installed build points to the new one; then remove it. workers.dev stays off.
+  // Only the new host (ADR-0010); the old endometriosis host was retired on 2026-11-29. workers.dev stays off.
   "routes": [
-    { "pattern": "marea.services-nba.com", "custom_domain": true },
-    { "pattern": "endometriosis.services-nba.com", "custom_domain": true }
+    { "pattern": "marea.services-nba.com", "custom_domain": true }
   ],
   "workers_dev": false,
   "vars": {
