@@ -135,17 +135,6 @@ enum Fixtures {
         )
     }
 
-    /// Synthetic saved report (no real report text).
-    static func report(
-        id: String = "report-1",
-        title: String = "Ecografía de control",
-        on date: LocalDate = Fixtures.day,
-        text: String = "Texto sintético del informe",
-        createdAt: Int64 = 1_790_000_000_000
-    ) -> MedicalReport {
-        MedicalReport(id: id, title: title, reportDate: date, recognizedText: text, createdAtEpochMs: createdAt)
-    }
-
     /// A valid `FALLBACK` envelope for [type], with the WEL-1 notice (same shape as
     /// `AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE`).
     static func fallbackResponse(_ type: AgentRequestKind) -> String {

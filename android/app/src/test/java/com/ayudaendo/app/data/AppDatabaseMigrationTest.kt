@@ -8,8 +8,6 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
-import com.ayudaendo.app.data.db.RoomMedicalReportRepository
-import com.ayudaendo.app.domain.report.MedicalReport
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
@@ -70,6 +68,11 @@ class AppDatabaseMigrationTest {
             db.version = version
             db.fill()
         }
+    }
+
+    /** Every row of [sql] as strings, read through the open database. */
+    private fun AppDatabase.rows(sql: String): List<List<String>> = openHelper.readableDatabase.query(sql).use { cursor ->
+        buildList { while (cursor.moveToNext()) add((0 until cursor.columnCount).map { cursor.getString(it) }) }
     }
 
     @Test
@@ -146,11 +149,7 @@ class AppDatabaseMigrationTest {
             assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
             assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
 
-            val reports = RoomMedicalReportRepository(db.medicalReportDao())
-            assertEquals(emptyList<MedicalReport>(), reports.observeAll().first())
-            val report = MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))
-            reports.save(report)
-            assertEquals(listOf(report), reports.observeAll().first())
+            assertEquals(emptyList<List<String>>(), db.rows("SELECT * FROM medical_report"))
         } finally {
             db.close()
         }
@@ -199,8 +198,8 @@ class AppDatabaseMigrationTest {
             assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
             assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
             assertEquals(
-                listOf(MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))),
-                RoomMedicalReportRepository(db.medicalReportDao()).observeAll().first(),
+                listOf(listOf("r-1", "Ecografía", "20785", "Texto sintético", "1764288000000")),
+                db.rows("SELECT id, title, report_date, recognized_text, created_at FROM medical_report"),
             )
         } finally {
             db.close()

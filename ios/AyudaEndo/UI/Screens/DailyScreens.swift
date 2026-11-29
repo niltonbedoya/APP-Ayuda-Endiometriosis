@@ -31,12 +31,12 @@ extension View {
 
 /// "Hoy": cycle day and phase, the ring, today's status (recorded, or "previsto" from the on-device forecast), the
 /// next risk window and the single primary action. The forecast is an estimate: the copy says so, never alarming.
-/// Quiet entries to the guide, the reports and "Cuándo consultar" (WEL-1) sit below the primary action.
+/// Quiet entries to the guide, the export and "Cuándo consultar" (WEL-1) sit below the primary action.
 struct HomeScreen: View {
     @State var model: HomeModel
     let onCheckIn: () -> Void
     let onOpenGuide: () -> Void
-    let onOpenReports: () -> Void
+    let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
 
     var body: some View {
@@ -92,8 +92,8 @@ struct HomeScreen: View {
                         .contentShape(Rectangle())
                 }
                 .foregroundStyle(Color.mPrimary)
-                Button(action: onOpenReports) {
-                    Text(L10n.string(.reports_entry_home))
+                Button(action: onOpenExport) {
+                    Text(L10n.string(.export_entry_home))
                         .font(.headline)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -327,7 +327,7 @@ struct SettingsScreen: View {
     let onEditProfile: () -> Void
     let onReadConsent: () -> Void
     let onOpenGuide: () -> Void
-    let onOpenReports: () -> Void
+    let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
     @State private var confirmErase = false
 
@@ -356,9 +356,9 @@ struct SettingsScreen: View {
                 SecondaryButton(text: L10n.string(.settings_guide_open), action: onOpenGuide)
             }
             SectionCard {
-                QuestionTitle(text: L10n.string(.settings_reports_title))
-                SupportingText(text: L10n.string(.settings_reports_body))
-                SecondaryButton(text: L10n.string(.settings_reports_open), action: onOpenReports)
+                QuestionTitle(text: L10n.string(.settings_export_title))
+                SupportingText(text: L10n.string(.settings_export_body))
+                SecondaryButton(text: L10n.string(.settings_export_open), action: onOpenExport)
             }
             SectionCard {
                 QuestionTitle(text: L10n.string(.help_title))

@@ -57,6 +57,7 @@ import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
 import com.ayudaendo.app.domain.consent.AcceptConsentUseCase
 import com.ayudaendo.app.domain.consent.ObserveAppGateUseCase
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
+import com.ayudaendo.app.domain.export.ObserveExportRowsUseCase
 import com.ayudaendo.app.domain.knowledge.FindKnowledgeItemUseCase
 import com.ayudaendo.app.domain.knowledge.SearchKnowledgeUseCase
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
@@ -67,9 +68,6 @@ import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
-import com.ayudaendo.app.domain.report.ObserveReportSummaryUseCase
-import com.ayudaendo.app.domain.report.SaveMedicalReportUseCase
-import com.ayudaendo.app.domain.report.ScanReportUseCase
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
@@ -79,6 +77,8 @@ import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
 import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
 import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
 import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
+import com.ayudaendo.app.ui.screens.export.ExportRoute
+import com.ayudaendo.app.ui.screens.export.ExportViewModel
 import com.ayudaendo.app.ui.screens.guide.GuideActions
 import com.ayudaendo.app.ui.screens.guide.GuideArticleScreen
 import com.ayudaendo.app.ui.screens.guide.GuideArticleViewModel
@@ -102,14 +102,6 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.recovery.StorageProblem
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryRoute
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
-import com.ayudaendo.app.ui.screens.reports.GynecologistReportRoute
-import com.ayudaendo.app.ui.screens.reports.GynecologistReportViewModel
-import com.ayudaendo.app.ui.screens.reports.ReportsActions
-import com.ayudaendo.app.ui.screens.reports.ReportsScreen
-import com.ayudaendo.app.ui.screens.reports.ReportsViewModel
-import com.ayudaendo.app.ui.screens.reports.ScanEvent
-import com.ayudaendo.app.ui.screens.reports.ScanReportRoute
-import com.ayudaendo.app.ui.screens.reports.ScanReportViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
@@ -148,12 +140,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class GuideArticleDestination(val id: String)
 
-/** "Informes" (P9): reached from Home and Settings like the guide, never a tab. */
-@Serializable data object ReportsDestination
-
-@Serializable data object ScanReportDestination
-
-@Serializable data object GynecologistReportDestination
+/** "Exportar mis registros" (R4): reached from Home and Settings like the guide, never a tab. */
+@Serializable data object ExportDestination
 
 /** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
 @Serializable data object HelpDestination
@@ -270,7 +258,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                         it,
                         onCheckIn = { nav.navigate(CheckInDestination) },
                         onOpenGuide = { nav.navigate(GuideDestination) },
-                        onOpenReports = { nav.navigate(ReportsDestination) },
+                        onOpenExport = { nav.navigate(ExportDestination) },
                         onOpenHelp = { nav.navigate(HelpDestination) },
                         contentPadding = padding,
                     )
@@ -324,7 +312,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onEditProfile = { nav.navigate(EditProfileDestination) },
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
                     onOpenGuide = { nav.navigate(GuideDestination) },
-                    onOpenReports = { nav.navigate(ReportsDestination) },
+                    onOpenExport = { nav.navigate(ExportDestination) },
                     onOpenHelp = { nav.navigate(HelpDestination) },
                     contentPadding = padding,
                 )
@@ -373,47 +361,10 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val state by vm.state.collectAsStateWithLifecycle()
                 GuideArticleScreen(state, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
-            composable<ReportsDestination> {
-                val vm = viewModel { ReportsViewModel(container.medicalReports) }
+            composable<ExportDestination> {
+                val vm = viewModel { ExportViewModel(ObserveExportRowsUseCase(container.checkIns), container.recordExporter, container.clock) }
                 val state by vm.state.collectAsStateWithLifecycle()
-                val actions = remember(vm, nav) {
-                    object : ReportsActions {
-                        override fun scan() = nav.navigate(ScanReportDestination)
-
-                        override fun openGynecologistReport() = nav.navigate(GynecologistReportDestination)
-
-                        override fun delete(id: String) = vm.delete(id)
-
-                        override fun back() {
-                            nav.popBackStack()
-                        }
-                    }
-                }
-                ReportsScreen(state, actions, contentPadding = padding)
-            }
-            composable<ScanReportDestination> {
-                val vm = viewModel {
-                    ScanReportViewModel(
-                        scan = ScanReportUseCase(container.textRecognizer, container.clock),
-                        save = SaveMedicalReportUseCase(container.medicalReports, container.clock),
-                        clock = container.clock,
-                    )
-                }
-                val state by vm.state.collectAsStateWithLifecycle()
-                LaunchedEffect(vm) { vm.events.collect { if (it == ScanEvent.Saved) nav.popBackStack() } }
-                ScanReportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
-            }
-            composable<GynecologistReportDestination> {
-                val vm = viewModel {
-                    GynecologistReportViewModel(
-                        ObserveReportSummaryUseCase(container.checkIns, container.profiles),
-                        container.medicalReports,
-                        container.reportExporter,
-                        container.clock,
-                    )
-                }
-                val state by vm.state.collectAsStateWithLifecycle()
-                GynecologistReportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
+                ExportRoute(vm, state, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
         }
     }

@@ -310,55 +310,6 @@ final class EncryptedDatabaseTests: XCTestCase {
         XCTAssertNil(unknownVersion)
     }
 
-    func testMedicalReportsRoundTripNewestFirstAndDelete() async throws {
-        let database = TestStorage(directory: directory).database
-        let reports = SQLiteMedicalReportRepository(database: database)
-        let none = try await reports.all()
-        XCTAssertEqual(none, [])
-
-        let older = Fixtures.report(id: "a", title: "Ecografía", on: Fixtures.day.adding(days: -30), createdAt: 3_000)
-        let newerEarlier = Fixtures.report(id: "b", title: "Analítica", on: Fixtures.day, createdAt: 1_000)
-        let newerLater = Fixtures.report(id: "c", title: "Resonancia", on: Fixtures.day, createdAt: 2_000)
-        for report in [older, newerEarlier, newerLater] { try await reports.save(report) }
-
-        let loaded = try await reports.all()
-        // Newest report date first; the same date, the most recently saved first (Android `observeAll`).
-        XCTAssertEqual(loaded, [newerLater, newerEarlier, older])
-        let raw: [SQLiteValue] = try await database.read { connection in
-            try connection.query("SELECT report_date, created_at FROM medical_report WHERE id = 'a'") { [$0.value(0), $0.value(1)] }.first ?? []
-        }
-        XCTAssertEqual(raw, [.integer(Int64(Fixtures.day.adding(days: -30).epochDay)), .integer(3_000)], "epoch day and epoch millis, like Android")
-
-        // Saving the same id replaces the row.
-        var renamed = older
-        renamed.title = "Ecografía transvaginal"
-        try await reports.save(renamed)
-        try await reports.delete(id: "b")
-        let afterDelete = try await reports.all()
-        XCTAssertEqual(afterDelete, [newerLater, renamed])
-    }
-
-    func testMedicalReportObservationFollowsSavesAndDeletes() async throws {
-        let reports = SQLiteMedicalReportRepository(database: TestStorage(directory: directory).database)
-        var iterator = reports.observeAll().makeAsyncIterator()
-        let first = try await iterator.next()
-        XCTAssertEqual(first, [])
-        let report = Fixtures.report()
-        try await reports.save(report)
-        let second = try await iterator.next()
-        XCTAssertEqual(second, [report])
-        try await reports.delete(id: report.id)
-        let third = try await iterator.next()
-        XCTAssertEqual(third, [])
-    }
-
-    func testTheRecognizedTextIsEncryptedAtRest() async throws {
-        let storage = TestStorage(directory: directory)
-        try await SQLiteMedicalReportRepository(database: storage.database).save(Fixtures.report(text: "MARKER-REPORT-TEXT-5e1c"))
-        let bytes = try Data(contentsOf: directory.location.databaseURL)
-        XCTAssertNil(bytes.range(of: Data("MARKER-REPORT-TEXT-5e1c".utf8)))
-    }
-
     func testACorruptEnumNameFailsInsteadOfGuessing() async throws {
         let database = TestStorage(directory: directory).database
         let repository = SQLiteCheckInRepository(database: database)

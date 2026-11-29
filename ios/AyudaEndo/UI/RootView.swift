@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v4, then
-// the profile), then five tabs. The guide, the reports, the check-in, the profile editor and the consent review are
+// the profile), then five tabs. The guide, the export, the check-in, the profile editor and the consent review are
 // pushed screens, and so is "Cuándo consultar" (WEL-1).
 
 /// The root of the window. Keyed on [AppModel.generation], so after an erase every model is rebuilt on the fresh
@@ -71,9 +71,7 @@ enum AppRoute: Hashable {
     case guide
     case guideSheet(String)
     case guideArticle(String)
-    case reports
-    case reportScan
-    case gynecologistReport
+    case export
     case help
 }
 
@@ -120,7 +118,7 @@ private struct MainTabView: View {
                     model: home,
                     onCheckIn: { router.homePath.append(.checkIn) },
                     onOpenGuide: { router.homePath.append(.guide) },
-                    onOpenReports: { router.homePath.append(.reports) },
+                    onOpenExport: { router.homePath.append(.export) },
                     onOpenHelp: { router.openHelpFromHome() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
@@ -161,7 +159,7 @@ private struct MainTabView: View {
                     onEditProfile: { router.settingsPath.append(.editProfile) },
                     onReadConsent: { router.settingsPath.append(.consentReview) },
                     onOpenGuide: { router.settingsPath.append(.guide) },
-                    onOpenReports: { router.settingsPath.append(.reports) },
+                    onOpenExport: { router.settingsPath.append(.export) },
                     onOpenHelp: { router.openHelpFromSettings() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
@@ -196,23 +194,9 @@ private struct MainTabView: View {
                 GuideSheetScreen(model: GuideSheetModel(library: dependencies.guide, profiles: dependencies.profiles, id: id), onBack: pop)
             case let .guideArticle(id):
                 GuideArticleScreen(model: GuideArticleModel(library: dependencies.guide, id: id), onBack: pop)
-            case .reports:
-                ReportsScreen(
-                    model: ReportsModel(reports: dependencies.medicalReports),
-                    onBack: pop,
-                    onScan: { push(.reportScan) },
-                    onGynecologistReport: { push(.gynecologistReport) }
-                )
-            case .reportScan:
-                ReportScanScreen(model: reportScanModel(pop: pop), onBack: pop)
-            case .gynecologistReport:
-                GynecologistReportScreen(
-                    model: GynecologistReportModel(
-                        checkIns: dependencies.checkIns,
-                        profiles: dependencies.profiles,
-                        reports: dependencies.medicalReports,
-                        clock: dependencies.clock
-                    ),
+            case .export:
+                ExportScreen(
+                    model: ExportModel(checkIns: dependencies.checkIns, clock: dependencies.clock, files: dependencies.exportFiles),
                     onBack: pop
                 )
             case .help:
@@ -226,13 +210,6 @@ private struct MainTabView: View {
     /// A saved check-in closes the screen.
     private func checkInModel(pop: @escaping () -> Void) -> CheckInModel {
         let model = CheckInModel(checkIns: dependencies.checkIns, clock: dependencies.clock)
-        model.onSaved = { pop() }
-        return model
-    }
-
-    /// A saved report closes the scan screen, back to the list.
-    private func reportScanModel(pop: @escaping () -> Void) -> ReportScanModel {
-        let model = ReportScanModel(reports: dependencies.medicalReports, recognizer: dependencies.textRecognizer, clock: dependencies.clock)
         model.onSaved = { pop() }
         return model
     }

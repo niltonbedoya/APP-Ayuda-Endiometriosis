@@ -11,7 +11,6 @@ final class DataContainer: Sendable {
     let profile: any ProfileRepository
     let consent: any ConsentRepository
     let nutritionPlan: any NutritionPlanRepository
-    let medicalReports: any MedicalReportRepository
     let installTokens: any InstallTokenStore
     let gateway: any AgentGateway
     let reminderSettings: any ReminderSettings
@@ -31,7 +30,6 @@ final class DataContainer: Sendable {
         profile = SQLiteProfileRepository(database: database)
         consent = SQLiteConsentRepository(database: database)
         nutritionPlan = SQLiteNutritionPlanRepository(database: database)
-        medicalReports = SQLiteMedicalReportRepository(database: database)
         let tokens = SQLiteInstallTokenStore(database: database)
         installTokens = tokens
         gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens)
@@ -50,7 +48,7 @@ final class DataContainer: Sendable {
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
-            deleteCachedFiles: { try ReportPdfFiles.temporary.deleteAll() },
+            deleteCachedFiles: { try ExportFiles.temporary.deleteAll() },
             clearPreferences: { try settings.clear() }
         )
     }

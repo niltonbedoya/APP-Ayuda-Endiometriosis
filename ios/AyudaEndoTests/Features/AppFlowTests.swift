@@ -77,6 +77,7 @@ final class AppFlowTests: XCTestCase {
             },
             reminderScheduler: FakeReminderScheduler(),
             reminderPermission: FakeReminderPermission(),
+            exportFiles: ExportFiles(directory: directory.url.appendingPathComponent("exports", isDirectory: true)),
             clock: FixedClock(),
             guide: GuideLibrary(source: MemoryKnowledge(text: nil)),
             versionName: "test"

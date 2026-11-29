@@ -46,7 +46,7 @@ object HomeTags {
     const val OVERDUE = "home_overdue"
     const val LONG_OVERDUE = "home_long_overdue"
     const val GUIDE = "home_guide"
-    const val REPORTS = "home_reports"
+    const val EXPORT = "home_export"
     const val HELP = "home_help"
 }
 
@@ -62,7 +62,7 @@ fun HomeScreen(
     state: HomeUiState,
     onCheckIn: () -> Unit,
     onOpenGuide: () -> Unit,
-    onOpenReports: () -> Unit,
+    onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -134,13 +134,13 @@ fun HomeScreen(
             Text(stringResource(R.string.guide_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
         TextButton(
-            onClick = onOpenReports,
+            onClick = onOpenExport,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = Marea.spacing.touchTarget)
-                .testTag(HomeTags.REPORTS),
+                .testTag(HomeTags.EXPORT),
         ) {
-            Text(stringResource(R.string.reports_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.export_entry_home), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
         TextButton(
             onClick = onOpenHelp,
@@ -221,7 +221,7 @@ private fun HomeScreenPreview() {
             ),
             onCheckIn = {},
             onOpenGuide = {},
-            onOpenReports = {},
+            onOpenExport = {},
             onOpenHelp = {},
             contentPadding = PaddingValues(),
         )

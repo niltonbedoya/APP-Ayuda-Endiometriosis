@@ -2,7 +2,6 @@ package com.ayudaendo.shared.export
 
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.report.CivilDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

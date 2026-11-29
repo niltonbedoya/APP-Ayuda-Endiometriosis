@@ -205,65 +205,6 @@ final class GoldenVectorTests: XCTestCase {
         }
     }
 
-    /// P9-S1 (ADR-0008): the `isLegible` contract, with the file's fixed `today`.
-    func testScanLegibilityVectors() throws {
-        let file = try load("scan_legibility.json")
-        let today = try K.int(file["today"])
-        runAll(
-            "scan_legibility.json",
-            rulesVersion: file["rules_version"],
-            expectedVersion: ScanRules.shared.RULES_VERSION,
-            cases: file["cases"],
-            name: Self.caseName
-        ) { item in
-            let entry = try K.object(item)
-            let actual = ScanRules.shared.evaluate(lines: try K.list(entry["lines"], K.recognizedLine), today: today)
-            return Self.mismatch(try K.scanResult(entry["expected"]), actual)
-        }
-    }
-
-    /// P9-S4: the gynecologist report summary; a `null` expectation means no summary (a reversed period).
-    func testReportSummaryVectors() throws {
-        let file = try load("report_summary.json")
-        runAll(
-            "report_summary.json",
-            rulesVersion: file["rules_version"],
-            expectedVersion: ReportRules.shared.RULES_VERSION,
-            cases: file["cases"],
-            name: Self.caseName
-        ) { item in
-            let entry = try K.object(item)
-            let actual = ReportRules.shared.summarize(
-                from: try K.int(entry["from"]),
-                to: try K.int(entry["to"]),
-                lastPeriodStart: try K.ifPresent(entry["last_period_start"], K.int).map { KotlinInt(int: $0) },
-                days: try K.list(entry["days"], K.reportDay)
-            )
-            if K.isAbsent(entry["expected"]) {
-                return actual == nil ? nil : "expected no summary but got \(String(describing: actual))"
-            }
-            guard let actual else { return "expected a summary but got none" }
-            return Self.mismatch(try K.reportSummary(entry["expected"]), actual)
-        }
-    }
-
-    /// P10-S2: the report title as typed: one line, at most `ReportTitle.MAX_LENGTH` UTF-16 units, no half emoji.
-    func testReportTitleVectors() throws {
-        let file = try load("report_title.json")
-        XCTAssertEqual(ReportTitle.shared.MAX_LENGTH, 120)
-        runAll(
-            "report_title.json",
-            rulesVersion: file["rules_version"],
-            expectedVersion: ReportTitle.shared.RULES_VERSION,
-            cases: file["cases"],
-            name: Self.caseName
-        ) { item in
-            let entry = try K.object(item)
-            let actual = ReportTitle.shared.input(raw: try K.string(entry["raw"]))
-            return Self.mismatch(try K.string(entry["expected"]), actual)
-        }
-    }
-
     /// `ExpectedForecast.of` in Kotlin: the forecast flattened, positions 0–13 are offsets 1–14.
     private static func compare(_ forecast: CycleForecast, _ expected: [String: Any]) throws -> String? {
         let days = forecast.projection

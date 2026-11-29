@@ -661,72 +661,30 @@ enum SharedRules {
     /// The shared text normalizer (accents and case folded), as red-flag matching and grocery keys use it.
     static func normalize(_ text: String) -> String { TextNormalizer.shared.normalize(text: text) }
 
-    // MARK: Report scan (P9-S1)
+    // MARK: Records export (R4)
 
-    /// The shared `isLegible` contract on the Vision lines. An illegible result carries no text and no date.
-    static func evaluateScan(_ lines: [RecognizedTextLine], today: LocalDate) -> ScanOutcome {
-        let result = ScanRules.shared.evaluate(
-            lines: lines.map { RecognizedLine(text: $0.text, confidence: $0.confidence) },
-            today: clamped(today.epochDay)
-        )
-        guard result.isLegible else { return .illegible }
-        let detected = result.detectedDate.map { LocalDate(epochDay: Int($0.intValue)) }
-        return ScanOutcome(isLegible: true, text: result.text, detectedDate: detected)
+    /// The first day of the default range: the last `ExportRules.DEFAULT_DAYS` days, today included.
+    static func exportDefaultFrom(today: LocalDate) -> LocalDate {
+        LocalDate(epochDay: Int(ExportRules.shared.defaultFrom(today: clamped(today.epochDay))))
     }
 
-    /// P10-S2: the report title as the user types it: one line (control characters become spaces), at most
-    /// `ReportTitle.MAX_LENGTH` UTF-16 units, never a half emoji. The ends are not trimmed here; saving trims them.
-    static func reportTitleInput(_ raw: String) -> String { ReportTitle.shared.input(raw: raw) }
-
-    // MARK: Gynecologist report (P9-S4)
-
-    /// The first day of the default period: the last 90 days, today included.
-    static func reportDefaultFrom(today: LocalDate) -> LocalDate {
-        LocalDate(epochDay: Int(ReportRules.shared.defaultFrom(today: clamped(today.epochDay))))
-    }
-
-    /// Each stored check-in as the report reads it, with its stored light. A row out of the shared ranges is skipped
-    /// (building it would fail a Kotlin `require`).
-    static func reportDays(_ records: [DailyCheckIn]) -> [ReportDay] {
-        records.compactMap { record -> ReportDay? in
+    /// The stored days inside [from]...[to] as the shared rule lists them: one per date, ascending, each with its
+    /// stored light and note. A row out of the shared ranges is skipped (building it would fail a Kotlin `require`).
+    static func exportRows(from: LocalDate, to: LocalDate, records: [DailyCheckIn]) -> [ExportDay] {
+        let days = records.compactMap { record -> ExportDay? in
             guard let checkIn = record.checkIn.toShared() else { return nil }
-            return ReportDay(
+            return ExportDay(
                 epochDay: clamped(record.date.epochDay),
                 checkIn: checkIn,
-                trafficLight: record.trafficLight.asShared
+                trafficLight: record.trafficLight.asShared,
+                note: record.note
             )
         }
+        return ExportRules.shared.rows(from: clamped(from.epochDay), to: clamped(to.epochDay), days: days)
     }
 
-    /// The shared summary of [records] over [from]...[to]; `nil` when [from] is after [to].
-    static func reportSummary(from: LocalDate, to: LocalDate, lastPeriodStart: LocalDate?, records: [DailyCheckIn]) -> ReportSummaryView? {
-        guard let summary = ReportRules.shared.summarize(
-            from: clamped(from.epochDay),
-            to: clamped(to.epochDay),
-            lastPeriodStart: kotlinInt(lastPeriodStart?.epochDay),
-            days: reportDays(records)
-        ) else { return nil }
-        return ReportSummaryView(
-            from: LocalDate(epochDay: Int(summary.from)),
-            to: LocalDate(epochDay: Int(summary.to)),
-            totalDays: Int(summary.totalDays),
-            checkInDays: Int(summary.checkInDays),
-            adherencePercent: Int(summary.adherencePercent),
-            red: Int(summary.red),
-            yellow: Int(summary.yellow),
-            green: Int(summary.green),
-            periodStarts: summary.periodStarts.map { day in LocalDate(epochDay: Int(day.intValue)) },
-            cycleLengths: summary.cycleLengths.map { length in Int(length.intValue) },
-            painWeeks: summary.painWeeks.map { week in
-                PainWeekView(
-                    start: LocalDate(epochDay: Int(week.start)),
-                    days: Int(week.days),
-                    meanPainTenths: week.meanPainTenths.map { tenths in Int(tenths.intValue) },
-                    maxPain: week.maxPain.map { pain in Int(pain.intValue) }
-                )
-            }
-        )
-    }
+    /// The shared CSV of [rows]: UTF-8 text with its BOM, CRLF line ends and the fixed English header.
+    static func exportCsv(_ rows: [ExportDay]) -> String { ExportRules.shared.csv(rows: rows) }
 
     // MARK: Helpers
 

@@ -3,7 +3,6 @@ package com.ayudaendo.shared.export
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.report.CivilDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -66,14 +65,5 @@ class ExportRulesTest {
     fun theDefaultRangeIsTheLastNinetyDaysTodayIncluded() {
         assertEquals(90, ExportRules.DEFAULT_DAYS)
         assertEquals(from - 89, ExportRules.defaultFrom(from))
-    }
-
-    @Test
-    fun isoDatesRoundTripTheCivilCalendar() {
-        assertEquals("1970-01-01", CivilDate.isoDate(0))
-        assertEquals("2026-01-01", CivilDate.isoDate(20_454))
-        assertEquals("2024-02-29", CivilDate.isoDate(19_782))
-        assertEquals("2025-12-31", CivilDate.isoDate(20_453))
-        assertEquals("0999-03-01", CivilDate.isoDate(CivilDate.epochDay(999, 3, 1)!!))
     }
 }

@@ -5,9 +5,9 @@ import com.ayudaendo.shared.checkin.TrafficLightClassifier
 import com.ayudaendo.shared.cycle.CycleEngine
 import com.ayudaendo.shared.cycle.CycleForecast
 import com.ayudaendo.shared.cycle.CycleInput
+import com.ayudaendo.shared.export.CivilDate
 import com.ayudaendo.shared.export.ExportDay
 import com.ayudaendo.shared.export.ExportRules
-import com.ayudaendo.shared.report.CivilDate
 import com.ayudaendo.shared.model.BiologicalState
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.RiskIntensity
@@ -25,13 +25,6 @@ import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WorkoutPrescription
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
-import com.ayudaendo.shared.report.ReportDay
-import com.ayudaendo.shared.report.ReportRules
-import com.ayudaendo.shared.report.ReportSummary
-import com.ayudaendo.shared.scan.RecognizedLine
-import com.ayudaendo.shared.scan.ReportTitle
-import com.ayudaendo.shared.scan.ScanResult
-import com.ayudaendo.shared.scan.ScanRules
 import com.ayudaendo.shared.text.TextNormalizer
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.WorkoutGate
@@ -154,30 +147,6 @@ class GoldenVectorTest {
                 ?: mismatch(case.expectedCsv, ExportRules.csv(rows))?.let { "csv $it" }
         }
     }
-
-    @Test
-    fun scanLegibilityVectors() {
-        val file = load<ScanVectorFile>("scan_legibility.json")
-        runAll("scan_legibility.json", file.rulesVersion, file.cases, { it.name }, ScanRules.RULES_VERSION) { case ->
-            mismatch(case.expected, ScanRules.evaluate(case.lines, file.today))
-        }
-    }
-
-    @Test
-    fun reportTitleVectors() {
-        val file = load<VectorFile<TitleCase>>("report_title.json")
-        runAll("report_title.json", file.rulesVersion, file.cases, { it.name }, ReportTitle.RULES_VERSION) { case ->
-            mismatch(case.expected, ReportTitle.input(case.raw))
-        }
-    }
-
-    @Test
-    fun reportSummaryVectors() {
-        val file = load<VectorFile<ReportCase>>("report_summary.json")
-        runAll("report_summary.json", file.rulesVersion, file.cases, { it.name }, ReportRules.RULES_VERSION) { case ->
-            mismatch(case.expected, ReportRules.summarize(case.from, case.to, case.lastPeriodStart, case.days))
-        }
-    }
 }
 
 @Serializable
@@ -206,33 +175,6 @@ private data class ExportCase(
     val days: List<ExportDay>,
     @SerialName("expected_dates") val expectedDates: List<String>,
     @SerialName("expected_csv") val expectedCsv: String,
-)
-
-@Serializable
-private data class ScanVectorFile(
-    @SerialName("rules_version") val rulesVersion: String,
-    val today: Int,
-    val cases: List<ScanCase>,
-)
-
-@Serializable
-private data class ScanCase(val name: String, val lines: List<RecognizedLine>, val expected: ScanResult)
-
-@Serializable
-private data class TitleCase(
-    val name: String,
-    val raw: String,
-    val expected: String,
-)
-
-@Serializable
-private data class ReportCase(
-    val name: String,
-    val from: Int,
-    val to: Int,
-    @SerialName("last_period_start") val lastPeriodStart: Int?,
-    val days: List<ReportDay>,
-    val expected: ReportSummary?,
 )
 
 @Serializable
