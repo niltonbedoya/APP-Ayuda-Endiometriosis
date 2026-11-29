@@ -14,7 +14,7 @@ final class AppFlowTests: XCTestCase {
         await waitUntil("consent gate") { gate.gate == .consentRequired }
 
         // A profile without the current consent still shows the consent first.
-        app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5, risk: RiskFlags()))
+        app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5))
         await Task.yield()
         XCTAssertEqual(gate.gate, .consentRequired)
         app.profiles.store.set(nil)
@@ -22,7 +22,7 @@ final class AppFlowTests: XCTestCase {
         app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: app.clock.now()))
         await waitUntil("profile gate") { gate.gate == .profileRequired }
 
-        app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5, risk: RiskFlags()))
+        app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5))
         await waitUntil("ready") { gate.gate == .ready }
 
         // An older consent version is not enough (consent v4): from READY, the gate goes back to the consent.
@@ -79,14 +79,13 @@ final class AppFlowTests: XCTestCase {
             reminderPermission: FakeReminderPermission(),
             exportFiles: ExportFiles(directory: directory.url.appendingPathComponent("exports", isDirectory: true)),
             clock: FixedClock(),
-            guide: GuideLibrary(source: MemoryKnowledge(text: nil)),
             versionName: "test"
         )
         let first = app.container
         let firstDependencies = app.dependencies
 
         try await firstDependencies.consents.save(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: FixedClock().now()))
-        try await firstDependencies.profiles.save(UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 28, periodLength: 5, risk: RiskFlags()))
+        try await firstDependencies.profiles.save(UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 28, periodLength: 5))
         let gate = AppGateModel(consents: firstDependencies.consents, profiles: firstDependencies.profiles)
         let run = Task { await gate.run() }
         await waitUntil("ready before erase") { gate.gate == .ready }

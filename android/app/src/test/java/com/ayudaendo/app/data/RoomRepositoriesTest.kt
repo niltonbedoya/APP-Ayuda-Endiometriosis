@@ -22,7 +22,6 @@ import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -101,7 +100,7 @@ class RoomRepositoriesTest {
             assertNull(awaitItem())
             profiles.save(sampleProfile())
             assertEquals(sampleProfile(), awaitItem())
-            val updated = sampleProfile(risk = RiskProfile(pregnant = true)).copy(cycleLength = 35)
+            val updated = sampleProfile().copy(cycleLength = 35)
             profiles.save(updated)
             assertEquals(updated, awaitItem())
             assertEquals(updated, profiles.get())

@@ -8,7 +8,6 @@ import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
@@ -153,9 +152,6 @@ class ToggleGroceryItemUseCase(private val plans: NutritionPlanRepository, priva
         plans.saveActive(plan.withDeviceGroceryList(toggled))
     }
 }
-
-/** SAF-5 on the menu screen: the profile disclaimers every screen shares ([ObserveProfileDisclaimersUseCase]). */
-typealias ObserveNutritionDisclaimersUseCase = ObserveProfileDisclaimersUseCase
 
 /** The active plan as stored, with its grocery list re-derived from the menu (SAF-4 on every read too). */
 class ObserveActivePlanUseCase(private val plans: NutritionPlanRepository) {

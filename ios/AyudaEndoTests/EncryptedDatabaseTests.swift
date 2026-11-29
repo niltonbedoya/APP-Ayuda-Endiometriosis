@@ -287,8 +287,7 @@ final class EncryptedDatabaseTests: XCTestCase {
 
         let noProfile = try await profiles.get()
         XCTAssertNil(noProfile)
-        let profile = UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 30, periodLength: 6,
-                                  risk: RiskFlags(pregnant: true, breastfeeding: false, anticoagulants: true))
+        let profile = UserProfile(lastPeriodStart: Fixtures.day, cycleLength: 30, periodLength: 6)
         try await profiles.save(profile)
         let loadedProfile = try await profiles.get()
         XCTAssertEqual(loadedProfile, profile)

@@ -2,7 +2,6 @@ package com.ayudaendo.app.domain.profile
 
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.domain.port.ProfileRepository
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.profile.ProfileError
 import com.ayudaendo.shared.profile.ProfileRules
 import java.time.Clock
@@ -13,11 +12,10 @@ data class ProfileInput(
     val lastPeriodStart: LocalDate? = null,
     val cycleLength: Int = UserProfile.DEFAULT_CYCLE_LENGTH,
     val periodLength: Int = UserProfile.DEFAULT_PERIOD_LENGTH,
-    val risk: RiskProfile = RiskProfile(),
 ) {
     companion object {
         fun from(profile: UserProfile): ProfileInput =
-            ProfileInput(profile.lastPeriodStart, profile.cycleLength, profile.periodLength, profile.risk)
+            ProfileInput(profile.lastPeriodStart, profile.cycleLength, profile.periodLength)
     }
 }
 
@@ -53,7 +51,6 @@ class SaveProfileUseCase(
             lastPeriodStart = requireNotNull(input.lastPeriodStart),
             cycleLength = input.cycleLength,
             periodLength = input.periodLength,
-            risk = input.risk,
         )
         profiles.save(profile)
         return ProfileSaveResult.Saved(profile)

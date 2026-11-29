@@ -4,12 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
-import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.port.GatewayFailure
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
@@ -49,8 +47,6 @@ data class NutritionUiState(
     /** A replacement did not happen ("Tu menú sigue igual"). */
     val replaceUnchanged: Boolean = false,
     val editor: MealEditor? = null,
-    /** SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan. */
-    val disclaimers: List<Disclaimer> = emptyList(),
 )
 
 interface NutritionActions {
@@ -95,7 +91,6 @@ class NutritionViewModel(
     private val replaceMeal: ReplaceMealUseCase,
     private val acceptPlan: AcceptPlanUseCase,
     private val toggleGrocery: ToggleGroceryItemUseCase,
-    observeDisclaimers: ObserveNutritionDisclaimersUseCase,
 ) : ViewModel(), NutritionActions {
     private val local = MutableStateFlow(LocalState())
 
@@ -104,10 +99,8 @@ class NutritionViewModel(
 
     val state: StateFlow<NutritionUiState> = combine(
         observeActive().catch { emit(null) },
-        // A failed profile read is treated like an empty profile, the same rule as the menu request itself.
-        observeDisclaimers().catch { emit(emptyList()) },
         local,
-    ) { active, disclaimers, s ->
+    ) { active, s ->
         NutritionUiState(
             loading = false,
             active = active,
@@ -118,7 +111,6 @@ class NutritionViewModel(
             saveFailed = s.saveFailed,
             replaceUnchanged = s.replaceUnchanged,
             editor = s.editor,
-            disclaimers = disclaimers,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NutritionUiState())
 

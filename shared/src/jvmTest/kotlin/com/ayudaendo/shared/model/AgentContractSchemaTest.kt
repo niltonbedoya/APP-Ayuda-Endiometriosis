@@ -174,7 +174,6 @@ class AgentContractSchemaTest {
             assertValid(planSchema, result, "nutrition result")
         }
         assertValid(schema("WorkoutPrescription"), json.parseToJsonElement(AgentSamples.WORKOUT), "workout result")
-        assertValid(schema("SupplementFactSheet"), json.parseToJsonElement(AgentSamples.SUPPLEMENT), "supplement result")
     }
 
     /** P6-S2: `exercise_id` is required in the exported schema and uses the same pattern as [ExerciseId]. */
@@ -193,10 +192,6 @@ class AgentContractSchemaTest {
         assertEquals(
             setOf(responseSchema.property("wellness_notice").getValue("const").jsonPrimitive.content),
             WellnessNotice.serializer().serialNames(),
-        )
-        assertEquals(
-            schema("SupplementFactSheet").property("evidence_level").enumValues(),
-            EvidenceLevel.serializer().serialNames(),
         )
     }
 

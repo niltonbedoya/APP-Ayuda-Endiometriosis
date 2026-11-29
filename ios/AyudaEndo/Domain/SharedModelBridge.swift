@@ -85,12 +85,6 @@ extension CheckInValues {
     }
 }
 
-extension RiskFlags {
-    func toShared() -> RiskProfile {
-        RiskProfile(pregnant: pregnant, breastfeeding: breastfeeding, anticoagulants: anticoagulants)
-    }
-}
-
 extension StoredNutritionPlan {
     /// Serializes an accepted plan (a Kotlin object that already passed its contract rules).
     init(plan: WeeklyNutritionPlan) {

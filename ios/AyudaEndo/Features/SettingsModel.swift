@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// "Ajustes" (Android `SettingsViewModel` + `SettingsRoute`): profile summary, privacy and consent, the guide, the
+/// "Ajustes" (Android `SettingsViewModel` + `SettingsRoute`): profile summary, privacy and consent, the export, the
 /// daily reminder and "Borrar todos mis datos".
 @MainActor
 @Observable

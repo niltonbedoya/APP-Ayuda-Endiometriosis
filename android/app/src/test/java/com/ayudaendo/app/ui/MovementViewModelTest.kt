@@ -5,7 +5,6 @@ import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.GatewayFailure
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
@@ -23,9 +22,7 @@ import com.ayudaendo.app.fakes.workoutCompleted
 import com.ayudaendo.app.ui.screens.movement.MovementUiState
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -58,7 +55,6 @@ class MovementViewModelTest : MainDispatcherTest() {
         observeDay = ObserveMovementDayUseCase(checkIns, consents),
         defaultSession = DefaultSessionUseCase(catalog),
         requestWorkout = RequestWorkoutUseCase(checkIns, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, clock),
-        observeDisclaimers = ObserveProfileDisclaimersUseCase(profiles),
         clock = clock,
     )
 
@@ -179,15 +175,6 @@ class MovementViewModelTest : MainDispatcherTest() {
 
         vm.dismissNotice()
         assertNull(vm.state.value.notice)
-    }
-
-    @Test
-    fun pregnancyAddsItsDisclaimer() = runTest {
-        profiles.profile.value = sampleProfile(risk = RiskProfile(pregnant = true))
-        save(TrafficLight.GREEN)
-        val vm = started()
-        val state = vm.state.value
-        assertTrue(Disclaimer.PREGNANCY in state.disclaimers)
     }
 
     @Test

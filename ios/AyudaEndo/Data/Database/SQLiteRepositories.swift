@@ -92,16 +92,14 @@ struct SQLiteProfileRepository: ProfileRepository {
     func get() async throws -> UserProfile? {
         try await database.read { connection in
             try connection.query(
-                "SELECT last_period_start, cycle_length, period_length, pregnant, breastfeeding, anticoagulants "
-                    + "FROM profile WHERE id = ?",
+                "SELECT last_period_start, cycle_length, period_length FROM profile WHERE id = ?",
                 [.integer(DatabaseSchema.singletonId)]
             ) { (row: SQLiteRow) throws -> UserProfile in
                 guard let start = row.text(0).flatMap(LocalDate.init(iso:)) else { throw CorruptRowError(table: Self.table) }
                 return UserProfile(
                     lastPeriodStart: start,
                     cycleLength: Int(row.int(1)),
-                    periodLength: Int(row.int(2)),
-                    risk: RiskFlags(pregnant: row.int(3) != 0, breastfeeding: row.int(4) != 0, anticoagulants: row.int(5) != 0)
+                    periodLength: Int(row.int(2))
                 )
             }.first
         }
@@ -117,9 +115,10 @@ struct SQLiteProfileRepository: ProfileRepository {
             .text(profile.lastPeriodStart.iso),
             .integer(Int64(profile.cycleLength)),
             .integer(Int64(profile.periodLength)),
-            .integer(profile.risk.pregnant ? 1 : 0),
-            .integer(profile.risk.breastfeeding ? 1 : 0),
-            .integer(profile.risk.anticoagulants ? 1 : 0),
+            // Retired columns (M3): dropped by the next migration; until then they only ever hold 0.
+            .integer(0),
+            .integer(0),
+            .integer(0),
         ]
         try await database.write(tables: [Self.table]) { connection in
             try connection.run(

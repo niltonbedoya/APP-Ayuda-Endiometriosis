@@ -31,11 +31,6 @@ object AgentSamples {
             """"video_ref":"diaphragmatic-breathing","safety_notes":"Para si notas dolor.","load_tags":[]}],""" +
             """"contraindicated_movements":["Abdominales tipo crunch"]}"""
 
-    const val SUPPLEMENT: String =
-        """{"compound":"Cúrcuma","biological_target":"Vías inflamatorias","evidence_level":"PRELIMINARY",""" +
-            """"suggested_bioavailability_notes":"Se absorbe mejor con grasa.","warnings":["Consulta si tomas anticoagulantes."],""" +
-            """"mandatory_disclaimer":"Información general, no es consejo médico."}"""
-
     /** WEL-1: every edge response carries this notice code. */
     const val WELLNESS: String = """"wellness_notice":"WELLNESS_V1""""
 

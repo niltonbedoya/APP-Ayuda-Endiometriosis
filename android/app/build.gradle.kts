@@ -105,41 +105,6 @@ android {
     }
 }
 
-/**
- * P7-S1: the app bundles the curated knowledge content straight from `shared/contracts/catalog/knowledge/` as the
- * `knowledge/` assets folder. No copy is kept in `android/`; every build reads the single source of truth.
- */
-abstract class BundleKnowledgeAssets : DefaultTask() {
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val source: DirectoryProperty
-
-    @get:OutputDirectory
-    abstract val output: DirectoryProperty
-
-    @get:Inject
-    abstract val files: FileSystemOperations
-
-    @TaskAction
-    fun bundle() {
-        files.sync {
-            from(source) { include("*.json") }
-            into(output.dir("knowledge"))
-        }
-    }
-}
-
-val bundleKnowledgeAssets = tasks.register<BundleKnowledgeAssets>("bundleKnowledgeAssets") {
-    source.set(rootProject.layout.projectDirectory.dir("shared/contracts/catalog/knowledge"))
-    output.set(layout.buildDirectory.dir("generated/knowledgeAssets"))
-}
-
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(bundleKnowledgeAssets, BundleKnowledgeAssets::output)
-    }
-}
-
 room {
     // Exported schemas are versioned so every future migration can be tested against the real history.
     schemaDirectory("$projectDir/schemas")

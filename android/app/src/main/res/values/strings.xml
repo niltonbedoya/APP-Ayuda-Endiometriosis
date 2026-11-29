@@ -34,7 +34,7 @@
     <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
-    <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
+    <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
     <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
     <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
@@ -59,11 +59,6 @@
     <string name="profile_period_length_help">Cuántos días sueles sangrar. Si no lo sabes, deja 5.</string>
     <string name="stepper_decrease">Restar un día a %1$s</string>
     <string name="stepper_increase">Sumar un día a %1$s</string>
-    <string name="profile_risk_title">¿Alguna de estas situaciones es tu caso?</string>
-    <string name="profile_risk_help">Es opcional. Lo usamos para añadir avisos de seguridad importantes.</string>
-    <string name="profile_risk_pregnant">Estoy embarazada o podría estarlo</string>
-    <string name="profile_risk_breastfeeding">Estoy dando el pecho</string>
-    <string name="profile_risk_anticoagulants">Tomo anticoagulantes</string>
     <string name="profile_save_onboarding">Empezar</string>
     <string name="profile_save_edit">Guardar cambios</string>
     <string name="profile_save_failed">No hemos podido guardar tus datos. Inténtalo de nuevo.</string>
@@ -216,13 +211,9 @@
 
     <!-- Nutrition (Phase 5): informational menu ideas, never medical advice. Plain and calm, no "deberías". -->
     <string name="nutrition_title">Comida</string>
-    <string name="nutrition_disclaimer">Ideas de menú para orientarte según tu fase. No sustituyen a tu equipo médico ni a una consulta de nutrición.</string>
-    <string name="nutrition_disclaimer_pregnancy">Como has indicado embarazo, revisa estos menús con tu equipo médico o de matronas antes de cambiar tu alimentación.</string>
-    <string name="nutrition_disclaimer_breastfeeding">Como has indicado lactancia, revisa estos menús con tu equipo médico antes de cambiar tu alimentación.</string>
-    <string name="nutrition_disclaimer_anticoagulants">Como tomas anticoagulantes, consulta con tu equipo médico antes de cambiar mucho cuánta verdura de hoja verde u otros alimentos ricos en vitamina K comes.</string>
     <string name="nutrition_intro_title">Un menú de 7 días para ti</string>
     <string name="nutrition_intro_body">Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
-    <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.</string>
+    <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.</string>
     <string name="nutrition_batch">Cocinar por lotes</string>
     <string name="nutrition_batch_hint">Platos que puedes preparar de una vez para varios días.</string>
     <string name="nutrition_generate">Crear mi menú de 7 días</string>
@@ -324,7 +315,6 @@
 
     <!-- Movement (Phase 6) -->
     <string name="movement_title">Movimiento</string>
-    <string name="movement_disclaimer">Ejercicios para acompañarte según cómo estás hoy. Marea no es un dispositivo médico: esto no sustituye a tu equipo médico ni de fisioterapia.</string>
     <string name="movement_stop">Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.</string>
     <string name="movement_logged">Registrado hoy</string>
     <string name="movement_no_checkin_title">Aún no has registrado cómo estás hoy</string>
@@ -353,7 +343,7 @@
     <string name="movement_start_cd">Empezar %1$s</string>
     <string name="movement_personalize_title">Personalizar la sesión</string>
     <string name="movement_personalize_body">Elegimos ejercicios de nuestro catálogo según tu registro de hoy. Siempre dentro de lo que tu día permite.</string>
-    <string name="movement_personalize_privacy">Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, la fase de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial.</string>
+    <string name="movement_personalize_privacy">Para personalizarla enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y la fase de tu ciclo. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini), que solo elige ejercicios de nuestro catálogo. Nunca tus notas ni tu historial.</string>
     <string name="movement_personalize">Personalizar</string>
     <string name="movement_personalize_needs_checkin">Para personalizar la sesión hace falta tu registro de hoy. La sesión de hoy funciona igual sin él y sin conexión.</string>
     <string name="movement_personalize_needs_consent">Para personalizar la sesión hace falta aceptar el consentimiento actual. La sesión de hoy funciona igual sin él y sin conexión.</string>
@@ -363,9 +353,6 @@
     <string name="movement_notice_kept">No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy.</string>
     <string name="movement_dismiss">Entendido</string>
     <string name="movement_use_default">Volver a la sesión de hoy</string>
-    <string name="movement_disclaimer_pregnancy">Como has indicado embarazo, consulta con tu equipo médico o de matronas antes de empezar o cambiar tu actividad física. Hemos quitado los ejercicios con peso o mucha presión en la tripa.</string>
-    <string name="movement_disclaimer_breastfeeding">Como has indicado lactancia, elige posturas en las que el pecho esté cómodo y consulta con tu equipo médico si tienes dudas.</string>
-    <string name="movement_disclaimer_anticoagulants">Como tomas anticoagulantes, presiona con suavidad en los ejercicios con pelota y consulta con tu equipo médico si te salen moratones con facilidad.</string>
 
     <!-- Set timer -->
     <string name="timer_set" tools:ignore="PluralsCandidate">Serie %1$d de %2$d</string>
@@ -500,36 +487,6 @@
         <item>Lleva la cadera hacia atrás y baja hasta media espinilla.</item>
         <item>Sube al soltar el aire.</item>
     </string-array>
-    <!-- Guide (Phase 7): curated articles and supplement sheets. Chrome copy only; content comes from shared/contracts/catalog/knowledge/es-ES.json. Never a dose. -->
-    <string name="guide_title">Guía</string>
-    <string name="guide_entry_home">Guía: artículos y fichas de suplementos</string>
-    <string name="settings_guide_title">Guía</string>
-    <string name="settings_guide_body">Artículos breves y fichas informativas de suplementos. Funciona sin conexión.</string>
-    <string name="settings_guide_open">Abrir la guía</string>
-    <string name="guide_intro">Información para entender mejor lo que vives. Lee a tu ritmo.</string>
-    <string name="guide_search_label">Buscar en la guía</string>
-    <string name="guide_search_cd">Buscar en la guía. Lo que escribes se queda en este teléfono.</string>
-    <string name="guide_search_note">Lo que escribes no se guarda ni se envía.</string>
-    <string name="guide_articles">Artículos</string>
-    <string name="guide_supplements">Suplementos</string>
-    <string name="guide_no_results">No hemos encontrado nada con esas palabras. Prueba con otra, por ejemplo «sueño» o «magnesio».</string>
-    <string name="guide_unavailable">No hemos podido abrir la guía ahora. Vuelve a intentarlo más tarde.</string>
-    <string name="guide_not_medical_device">Marea no es un dispositivo médico. Esta guía es información general y no sustituye a tu equipo médico.</string>
-    <string name="guide_draft_label">Pendiente de revisión clínica</string>
-    <string name="guide_draft_cd">Pendiente de revisión clínica: este contenido aún no lo ha revisado un equipo sanitario.</string>
-    <string name="guide_evidence_high">Evidencia alta</string>
-    <string name="guide_evidence_moderate">Evidencia moderada</string>
-    <string name="guide_evidence_preliminary">Evidencia preliminar</string>
-    <string name="guide_sheet_target">Qué se sabe</string>
-    <string name="guide_sheet_bioavailability">Cómo se absorbe</string>
-    <string name="guide_sheet_warnings">Precauciones</string>
-    <string name="guide_sheet_disclaimer">Antes de empezar</string>
-    <string name="guide_sources">Fuentes</string>
-    <string name="guide_source_meta">%1$s · %2$d</string>
-    <string name="guide_profile_notes_title">Importante para ti</string>
-    <string name="guide_profile_note_pregnancy">Como has indicado embarazo: esta ficha tiene un aviso sobre el embarazo. Habla con tu equipo médico o de matronas antes de usar este suplemento.</string>
-    <string name="guide_profile_note_breastfeeding">Como has indicado lactancia: esta ficha tiene un aviso sobre la lactancia. Habla con tu equipo médico antes de usar este suplemento.</string>
-    <string name="guide_profile_note_anticoagulants">Como tomas anticoagulantes: esta ficha tiene un aviso sobre el sangrado y otros medicamentos. Habla con tu equipo médico antes de usar este suplemento.</string>
 
     <!-- "Exportar mis registros" (R4): the user's own records as a PDF or a CSV, never interpreted -->
     <string name="export_entry_home">Exportar mis registros</string>

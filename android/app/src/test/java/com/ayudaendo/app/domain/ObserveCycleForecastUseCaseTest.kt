@@ -91,7 +91,7 @@ class ObserveCycleForecastUseCaseTest {
     @Test
     fun profileValuesOutsideTheEngineRangesAreClampedInsteadOfCrashing() = runTest {
         val start = TODAY.minusDays(1)
-        val tooLong = UserProfile(lastPeriodStart = start, cycleLength = 90, periodLength = 1, risk = sampleProfile().risk)
+        val tooLong = UserProfile(lastPeriodStart = start, cycleLength = 90, periodLength = 1)
 
         val long = forecastFor(tooLong)!!
         assertEquals(CycleProfile.CYCLE_LENGTH_RANGE.last, long.estimatedCycleLength)

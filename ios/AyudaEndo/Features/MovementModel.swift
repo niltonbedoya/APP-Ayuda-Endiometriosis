@@ -159,8 +159,6 @@ final class MovementModel {
     private(set) var personalized = false
     private(set) var working = false
     private(set) var notice: PersonalizeNoticeValue?
-    /// SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile.
-    private(set) var disclaimers: [DisclaimerValue] = []
     /// Follows the clock: the screen calls [refreshToday] when it becomes active and when the day changes.
     private(set) var today: LocalDate
     let timer: SetTimerController
@@ -170,14 +168,12 @@ final class MovementModel {
     @ObservationIgnored private var record: DailyCheckIn??
     @ObservationIgnored private var consent: ConsentRecord??
     @ObservationIgnored private let checkIns: any CheckInRepository
-    @ObservationIgnored private let profiles: any ProfileRepository
     @ObservationIgnored private let consents: any ConsentRepository
     @ObservationIgnored private let clock: any AppClock
     @ObservationIgnored private let requestWorkout: RequestWorkout
 
     init(dependencies: AppDependencies, timer: SetTimerController = SetTimerController()) {
         checkIns = dependencies.checkIns
-        profiles = dependencies.profiles
         consents = dependencies.consents
         clock = dependencies.clock
         requestWorkout = RequestWorkout(
@@ -204,14 +200,13 @@ final class MovementModel {
         if now != today { today = now }
     }
 
-    /// Today's check-in, the consent and the disclaimers. A failed read never blocks the screen and errs on the safe
-    /// side: no check-in (restorative), no consent. Restarted by the screen for every [today] (`.task(id: today)`).
+    /// Today's check-in and the consent. A failed read never blocks the screen and errs on the safe side: no check-in
+    /// (restorative), no consent. Restarted by the screen for every [today] (`.task(id: today)`).
     func observe() async {
         let date = today
         record = nil
         consent = nil
         let checkInStream = checkIns.observe(date: date)
-        let profileStream = profiles.observe()
         let consentStream = consents.observe()
         await withTaskGroup(of: Void.self) { group in
             // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
@@ -221,13 +216,6 @@ final class MovementModel {
                     for try await value in checkInStream { await self?.receive(date, record: value) }
                 } catch {
                     await self?.receive(date, record: nil)
-                }
-            }
-            group.addTask { [weak self] in
-                do {
-                    for try await profile in profileStream { await self?.receive(date, profile: profile) }
-                } catch {
-                    await self?.receiveProfileFailure()
                 }
             }
             group.addTask { [weak self] in
@@ -242,14 +230,6 @@ final class MovementModel {
 
     private func receive(_ date: LocalDate, record value: DailyCheckIn?) {
         receive(date) { $0.record = .some(value) }
-    }
-
-    private func receive(_ date: LocalDate, profile: UserProfile?) {
-        disclaimers = SharedRules.profileDisclaimers(profile?.risk)
-    }
-
-    private func receiveProfileFailure() {
-        disclaimers = []
     }
 
     private func receive(_ date: LocalDate, consent value: ConsentRecord?) {
@@ -329,15 +309,6 @@ enum ExerciseCopy {
 
     static func dose(_ item: SessionItem) -> String {
         item.doseKind == .time ? L10n.format(.movement_dose_seconds, item.amount) : L10n.plural(.movement_dose_reps, item.amount)
-    }
-
-    static func disclaimer(_ disclaimer: DisclaimerValue) -> String? {
-        switch disclaimer {
-        case .pregnancy: return L10n.string(.movement_disclaimer_pregnancy)
-        case .breastfeeding: return L10n.string(.movement_disclaimer_breastfeeding)
-        case .anticoagulants: return L10n.string(.movement_disclaimer_anticoagulants)
-        case .generalNotMedicalAdvice: return nil
-        }
     }
 
     static func notice(_ notice: PersonalizeNoticeValue) -> String {

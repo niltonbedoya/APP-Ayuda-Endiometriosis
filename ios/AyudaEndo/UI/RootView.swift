@@ -1,8 +1,8 @@
 import SwiftUI
 
 // The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v4, then
-// the profile), then five tabs. The guide, the export, the check-in, the profile editor and the consent review are
-// pushed screens, and so is "Cuándo consultar" (WEL-1).
+// the profile), then five tabs. The export, the check-in, the profile editor and the consent review are pushed
+// screens, and so is "Cuándo consultar" (WEL-1).
 
 /// The root of the window. Keyed on [AppModel.generation], so after an erase every model is rebuilt on the fresh
 /// data stack and the gate starts over (the consent shows again).
@@ -68,9 +68,6 @@ enum AppRoute: Hashable {
     case checkIn
     case editProfile
     case consentReview
-    case guide
-    case guideSheet(String)
-    case guideArticle(String)
     case export
     case help
 }
@@ -117,13 +114,12 @@ private struct MainTabView: View {
                 HomeScreen(
                     model: home,
                     onCheckIn: { router.homePath.append(.checkIn) },
-                    onOpenGuide: { router.homePath.append(.guide) },
                     onOpenExport: { router.homePath.append(.export) },
                     onOpenHelp: { router.openHelpFromHome() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
-                    destination(route, pop: { if !router.homePath.isEmpty { router.homePath.removeLast() } }, push: { router.homePath.append($0) })
+                    destination(route, pop: { if !router.homePath.isEmpty { router.homePath.removeLast() } })
                 }
             }
             .tabItem { Label(L10n.string(.nav_home), systemImage: "sun.horizon") }
@@ -158,13 +154,12 @@ private struct MainTabView: View {
                     model: settings,
                     onEditProfile: { router.settingsPath.append(.editProfile) },
                     onReadConsent: { router.settingsPath.append(.consentReview) },
-                    onOpenGuide: { router.settingsPath.append(.guide) },
                     onOpenExport: { router.settingsPath.append(.export) },
                     onOpenHelp: { router.openHelpFromSettings() }
                 )
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AppRoute.self) { route in
-                    destination(route, pop: { if !router.settingsPath.isEmpty { router.settingsPath.removeLast() } }, push: { router.settingsPath.append($0) })
+                    destination(route, pop: { if !router.settingsPath.isEmpty { router.settingsPath.removeLast() } })
                 }
             }
             .tabItem { Label(L10n.string(.nav_settings), systemImage: "gearshape") }
@@ -174,7 +169,7 @@ private struct MainTabView: View {
     }
 
     /// Pushed screens hide the tab bar, like Android's full-screen destinations.
-    @ViewBuilder private func destination(_ route: AppRoute, pop: @escaping () -> Void, push: @escaping (AppRoute) -> Void) -> some View {
+    @ViewBuilder private func destination(_ route: AppRoute, pop: @escaping () -> Void) -> some View {
         Group {
             switch route {
             case .checkIn:
@@ -183,17 +178,6 @@ private struct MainTabView: View {
                 ProfileScreen(model: profileModel(pop: pop), onBack: pop)
             case .consentReview:
                 ConsentScreen(model: ConsentModel(consents: dependencies.consents, clock: dependencies.clock), mode: .review(onBack: pop))
-            case .guide:
-                GuideScreen(
-                    model: GuideModel(library: dependencies.guide),
-                    onBack: pop,
-                    onOpenArticle: { push(.guideArticle($0)) },
-                    onOpenSheet: { push(.guideSheet($0)) }
-                )
-            case let .guideSheet(id):
-                GuideSheetScreen(model: GuideSheetModel(library: dependencies.guide, profiles: dependencies.profiles, id: id), onBack: pop)
-            case let .guideArticle(id):
-                GuideArticleScreen(model: GuideArticleModel(library: dependencies.guide, id: id), onBack: pop)
             case .export:
                 ExportScreen(
                     model: ExportModel(checkIns: dependencies.checkIns, clock: dependencies.clock, files: dependencies.exportFiles),

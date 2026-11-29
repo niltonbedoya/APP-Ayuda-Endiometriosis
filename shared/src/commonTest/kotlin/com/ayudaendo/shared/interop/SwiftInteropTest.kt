@@ -9,7 +9,6 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
@@ -60,19 +59,10 @@ class SwiftInteropTest {
     }
 
     @Test
-    fun brokenKnowledgeContentIsNull() {
-        assertNull(SwiftInterop.decodeKnowledge(""))
-        assertNull(SwiftInterop.decodeKnowledge("{"))
-        assertNull(SwiftInterop.decodeKnowledge("""{"locale":null}"""))
-        assertNull(SwiftInterop.decodeKnowledge("""{"unexpected":1}"""))
-    }
-
-    @Test
     fun enumEntriesAreListedInDeclarationOrder() {
         assertEquals(BleedingLevel.entries, SwiftInterop.bleedingLevels)
         assertEquals(TrafficLight.entries, SwiftInterop.trafficLights)
         assertEquals(CyclePhase.entries, SwiftInterop.cyclePhases)
-        assertEquals(Disclaimer.entries, SwiftInterop.disclaimers)
         assertEquals(ProfileError.entries, SwiftInterop.profileErrors)
         assertEquals(AppGate.entries, SwiftInterop.appGates)
         assertEquals(GatewayFailure.entries, SwiftInterop.gatewayFailures)

@@ -19,7 +19,6 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -103,7 +102,7 @@ class AppDatabaseMigrationTest {
                 checkIns,
             )
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -142,7 +141,7 @@ class AppDatabaseMigrationTest {
             assertEquals(listOf(TODAY.minusDays(1), TODAY), checkIns.map { it.date })
             assertEquals(TrafficLight.RED, checkIns.first().trafficLight)
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -190,7 +189,7 @@ class AppDatabaseMigrationTest {
             }
             assertEquals(listOf("date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"), columns)
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
@@ -237,7 +236,7 @@ class AppDatabaseMigrationTest {
                 db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
             )
             assertEquals(
-                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
             )
             assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))

@@ -2,18 +2,16 @@ package com.ayudaendo.app.domain.model
 
 import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.profile.ProfileRules
 import java.time.Instant
 import java.time.LocalDate
 
-/** Cycle data and risk flags the user enters during onboarding or in Settings. */
+/** Cycle data the user enters during onboarding or in Settings. Nothing about pregnancy or medication. */
 data class UserProfile(
     val lastPeriodStart: LocalDate,
     val cycleLength: Int,
     val periodLength: Int,
-    val risk: RiskProfile,
 ) {
     /** The shared profile rules ([ProfileRules]), so both apps accept the same values. */
     companion object {

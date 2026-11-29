@@ -32,15 +32,6 @@ enum Labels {
         }
     }
 
-    /// A supplement sheet's evidence level, always as a word (never color alone).
-    static func evidence(_ level: EvidenceLevelValue) -> String {
-        switch level {
-        case .high: return L10n.string(.guide_evidence_high)
-        case .moderate: return L10n.string(.guide_evidence_moderate)
-        case .preliminary: return L10n.string(.guide_evidence_preliminary)
-        }
-    }
-
     /// Energy 1...5.
     static func energy(_ level: Int) -> String {
         let keys: [L10nKey] = [.energy_1, .energy_2, .energy_3, .energy_4, .energy_5]

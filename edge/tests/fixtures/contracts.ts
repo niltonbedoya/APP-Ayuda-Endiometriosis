@@ -7,7 +7,6 @@ import type {
   Ingredient,
   Meal,
   MenuDay,
-  SupplementFactSheet,
   WeeklyNutritionPlan,
   WorkoutPrescription,
 } from '../../src/core/contracts/index.ts';
@@ -82,15 +81,6 @@ export const workoutPrescription: WorkoutPrescription = {
     },
   ],
   contraindicated_movements: ['Abdominales con carga'],
-};
-
-export const supplementFactSheet: SupplementFactSheet = {
-  compound: 'Cúrcuma (curcumina)',
-  biological_target: 'Vía inflamatoria NF-κB',
-  evidence_level: 'PRELIMINARY',
-  suggested_bioavailability_notes: 'Se absorbe mejor con grasa y pimienta negra.',
-  warnings: ['Puede interactuar con anticoagulantes.'],
-  mandatory_disclaimer: 'Información general; no sustituye el consejo de tu equipo médico.',
 };
 
 export const auditReport: AuditReport = {

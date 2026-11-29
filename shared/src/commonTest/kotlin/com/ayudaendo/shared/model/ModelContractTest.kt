@@ -72,11 +72,6 @@ class ModelContractTest {
     }
 
     @Test
-    fun riskProfileFieldsDefaultToFalse() {
-        assertEquals(RiskProfile(anticoagulants = true), json.decodeFromString<RiskProfile>("""{"anticoagulants":true}"""))
-    }
-
-    @Test
     fun measureUnitsUseLowercaseWireNames() {
         assertEquals(
             listOf("g", "kg", "ml", "l", "unit", "tbsp", "tsp", "clove", "bunch", "pinch"),

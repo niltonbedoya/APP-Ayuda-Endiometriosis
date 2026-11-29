@@ -7,7 +7,6 @@ import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.nutrition.AcceptPlanUseCase
 import com.ayudaendo.app.domain.nutrition.LoadNutritionContextUseCase
 import com.ayudaendo.app.domain.nutrition.ObserveActivePlanUseCase
-import com.ayudaendo.app.domain.nutrition.ObserveNutritionDisclaimersUseCase
 import com.ayudaendo.app.domain.nutrition.ReplaceMealUseCase
 import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
@@ -29,9 +28,7 @@ import com.ayudaendo.app.ui.screens.nutrition.NutritionWork
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.ReplaceTarget
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.CompletableDeferred
@@ -66,7 +63,6 @@ class NutritionViewModelTest : MainDispatcherTest() {
             ReplaceMealUseCase(context, gateway, plans),
             AcceptPlanUseCase(plans, planLock),
             ToggleGroceryItemUseCase(plans, planLock),
-            ObserveNutritionDisclaimersUseCase(profiles),
         )
     }
 
@@ -223,27 +219,6 @@ class NutritionViewModelTest : MainDispatcherTest() {
         assertFalse(vm.state.value.saveFailed)
         assertNull(vm.state.value.proposal)
         assertEquals(samplePlan().days, plans.active.value!!.days)
-    }
-
-    @Test
-    fun eachDisclaimerShowsOnlyWhenItsProfileFlagIsSet() = runTest {
-        plans.active.value = samplePlan().withDeviceGroceryList()
-        val vm = viewModel()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
-        assertEquals(emptyList<Disclaimer>(), vm.state.value.disclaimers)
-
-        listOf(
-            RiskProfile(pregnant = true) to listOf(Disclaimer.PREGNANCY),
-            RiskProfile(breastfeeding = true) to listOf(Disclaimer.BREASTFEEDING),
-            RiskProfile(anticoagulants = true) to listOf(Disclaimer.ANTICOAGULANTS),
-            RiskProfile(pregnant = true, breastfeeding = true, anticoagulants = true) to
-                listOf(Disclaimer.ANTICOAGULANTS, Disclaimer.BREASTFEEDING, Disclaimer.PREGNANCY),
-            RiskProfile() to emptyList(),
-        ).forEach { (risk, expected) ->
-            profiles.profile.value = sampleProfile(risk = risk)
-            assertEquals("for $risk", expected, vm.state.value.disclaimers)
-        }
-        assertTrue("read from the local profile, nothing sent", gateway.requests.isEmpty())
     }
 
     @Test

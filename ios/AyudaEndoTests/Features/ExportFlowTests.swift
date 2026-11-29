@@ -1,4 +1,5 @@
 @testable import AyudaEndo
+@preconcurrency import Shared
 import PDFKit
 import XCTest
 
@@ -237,7 +238,6 @@ final class ExportFlowTests: XCTestCase {
             reminderPermission: FakeReminderPermission(),
             exportFiles: files,
             clock: FixedClock(),
-            guide: GuideLibrary(source: MemoryKnowledge(text: nil)),
             versionName: "test"
         )
 

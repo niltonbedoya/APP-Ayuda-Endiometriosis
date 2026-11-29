@@ -25,10 +25,6 @@ targets:
       - path: AyudaEndo
         excludes:
           - "Config/*.plist"
-      # P7-S1: the curated guide content, bundled as `knowledge/<locale>.json` like the Android asset.
-      - path: ../shared/contracts/catalog/knowledge
-        type: folder
-        buildPhase: resources
     dependencies:
       - package: SQLCipher
         product: SQLCipher

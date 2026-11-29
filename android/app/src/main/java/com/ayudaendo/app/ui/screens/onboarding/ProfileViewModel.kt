@@ -6,7 +6,6 @@ import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.profile.ProfileInput
 import com.ayudaendo.app.domain.profile.ProfileSaveResult
 import com.ayudaendo.app.domain.profile.SaveProfileUseCase
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.profile.ProfileError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +32,6 @@ interface ProfileActions {
     fun setLastPeriodStart(date: LocalDate)
     fun setCycleLength(days: Int)
     fun setPeriodLength(days: Int)
-    fun setRisk(risk: RiskProfile)
     fun save()
 }
 
@@ -74,8 +72,6 @@ class ProfileViewModel(
     override fun setCycleLength(days: Int) = edit { it.copy(cycleLength = days) }
 
     override fun setPeriodLength(days: Int) = edit { it.copy(periodLength = days) }
-
-    override fun setRisk(risk: RiskProfile) = edit { it.copy(risk = risk) }
 
     /** Ignored while a save is in flight, so a double tap can never close the screen twice. */
     override fun save() {

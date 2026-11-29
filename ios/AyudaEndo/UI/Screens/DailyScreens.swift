@@ -31,11 +31,10 @@ extension View {
 
 /// "Hoy": cycle day and phase, the ring, today's status (recorded, or "previsto" from the on-device forecast), the
 /// next risk window and the single primary action. The forecast is an estimate: the copy says so, never alarming.
-/// Quiet entries to the guide, the export and "Cuándo consultar" (WEL-1) sit below the primary action.
+/// Quiet entries to the export and "Cuándo consultar" (WEL-1) sit below the primary action.
 struct HomeScreen: View {
     @State var model: HomeModel
     let onCheckIn: () -> Void
-    let onOpenGuide: () -> Void
     let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
 
@@ -83,15 +82,6 @@ struct HomeScreen: View {
             }
             if model.loaded {
                 PrimaryButton(text: L10n.string(.home_cta), action: onCheckIn)
-                Button(action: onOpenGuide) {
-                    Text(L10n.string(.guide_entry_home))
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: Targets.minimum)
-                        .contentShape(Rectangle())
-                }
-                .foregroundStyle(Color.mPrimary)
                 Button(action: onOpenExport) {
                     Text(L10n.string(.export_entry_home))
                         .font(.headline)
@@ -326,7 +316,6 @@ struct SettingsScreen: View {
     @State var model: SettingsModel
     let onEditProfile: () -> Void
     let onReadConsent: () -> Void
-    let onOpenGuide: () -> Void
     let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
     @State private var confirmErase = false
@@ -349,11 +338,6 @@ struct SettingsScreen: View {
                 QuestionTitle(text: L10n.string(.settings_privacy_title))
                 SupportingText(text: L10n.string(.settings_privacy_body))
                 SecondaryButton(text: L10n.string(.settings_consent_read), action: onReadConsent)
-            }
-            SectionCard {
-                QuestionTitle(text: L10n.string(.settings_guide_title))
-                SupportingText(text: L10n.string(.settings_guide_body))
-                SecondaryButton(text: L10n.string(.settings_guide_open), action: onOpenGuide)
             }
             SectionCard {
                 QuestionTitle(text: L10n.string(.settings_export_title))

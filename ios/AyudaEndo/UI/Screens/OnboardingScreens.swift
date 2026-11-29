@@ -123,26 +123,6 @@ struct ProfileScreen: View {
                 range: UserProfile.periodLengthRange,
                 error: model.errors.contains(.periodLengthOutOfRange) ? Self.rangeError(.profile_error_period_length, UserProfile.periodLengthRange) : nil
             ) { model.setPeriodLength($0) }
-            SectionCard {
-                QuestionTitle(text: L10n.string(.profile_risk_title))
-                SupportingText(text: L10n.string(.profile_risk_help))
-                let risk = input.risk
-                CheckboxRow(text: L10n.string(.profile_risk_pregnant), checked: risk.pregnant) { value in
-                    var next = risk
-                    next.pregnant = value
-                    model.setRisk(next)
-                }
-                CheckboxRow(text: L10n.string(.profile_risk_breastfeeding), checked: risk.breastfeeding) { value in
-                    var next = risk
-                    next.breastfeeding = value
-                    model.setRisk(next)
-                }
-                CheckboxRow(text: L10n.string(.profile_risk_anticoagulants), checked: risk.anticoagulants) { value in
-                    var next = risk
-                    next.anticoagulants = value
-                    model.setRisk(next)
-                }
-            }
             if model.saveFailed {
                 ErrorText(text: L10n.string(.profile_save_failed))
             }

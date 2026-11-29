@@ -4,7 +4,6 @@ import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.cycle.ObserveCycleForecastUseCase
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.GatewayFailure
-import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
 import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
@@ -24,10 +23,8 @@ import com.ayudaendo.app.fakes.workoutFallback
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -56,10 +53,6 @@ class MovementUseCasesTest {
     private suspend fun day(): MovementDay = observeDay(TODAY).first()
 
     private suspend fun save(light: TrafficLight) = checkIns.save(storedCheckIn(light))
-
-    private fun pregnant() {
-        profiles.profile.value = sampleProfile(risk = RiskProfile(pregnant = true))
-    }
 
     @Test
     fun withoutACheckInTodayTheDayIsConservativeRestorative() = runTest {
@@ -113,8 +106,7 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun aGreenDayGetsTheWholeStrengthDefaultSessionWhateverTheStoredProfile() = runTest {
-        pregnant()
+    fun aGreenDayGetsTheWholeStrengthDefaultSession() = runTest {
         save(TrafficLight.GREEN)
         val ids = DefaultSessionUseCase(catalog)(day()).map { it.exerciseId }
         assertEquals(catalog.defaultSession(Modality.STRENGTH).map { it.exerciseId }, ids)
@@ -170,7 +162,6 @@ class MovementUseCasesTest {
 
     @Test
     fun aLoadedStrengthAnswerOnGreenPassesTheClientGate() = runTest {
-        pregnant()
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))))
         assertTrue(request() is WorkoutOutcome.Personalized)
@@ -199,15 +190,6 @@ class MovementUseCasesTest {
 
         assertEquals(1, gateway.requests.size)
         assertFalse(AgentJson.json.encodeToString(AgentRequest.serializer(), gateway.requests.single()).contains("desmayado"))
-    }
-
-    @Test
-    fun profileDisclaimersAreSharedWithTheMenuScreen() = runTest {
-        val observe = ObserveProfileDisclaimersUseCase(profiles)
-        assertEquals(emptyList<Disclaimer>(), observe().first())
-        pregnant()
-        assertTrue(Disclaimer.PREGNANCY in observe().first())
-        assertFalse(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE in observe().first())
     }
 
     @Test

@@ -6,9 +6,7 @@ import { BiologicalStateSchema } from './biological-state.ts';
 import { CheckInSchema } from './check-in.ts';
 import { GroceryItemSchema } from './grocery-item.ts';
 import { IngredientSchema } from './ingredient.ts';
-import { KnowledgeContentSchema } from './knowledge-content.ts';
 import { MealSchema, MenuDaySchema } from './menu.ts';
-import { SupplementFactSheetSchema } from './supplement-fact-sheet.ts';
 import { WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
 import { WorkoutPrescriptionSchema } from './workout-prescription.ts';
 
@@ -19,10 +17,8 @@ export * from './biological-state.ts';
 export * from './check-in.ts';
 export * from './grocery-item.ts';
 export * from './ingredient.ts';
-export * from './knowledge-content.ts';
 export * from './menu.ts';
 export * from './primitives.ts';
-export * from './supplement-fact-sheet.ts';
 export * from './user-text.ts';
 export * from './weekly-nutrition-plan.ts';
 export * from './workout-prescription.ts';
@@ -36,10 +32,8 @@ export const CONTRACT_SCHEMAS: Readonly<Record<string, ZodType>> = {
   CheckIn: CheckInSchema,
   GroceryItem: GroceryItemSchema,
   Ingredient: IngredientSchema,
-  KnowledgeContent: KnowledgeContentSchema,
   Meal: MealSchema,
   MenuDay: MenuDaySchema,
-  SupplementFactSheet: SupplementFactSheetSchema,
   WeeklyNutritionPlan: WeeklyNutritionPlanSchema,
   WorkoutPrescription: WorkoutPrescriptionSchema,
 };

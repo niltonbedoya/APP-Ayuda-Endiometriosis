@@ -35,9 +35,7 @@ import com.ayudaendo.app.ui.screens.movement.MovementUiState
 import com.ayudaendo.app.ui.screens.movement.NoMovementActions
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.DoseKind
 import com.ayudaendo.shared.workout.ExerciseDose
@@ -124,7 +122,7 @@ class MovementFlowTest {
         rule.onNodeWithText("3 series · 60 s", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.")
             .performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Marea no es un dispositivo médico", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Marea es una herramienta de bienestar", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE_UNAVAILABLE, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE).assertDoesNotExist()
         // No video button while there are no real videos.
@@ -171,16 +169,6 @@ class MovementFlowTest {
         rule.onNodeWithText("No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy.").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Tu sesión de hoy").performScrollTo().assertIsDisplayed()
         rule.onAllNodesWithText("Puente de glúteos").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
-    }
-
-    @Test
-    fun pregnancyAlwaysShowsItsDisclaimer() {
-        runBlocking { container.profiles.save(sampleProfile(risk = RiskProfile(pregnant = true))) }
-        rule.setMareaApp(container)
-        openMovement()
-
-        rule.onNodeWithTag(MovementTags.disclaimer(Disclaimer.PREGNANCY), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Como has indicado embarazo", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test

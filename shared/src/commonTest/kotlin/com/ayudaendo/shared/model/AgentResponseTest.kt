@@ -101,7 +101,7 @@ class AgentResponseTest {
     /** WEL-4: there is no supplement request type, so a supplement envelope never decodes. */
     @Test
     fun aSupplementEnvelopeIsRejected() {
-        val supplement = AgentSamples.COMPLETED_NUTRITION_PLAN.replace("NUTRITION_PLAN", "SUPPLEMENT_INFO").replace(AgentSamples.PLAN, AgentSamples.SUPPLEMENT)
+        val supplement = AgentSamples.COMPLETED_NUTRITION_PLAN.replace("NUTRITION_PLAN", "SUPPLEMENT_INFO")
         assertFailsWith<SerializationException> { decode(supplement) }
     }
 

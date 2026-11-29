@@ -177,13 +177,10 @@ final class NutritionModel {
     /// A replacement did not happen ("Tu menú sigue igual").
     private(set) var replaceUnchanged = false
     private(set) var editor: MealEditor?
-    /// SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan.
-    private(set) var disclaimers: [DisclaimerValue] = []
 
     @ObservationIgnored private var proposalPlan: WeeklyNutritionPlan?
     @ObservationIgnored private var lastRequest: (@MainActor () async -> Void)?
     @ObservationIgnored private let plans: any NutritionPlanRepository
-    @ObservationIgnored private let profiles: any ProfileRepository
     @ObservationIgnored private let requestPlan: RequestNutritionPlan
     @ObservationIgnored private let replaceMeal: ReplaceMeal
     @ObservationIgnored private let acceptPlan: AcceptPlan
@@ -197,7 +194,6 @@ final class NutritionModel {
             consents: dependencies.consents
         )
         plans = dependencies.nutritionPlans
-        profiles = dependencies.profiles
         requestPlan = RequestNutritionPlan(loadContext: context, gateway: dependencies.gateway)
         replaceMeal = ReplaceMeal(loadContext: context, gateway: dependencies.gateway, plans: dependencies.nutritionPlans)
         acceptPlan = AcceptPlan(plans: dependencies.nutritionPlans, lock: dependencies.nutritionPlanLock)
@@ -209,12 +205,11 @@ final class NutritionModel {
         return !SharedRules.isBlankForEdge(editor.message)
     }
 
-    /// Observes the active plan (its list re-derived on every read, SAF-4) and the profile disclaimers.
+    /// Observes the active plan (its list re-derived on every read, SAF-4).
     func observe() async {
         let planStream = plans.observeActive()
-        let profileStream = profiles.observe()
         await withTaskGroup(of: Void.self) { group in
-            // Nonisolated children that hop to the main actor per element (Swift 6 rejects a
+            // A nonisolated child that hops to the main actor per element (Swift 6 rejects a
             // `@MainActor [weak self]` group child).
             group.addTask { [weak self] in
                 do {
@@ -225,21 +220,7 @@ final class NutritionModel {
                     await self?.receive(active: nil)
                 }
             }
-            group.addTask { [weak self] in
-                do {
-                    for try await profile in profileStream {
-                        await self?.receive(profile: profile)
-                    }
-                } catch {
-                    // A failed profile read is treated like an empty profile, the same rule as the request itself.
-                    await self?.receive(profile: nil)
-                }
-            }
         }
-    }
-
-    private func receive(profile: UserProfile?) {
-        disclaimers = SharedRules.profileDisclaimers(profile?.risk)
     }
 
     private func receive(active stored: StoredNutritionPlan?) {
@@ -363,15 +344,6 @@ enum NutritionCopy {
         case .timeout: return L10n.string(.nutrition_failure_timeout)
         case .rejected: return L10n.string(.nutrition_failure_rejected)
         case .unavailable, .malformed: return L10n.string(.nutrition_failure_unavailable)
-        }
-    }
-
-    static func disclaimer(_ disclaimer: DisclaimerValue) -> String? {
-        switch disclaimer {
-        case .pregnancy: return L10n.string(.nutrition_disclaimer_pregnancy)
-        case .breastfeeding: return L10n.string(.nutrition_disclaimer_breastfeeding)
-        case .anticoagulants: return L10n.string(.nutrition_disclaimer_anticoagulants)
-        case .generalNotMedicalAdvice: return nil
         }
     }
 

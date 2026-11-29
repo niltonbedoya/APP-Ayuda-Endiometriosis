@@ -86,7 +86,7 @@ class ConsentUpdateFlowTest {
         ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(
             "Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: " +
-                "los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. " +
+                "los valores de tu registro de hoy y las fases de tu ciclo. " +
                 "Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa " +
                 "a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. " +
                 "Nunca se envían tus notas, tu nombre ni tu historial.",

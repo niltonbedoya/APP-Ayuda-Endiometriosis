@@ -38,7 +38,6 @@ import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
@@ -66,7 +65,7 @@ fun assertGroceryParity(plan: WeeklyNutritionPlan) {
 
 class NutritionUseCasesTest {
     private val checkIns = FakeCheckInRepository()
-    private val profiles = FakeProfileRepository(sampleProfile(lastPeriodStart = TODAY.minusDays(25), risk = RiskProfile(breastfeeding = true)))
+    private val profiles = FakeProfileRepository(sampleProfile(lastPeriodStart = TODAY.minusDays(25)))
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
     private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
