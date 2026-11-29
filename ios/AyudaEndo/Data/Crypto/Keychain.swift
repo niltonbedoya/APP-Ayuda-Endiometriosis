@@ -23,7 +23,7 @@ protocol KeychainStore: Sendable {
 struct SystemKeychain: KeychainStore {
     let service: String
 
-    init(service: String = "com.ayudaendo.app.database") {
+    init(service: String = "com.servicesnba.marea.database") {
         self.service = service
     }
 

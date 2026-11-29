@@ -60,9 +60,9 @@ class ExportViewModelTest : MainDispatcherTest() {
 
         vm.events.test {
             vm.export(ExportFormat.PDF)
-            assertEquals(ExportEvent.Share("content://com.ayudaendo.app.fileprovider/exports/mis-registros.pdf", "application/pdf"), awaitItem())
+            assertEquals(ExportEvent.Share("content://com.servicesnba.marea.fileprovider/exports/mis-registros.pdf", "application/pdf"), awaitItem())
             vm.export(ExportFormat.CSV)
-            assertEquals(ExportEvent.Share("content://com.ayudaendo.app.fileprovider/exports/mis-registros.csv", "text/csv"), awaitItem())
+            assertEquals(ExportEvent.Share("content://com.servicesnba.marea.fileprovider/exports/mis-registros.csv", "text/csv"), awaitItem())
         }
         val document = RecordsDocument(TODAY.minusDays(89), TODAY, listOf(day.row()))
         assertEquals(listOf(document to ExportFormat.PDF, document to ExportFormat.CSV), exporter.exported)

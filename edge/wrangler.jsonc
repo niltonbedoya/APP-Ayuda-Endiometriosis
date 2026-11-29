@@ -7,9 +7,13 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // Production origin for the apps (marea.edgeBaseUrlRelease / EDGE_BASE_URL). Wrangler creates the DNS record and
-  // certificate on deploy, because the zone is in the same Cloudflare account. workers.dev stays off.
-  "routes": [{ "pattern": "endometriosis.services-nba.com", "custom_domain": true }],
+  // Production origin for the apps (marea.edgeBaseUrlRelease / EDGE_BASE_URL): marea.services-nba.com (ADR-0010).
+  // Wrangler creates the DNS record and certificate on deploy, because the zone is in the same Cloudflare account.
+  // The old host stays only until every installed build points to the new one; then remove it. workers.dev stays off.
+  "routes": [
+    { "pattern": "marea.services-nba.com", "custom_domain": true },
+    { "pattern": "endometriosis.services-nba.com", "custom_domain": true }
+  ],
   "workers_dev": false,
   "vars": {
     // Primary LLM provider: gemini | anthropic | openai | openrouter. Fallbacks are tried in order and

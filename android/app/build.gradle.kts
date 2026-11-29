@@ -9,8 +9,8 @@ plugins {
 /**
  * Origin of the edge gateway (PRIV-2: the app holds no API keys), one Gradle property per build type:
  * `marea.edgeBaseUrl` for debug (default: the local `wrangler dev` server as the emulator sees the host) and
- * `marea.edgeBaseUrlRelease` for release (https only, no default: an unconfigured release build sends nothing
- * and shows the calm "not available" state).
+ * `marea.edgeBaseUrlRelease` for release (https only; default: the production edge `https://marea.services-nba.com`,
+ * ADR-0010). An empty value gives a release build that sends nothing and shows the calm "not available" state.
  */
 fun edgeBaseUrl(property: String, default: String, requireHttps: Boolean): String {
     val url = providers.gradleProperty(property).getOrElse(default).trim().trimEnd('/')
@@ -46,7 +46,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ayudaendo.app"
+        // ADR-0010: the store ID, permanent after the first upload. The namespace and Kotlin packages stay internal.
+        applicationId = "com.servicesnba.marea"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -72,7 +73,7 @@ android {
             buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrl", "http://10.0.2.2:8787", requireHttps = false)}\"")
         }
         release {
-            buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrlRelease", "", requireHttps = true)}\"")
+            buildConfigField("String", "EDGE_BASE_URL", "\"${edgeBaseUrl("marea.edgeBaseUrlRelease", "https://marea.services-nba.com", requireHttps = true)}\"")
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true

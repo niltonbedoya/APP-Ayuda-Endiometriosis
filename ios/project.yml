@@ -1,7 +1,7 @@
 # XcodeGen spec. The .xcodeproj is generated (never committed): `xcodegen generate` in ios/.
 name: AyudaEndo
 options:
-  bundleIdPrefix: com.ayudaendo
+  bundleIdPrefix: com.servicesnba
   # P8-S6: Spanish is the source language of Localizable.xcstrings (es.lproj).
   developmentLanguage: es
   deploymentTarget:
@@ -30,7 +30,8 @@ targets:
         product: SQLCipher
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ayudaendo.app
+        # ADR-0010: the store ID, permanent after the first upload. The Swift module stays AyudaEndo.
+        PRODUCT_BUNDLE_IDENTIFIER: com.servicesnba.marea
         PRODUCT_NAME: AyudaEndo
         INFOPLIST_KEY_CFBundleDisplayName: Marea
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -49,13 +50,13 @@ targets:
       configs:
         # The edge gateway base URL reaches the app through Info.plist (`EdgeBaseURL`). Debug talks to the local
         # `wrangler dev` server and is the only configuration with an ATS exception, for localhost only.
-        # Release has no default: set EDGE_BASE_URL (https only) when building a release.
+        # Release talks to the production edge (ADR-0010); EDGE_BASE_URL must stay https.
         Debug:
           INFOPLIST_FILE: AyudaEndo/Config/Info-Debug.plist
           EDGE_BASE_URL: "http://localhost:8787"
         Release:
           INFOPLIST_FILE: AyudaEndo/Config/Info.plist
-          EDGE_BASE_URL: ""
+          EDGE_BASE_URL: "https://marea.services-nba.com"
     preBuildScripts:
       - name: Build KMP shared framework
         basedOnDependencyAnalysis: false
