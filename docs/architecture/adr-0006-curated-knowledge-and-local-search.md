@@ -1,6 +1,6 @@
 # ADR-0006: Curated knowledge content and on-device search
 
-> **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** The supplement sheets and articles are removed in M3.
+> **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** Removed in M3 (2026-11-29): the supplement sheets, the articles, `KnowledgeContent`, `SupplementFactSheet`, `catalog/knowledge/` and the guide screens on both apps are gone. WEL-4 replaces SAF-5 and SAF-6. The rest of this record is history.
 
 > **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The urgent-care article still lists the red flags of the retired rules-v1 §2.1, but nothing evaluates them since triage is gone. It is removed with the other articles in M3.
 

@@ -17,7 +17,7 @@ The app processes data concerning health: pain, bleeding, symptoms, cycle, pregn
 |------|----------------|--------------------|---------|
 | Daily check-ins: pain VAS, energy, bloating, bleeding, symptoms | Encrypted database (Android Room + SQLCipher, iOS SQLCipher; key in Keystore / Keychain, this device only) | Only the current check-in, inside a nutrition or plan request, after consent | Traffic light, prediction, plans |
 | Cycle dates and phase | Encrypted database | Only the current and projected phase, in a request | Prediction, plans |
-| Profile: pregnancy, breastfeeding, anticoagulants, food tolerances | Encrypted database | Only the flags, in a request, so the edge attaches the mandatory disclaimers (SAF-5) | Safety disclaimers, menu filters |
+| Profile: pregnancy, breastfeeding, anticoagulants | Removed in M3: no longer asked, and the columns are dropped by the database migration | **Never** | — |
 | Free-text message (menu replacement) | Not stored | Yes, sanitized, in a request | Conversational replacement |
 | Current menu plan | Encrypted database | Yes, in a replacement request | Replacement |
 | Medical report text (OCR) and title | Encrypted database | **Never** (ADR-0008) | The user's own archive |

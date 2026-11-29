@@ -1,6 +1,6 @@
 # Deterministic safety rules — v1
 
-> **Being retired (ADR-0009).** M1 retired §2.1–§2.3 (emergency reasons, warning reasons, message matching) and the `SafetyEvaluation` output of §2. `triage.json` is gone, no check-in or message is evaluated for symptoms, and the §3 traffic light no longer has a triage condition. Only §2.4 (profile disclaimers, SAF-5) stays, until M3. The traffic-light, workout and grocery rules move to `docs/wellness/rules-v2.md` in M4. Until then, the remaining sections stay normative.
+> **Being retired (ADR-0009).** M1 retired §2.1–§2.3 (emergency reasons, warning reasons, message matching) and the `SafetyEvaluation` output of §2. `triage.json` is gone, no check-in or message is evaluated for symptoms, and the §3 traffic light no longer has a triage condition. M3 retired §2.4 (profile disclaimers, SAF-5) and the `RiskProfile` input: the profile holds only cycle data, and WEL-4 forbids naming any supplement, drug or dose. The traffic-light, workout and grocery rules move to `docs/wellness/rules-v2.md` in M4. Until then, the remaining sections stay normative.
 
 Normative source for the shared domain (`shared/`) and the edge (`edge/`). Golden vectors in `shared/contracts/vectors/` pin every rule; both implementations must pass all of them. Changing a rule means changing this file, the vectors and both implementations in one change.
 
@@ -19,7 +19,7 @@ Field names are snake_case on the wire (JSON). Kotlin and TypeScript map them 1:
 | `bleeding_level` | `NONE` \| `SPOTTING` \| `LIGHT` \| `MODERATE` \| `HEAVY` \| `VERY_HEAVY` | `VERY_HEAVY` = soaking a pad or tampon in about an hour |
 | `symptoms` | set of `FEVER`, `SYNCOPE`, `PERITONEAL_SIGNS` | Checked explicitly by the user |
 
-`RiskProfile`: `pregnant` (pregnant or possibly pregnant), `breastfeeding`, `anticoagulants` — booleans, default false.
+`RiskProfile`: retired in M3. No pregnancy, breastfeeding or medication data is collected.
 
 `message`: optional free text from the user (Spanish).
 
@@ -58,9 +58,9 @@ Otherwise `SAFE` + `INFO` with empty reason lists. When an emergency exists, `wa
 2. A phrase matches when the normalized message contains its tokens as a contiguous token sequence. A trailing `*` marks a stem: that last token matches any token starting with it. Phrases are listed already normalized.
 3. Negation: ignore a match when any of the 3 tokens immediately before it is `no`, `sin` or `nunca`.
 
-### 2.4 Required disclaimers
+### 2.4 Required disclaimers (retired in M3)
 
-Always `GENERAL_NOT_MEDICAL_ADVICE`. Plus `PREGNANCY` if `pregnant`, `BREASTFEEDING` if `breastfeeding`, `ANTICOAGULANTS` if `anticoagulants`.
+Historical: always `GENERAL_NOT_MEDICAL_ADVICE`. Plus `PREGNANCY` if `pregnant`, `BREASTFEEDING` if `breastfeeding`, `ANTICOAGULANTS` if `anticoagulants`.
 
 ## 3. Traffic light → `RED` | `YELLOW` | `GREEN`
 

@@ -15,7 +15,7 @@ The app is not a medical device and does not diagnose. Clinical data stays on th
 | Privacy policy, terms, wellness disclaimer | Written in M6 | Not started | Product owner |
 | Security | [security-review.md](security-review.md) | Engineering review done | Independent pentest before public launch |
 | Accessibility (WCAG 2.2 AA) | [accessibility-audit.md](accessibility-audit.md) | Engineering audit done | Manual audit with TalkBack and VoiceOver users |
-| Clinical content | [clinical-review-checklist.md](clinical-review-checklist.md) | Superseded: the content is removed in M1–M3 | — |
+| Clinical content | None: the clinical content was removed in M1–M3, so the review checklist was deleted | — | — |
 | Launch | [launch-checklist.md](launch-checklist.md) | Not started | Product owner |
 
 ## Order

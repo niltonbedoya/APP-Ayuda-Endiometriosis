@@ -87,9 +87,8 @@ A weekly anti-inflammatory menu, always framed as ideas, never as medical advice
 - **Replacing a meal.** Tap a meal (1), "Cambiar este plato" (2), type one message such as "sin lácteos" (the field takes focus by itself), "Enviar" (3). The answer comes back as a proposal showing only the changed day, with the new meal marked "Plato nuevo" (star icon + label, thicker outline), plus "Usar este menú" or "Mantener mi menú actual". If the edge falls back, the copy is "No hemos podido cambiar el plato ahora. Tu menú sigue igual."
 - **Waiting and failures.** No spinner: a calm line says what is happening ("Puede tardar hasta dos minutos"). Offline, timeout and unavailable each get their own plain sentence and "Reintentar". No server or model text is ever shown.
 - **Safety.** On-device triage runs on today's check-in, its note and the message before anything is sent; a red flag, or the edge's emergency redirect, opens the same emergency screen as the check-in.
-- **Disclaimers (SAF-5).** When the local profile has pregnancy, breastfeeding or anticoagulants set, a card above the proposal or the active menu shows one plain sentence per flag (text, never color alone). It comes from the shared triage rule on the device, so it shows offline and before anything is sent.
-- **Privacy copy.** The generate card says what leaves the phone: today's check-in values, the cycle phases and whether pregnancy, breastfeeding or anticoagulants were set (plus the menu and the message when replacing a meal), never the name, notes or history; our server keeps nothing and passes the summary to an external AI service (currently Google Gemini) to prepare the menu, and the menu itself is stored only on the phone. The consent screen (version 2, whose explicit consent covers this sending) and Ajustes > Privacidad say the same, and the storage-recovery screen says no copy of the records exists on the server; everything else works offline. Anyone who accepted consent version 1 is asked again on the next launch.
-- **Fit.** The meal dialog body scrolls; chips wrap in a `FlowRow`; grocery rows and meals are at least 48 dp tall. Tested at 320 dp and 200 % text by `UiFitTest` (intro, proposal with disclaimers, active menu, grocery list, notices) and `DialogFitTest` (meal dialog and message field).
+- **Privacy copy.** The generate card says what leaves the phone: today's check-in values and the cycle phases (plus the menu and the message when replacing a meal), never the name, notes or history; our server keeps nothing and passes the summary to an external AI service (currently Google Gemini) to prepare the menu, and the menu itself is stored only on the phone. The consent screen (version 2, whose explicit consent covers this sending) and Ajustes > Privacidad say the same, and the storage-recovery screen says no copy of the records exists on the server; everything else works offline. Anyone who accepted consent version 1 is asked again on the next launch.
+- **Fit.** The meal dialog body scrolls; chips wrap in a `FlowRow`; grocery rows and meals are at least 48 dp tall. Tested at 320 dp and 200 % text by `UiFitTest` (intro, proposal, active menu, grocery list, notices) and `DialogFitTest` (meal dialog and message field).
 
 Home reads the on-device cycle engine (`docs/architecture/cycle-engine-v1.md`) through `ObserveCycleForecastUseCase`, fed with the profile and the last 180 days of check-ins:
 
@@ -109,24 +108,12 @@ A session for today, built from a curated catalog, never a training plan.
 - The default session works offline and without AI consent. "Personalizar" is offered only with today's check-in and the current consent; the answer is checked on the device and, if it does not pass, today's default session stays.
 - Each exercise shows its name, the dose (time or repetitions), the sets and two or three posture cues, all from string resources. The model never writes copy the user reads.
 - The set timer shows "Serie n de N", the seconds left and the phase as a word (work or rest), announced to TalkBack at each change. Repetition sets end with "Serie hecha".
-- Every screen says to stop if the pain increases, and that Marea is not a medical device. Pregnancy, breastfeeding and anticoagulant notes appear when the profile has them.
+- Every screen says to stop if the pain increases and carries the wellness notice (WEL-1).
 - There are no videos yet; no button points to one.
 
-## Guía (Phase 7)
+## Guía (removed in M3)
 
-Short articles and supplement fact sheets, always information, never a recommendation or a dose.
-
-- **Where.** "Guía" is a destination, not a sixth tab: five is the bottom bar maximum at 320 dp (S7). Home reaches it through a quiet text entry below the single primary action "Registrar cómo estoy"; Ajustes has a "Guía" card with "Abrir la guía". Every guide screen has a back button and no bottom bar.
-- **Content.** Everything comes from `shared/contracts/catalog/knowledge/es-ES.json`, bundled into the app at build time (no copy in `android/`). Only the chrome copy lives in string resources. Nothing is generated by a model.
-- **List.** A search field, a line saying the search is neither stored nor sent, then "Artículos" and "Suplementos". Each item is one card (at least 48 dp): the title, the article summary or the evidence level, and the editorial label.
-- **Search.** On the device, in memory, with accent and case folding by the shared text normalizer, so "curcuma" finds "Cúrcuma" and "SUENO" finds "El sueño y el dolor". Every word must appear. Title matches first, then summary, then body, then id. An empty query shows everything; no match shows a calm sentence with an example word.
-- **Editorial label.** Every item still in DRAFT shows "Pendiente de revisión clínica" in a bordered label, in the list and on the detail, and TalkBack reads it.
-- **Sheet detail.** Compound, the evidence level as a word ("Evidencia moderada", "Evidencia preliminar"), what is known, how it is absorbed, the precautions as a list, the mandatory disclaimer and the sources.
-- **Profile notes (SAF-5).** When the profile has pregnancy, breastfeeding or anticoagulants and the sheet flags that topic, an "Importante para ti" card with a heavier outline comes first, one plain sentence per topic. It uses the same on-device profile rule as Comida and Movimiento.
-- **No doses (SAF-6).** The screens show curated text only and never compose an amount, a frequency or a schedule. A test checks every sheet detail for dose words.
-- **Sources.** Title, publisher and year; the URL is plain text and opens nothing. The urgent-care article links to nothing either: the emergency flow stays where it is.
-- **Not a medical device.** Every guide screen ends with "Marea no es un dispositivo médico".
-- **Fit.** Tested at 320 dp and 200 % text by `GuideFitTest` (list, no results, the longest sheet with every profile note, the longest article).
+The supplement sheets and articles are gone, and with them the profile questions about pregnancy, breastfeeding and anticoagulants and their notes (ADR-0009, WEL-4). Home and Ajustes have no guide entry. The exercise library stays, inside Movimiento.
 
 ## Voice
 

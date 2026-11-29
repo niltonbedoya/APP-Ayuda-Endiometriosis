@@ -4,9 +4,9 @@ Instructions for any AI coding agent working in this repository. `AGENTS.md` poi
 
 ## 1. Product
 
-A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
+A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. The profile holds only cycle data: nothing about pregnancy, breastfeeding or medication (M3). It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
 
-> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage, supplements or disease-specific copy, or bring back the report scanner (removed in M2).
+> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage or disease-specific copy, or bring back the report scanner (removed in M2), the supplement sheets, the guide or the risk profile (removed in M3).
 
 Core features as they stand today (original spec: `docs/architecture/bootstrap-spec.md`; target: `spec-delta.md`):
 
@@ -15,9 +15,8 @@ Core features as they stand today (original spec: `docs/architecture/bootstrap-s
 3. **Predictive engine** — risk windows 7–14 days ahead.
 4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
 5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
-6. **Supplements & phytochemicals** — informational fact sheets only. Never closed pharmacological doses.
-7. **Exportar mis registros** (M2) — a PDF ("Mis registros", a plain table) or a CSV of the user's own check-ins for a chosen range (the last 90 days by default), with no summary, average or interpretation. The CSV rules and columns live in `shared/export/ExportRules` (golden vector `shared/contracts/vectors/export_columns.json`). The file is written to one temporary folder, shared only through the system share sheet, and deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase. There is no camera, OCR or saved medical document.
-8. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
+6. **Exportar mis registros** (M2) — a PDF ("Mis registros", a plain table) or a CSV of the user's own check-ins for a chosen range (the last 90 days by default), with no summary, average or interpretation. The CSV rules and columns live in `shared/export/ExportRules` (golden vector `shared/contracts/vectors/export_columns.json`). The file is written to one temporary folder, shared only through the system share sheet, and deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase. There is no camera, OCR or saved medical document.
+7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
 
 ## 2. Safety invariants (NON-NEGOTIABLE)
 
@@ -28,8 +27,7 @@ These rules outrank every feature request. Each one MUST be pinned by a determin
 | WEL-1 | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge `AgentResponse` (completed or fallback) carries `wellness_notice: 'WELLNESS_V1'`; plain HTTP error bodies (`{error}`) are transport errors, not agent responses. | `edge/tests/invariants/wellness_notice`, `shared/.../invariants/WellnessInvariantTest`, `WellnessFlowTest` (Android), `WellnessFlowTests` (iOS) |
 | SAF-3 | On RED status, no heavy strength work, no abdominal hyperpressure, no strenuous training. | `*/invariants/workout_safety` |
 | SAF-4 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in the list and nothing else does. | `*/invariants/grocery_parity` |
-| SAF-5 | Mandatory disclaimers on pregnancy, breastfeeding and anticoagulant interaction are always attached when the profile or request touches them. | `*/contracts/fitoterapista` |
-| SAF-6 | No prescriptive drug or supplement dosing. Informational language only. | auditor tests |
+| WEL-4 | No supplement, drug or dose is named or recommended, in any form. The `auditor` rejects any plan or workout whose user-visible strings name one (retry or fallback, SAF-7). | `edge/tests/invariants/no_supplements`, `edge/tests/agents/auditor` |
 | SAF-7 | Every LLM artifact passes the `auditor` gate (schema + safety + parity). Rejected output is retried or replaced by a safe fallback; it is never shown raw. | `edge/tests/` |
 | PRIV-1 | Clinical data lives only on the device, encrypted at rest. No central storage of health data. | data layer tests |
 | PRIV-2 | API keys never ship in the apps. All LLM calls go through the edge gateway, which receives the minimum, de-identified payload. | edge tests |
@@ -46,7 +44,7 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
                        ▼  HTTPS, de-identified payload
             edge/ (Cloudflare Worker, TypeScript + Zod)
             orchestrator → sanitize → analyzer / planner /
-            trainer / phyto → auditor → response
+            trainer → auditor → response
                        │
      LlmProvider port: Gemini (default) · Anthropic · OpenAI · OpenRouter
 ```
@@ -54,7 +52,7 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
 - **Apps are native**: Android in Kotlin + Jetpack Compose, iOS in Swift + SwiftUI. Clean/hexagonal layering per app: `ui` → `domain` (pure, testable) → `data` (SQLite, network adapters).
 - **Shared domain** (`shared/`): deterministic rules shared by both apps (traffic-light classification, cycle-phase engine, grocery consolidation). Kotlin Multiplatform module (ADR-0001).
 - **Edge gateway** (`edge/`): holds API keys, rate limiting, OWASP LLM Top 10 defenses (prompt-injection filtering, input sanitization), runs the multi-agent pipeline and validates every artifact with Zod.
-- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `AgentResponse` (with `wellness_notice`), `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `SupplementFactSheet`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
+- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `AgentResponse` (with `wellness_notice`), `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
 
 ## 4. Repository layout
 
