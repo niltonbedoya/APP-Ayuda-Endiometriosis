@@ -29,7 +29,7 @@ final class GoldenVectorTests: XCTestCase {
     private func runAll(
         _ file: String,
         rulesVersion: Any?,
-        expectedVersion: String = SharedInfo.shared.SAFETY_RULES_VERSION,
+        expectedVersion: String = SharedInfo.shared.WELLNESS_RULES_VERSION,
         cases: Any?,
         name: (Any) -> String,
         check: (Any) throws -> String?
@@ -117,8 +117,8 @@ final class GoldenVectorTests: XCTestCase {
         runAll("workout_gate.json#violation_cases", rulesVersion: file["rules_version"], cases: file["violation_cases"], name: Self.caseName) { item in
             let entry = try K.object(item)
             // workout_gate.json predates catalog ids: like the Kotlin test, each exercise gets a synthetic valid id.
-            let prescription = try K.workoutPrescription(entry["prescription"], syntheticIds: true)
-            let actual = WorkoutGate.shared.violations(prescription: prescription, status: try K.trafficLight(entry["status"]))
+            let plan = try K.workoutPlan(entry["plan"], syntheticIds: true)
+            let actual = WorkoutGate.shared.violations(plan: plan, status: try K.trafficLight(entry["status"]))
             return Self.mismatch(try K.strings(entry["expected"]), actual)
         }
     }
@@ -128,9 +128,9 @@ final class GoldenVectorTests: XCTestCase {
         let catalog = ExerciseCatalog.Companion.shared.DEFAULT
         runAll("catalog_gate.json", rulesVersion: file["rules_version"], cases: file["cases"], name: Self.caseName) { item in
             let entry = try K.object(item)
-            let prescription = try K.workoutPrescription(entry["prescription"])
+            let plan = try K.workoutPlan(entry["plan"])
             let result = WorkoutGate.shared.evaluate(
-                prescription: prescription,
+                plan: plan,
                 status: try K.trafficLight(entry["status"]),
                 catalog: catalog
             )
@@ -149,7 +149,7 @@ final class GoldenVectorTests: XCTestCase {
                 NormalizedExercise(exerciseId: exercise.exerciseId, loadTags: exercise.loadTags.map { $0.name }, videoRef: exercise.videoRef)
             }
             if let problem = Self.mismatch(expectedNormalized, actualNormalized) { return "normalized \(problem)" }
-            return Self.mismatch(prescription.modality.name, result.normalized.modality.name).map { "modality \($0)" }
+            return Self.mismatch(plan.modality.name, result.normalized.modality.name).map { "modality \($0)" }
         }
     }
 
@@ -170,6 +170,29 @@ final class GoldenVectorTests: XCTestCase {
             guard let forecast else { return "expected a forecast but got none" }
             return try Self.compare(forecast, try K.object(entry["expected"]))
         }
+    }
+
+    /// M4: the renamed wire contracts (`CheckIn`, `WellnessState`, `WorkoutPlan`) through the strict Kotlin decoder.
+    /// A valid document is read back unchanged (numbers compare as numbers); an invalid one is rejected.
+    func testWellnessContractVectors() throws {
+        let file = try load("wellness_contracts.json")
+        let contracts = Set(try K.array(file["cases"]).map { try K.string(try K.object($0)["contract"]) })
+        XCTAssertEqual(contracts, ["CheckIn", "WellnessState", "WorkoutPlan"])
+        runAll("wellness_contracts.json", rulesVersion: file["rules_version"], cases: file["cases"], name: Self.contractCaseName) { item in
+            let entry = try K.object(item)
+            let document = try K.object(entry["document"])
+            let text = try XCTUnwrap(String(data: try JSONSerialization.data(withJSONObject: document), encoding: .utf8))
+            let canonical = SwiftInterop.shared.canonicalContractJson(contract: try K.string(entry["contract"]), json: text)
+            guard try K.bool(entry["valid"]) else { return canonical.map { "accepted as \($0)" } }
+            guard let canonical else { return "rejected" }
+            let decoded = try JSONSerialization.jsonObject(with: Data(canonical.utf8))
+            return (document as NSDictionary).isEqual(decoded) ? nil : "read back as \(canonical)"
+        }
+    }
+
+    private static func contractCaseName(_ item: Any) -> String {
+        let entry = item as? [String: Any]
+        return "\(entry?["contract"] as? String ?? "?"): \(entry?["name"] as? String ?? "?")"
     }
 
     /// R4 (M2): the "Exportar mis registros" CSV, byte for byte, and the rows it lists.
@@ -225,7 +248,7 @@ final class GoldenVectorTests: XCTestCase {
         func check<T: Equatable>(_ field: String, _ want: T, _ have: T) {
             if want != have { problems.append("\(field): expected <\(want)> but was <\(have)>") }
         }
-        check("state", try K.biologicalState(expected["state"]), forecast.state)
+        check("state", try K.wellnessState(expected["state"]), forecast.state)
         check("traffic_light_observed", try K.bool(expected["traffic_light_observed"]), forecast.trafficLightObserved)
         check("estimated_cycle_length", try K.int(expected["estimated_cycle_length"]), forecast.estimatedCycleLength)
         check("complete_cycles", try K.int(expected["complete_cycles"]), forecast.completeCycles)
@@ -236,7 +259,7 @@ final class GoldenVectorTests: XCTestCase {
         check("cycle_days", try K.ints(expected["cycle_days"]), days.map { Int($0.cycleDay) })
         check("phases", try K.strings(expected["phases"]), days.map { $0.phase.name })
         check("risk_scores", try K.ints(expected["risk_scores"]), days.map { Int($0.riskScore) })
-        check("risk_intensities", try K.strings(expected["risk_intensities"]), days.map { $0.riskIntensity.name })
+        check("intensities", try K.strings(expected["intensities"]), days.map { $0.intensity.name })
         return problems.isEmpty ? nil : problems.joined(separator: "; ")
     }
 }

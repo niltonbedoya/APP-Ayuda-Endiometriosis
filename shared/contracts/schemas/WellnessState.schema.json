@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "BiologicalState",
+  "title": "WellnessState",
   "type": "object",
   "properties": {
     "current_phase": {
@@ -25,12 +25,12 @@
       "minimum": 1,
       "maximum": 9007199254740991
     },
-    "confidence_score": {
+    "estimate_confidence": {
       "type": "number",
       "minimum": 0,
       "maximum": 1
     },
-    "projected_risk_window": {
+    "projected_low_energy_window": {
       "type": "object",
       "properties": {
         "start_day": {
@@ -43,7 +43,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "risk_intensity": {
+        "intensity": {
           "type": "string",
           "enum": [
             "LOW",
@@ -55,7 +55,7 @@
       "required": [
         "start_day",
         "end_day",
-        "risk_intensity"
+        "intensity"
       ],
       "additionalProperties": false
     }
@@ -64,8 +64,8 @@
     "current_phase",
     "traffic_light_status",
     "cycle_day",
-    "confidence_score",
-    "projected_risk_window"
+    "estimate_confidence",
+    "projected_low_energy_window"
   ],
   "additionalProperties": false
 }

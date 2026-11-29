@@ -48,10 +48,10 @@ enum ExportPdf {
             rows: rows.map { day in
                 [
                     mediumDate(LocalDate(epochDay: Int(day.epochDay))),
-                    String(day.checkIn.painScore),
+                    String(day.checkIn.discomfort),
                     String(day.checkIn.energy),
                     String(day.checkIn.bloating),
-                    BleedingLevelValue(rawValue: day.checkIn.bleedingLevel.name).map(Labels.bleeding) ?? "",
+                    FlowLevelValue(rawValue: day.checkIn.flowLevel.name).map(Labels.flow) ?? "",
                     TrafficLightValue(rawValue: day.trafficLight.name).map(Labels.status) ?? "",
                     day.note ?? "",
                 ]

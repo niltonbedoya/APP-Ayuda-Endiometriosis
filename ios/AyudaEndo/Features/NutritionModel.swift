@@ -4,7 +4,7 @@ import Foundation
 import Observation
 
 // "Comida" (P5, P8-S1), mirroring Android `NutritionUseCases.kt` and `NutritionViewModel.kt`. HITL: a menu from the
-// edge is only a proposal until the user chooses it. SAF-4: every grocery list shown or stored is rebuilt on the
+// edge is only a proposal until the user chooses it. WEL-3: every grocery list shown or stored is rebuilt on the
 // device from the menu.
 
 /// Everything a menu request may use. Only [checkIn] and the phases are sent (PRIV-2); the day's note never
@@ -205,7 +205,7 @@ final class NutritionModel {
         return !SharedRules.isBlankForEdge(editor.message)
     }
 
-    /// Observes the active plan (its list re-derived on every read, SAF-4).
+    /// Observes the active plan (its list re-derived on every read, WEL-3).
     func observe() async {
         let planStream = plans.observeActive()
         await withTaskGroup(of: Void.self) { group in

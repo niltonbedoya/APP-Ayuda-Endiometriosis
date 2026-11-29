@@ -125,10 +125,10 @@ enum Fixtures {
         DailyCheckIn(
             date: date,
             checkIn: CheckInValues(
-                painScore: pain,
+                discomfort: pain,
                 energy: 4,
                 bloating: 1,
-                bleedingLevel: .veryHeavy
+                flowLevel: .veryHeavy
             ),
             note: note,
             trafficLight: .red

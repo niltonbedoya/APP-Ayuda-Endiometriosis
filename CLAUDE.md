@@ -10,13 +10,13 @@ A cycle-aware wellness assistant: energy, real-food nutrition and mindful moveme
 
 Core features as they stand today (original spec: `docs/architecture/bootstrap-spec.md`; target: `spec-delta.md`):
 
-1. **Daily check-in (< 30 s)** — pain VAS 0–10, energy 1–5, abdominal/digestive bloating, bleeding.
+1. **Daily check-in (< 30 s)** — physical discomfort 0–10 (`discomfort`), energy 1–5, bloating 0–3, menstrual flow (`flow_level`). The field names changed in M4; the es-ES copy changes in M5.
 2. **Traffic-light calendar (pattern heatmap)** — RED crisis / YELLOW moderate / GREEN asymptomatic.
-3. **Predictive engine** — risk windows 7–14 days ahead.
+3. **Cycle patterns** — `WellnessState` from the on-device `CycleEngine`: phase, cycle day, `estimate_confidence` and the user's own lower-energy days 7–14 days ahead (`projected_low_energy_window`, M4).
 4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
-5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
+5. **Bimodal movement** — `WorkoutPlan` (M4). RED: `GENTLE` (breathing, gentle mobility, stretching, relaxation). GREEN/YELLOW: `STRENGTH`, progressive. Guided video, posture cues, set timer.
 6. **Exportar mis registros** (M2) — a PDF ("Mis registros", a plain table) or a CSV of the user's own check-ins for a chosen range (the last 90 days by default), with no summary, average or interpretation. The CSV rules and columns live in `shared/export/ExportRules` (golden vector `shared/contracts/vectors/export_columns.json`). The file is written to one temporary folder, shared only through the system share sheet, and deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase. There is no camera, OCR or saved medical document.
-7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
+7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (WEL-2).
 
 ## 2. Safety invariants (NON-NEGOTIABLE)
 
@@ -25,11 +25,11 @@ These rules outrank every feature request. Each one MUST be pinned by a determin
 | ID | Invariant | Test location |
 |----|-----------|---------------|
 | WEL-1 | Every screen that shows a plan, a menu or a routine carries the wellness notice. The "Cuándo consultar" page is static, always reachable, works offline, and never reads the user's records. Every edge `AgentResponse` (completed or fallback) carries `wellness_notice: 'WELLNESS_V1'`; plain HTTP error bodies (`{error}`) are transport errors, not agent responses. | `edge/tests/invariants/wellness_notice`, `shared/.../invariants/WellnessInvariantTest`, `WellnessFlowTest` (Android), `WellnessFlowTests` (iOS) |
-| SAF-3 | On RED status, no heavy strength work, no abdominal hyperpressure, no strenuous training. | `*/invariants/workout_safety` |
-| SAF-4 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in the list and nothing else does. | `*/invariants/grocery_parity` |
-| WEL-4 | No supplement, drug or dose is named or recommended, in any form. The `auditor` rejects any plan or workout whose user-visible strings name one (retry or fallback, SAF-7). | `edge/tests/invariants/no_supplements`, `edge/tests/agents/auditor` |
-| SAF-7 | Every LLM artifact passes the `auditor` gate (schema + safety + parity). Rejected output is retried or replaced by a safe fallback; it is never shown raw. | `edge/tests/` |
-| PRIV-1 | Clinical data lives only on the device, encrypted at rest. No central storage of health data. | data layer tests |
+| WEL-2 | On a RED day, only `GENTLE` work: no heavy load, no abdominal hyperpressure, no high intensity, no impact. The workout gate and the `auditor` accept a GENTLE plan on RED and reject any load tag on RED. | `*/invariants/workout_safety` (`edge/tests/invariants/workout_safety`, `shared/.../invariants/WorkoutSafetyTest`), `MovementViewModelTest` (Android), `MovementFlowTests` (iOS) |
+| WEL-3 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in it, and nothing else does. | `*/invariants/grocery_parity` (`edge/tests/invariants/grocery_parity`, `shared/.../invariants/GroceryParityTest`) |
+| WEL-4 | No supplement, drug or dose is named or recommended, in any form. The `auditor` rejects any plan or workout whose user-visible strings name one (retry or fallback, WEL-5). | `edge/tests/invariants/no_supplements`, `edge/tests/agents/auditor` |
+| WEL-5 | Every LLM artifact passes the `auditor` (schema, WEL-2, WEL-3, WEL-4; wellness language arrives with WEL-6 in M5). Rejected output is retried or replaced by a safe fallback, never shown raw. | `edge/tests/agents/auditor`, `edge/tests/agents/orchestrator` |
+| PRIV-1 | Wellness records live only on the device, encrypted at rest. Nothing about the user is stored centrally. | data layer tests (`AppDatabaseMigrationTest`, `RoomRepositoriesTest`, `EncryptedDatabaseTests`) |
 | PRIV-2 | API keys never ship in the apps. All LLM calls go through the edge gateway, which receives the minimum, de-identified payload. | edge tests |
 
 The app is **not a medical device** and does not diagnose. Copy must say so where relevant and must never sound alarming without giving a clear next step.
@@ -52,7 +52,7 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
 - **Apps are native**: Android in Kotlin + Jetpack Compose, iOS in Swift + SwiftUI. Clean/hexagonal layering per app: `ui` → `domain` (pure, testable) → `data` (SQLite, network adapters).
 - **Shared domain** (`shared/`): deterministic rules shared by both apps (traffic-light classification, cycle-phase engine, grocery consolidation). Kotlin Multiplatform module (ADR-0001).
 - **Edge gateway** (`edge/`): holds API keys, rate limiting, OWASP LLM Top 10 defenses (prompt-injection filtering, input sanitization), runs the multi-agent pipeline and validates every artifact with Zod.
-- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `AgentResponse` (with `wellness_notice`), `BiologicalState`, `WeeklyNutritionPlan`, `WorkoutPrescription`, `AuditReport`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
+- **Contracts** (`edge/src/core/contracts/`, documented in `docs/contracts/`): `AgentResponse` (with `wellness_notice`), `CheckIn`, `WellnessState`, `WeeklyNutritionPlan`, `WorkoutPlan`, `AuditReport`. The deterministic rules they serve are `docs/wellness/rules-v2.md`. Zod is the source of truth; native apps mirror them as Kotlin/Swift types generated or checked against JSON Schema exported from Zod. A contract change is a breaking change: update all three sides and their tests in one change.
 
 ## 4. Repository layout
 
@@ -63,7 +63,7 @@ shared/             Cross-platform deterministic domain + JSON Schemas
 edge/               Cloudflare Worker gateway + agent pipeline (TS, Zod, Vitest)
 docs/architecture/  ADRs and the original bootstrap spec
 docs/contracts/     Human-readable contract docs
-docs/safety/        Deterministic rules (traffic light, workout, grocery), disclaimers
+docs/wellness/      Deterministic rules v2 (traffic light, WEL-2 workout gate, WEL-3 grocery, WEL-4 language)
 docs/design/        Design system (tokens, components, voice & tone)
 openspec/           Living specs (specs/) and change proposals (changes/)
 .engram/            Versioned Engram memory sync (do not ignore)

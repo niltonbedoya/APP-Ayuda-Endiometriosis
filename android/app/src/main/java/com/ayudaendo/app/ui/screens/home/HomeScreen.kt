@@ -32,8 +32,8 @@ import com.ayudaendo.app.ui.components.previewRingDays
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
-import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.Intensity
+import com.ayudaendo.shared.model.LowEnergyWindow
 import com.ayudaendo.shared.model.TrafficLight
 
 object HomeTags {
@@ -102,7 +102,7 @@ fun HomeScreen(
         }
         SectionCard {
             Text(
-                text = riskWindowText(state.riskWindow),
+                text = lowEnergyWindowText(state.lowEnergyWindow),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(HomeTags.RISK_WINDOW),
             )
@@ -155,8 +155,8 @@ private fun phaseLabel(phase: CyclePhase): Int = when (phase) {
  * contract keeps `startDay >= 1` (the window only covers the projected days), so it never reads "dentro de 0".
  */
 @Composable
-private fun riskWindowText(window: RiskWindow): String =
-    if (window.riskIntensity == RiskIntensity.LOW) {
+private fun lowEnergyWindowText(window: LowEnergyWindow): String =
+    if (window.intensity == Intensity.LOW) {
         // A LOW window is only the calmest stretch ahead, not days of higher risk.
         stringResource(R.string.home_risk_window_none)
     } else if (window.startDay == window.endDay) {
@@ -203,7 +203,7 @@ private fun HomeScreenPreview() {
                 today = TrafficLight.YELLOW,
                 todayProjected = true,
                 phase = CyclePhase.LUTEAL,
-                riskWindow = RiskWindow(startDay = 4, endDay = 8, riskIntensity = RiskIntensity.MEDIUM),
+                lowEnergyWindow = LowEnergyWindow(startDay = 4, endDay = 8, intensity = Intensity.MEDIUM),
                 lowConfidence = true,
                 overdue = false,
             ),

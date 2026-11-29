@@ -1,11 +1,11 @@
 {
-  "rules_version": "1",
-  "notes": "Phase 6 catalog gate (P6-S3). Inputs: status, prescription (no pregnancy input since M3: no pregnancy data is collected). Output: sorted unique violation codes (code-point order) and the normalized exercises, whose load_tags and video_ref always come from shared/contracts/catalog/exercises.json. Unknown ids keep what the prescription sent. FORBIDDEN_LOAD_ON_RED and STRENGTH_ON_RED come from the existing workout gate run on the normalized exercises.",
+  "rules_version": "2",
+  "notes": "Phase 6 catalog gate (P6-S3). Inputs: status, plan (no pregnancy input since M3: no pregnancy data is collected). Output: sorted unique violation codes (code-point order) and the normalized exercises, whose load_tags and video_ref always come from shared/contracts/catalog/exercises.json. Unknown ids keep what the plan sent. FORBIDDEN_LOAD_ON_RED and STRENGTH_ON_RED come from the existing workout gate run on the normalized exercises.",
   "cases": [
     {
-      "name": "red default restorative session is allowed",
+      "name": "red default gentle session is allowed",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "exercise_id": "diaphragmatic_breathing", "name": "Respiración diafragmática", "sets": 3, "load_tags": [], "video_ref": "x" },
         { "exercise_id": "childs_pose", "name": "Postura del niño", "load_tags": [], "video_ref": "" }
       ] },
@@ -16,9 +16,9 @@
       ]
     },
     {
-      "name": "a strength exercise cannot hide in a restorative plan on red",
+      "name": "a strength exercise cannot hide in a gentle plan on red",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "exercise_id": "forearm_plank", "name": "Plancha", "sets": 2, "load_tags": [], "video_ref": "" }
       ] },
       "expected_violations": ["CATALOG_MODALITY:forearm_plank", "FORBIDDEN_LOAD_ON_RED:Plancha"],
@@ -29,7 +29,7 @@
     {
       "name": "a strength plan on red is rejected",
       "status": "RED",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "sets": 3, "load_tags": [], "video_ref": "" }
       ] },
       "expected_violations": ["MODALITY_MISMATCH", "STRENGTH_ON_RED"],
@@ -38,9 +38,9 @@
       ]
     },
     {
-      "name": "a restorative plan on green does not match the status",
+      "name": "a gentle plan on green does not match the status",
       "status": "GREEN",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "exercise_id": "cat_cow", "name": "Gato-vaca", "load_tags": [], "video_ref": "" }
       ] },
       "expected_violations": ["MODALITY_MISMATCH"],
@@ -51,7 +51,7 @@
     {
       "name": "an id outside the catalog is rejected",
       "status": "GREEN",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "burpees", "name": "Burpees", "load_tags": ["IMPACT"], "video_ref": "y" },
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": [], "video_ref": "" }
       ] },
@@ -64,7 +64,7 @@
     {
       "name": "a repeated id is rejected",
       "status": "GREEN",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": [], "video_ref": "" },
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": [], "video_ref": "" }
       ] },
@@ -77,7 +77,7 @@
     {
       "name": "sets above the catalog maximum are rejected",
       "status": "YELLOW",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "band_row", "name": "Remo con banda", "sets": 9, "load_tags": [], "video_ref": "" },
         { "exercise_id": "bird_dog", "name": "Bird dog", "sets": 4, "load_tags": [], "video_ref": "" }
       ] },
@@ -90,7 +90,7 @@
     {
       "name": "loaded strength exercises are allowed on green",
       "status": "GREEN",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "dumbbell_romanian_deadlift", "name": "Peso muerto rumano", "sets": 4, "load_tags": [], "video_ref": "" },
         { "exercise_id": "forearm_plank", "name": "Plancha", "load_tags": [], "video_ref": "" }
       ] },
@@ -103,7 +103,7 @@
     {
       "name": "model load tags are replaced by the catalog tags",
       "status": "YELLOW",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": ["IMPACT", "HIGH_INTENSITY"], "video_ref": "https://example.invalid/v" }
       ] },
       "expected_violations": [],
@@ -112,9 +112,9 @@
       ]
     },
     {
-      "name": "a restorative id cannot fill a strength plan on green",
+      "name": "a gentle id cannot fill a strength plan on green",
       "status": "GREEN",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "exercise_id": "glute_bridge", "name": "Puente de glúteo", "load_tags": [], "video_ref": "" },
         { "exercise_id": "cat_cow", "name": "Gato-vaca", "load_tags": [], "video_ref": "" }
       ] },
@@ -125,9 +125,9 @@
       ]
     },
     {
-      "name": "a heavy load exercise cannot hide in a restorative plan on red",
+      "name": "a heavy load exercise cannot hide in a gentle plan on red",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "exercise_id": "childs_pose", "name": "Postura del niño", "load_tags": [], "video_ref": "" },
         { "exercise_id": "dumbbell_romanian_deadlift", "name": "Peso muerto rumano", "load_tags": [], "video_ref": "" }
       ] },
@@ -140,7 +140,7 @@
     {
       "name": "an unknown loaded id on red is rejected twice",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "exercise_id": "burpees", "name": "Burpees", "load_tags": ["IMPACT"], "video_ref": "" }
       ] },
       "expected_violations": ["FORBIDDEN_LOAD_ON_RED:Burpees", "UNKNOWN_EXERCISE:burpees"],

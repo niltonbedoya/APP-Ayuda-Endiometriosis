@@ -63,7 +63,7 @@ export function menuConsensusViolations(replacement: MenuReplacement, candidate:
 }
 
 /**
- * SAF-4: the plan with its grocery list recomputed from its days. `previous` (the app's list) only
+ * WEL-3: the plan with its grocery list recomputed from its days. `previous` (the app's list) only
  * carries `checked` over, by item + unit; an LLM-provided list is never kept.
  */
 export function withRecomputedGroceries(plan: WeeklyNutritionPlan, previous: readonly GroceryItem[] = []): WeeklyNutritionPlan {

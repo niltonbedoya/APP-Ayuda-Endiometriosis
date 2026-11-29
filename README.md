@@ -14,11 +14,11 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 
 | Feature | What the user gets | Status |
 |---|---|---|
-| Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); wording changes in M4–M5 |
+| Daily check-in | Energy, physical discomfort, bloating and flow in under 30 seconds, one thumb, no typing | Available (Android); the fields are `discomfort` and `flow_level` since M4, the wording changes in M5 |
 | Traffic-light calendar | Each day "Buen día", "Día moderado" or "Día de descanso", always with an icon and a word, never color alone | Available (Android); these labels arrive in M5 |
-| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android) as risk windows; becomes lower-energy days in M4 |
+| Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android); the data model holds lower-energy days since M4, the wording changes in M5 |
 | Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
-| Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality arrives in M4 |
+| Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality since M4 |
 | Exportar mis registros | A PDF and a CSV of the user's own records for the dates they choose, shared only through the system share sheet, with the temporary file deleted afterwards | Available (Android) |
 | "Cuándo consultar" | A static page of general guidance, always reachable and offline, with one button that opens the dialer with 112 | Available (Android) |
 | Wellness notice | A small, calm note on the menu, movement and calendar screens: Marea is a wellness and habits tool | Available (Android) |
@@ -121,7 +121,7 @@ These rules outrank every feature. A deterministic test pins each one.
 | Data on the device | Health data is stored only on the phone, encrypted, and is not part of backups |
 | No keys in the apps | All model calls go through the edge, which receives only a minimal summary without the user's name or notes |
 
-Details: [`docs/safety/rules-v1.md`](./docs/safety/rules-v1.md) and [`docs/contracts/`](./docs/contracts).
+Details: [`docs/wellness/rules-v2.md`](./docs/wellness/rules-v2.md) and [`docs/contracts/`](./docs/contracts).
 
 ## Contributing
 

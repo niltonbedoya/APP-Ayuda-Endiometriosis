@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CyclePhaseSchema } from './biological-state.ts';
+import { CyclePhaseSchema } from './wellness-state.ts';
 import { CheckInSchema } from './check-in.ts';
 import { MAX_MESSAGE_CHARS, sanitizeUserText } from './user-text.ts';
 import { type WeeklyNutritionPlan, WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';

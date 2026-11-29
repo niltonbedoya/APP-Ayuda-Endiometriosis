@@ -1,8 +1,8 @@
 package com.ayudaendo.shared.cycle
 
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
-import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.Intensity
+import com.ayudaendo.shared.model.LowEnergyWindow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -40,36 +40,36 @@ class RiskModelTest {
 
     @Test
     fun intensityThresholds() {
-        assertEquals(RiskIntensity.LOW, RiskModel.intensityOf(349))
-        assertEquals(RiskIntensity.MEDIUM, RiskModel.intensityOf(350))
-        assertEquals(RiskIntensity.MEDIUM, RiskModel.intensityOf(549))
-        assertEquals(RiskIntensity.HIGH, RiskModel.intensityOf(550))
+        assertEquals(Intensity.LOW, RiskModel.intensityOf(349))
+        assertEquals(Intensity.MEDIUM, RiskModel.intensityOf(350))
+        assertEquals(Intensity.MEDIUM, RiskModel.intensityOf(549))
+        assertEquals(Intensity.HIGH, RiskModel.intensityOf(550))
     }
 
     private fun days(vararg scores: Int): List<DayProjection> = scores.mapIndexed { i, score ->
-        DayProjection(offset = i + 1, epochDay = 20_455 + i, cycleDay = i + 1, phase = CyclePhase.FOLLICULAR, riskScore = score, riskIntensity = RiskModel.intensityOf(score))
+        DayProjection(offset = i + 1, epochDay = 20_455 + i, cycleDay = i + 1, phase = CyclePhase.FOLLICULAR, riskScore = score, intensity = RiskModel.intensityOf(score))
     }
 
     @Test
     fun windowIsTheFirstRunOfTheMaximumIntensity() {
         val horizon = days(200, 400, 600, 560, 200, 700, 700, 200, 200, 200, 200, 200, 200, 200)
-        assertEquals(RiskWindow(3, 4, RiskIntensity.HIGH), RiskModel.window(horizon))
+        assertEquals(LowEnergyWindow(3, 4, Intensity.HIGH), RiskModel.window(horizon))
     }
 
     @Test
     fun windowOfMediumIgnoresScoreDifferencesWithinTheIntensity() {
         val horizon = days(200, 360, 500, 200, 540, 540, 200, 200, 200, 200, 200, 200, 200, 200)
-        assertEquals(RiskWindow(2, 3, RiskIntensity.MEDIUM), RiskModel.window(horizon))
+        assertEquals(LowEnergyWindow(2, 3, Intensity.MEDIUM), RiskModel.window(horizon))
     }
 
     @Test
     fun allLowWindowIsTheFirstRunOfTheHighestScore() {
         val horizon = days(50, 150, 150, 100, 150, 50, 50, 50, 50, 50, 50, 50, 50, 50)
-        assertEquals(RiskWindow(2, 3, RiskIntensity.LOW), RiskModel.window(horizon))
+        assertEquals(LowEnergyWindow(2, 3, Intensity.LOW), RiskModel.window(horizon))
     }
 
     @Test
     fun windowMayCoverTheWholeHorizon() {
-        assertEquals(RiskWindow(1, 14, RiskIntensity.LOW), RiskModel.window(days(*IntArray(14) { 200 })))
+        assertEquals(LowEnergyWindow(1, 14, Intensity.LOW), RiskModel.window(days(*IntArray(14) { 200 })))
     }
 }

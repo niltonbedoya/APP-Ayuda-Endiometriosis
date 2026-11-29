@@ -35,7 +35,7 @@ export const ExerciseCatalogFileSchema = z
     notes: z.string(),
     exercises: z.array(CatalogExerciseSchema).min(1),
     default_sessions: z.strictObject({
-      RESTORATIVE: z.array(ExerciseIdSchema).min(1),
+      GENTLE: z.array(ExerciseIdSchema).min(1),
       STRENGTH: z.array(ExerciseIdSchema).min(1),
     }),
   })

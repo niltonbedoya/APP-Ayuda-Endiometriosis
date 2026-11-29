@@ -7,7 +7,7 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentSamples
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
@@ -60,7 +60,7 @@ class SwiftInteropTest {
 
     @Test
     fun enumEntriesAreListedInDeclarationOrder() {
-        assertEquals(BleedingLevel.entries, SwiftInterop.bleedingLevels)
+        assertEquals(FlowLevel.entries, SwiftInterop.flowLevels)
         assertEquals(TrafficLight.entries, SwiftInterop.trafficLights)
         assertEquals(CyclePhase.entries, SwiftInterop.cyclePhases)
         assertEquals(ProfileError.entries, SwiftInterop.profileErrors)

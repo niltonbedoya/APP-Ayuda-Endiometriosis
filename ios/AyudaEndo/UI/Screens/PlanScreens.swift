@@ -6,7 +6,7 @@ import UIKit
 
 // MARK: - Nutrition
 
-/// The weekly menu (P5-S1), its grocery list derived on the device (SAF-4), proposals the user accepts or discards
+/// The weekly menu (P5-S1), its grocery list derived on the device (WEL-3), proposals the user accepts or discards
 /// (HITL) and the one-meal replacement (P5-S3).
 struct NutritionScreen: View {
     @State var model: NutritionModel
@@ -239,7 +239,7 @@ private struct SeasonalityCard: View {
     }
 }
 
-/// SAF-4: [lines] is the list the device derived from the enabled days; ticking a line persists it.
+/// WEL-3: [lines] is the list the device derived from the enabled days; ticking a line persists it.
 private struct GroceryCard: View {
     let lines: [GroceryLineView]
     let onChecked: (GroceryLineView, Bool) -> Void
@@ -345,7 +345,7 @@ private struct MealSheet: View {
 // MARK: - Movement
 
 /// "Movimiento" (P6-S5): the day's session, built on the device from the catalog for the modality the shared rule
-/// picks (SAF-3), an optional personalization the client gate checks, and a set timer.
+/// picks (WEL-2), an optional personalization the client gate checks, and a set timer.
 struct MovementScreen: View {
     @State var model: MovementModel
     let onCheckIn: () -> Void
@@ -394,10 +394,10 @@ struct MovementScreen: View {
                 QuestionTitle(text: L10n.string(.movement_no_checkin_title))
                 BodyText(text: L10n.string(.movement_no_checkin_body))
             }
-            Text(L10n.string(day.modality == .restorative ? .movement_modality_restorative : .movement_modality_strength))
+            Text(L10n.string(day.modality == .gentle ? .movement_modality_gentle : .movement_modality_strength))
                 .font(.headline)
                 .foregroundStyle(Color.mOnSurface)
-            BodyText(text: L10n.string(day.modality == .restorative ? .movement_restorative_guidance : .movement_strength_guidance))
+            BodyText(text: L10n.string(day.modality == .gentle ? .movement_gentle_guidance : .movement_strength_guidance))
             if day.checkIn == nil {
                 PrimaryButton(text: L10n.string(.movement_checkin), action: onCheckIn)
             }

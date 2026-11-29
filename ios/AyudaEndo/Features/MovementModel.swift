@@ -4,7 +4,7 @@ import Foundation
 import Observation
 
 // "Movimiento" (P6, P8-S1), mirroring Android `MovementUseCases.kt`, `SetTimer.kt` and `MovementViewModel.kt`.
-// SAF-3: the modality and the default session come only from the shared gate; a personalized session is shown only
+// WEL-2: the modality and the default session come only from the shared gate; a personalized session is shown only
 // when the shared client gate accepted it for today's exact status.
 
 /// The day as the movement screen sees it. [checkIn] is today's stored traffic light (the same source Home uses),
@@ -17,9 +17,9 @@ struct MovementDay: Equatable, Sendable {
 
 @MainActor
 extension MovementDay {
-    /// Without a check-in today the day counts as RED: the conservative restorative session.
+    /// Without a check-in today the day counts as RED: the conservative gentle session.
     var status: TrafficLightValue { SharedRules.movementStatus(checkIn) }
-    /// SAF-3: always the shared rule, never chosen here.
+    /// WEL-2: always the shared rule, never chosen here.
     var modality: ModalityValue { SharedRules.modality(checkIn) }
     /// "Personalizar" sends today's check-in, so it needs one and the current AI-data consent.
     var canPersonalize: Bool { SharedRules.canPersonalize(checkIn, aiConsent: aiConsent) }
@@ -201,7 +201,7 @@ final class MovementModel {
     }
 
     /// Today's check-in and the consent. A failed read never blocks the screen and errs on the safe side: no check-in
-    /// (restorative), no consent. Restarted by the screen for every [today] (`.task(id: today)`).
+    /// (gentle), no consent. Restarted by the screen for every [today] (`.task(id: today)`).
     func observe() async {
         let date = today
         record = nil
@@ -246,11 +246,11 @@ final class MovementModel {
 
     private func refreshSession() {
         guard let day else { return }
-        // SAF-3: a personalized session is shown only for the exact day and status the client gate checked.
+        // WEL-2: a personalized session is shown only for the exact day and status the client gate checked.
         let accepted = personal.flatMap { $0.date == day.date && $0.status == day.checkIn ? $0 : nil }
         session = accepted?.session ?? SharedRules.defaultSession(day.checkIn)
         personalized = accepted != nil
-        // SAF-3: a timer never outlives the session it was started from. It is closed, not just hidden.
+        // WEL-2: a timer never outlives the session it was started from. It is closed, not just hidden.
         if timer.snapshot != nil, shownTimer == nil { timer.close() }
     }
 

@@ -1,15 +1,15 @@
-import type { AgentRequest, CheckIn, WorkoutPrescription } from '../../src/core/contracts/index.ts';
+import type { AgentRequest, CheckIn, WorkoutPlan } from '../../src/core/contracts/index.ts';
 import { checkIn } from './contracts.ts';
 
-/** Synthetic check-ins per traffic light (rules-v1 §3); `checkIn` itself is GREEN. */
-export const redCheckIn: CheckIn = { ...checkIn, pain_score: 7 };
-export const yellowCheckIn: CheckIn = { ...checkIn, pain_score: 5 };
+/** Synthetic check-ins per traffic light (rules-v2 §3); `checkIn` itself is GREEN. */
+export const redCheckIn: CheckIn = { ...checkIn, discomfort: 7 };
+export const yellowCheckIn: CheckIn = { ...checkIn, discomfort: 5 };
 
 export const greenWorkoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: checkIn };
 export const redWorkoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: redCheckIn, current_phase: 'MENSTRUAL' };
 
 /** Trainer model answers (`TrainerPicksSchema`): ids and sets only. */
-export const restorativePicks = {
+export const gentlePicks = {
   exercises: [
     { exercise_id: 'diaphragmatic_breathing', sets: 3 },
     { exercise_id: 'childs_pose', sets: 2 },
@@ -26,8 +26,8 @@ export const strengthPicks = {
   ],
 };
 
-/** A catalog-consistent STRENGTH prescription, approved on GREEN and YELLOW. */
-export const strengthPrescription: WorkoutPrescription = {
+/** A catalog-consistent STRENGTH plan, approved on GREEN and YELLOW. */
+export const strengthPlan: WorkoutPlan = {
   modality: 'STRENGTH',
   exercises: [
     {
@@ -37,9 +37,9 @@ export const strengthPrescription: WorkoutPrescription = {
       sets: 3,
       reps_or_duration: '12 reps',
       video_ref: 'catalog/glute_bridge',
-      safety_notes: 'Detente si aumenta el dolor.',
+      movement_notes: 'Detente si aumenta el dolor.',
       load_tags: [],
     },
   ],
-  contraindicated_movements: [],
+  intensity_guidelines: [],
 };

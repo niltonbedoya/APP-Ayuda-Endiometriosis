@@ -97,7 +97,7 @@ object NutritionTags {
 }
 
 /**
- * "Comida": the weekly menu (P5-S1), its grocery list derived on the device (SAF-4), proposals the user
+ * "Comida": the weekly menu (P5-S1), its grocery list derived on the device (WEL-3), proposals the user
  * accepts or discards (HITL, P5-S5) and the one-meal replacement (P5-S3). Everything is informational copy;
  * server or model text is never shown.
  */
@@ -350,7 +350,7 @@ private fun SeasonalityCard(notes: List<String>) {
     }
 }
 
-/** SAF-4: [items] is the list the device derived from the enabled days; ticking a line persists it. */
+/** WEL-3: [items] is the list the device derived from the enabled days; ticking a line persists it. */
 @Composable
 private fun GroceryCard(items: List<GroceryItem>, onChecked: (GroceryItem, Boolean) -> Unit) {
     SectionCard(Modifier.testTag(NutritionTags.GROCERY)) {

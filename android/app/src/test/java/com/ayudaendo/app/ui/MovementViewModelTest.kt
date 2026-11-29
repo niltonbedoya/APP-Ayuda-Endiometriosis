@@ -15,7 +15,7 @@ import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.MutableClock
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.pick
-import com.ayudaendo.app.fakes.prescription
+import com.ayudaendo.app.fakes.plan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
@@ -66,26 +66,26 @@ class MovementViewModelTest : MainDispatcherTest() {
 
     private fun MovementUiState.ids() = session.map(SessionExercise::exerciseId)
 
-    /** SAF-3 on the device: a RED day never shows strength or a catalog exercise with a load tag. */
+    /** WEL-2 on the device: a RED day never shows strength or a catalog exercise with a load tag. */
     private fun assertSafeForRed(state: MovementUiState) {
         assertEquals(TrafficLight.RED, state.day!!.status)
         assertTrue(state.session.isNotEmpty())
         state.session.forEach { item ->
             val entry = catalog.byId(item.exerciseId)!!
-            assertEquals("${item.exerciseId} is not restorative", Modality.RESTORATIVE, entry.modality)
-            assertEquals(Modality.RESTORATIVE, item.modality)
+            assertEquals("${item.exerciseId} is not gentle", Modality.GENTLE, entry.modality)
+            assertEquals(Modality.GENTLE, item.modality)
             assertTrue("${item.exerciseId} carries a load", entry.loadTags.isEmpty() && item.loadTags.isEmpty())
         }
     }
 
     @Test
-    fun withoutACheckInTheDefaultSessionIsRestorativeAndSafeForRed() = runTest {
+    fun withoutACheckInTheDefaultSessionIsGentleAndSafeForRed() = runTest {
         val vm = started()
         val state = vm.state.value
         assertFalse(state.loading)
         assertNull(state.day!!.checkIn)
-        assertEquals(Modality.RESTORATIVE, state.day!!.modality)
-        assertEquals(catalog.defaultSessions.getValue(Modality.RESTORATIVE), state.ids())
+        assertEquals(Modality.GENTLE, state.day!!.modality)
+        assertEquals(catalog.defaultSessions.getValue(Modality.GENTLE), state.ids())
         assertFalse(state.day!!.canPersonalize)
         assertSafeForRed(state)
 
@@ -106,9 +106,9 @@ class MovementViewModelTest : MainDispatcherTest() {
         save(TrafficLight.RED)
         val vm = started()
         val forged = listOf(
-            prescription(Modality.STRENGTH, pick("glute_bridge"), pick("dumbbell_romanian_deadlift")),
-            prescription(Modality.RESTORATIVE, pick("childs_pose"), pick("forearm_plank", loadTags = emptyList())),
-            prescription(Modality.RESTORATIVE, pick("cat_cow"), pick("bodyweight_squat")),
+            plan(Modality.STRENGTH, pick("glute_bridge"), pick("dumbbell_romanian_deadlift")),
+            plan(Modality.GENTLE, pick("childs_pose"), pick("forearm_plank", loadTags = emptyList())),
+            plan(Modality.GENTLE, pick("cat_cow"), pick("bodyweight_squat")),
         )
         forged.forEach { answer ->
             gateway.answer(workoutCompleted(answer))
@@ -125,7 +125,7 @@ class MovementViewModelTest : MainDispatcherTest() {
     @Test
     fun anAcceptedAnswerReplacesTheSessionUntilTheDayChangesOrTheUserGoesBack() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("wall_push_up", sets = 2), pick("band_row"), pick("glute_bridge"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("wall_push_up", sets = 2), pick("band_row"), pick("glute_bridge"))))
         val vm = started()
         assertEquals(catalog.defaultSessions.getValue(Modality.STRENGTH), vm.state.value.ids())
 
@@ -149,7 +149,7 @@ class MovementViewModelTest : MainDispatcherTest() {
     @Test
     fun aPersonalizedSessionDoesNotCarryIntoTheNextDay() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("wall_push_up"), pick("band_row"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("wall_push_up"), pick("band_row"))))
         val vm = started()
         vm.personalize()
         assertTrue(vm.state.value.personalized)
@@ -216,7 +216,7 @@ class MovementViewModelTest : MainDispatcherTest() {
 
         save(TrafficLight.RED)
         runCurrent()
-        assertNull("SAF-3: no strength timer on a RED day", vm.state.value.timer)
+        assertNull("WEL-2: no strength timer on a RED day", vm.state.value.timer)
         assertSafeForRed(vm.state.value)
 
         // Closed, not hidden: it does not come back when the day turns green again.
@@ -229,7 +229,7 @@ class MovementViewModelTest : MainDispatcherTest() {
     @Test
     fun aTimerClosesWhenTheStatusChangesOrItsExerciseLeavesTheSession() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("wall_push_up"), pick("band_row"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("wall_push_up"), pick("band_row"))))
         val vm = started()
         vm.startTimer("glute_bridge")
         runCurrent()
@@ -268,6 +268,6 @@ class MovementViewModelTest : MainDispatcherTest() {
     fun aTimerOnlyStartsForAnExerciseOfTheCurrentSession() = runTest {
         val vm = started()
         vm.startTimer("glute_bridge")
-        assertNull("a strength exercise cannot be started on a restorative day", vm.state.value.timer)
+        assertNull("a strength exercise cannot be started on a gentle day", vm.state.value.timer)
     }
 }

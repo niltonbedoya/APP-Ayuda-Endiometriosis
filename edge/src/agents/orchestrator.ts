@@ -29,7 +29,7 @@ import {
   type SpecialistRegistry,
 } from './registry.ts';
 
-/** Audit attempts per request: the first answer plus one retry with the violations fed back (SAF-7). */
+/** Audit attempts per request: the first answer plus one retry with the violations fed back (WEL-5). */
 const MAX_AUDIT_ATTEMPTS = 2;
 
 /** A type alias (not an interface) so it is assignable to generic structured-log sinks. */
@@ -235,7 +235,7 @@ class Pipeline {
 
 /**
  * orchestrator → specialist (straight away: nothing the user entered is evaluated, WEL-1) → auditor (one retry with violations as data) → envelope. A provider failure or a second
- * rejection yields a deterministic fallback with an explanation code, never raw model output (SAF-7); for
+ * rejection yields a deterministic fallback with an explanation code, never raw model output (WEL-5); for
  * `NUTRITION_REPLACE` the fallback carries the current plan unchanged (menu consensus) when it passes the
  * dose audit. With `deadlineAt`, an audit retry with less than the agent's `minAttemptMs` left is skipped.
  * The free-text message is sanitized before it reaches any model, and so is every string

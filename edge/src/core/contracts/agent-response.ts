@@ -3,7 +3,7 @@ import { type AgentRequestType, AgentRequestTypeSchema } from './agent-request.t
 import { AuditReportSchema } from './audit-report.ts';
 import { NonBlankStringSchema } from './primitives.ts';
 import { WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
-import { WorkoutPrescriptionSchema } from './workout-prescription.ts';
+import { WorkoutPlanSchema } from './workout-plan.ts';
 
 export const AgentOutcomeSchema = z.enum(['COMPLETED', 'FALLBACK']);
 export type AgentOutcome = z.infer<typeof AgentOutcomeSchema>;
@@ -55,8 +55,8 @@ const FALLBACK_RESULT: readonly Rule[] = [
   ],
   [
     'result',
-    (e) => !isWorkout(e) || e.result === undefined || WorkoutPrescriptionSchema.safeParse(e.result).success,
-    'must be a WorkoutPrescription for WORKOUT_PLAN',
+    (e) => !isWorkout(e) || e.result === undefined || WorkoutPlanSchema.safeParse(e.result).success,
+    'must be a WorkoutPlan for WORKOUT_PLAN',
   ],
 ];
 
@@ -73,10 +73,10 @@ const OUTCOME_RULES: Readonly<Record<AgentOutcome, readonly Rule[]>> = {
 
 /**
  * Response of `POST /v1/agent`. `result` is the audited artifact for `request_type` (NUTRITION_PLAN and
- * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPrescription); the apps validate it with that
+ * NUTRITION_REPLACE → WeeklyNutritionPlan, WORKOUT_PLAN → WorkoutPlan); the apps validate it with that
  * contract. A NUTRITION_REPLACE fallback carries the request's current plan unchanged (grocery list recomputed), or
  * no result when that plan fails the WEL-4 audit. A WORKOUT_PLAN fallback carries the catalog default session for
- * the status (P6-S4). Raw model output never appears here (SAF-7). Every envelope carries `wellness_notice`
+ * the status (P6-S4). Raw model output never appears here (WEL-5). Every envelope carries `wellness_notice`
  * (WEL-1); the edge evaluates nothing the user entered.
  */
 export const AgentResponseSchema = z

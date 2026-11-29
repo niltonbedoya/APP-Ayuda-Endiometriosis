@@ -1,7 +1,7 @@
 package com.ayudaendo.shared.text
 
 /**
- * Ordinal comparison by Unicode code point, the order every sorted list in rules-v1 uses.
+ * Ordinal comparison by Unicode code point, the order every sorted list in rules-v2 uses.
  * `String.compareTo` compares UTF-16 units, which misorders supplementary characters against
  * U+E000..U+FFFF; this remaps surrogates above the rest of the BMP so the result matches code point order.
  */

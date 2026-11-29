@@ -26,7 +26,7 @@ import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.checkin.CheckInDraft
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 
 /** User intents of the check-in form; the ViewModel implements them, previews use no-ops. */
@@ -34,7 +34,7 @@ interface CheckInActions {
     fun setPain(score: Int)
     fun setEnergy(level: Int)
     fun setBloating(level: Int)
-    fun setBleeding(level: BleedingLevel)
+    fun setBleeding(level: FlowLevel)
     fun setNote(note: String)
     fun save()
 }
@@ -59,8 +59,8 @@ fun CheckInScreen(
             QuestionTitle(stringResource(R.string.checkin_pain_question))
             SupportingText(stringResource(R.string.checkin_pain_hint))
             ChoiceChips(
-                options = CheckIn.PAIN_RANGE.map { ChoiceOption(it, it.toString(), stringResource(R.string.checkin_pain_option, it)) },
-                selected = draft.painScore,
+                options = CheckIn.DISCOMFORT_RANGE.map { ChoiceOption(it, it.toString(), stringResource(R.string.checkin_pain_option, it)) },
+                selected = draft.discomfort,
                 onSelect = actions::setPain,
             )
         }
@@ -86,10 +86,10 @@ fun CheckInScreen(
         SectionCard {
             QuestionTitle(stringResource(R.string.checkin_bleeding_question))
             DescribedChoiceList(
-                options = BleedingLevel.entries.map {
-                    ChoiceOption(it, stringResource(Labels.bleeding(it)), stringResource(Labels.bleedingDescription(it)))
+                options = FlowLevel.entries.map {
+                    ChoiceOption(it, stringResource(Labels.flow(it)), stringResource(Labels.flowDescription(it)))
                 },
-                selected = draft.bleedingLevel,
+                selected = draft.flowLevel,
                 onSelect = actions::setBleeding,
             )
         }
@@ -122,7 +122,7 @@ private object NoCheckInActions : CheckInActions {
     override fun setPain(score: Int) = Unit
     override fun setEnergy(level: Int) = Unit
     override fun setBloating(level: Int) = Unit
-    override fun setBleeding(level: BleedingLevel) = Unit
+    override fun setBleeding(level: FlowLevel) = Unit
     override fun setNote(note: String) = Unit
     override fun save() = Unit
 }
@@ -132,7 +132,7 @@ private object NoCheckInActions : CheckInActions {
 private fun CheckInScreenPreview() {
     MareaTheme {
         CheckInScreen(
-            state = CheckInUiState(CheckInDraft(painScore = 8, energy = 2, bloating = 1, bleedingLevel = BleedingLevel.MODERATE)),
+            state = CheckInUiState(CheckInDraft(discomfort = 8, energy = 2, bloating = 1, flowLevel = FlowLevel.MODERATE)),
             actions = NoCheckInActions,
             onClose = {},
             contentPadding = PaddingValues(),

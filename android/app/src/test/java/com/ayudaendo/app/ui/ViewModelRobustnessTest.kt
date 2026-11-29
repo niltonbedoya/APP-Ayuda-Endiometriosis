@@ -31,7 +31,7 @@ import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.shared.consent.AppGate
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,7 +64,7 @@ class CheckInSaveFailureTest : MainDispatcherTest() {
         setPain(2)
         setEnergy(4)
         setBloating(0)
-        setBleeding(BleedingLevel.NONE)
+        setBleeding(FlowLevel.NONE)
     }
 
     @Test

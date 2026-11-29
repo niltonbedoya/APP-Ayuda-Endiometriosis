@@ -1,7 +1,7 @@
 package com.ayudaendo.shared.cycle
 
 import com.ayudaendo.shared.checkIn
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class PeriodStartsTest {
     private val b = 20_454 // 2026-01-01
 
-    private fun bleeding(day: Int, level: BleedingLevel = BleedingLevel.LIGHT) = DatedCheckIn(day, checkIn(bleeding = level))
+    private fun bleeding(day: Int, level: FlowLevel = FlowLevel.LIGHT) = DatedCheckIn(day, checkIn(bleeding = level))
 
     @Test
     fun bleedingAfterFiveDryDaysIsDetected() {
@@ -26,9 +26,9 @@ class PeriodStartsTest {
     @Test
     fun spottingNeverStartsAPeriodNorCountsAsBleeding() {
         val history = listOf(
-            bleeding(b - 2, BleedingLevel.SPOTTING),
-            bleeding(b - 1, BleedingLevel.SPOTTING),
-            bleeding(b, BleedingLevel.MODERATE),
+            bleeding(b - 2, FlowLevel.SPOTTING),
+            bleeding(b - 1, FlowLevel.SPOTTING),
+            bleeding(b, FlowLevel.MODERATE),
             DatedCheckIn(b + 1, checkIn()),
         )
         assertEquals(listOf(b), PeriodStarts.detected(history))
@@ -36,10 +36,10 @@ class PeriodStartsTest {
 
     @Test
     fun everyLevelFromLightUpIsBleeding() {
-        listOf(BleedingLevel.LIGHT, BleedingLevel.MODERATE, BleedingLevel.HEAVY, BleedingLevel.VERY_HEAVY).forEach {
+        listOf(FlowLevel.LIGHT, FlowLevel.MODERATE, FlowLevel.HEAVY, FlowLevel.VERY_HEAVY).forEach {
             assertEquals(listOf(b), PeriodStarts.detected(listOf(bleeding(b, it))), "level $it")
         }
-        assertEquals(emptyList(), PeriodStarts.detected(listOf(bleeding(b, BleedingLevel.SPOTTING))))
+        assertEquals(emptyList(), PeriodStarts.detected(listOf(bleeding(b, FlowLevel.SPOTTING))))
     }
 
     @Test

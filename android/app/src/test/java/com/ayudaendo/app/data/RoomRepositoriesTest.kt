@@ -20,7 +20,7 @@ import com.ayudaendo.app.fakes.FakeReminderSettings
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
@@ -70,7 +70,7 @@ class RoomRepositoriesTest {
         light: TrafficLight = TrafficLight.YELLOW,
     ) = DailyCheckIn(
         date = date,
-        checkIn = CheckIn(pain, 3, 1, BleedingLevel.LIGHT),
+        checkIn = CheckIn(pain, 3, 1, FlowLevel.LIGHT),
         note = "nota",
         trafficLight = light,
     )

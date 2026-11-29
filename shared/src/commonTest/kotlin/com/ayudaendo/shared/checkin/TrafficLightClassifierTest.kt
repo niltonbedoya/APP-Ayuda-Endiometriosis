@@ -1,18 +1,18 @@
 package com.ayudaendo.shared.checkin
 
 import com.ayudaendo.shared.checkIn
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.TrafficLight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** rules-v1 §3. */
+/** rules-v2 §3. */
 class TrafficLightClassifierTest {
     private fun classify(
         pain: Int = 0,
         energy: Int = 5,
         bloating: Int = 0,
-        bleeding: BleedingLevel = BleedingLevel.NONE,
+        bleeding: FlowLevel = FlowLevel.NONE,
     ) = TrafficLightClassifier.classify(checkIn(pain = pain, energy = energy, bloating = bloating, bleeding = bleeding))
 
     @Test
@@ -39,18 +39,18 @@ class TrafficLightClassifierTest {
     }
 
     @Test
-    fun bleedingLevels() {
-        assertEquals(TrafficLight.GREEN, classify(bleeding = BleedingLevel.NONE))
-        assertEquals(TrafficLight.GREEN, classify(bleeding = BleedingLevel.SPOTTING))
-        assertEquals(TrafficLight.GREEN, classify(bleeding = BleedingLevel.LIGHT))
-        assertEquals(TrafficLight.YELLOW, classify(bleeding = BleedingLevel.MODERATE))
-        assertEquals(TrafficLight.RED, classify(bleeding = BleedingLevel.HEAVY))
-        assertEquals(TrafficLight.RED, classify(bleeding = BleedingLevel.VERY_HEAVY))
+    fun flowLevels() {
+        assertEquals(TrafficLight.GREEN, classify(bleeding = FlowLevel.NONE))
+        assertEquals(TrafficLight.GREEN, classify(bleeding = FlowLevel.SPOTTING))
+        assertEquals(TrafficLight.GREEN, classify(bleeding = FlowLevel.LIGHT))
+        assertEquals(TrafficLight.YELLOW, classify(bleeding = FlowLevel.MODERATE))
+        assertEquals(TrafficLight.RED, classify(bleeding = FlowLevel.HEAVY))
+        assertEquals(TrafficLight.RED, classify(bleeding = FlowLevel.VERY_HEAVY))
     }
 
     @Test
     fun discomfortTenWithHeavyFlowIsRedFromTheThresholdsAlone() {
-        assertEquals(TrafficLight.RED, classify(pain = 10, energy = 4, bleeding = BleedingLevel.HEAVY))
+        assertEquals(TrafficLight.RED, classify(pain = 10, energy = 4, bleeding = FlowLevel.HEAVY))
         assertEquals(TrafficLight.RED, classify(pain = 10))
     }
 

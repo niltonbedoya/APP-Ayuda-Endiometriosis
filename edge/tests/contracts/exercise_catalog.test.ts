@@ -21,11 +21,11 @@ describe('P6-S1 exercise catalog', () => {
     expect(EXERCISE_CATALOG.default_sessions).toStrictEqual(raw.default_sessions);
   });
 
-  it('holds 9 restorative and 9 strength exercises with valid, unique ids', () => {
+  it('holds 9 gentle and 9 strength exercises with valid, unique ids', () => {
     const ids = EXERCISE_CATALOG.exercises.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(ExerciseIdSchema.safeParse(id).success, id).toBe(true);
-    expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'RESTORATIVE')).toHaveLength(9);
+    expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE')).toHaveLength(9);
     expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'STRENGTH')).toHaveLength(9);
   });
 
@@ -34,9 +34,9 @@ describe('P6-S1 exercise catalog', () => {
     expect(EXERCISE_CATALOG.byId.get('burpees')).toBeUndefined();
   });
 
-  it('has no loaded restorative exercise (SAF-3)', () => {
-    const restorative = EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'RESTORATIVE');
-    expect(restorative.filter((entry) => entry.load_tags.length > 0)).toStrictEqual([]);
+  it('has no loaded gentle exercise (WEL-2)', () => {
+    const gentle = EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE');
+    expect(gentle.filter((entry) => entry.load_tags.length > 0)).toStrictEqual([]);
   });
 
   it('default sessions use known ids of their own modality', () => {
@@ -54,7 +54,7 @@ describe('P6-S1 exercise catalog', () => {
     ['an unknown key', () => withExercises([{ ...raw.exercises[0], weight_kg: 4 }, ...raw.exercises.slice(1)])],
     [
       'a default session with an id of another modality',
-      () => ({ ...raw, default_sessions: { ...raw.default_sessions, RESTORATIVE: ['glute_bridge'] } }),
+      () => ({ ...raw, default_sessions: { ...raw.default_sessions, GENTLE: ['glute_bridge'] } }),
     ],
     [
       'a default session with an unknown id',

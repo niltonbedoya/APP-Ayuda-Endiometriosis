@@ -52,7 +52,7 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.export.ExportDay
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.ReplaceTarget
@@ -348,7 +348,7 @@ private fun setNutrition(state: NutritionUiState) {
         rule.onNodeWithTag(MovementTags.GUIDANCE, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.STOP, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.PERSONALIZE_UNAVAILABLE, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
-        assertExerciseCardsFit(ExerciseCatalog.DEFAULT.defaultSessions.getValue(Modality.RESTORATIVE))
+        assertExerciseCardsFit(ExerciseCatalog.DEFAULT.defaultSessions.getValue(Modality.GENTLE))
         assertNavigationFits()
     }
 
@@ -431,7 +431,7 @@ private fun setNutrition(state: NutritionUiState) {
     /** R4: "Exportar mis registros" at 320 dp and 200 %: both ranges, both actions and every message fit. */
     @Test
     fun exportFitsWithLargeText() {
-        val row = ExportDay(Math.toIntExact(TODAY.toEpochDay()), CheckIn(3, 3, 1, BleedingLevel.LIGHT), TrafficLight.GREEN, null)
+        val row = ExportDay(Math.toIntExact(TODAY.toEpochDay()), CheckIn(3, 3, 1, FlowLevel.LIGHT), TrafficLight.GREEN, null)
         setExport(ExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false, rows = listOf(row), exportFailed = true))
 
         listOf(ExportTags.FROM, ExportTags.TO, ExportTags.PDF, ExportTags.CSV).forEach(::assertTargetFits)

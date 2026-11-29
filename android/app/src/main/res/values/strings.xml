@@ -320,9 +320,9 @@
     <string name="movement_no_checkin_title">Aún no has registrado cómo estás hoy</string>
     <string name="movement_no_checkin_body">Mientras tanto, te proponemos una sesión suave de recuperación. Si registras cómo estás, la sesión se ajusta a tu día.</string>
     <string name="movement_checkin">Registrar cómo estoy</string>
-    <string name="movement_modality_restorative">Recuperación suave</string>
+    <string name="movement_modality_gentle">Recuperación suave</string>
     <string name="movement_modality_strength">Fuerza progresiva</string>
-    <string name="movement_restorative_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
+    <string name="movement_gentle_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
     <string name="movement_strength_guidance">Fuerza a tu ritmo. Si hoy cuesta más, haz menos series o descansa más: también cuenta.</string>
     <string name="movement_session_default">Tu sesión de hoy</string>
     <string name="movement_session_personalized">Tu sesión personalizada</string>

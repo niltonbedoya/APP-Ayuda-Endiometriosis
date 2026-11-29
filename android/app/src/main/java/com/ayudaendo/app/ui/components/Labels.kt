@@ -2,7 +2,7 @@ package com.ayudaendo.app.ui.components
 
 import androidx.annotation.StringRes
 import com.ayudaendo.app.R
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.TrafficLight
 
 /** Single mapping from domain values to Spanish copy, so every screen words them the same way. */
@@ -15,23 +15,23 @@ object Labels {
     }
 
     @StringRes
-    fun bleeding(level: BleedingLevel): Int = when (level) {
-        BleedingLevel.NONE -> R.string.bleeding_none
-        BleedingLevel.SPOTTING -> R.string.bleeding_spotting
-        BleedingLevel.LIGHT -> R.string.bleeding_light
-        BleedingLevel.MODERATE -> R.string.bleeding_moderate
-        BleedingLevel.HEAVY -> R.string.bleeding_heavy
-        BleedingLevel.VERY_HEAVY -> R.string.bleeding_very_heavy
+    fun flow(level: FlowLevel): Int = when (level) {
+        FlowLevel.NONE -> R.string.bleeding_none
+        FlowLevel.SPOTTING -> R.string.bleeding_spotting
+        FlowLevel.LIGHT -> R.string.bleeding_light
+        FlowLevel.MODERATE -> R.string.bleeding_moderate
+        FlowLevel.HEAVY -> R.string.bleeding_heavy
+        FlowLevel.VERY_HEAVY -> R.string.bleeding_very_heavy
     }
 
     @StringRes
-    fun bleedingDescription(level: BleedingLevel): Int = when (level) {
-        BleedingLevel.NONE -> R.string.bleeding_none_desc
-        BleedingLevel.SPOTTING -> R.string.bleeding_spotting_desc
-        BleedingLevel.LIGHT -> R.string.bleeding_light_desc
-        BleedingLevel.MODERATE -> R.string.bleeding_moderate_desc
-        BleedingLevel.HEAVY -> R.string.bleeding_heavy_desc
-        BleedingLevel.VERY_HEAVY -> R.string.bleeding_very_heavy_desc
+    fun flowDescription(level: FlowLevel): Int = when (level) {
+        FlowLevel.NONE -> R.string.bleeding_none_desc
+        FlowLevel.SPOTTING -> R.string.bleeding_spotting_desc
+        FlowLevel.LIGHT -> R.string.bleeding_light_desc
+        FlowLevel.MODERATE -> R.string.bleeding_moderate_desc
+        FlowLevel.HEAVY -> R.string.bleeding_heavy_desc
+        FlowLevel.VERY_HEAVY -> R.string.bleeding_very_heavy_desc
     }
 
     /** Energy 1..5. */

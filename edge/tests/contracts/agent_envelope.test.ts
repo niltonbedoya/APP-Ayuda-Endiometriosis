@@ -7,7 +7,7 @@ import {
   CONTRACT_SCHEMAS,
   MAX_MESSAGE_CHARS,
 } from '../../src/core/contracts/index.ts';
-import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, weeklyNutritionPlan, workoutPlan } from '../fixtures/contracts.ts';
 
 const request: AgentRequest = {
   type: 'WORKOUT_PLAN',
@@ -20,7 +20,7 @@ const completed: AgentResponse = {
   outcome: 'COMPLETED',
   request_type: 'WORKOUT_PLAN',
   wellness_notice: 'WELLNESS_V1',
-  result: workoutPrescription,
+  result: workoutPlan,
   audit: { status: 'APPROVED', contract_violations: [], safety_violations: [], atomic_parity_verified: false },
   provider: 'gemini',
   model: 'gemini-flash-latest',
@@ -126,7 +126,7 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
   });
 
   it('requires a replace fallback result to be a WeeklyNutritionPlan', () => {
-    expect(issueCodes({ ...replaceFallback, result: workoutPrescription })).toEqual([
+    expect(issueCodes({ ...replaceFallback, result: workoutPlan })).toEqual([
       'result:must be a WeeklyNutritionPlan for NUTRITION_REPLACE',
     ]);
   });
@@ -136,13 +136,13 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
   });
 
   it('accepts a WORKOUT_PLAN fallback carrying the safe default session (P6-S4)', () => {
-    expect(issueCodes({ ...fallback, result: workoutPrescription })).toEqual([]);
+    expect(issueCodes({ ...fallback, result: workoutPlan })).toEqual([]);
     expect(issueCodes(fallback)).toEqual([]);
   });
 
-  it('requires a WORKOUT_PLAN fallback result to be a WorkoutPrescription', () => {
+  it('requires a WORKOUT_PLAN fallback result to be a WorkoutPlan', () => {
     expect(issueCodes({ ...fallback, result: weeklyNutritionPlan })).toEqual([
-      'result:must be a WorkoutPrescription for WORKOUT_PLAN',
+      'result:must be a WorkoutPlan for WORKOUT_PLAN',
     ]);
   });
 });

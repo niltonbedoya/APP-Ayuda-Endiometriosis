@@ -17,7 +17,7 @@ function withDay(plan: WeeklyNutritionPlan, position: number, day: MenuDay): Wee
 }
 
 describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
-  it('approves a candidate that changes only the target meal and recomputes the grocery list (SAF-4)', () => {
+  it('approves a candidate that changes only the target meal and recomputes the grocery list (WEL-3)', () => {
     const report = audit(replacedPlan);
     expect(report).toMatchObject({
       status: 'APPROVED',

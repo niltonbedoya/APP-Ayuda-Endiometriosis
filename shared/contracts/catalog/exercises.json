@@ -1,10 +1,10 @@
 {
   "catalog_version": "1",
-  "notes": "Curated exercise library (Phase 6, SAF-3). The single source of truth for exercise ids, modality, load tags and timer defaults on every side. Display names and posture cues are UI copy and live in the apps' string resources, keyed by id. `target` and `summary` are English and only steer the planner model. A model may only pick ids whose modality equals the one the status selects; load tags always come from here, never from the model.",
+  "notes": "Curated exercise library (Phase 6, WEL-2). The single source of truth for exercise ids, modality, load tags and timer defaults on every side. Display names and posture cues are UI copy and live in the apps' string resources, keyed by id. `target` and `summary` are English and only steer the planner model. A model may only pick ids whose modality equals the one the status selects; load tags always come from here, never from the model.",
   "exercises": [
     {
       "id": "diaphragmatic_breathing",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "diaphragm and pelvic floor coordination",
       "summary": "Lying on the back, knees bent, slow belly breathing that lets the pelvic floor drop on the inhale.",
@@ -16,7 +16,7 @@
     },
     {
       "id": "pelvic_floor_relaxation",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "pelvic floor down-training",
       "summary": "Lying with the knees supported, gentle release of the pelvic floor timed with the exhale, no squeezing.",
@@ -28,7 +28,7 @@
     },
     {
       "id": "childs_pose",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "lumbopelvic decompression",
       "summary": "Kneeling, hips back towards the heels, arms forward, a cushion under the chest if needed.",
@@ -40,7 +40,7 @@
     },
     {
       "id": "supine_knee_rock",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "lumbopelvic decompression",
       "summary": "Lying on the back, knees bent and together, slow small rocks from side to side within comfort.",
@@ -52,7 +52,7 @@
     },
     {
       "id": "cat_cow",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "spinal mobility",
       "summary": "On hands and knees, slow rounding and gentle arching of the back with the breath, small range.",
@@ -64,7 +64,7 @@
     },
     {
       "id": "supported_butterfly",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "hip and pelvic floor release",
       "summary": "Lying on the back, soles of the feet together, knees resting on cushions, slow breathing.",
@@ -76,7 +76,7 @@
     },
     {
       "id": "legs_up_the_wall",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "relaxation and lower back release",
       "summary": "Lying on the back with the legs resting up a wall, a folded towel under the hips if comfortable.",
@@ -88,7 +88,7 @@
     },
     {
       "id": "glute_ball_release",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "myofascial release of the glutes",
       "summary": "Lying or standing against a wall with a soft ball under one buttock, slow pressure that never hurts.",
@@ -100,7 +100,7 @@
     },
     {
       "id": "supine_piriformis_stretch",
-      "modality": "RESTORATIVE",
+      "modality": "GENTLE",
       "load_tags": [],
       "target": "deep hip rotator stretch",
       "summary": "Lying on the back, ankle crossed over the opposite knee, gentle pull of the lower leg towards the chest.",
@@ -220,7 +220,7 @@
     }
   ],
   "default_sessions": {
-    "RESTORATIVE": ["diaphragmatic_breathing", "pelvic_floor_relaxation", "supine_knee_rock", "childs_pose", "supported_butterfly"],
+    "GENTLE": ["diaphragmatic_breathing", "pelvic_floor_relaxation", "supine_knee_rock", "childs_pose", "supported_butterfly"],
     "STRENGTH": ["glute_bridge", "bird_dog", "side_lying_clam", "dead_bug", "bodyweight_squat", "band_row"]
   }
 }

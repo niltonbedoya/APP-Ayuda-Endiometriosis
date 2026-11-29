@@ -4,7 +4,7 @@ import {
   ExerciseIdSchema,
   type Modality,
   type TrafficLightStatus,
-  type WorkoutPrescription,
+  type WorkoutPlan,
 } from '../core/contracts/index.ts';
 import { modalityFor } from '../core/safety/index.ts';
 import { type CatalogExercise, EXERCISE_CATALOG, type ExerciseCatalog, type ExerciseDose } from '../core/workout/index.ts';
@@ -47,40 +47,40 @@ function composeExercise({ exercise_id, sets }: TrainerPick, catalog: ExerciseCa
     sets,
     reps_or_duration: entry === undefined ? '' : doseText(entry.dose),
     video_ref: entry?.video_ref ?? '',
-    safety_notes: '',
+    movement_notes: '',
     load_tags: entry === undefined ? [] : [...entry.load_tags],
   };
 }
 
 /**
- * The full prescription composed deterministically from the picks and the catalog (L16): the modality
+ * The full plan composed deterministically from the picks and the catalog (L16): the modality
  * comes from the status, never from the model, and every text field from the catalog. The apps render
  * names, cues and dose from their own es-ES strings keyed by `exercise_id`.
  */
-export function composePrescription(
+export function composePlan(
   picks: readonly TrainerPick[],
   status: TrafficLightStatus,
   catalog: ExerciseCatalog = EXERCISE_CATALOG,
-): WorkoutPrescription {
+): WorkoutPlan {
   return {
     modality: modalityFor(status),
     exercises: picks.map((pick) => composeExercise(pick, catalog)),
-    contraindicated_movements: [],
+    intensity_guidelines: [],
   };
 }
 
 /** The safe fallback (L16): the catalog default session for the status. */
-export function defaultPrescription(status: TrafficLightStatus, catalog: ExerciseCatalog = EXERCISE_CATALOG): WorkoutPrescription {
+export function defaultPlan(status: TrafficLightStatus, catalog: ExerciseCatalog = EXERCISE_CATALOG): WorkoutPlan {
   const picks = catalog.default_sessions[modalityFor(status)].flatMap((id): TrainerPick[] => {
     const entry = catalog.byId.get(id);
     return entry === undefined ? [] : [{ exercise_id: id, sets: entry.default_sets }];
   });
-  return composePrescription(picks, status, catalog);
+  return composePlan(picks, status, catalog);
 }
 
 const TRAINER_PROMPT = [
   'You are entrenador_personal, the movement trainer. Pick one session for today from allowed_exercises and answer as JSON: {"exercises":[{"exercise_id":"...","sets":N}]}.',
-  'The server already chose modality from traffic_light_status: RED is restorative only (breathing, pelvic floor down-training, decompression, gentle mobility); YELLOW and GREEN allow progressive strength. allowed_exercises holds only the exercises allowed today.',
+  'The server already chose modality from traffic_light_status: RED is gentle only (breathing, pelvic floor down-training, decompression, gentle mobility); YELLOW and GREEN allow progressive strength. allowed_exercises holds only the exercises allowed today.',
   `Pick ${TRAINER_MIN_PICKS} to ${TRAINER_MAX_PICKS} different exercises, each id exactly as written in allowed_exercises and each at most once, in the order they should be done, starting with the gentlest.`,
   'sets is an integer from 1 to that exercise\'s max_sets; default_sets is the usual choice. On YELLOW prefer fewer sets than on GREEN.',
   'current_phase, when present, may guide the choice: MENSTRUAL favours the gentlest options and fewer sets; FOLLICULAR and OVULATORY can use the full allowed range; LUTEAL favours steady, moderate work.',
@@ -109,7 +109,7 @@ function trainerInput(context: SpecialistContext): Readonly<Record<string, unkno
 
 /**
  * P6-S4: the `WORKOUT_PLAN` specialist. The model only picks catalog ids and sets for the modality the
- * status selects (SAF-3); the edge composes the prescription and the auditor runs the catalog gate on it.
+ * status selects (WEL-2); the edge composes the plan and the auditor runs the catalog gate on it.
  * Its fallback is the catalog default session. A short structured answer, so the base tier and the
  * default 30 s route deadline fit.
  */
@@ -121,7 +121,7 @@ export const WORKOUT_TRAINER: SpecialistAgent = {
   composer: {
     schema: TrainerPicksSchema,
     schemaName: 'workout_picks',
-    compose: (output, context) => composePrescription(TrainerPicksSchema.parse(output).exercises, context.traffic_light_status),
-    fallback: (context) => defaultPrescription(context.traffic_light_status),
+    compose: (output, context) => composePlan(TrainerPicksSchema.parse(output).exercises, context.traffic_light_status),
+    fallback: (context) => defaultPlan(context.traffic_light_status),
   },
 };

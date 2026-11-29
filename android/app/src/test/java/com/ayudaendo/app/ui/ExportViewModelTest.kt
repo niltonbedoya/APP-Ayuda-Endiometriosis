@@ -12,7 +12,7 @@ import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.ui.screens.export.ExportEvent
 import com.ayudaendo.app.ui.screens.export.ExportViewModel
 import com.ayudaendo.shared.export.ExportDay
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.test.runTest
@@ -31,7 +31,7 @@ class ExportViewModelTest : MainDispatcherTest() {
     private fun viewModel() = ExportViewModel(ObserveExportRowsUseCase(checkIns), exporter, fixedClock())
 
     private fun stored(date: LocalDate, pain: Int, light: TrafficLight, note: String? = null) =
-        DailyCheckIn(date = date, checkIn = CheckIn(pain, 3, 1, BleedingLevel.LIGHT), note = note, trafficLight = light)
+        DailyCheckIn(date = date, checkIn = CheckIn(pain, 3, 1, FlowLevel.LIGHT), note = note, trafficLight = light)
 
     private fun DailyCheckIn.row() = ExportDay(Math.toIntExact(date.toEpochDay()), checkIn, trafficLight, note)
 

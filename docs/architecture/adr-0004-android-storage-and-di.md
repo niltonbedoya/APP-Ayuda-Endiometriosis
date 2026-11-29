@@ -24,7 +24,7 @@ Phase 2 ships the Android MVP fully offline (Phase 5 adds one network use, the e
 - Version 2 (Phase 5) adds two tables, so Room's `AutoMigration(from = 1, to = 2)` creates them and keeps every existing row:
   - `nutrition_plan`: one row (`id = 0`) with `schema_version` and `plan_json`, the accepted weekly menu as the shared `WeeklyNutritionPlan` JSON (`AgentJson`). `schema_version` (currently 1) names the JSON shape. A row with an unknown version or unreadable JSON reads as "no plan" instead of crashing. Proposals are never stored: only a plan the user accepted (HITL).
   - `install_token`: one row with the anonymous edge install token. It is not health data, but it lives in the encrypted database so erasing everything also forgets the install id.
-- The grocery list stored inside the plan is always rebuilt on the device from the enabled days (SAF-4), on accept, on every tick and on every read; a list received from the edge is discarded.
+- The grocery list stored inside the plan is always rebuilt on the device from the enabled days (WEL-3), on accept, on every tick and on every read; a list received from the edge is discarded.
 - `AppDatabaseMigrationTest` builds each old version from its exported schema JSON (create statements and setup queries, like Room's `MigrationTestHelper`), fills it with rows of that era and opens it with the current `AppDatabase`, which validates the migrated schema. The test reads the schemas from `android/app/schemas/` through the `room.schemaDir` system property set in Gradle; it does not need `room-testing` or test assets. Every future version adds its own case.
 
 **Passphrase**

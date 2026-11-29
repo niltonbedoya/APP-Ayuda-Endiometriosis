@@ -1,0 +1,224 @@
+{
+  "rules_version": "2",
+  "notes": "M4 wellness contracts (docs/wellness/rules-v2.md §6). Each case is one wire document for one contract: CheckIn, WellnessState or WorkoutPlan. A valid document is accepted and read back unchanged (numbers compare as numbers); an invalid one is rejected. Unknown keys are rejected, so the retired names (pain_score, bleeding_level, confidence_score, projected_risk_window, risk_intensity, RESTORATIVE, contraindicated_movements, safety_notes) never pass. Vitest parses with the Zod contracts, the Kotlin JVM tests and XCTest with SwiftInterop.canonicalContractJson.",
+  "cases": [
+    {
+      "name": "check-in at the lowest values",
+      "contract": "CheckIn",
+      "document": { "discomfort": 0, "energy": 1, "bloating": 0, "flow_level": "NONE" },
+      "valid": true
+    },
+    {
+      "name": "check-in at the highest values",
+      "contract": "CheckIn",
+      "document": { "discomfort": 10, "energy": 5, "bloating": 3, "flow_level": "VERY_HEAVY" },
+      "valid": true
+    },
+    {
+      "name": "check-in with spotting",
+      "contract": "CheckIn",
+      "document": { "discomfort": 4, "energy": 3, "bloating": 2, "flow_level": "SPOTTING" },
+      "valid": true
+    },
+    {
+      "name": "check-in with pain_score instead of discomfort is rejected",
+      "contract": "CheckIn",
+      "document": { "pain_score": 3, "energy": 4, "bloating": 1, "flow_level": "LIGHT" },
+      "valid": false
+    },
+    {
+      "name": "check-in with pain_score next to discomfort is rejected",
+      "contract": "CheckIn",
+      "document": { "discomfort": 3, "pain_score": 3, "energy": 4, "bloating": 1, "flow_level": "LIGHT" },
+      "valid": false
+    },
+    {
+      "name": "check-in with bleeding_level instead of flow_level is rejected",
+      "contract": "CheckIn",
+      "document": { "discomfort": 3, "energy": 4, "bloating": 1, "bleeding_level": "LIGHT" },
+      "valid": false
+    },
+    {
+      "name": "check-in with discomfort above 10 is rejected",
+      "contract": "CheckIn",
+      "document": { "discomfort": 11, "energy": 4, "bloating": 1, "flow_level": "LIGHT" },
+      "valid": false
+    },
+    {
+      "name": "check-in with negative discomfort is rejected",
+      "contract": "CheckIn",
+      "document": { "discomfort": -1, "energy": 4, "bloating": 1, "flow_level": "LIGHT" },
+      "valid": false
+    },
+    {
+      "name": "check-in with an unknown flow level is rejected",
+      "contract": "CheckIn",
+      "document": { "discomfort": 3, "energy": 4, "bloating": 1, "flow_level": "CLOTS" },
+      "valid": false
+    },
+    {
+      "name": "wellness state with a low energy window",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" }
+      },
+      "valid": true
+    },
+    {
+      "name": "wellness state with a one-day window and full confidence",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "MENSTRUAL", "traffic_light_status": "RED", "cycle_day": 1, "estimate_confidence": 1,
+        "projected_low_energy_window": { "start_day": 1, "end_day": 1, "intensity": "LOW" }
+      },
+      "valid": true
+    },
+    {
+      "name": "wellness state with no confidence yet",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "FOLLICULAR", "traffic_light_status": "GREEN", "cycle_day": 9, "estimate_confidence": 0,
+        "projected_low_energy_window": { "start_day": 7, "end_day": 14, "intensity": "MEDIUM" }
+      },
+      "valid": true
+    },
+    {
+      "name": "wellness state with confidence_score instead of estimate_confidence is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "confidence_score": 0.72,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with projected_risk_window is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_risk_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with risk_intensity in the window is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "risk_intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with a window that ends before it starts is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 5, "end_day": 4, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with a window starting on day 0 is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 0, "end_day": 4, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with confidence above 1 is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 1.5,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with cycle day 0 is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 0, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" }
+      },
+      "valid": false
+    },
+    {
+      "name": "wellness state with a clinical field is rejected",
+      "contract": "WellnessState",
+      "document": {
+        "current_phase": "LUTEAL", "traffic_light_status": "YELLOW", "cycle_day": 24, "estimate_confidence": 0.72,
+        "projected_low_energy_window": { "start_day": 2, "end_day": 5, "intensity": "HIGH" },
+        "clinical_risk": "HIGH"
+      },
+      "valid": false
+    },
+    {
+      "name": "gentle workout plan with movement notes and intensity guidelines",
+      "contract": "WorkoutPlan",
+      "document": {
+        "modality": "GENTLE",
+        "exercises": [
+          {
+            "exercise_id": "diaphragmatic_breathing", "name": "Respiración diafragmática", "biomechanical_target": "diaphragm",
+            "sets": 3, "reps_or_duration": "60 s", "video_ref": "catalog/diaphragmatic_breathing",
+            "movement_notes": "Respira despacio y sin prisa.", "load_tags": []
+          }
+        ],
+        "intensity_guidelines": ["Ritmo suave, sin peso."]
+      },
+      "valid": true
+    },
+    {
+      "name": "strength workout plan with an exercise without sets and no guidelines",
+      "contract": "WorkoutPlan",
+      "document": {
+        "modality": "STRENGTH",
+        "exercises": [
+          {
+            "exercise_id": "glute_bridge", "name": "Puente de glúteo", "biomechanical_target": "glutes",
+            "reps_or_duration": "12", "video_ref": "catalog/glute_bridge", "movement_notes": "", "load_tags": ["HEAVY_LOAD"]
+          }
+        ],
+        "intensity_guidelines": []
+      },
+      "valid": true
+    },
+    {
+      "name": "workout plan with the RESTORATIVE modality is rejected",
+      "contract": "WorkoutPlan",
+      "document": { "modality": "RESTORATIVE", "exercises": [], "intensity_guidelines": [] },
+      "valid": false
+    },
+    {
+      "name": "workout plan with contraindicated_movements instead of intensity_guidelines is rejected",
+      "contract": "WorkoutPlan",
+      "document": { "modality": "GENTLE", "exercises": [], "contraindicated_movements": [] },
+      "valid": false
+    },
+    {
+      "name": "workout plan with contraindicated_movements next to intensity_guidelines is rejected",
+      "contract": "WorkoutPlan",
+      "document": { "modality": "GENTLE", "exercises": [], "intensity_guidelines": [], "contraindicated_movements": ["saltos"] },
+      "valid": false
+    },
+    {
+      "name": "workout plan with safety_notes instead of movement_notes is rejected",
+      "contract": "WorkoutPlan",
+      "document": {
+        "modality": "GENTLE",
+        "exercises": [
+          {
+            "exercise_id": "diaphragmatic_breathing", "name": "Respiración diafragmática", "biomechanical_target": "diaphragm",
+            "reps_or_duration": "60 s", "video_ref": "catalog/diaphragmatic_breathing", "safety_notes": "", "load_tags": []
+          }
+        ],
+        "intensity_guidelines": []
+      },
+      "valid": false
+    }
+  ]
+}

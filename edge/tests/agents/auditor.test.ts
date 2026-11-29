@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { type AuditContext, auditArtifact, supplementDrugDoseViolations } from '../../src/agents/index.ts';
-import type { WeeklyNutritionPlan, WorkoutPrescription } from '../../src/core/contracts/index.ts';
+import type { WeeklyNutritionPlan, WorkoutPlan } from '../../src/core/contracts/index.ts';
 import { consolidateGroceries } from '../../src/core/safety/index.ts';
-import { weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import { weeklyNutritionPlan, workoutPlan } from '../fixtures/contracts.ts';
 
 const green: AuditContext = { traffic_light_status: 'GREEN' };
 const red: AuditContext = { ...green, traffic_light_status: 'RED' };
 
-const strength: WorkoutPrescription = {
+const strength: WorkoutPlan = {
   modality: 'STRENGTH',
   exercises: [
     {
-      ...workoutPrescription.exercises[0]!,
+      ...workoutPlan.exercises[0]!,
       exercise_id: 'dumbbell_romanian_deadlift',
       name: 'Sentadilla',
       video_ref: 'catalog/dumbbell_romanian_deadlift',
       load_tags: ['HEAVY_LOAD', 'HIGH_INTRA_ABDOMINAL_PRESSURE'],
     },
   ],
-  contraindicated_movements: [],
+  intensity_guidelines: [],
 };
 
 describe('auditor: Zod contract', () => {
   it('rejects an artifact that breaks its contract, never passing it through', () => {
-    const report = auditArtifact('WORKOUT_PRESCRIPTION', { ...workoutPrescription, modality: 'CARDIO', extra: 1 }, green);
+    const report = auditArtifact('WORKOUT_PLAN', { ...workoutPlan, modality: 'CARDIO', extra: 1 }, green);
     expect(report).toStrictEqual({
       status: 'REJECTED_WITH_RETRY',
       contract_violations: [':unrecognized_keys', 'modality:invalid_value'],
@@ -35,7 +35,7 @@ describe('auditor: Zod contract', () => {
 
   it.each([
     ['WEEKLY_NUTRITION_PLAN', weeklyNutritionPlan],
-    ['WORKOUT_PRESCRIPTION', strength],
+    ['WORKOUT_PLAN', strength],
   ] as const)('approves a valid %s', (kind, artifact) => {
     const report = auditArtifact(kind, artifact, green);
     expect(report.status).toBe('APPROVED');
@@ -52,61 +52,61 @@ describe('auditor: Zod contract', () => {
   });
 });
 
-describe('auditor: SAF-3 workout gate', () => {
+describe('auditor: WEL-2 workout gate', () => {
   it('rejects strength and loaded exercises on RED', () => {
-    const report = auditArtifact('WORKOUT_PRESCRIPTION', strength, red);
+    const report = auditArtifact('WORKOUT_PLAN', strength, red);
     expect(report.status).toBe('REJECTED_WITH_RETRY');
     expect(report.safety_violations).toEqual(['FORBIDDEN_LOAD_ON_RED:Sentadilla', 'MODALITY_MISMATCH', 'STRENGTH_ON_RED']);
     expect(report.payload).toBeNull();
   });
 
-  it('rejects a loaded catalog exercise hidden in a restorative session on RED', () => {
-    const hidden: WorkoutPrescription = {
-      ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, exercise_id: 'forearm_plank', name: 'Plancha', load_tags: [] }],
+  it('rejects a loaded catalog exercise hidden in a gentle session on RED', () => {
+    const hidden: WorkoutPlan = {
+      ...workoutPlan,
+      exercises: [{ ...workoutPlan.exercises[0]!, exercise_id: 'forearm_plank', name: 'Plancha', load_tags: [] }],
     };
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', hidden, red).safety_violations).toEqual([
+    expect(auditArtifact('WORKOUT_PLAN', hidden, red).safety_violations).toEqual([
       'CATALOG_MODALITY:forearm_plank',
       'FORBIDDEN_LOAD_ON_RED:Plancha',
     ]);
   });
 
   it('overwrites model load tags and video refs from the catalog in the approved payload (P6-S3)', () => {
-    const tagged: WorkoutPrescription = {
-      ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, load_tags: ['IMPACT'], video_ref: 'https://example.invalid/v' }],
+    const tagged: WorkoutPlan = {
+      ...workoutPlan,
+      exercises: [{ ...workoutPlan.exercises[0]!, load_tags: ['IMPACT'], video_ref: 'https://example.invalid/v' }],
     };
-    const report = auditArtifact('WORKOUT_PRESCRIPTION', tagged, red);
+    const report = auditArtifact('WORKOUT_PLAN', tagged, red);
     expect(report.status).toBe('APPROVED');
-    expect(report.payload).toStrictEqual(workoutPrescription);
+    expect(report.payload).toStrictEqual(workoutPlan);
   });
 
   it('rejects an id outside the catalog', () => {
-    const unknown: WorkoutPrescription = {
-      ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, exercise_id: 'burpees' }],
+    const unknown: WorkoutPlan = {
+      ...workoutPlan,
+      exercises: [{ ...workoutPlan.exercises[0]!, exercise_id: 'burpees' }],
     };
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', unknown, red).safety_violations).toEqual(['UNKNOWN_EXERCISE:burpees']);
+    expect(auditArtifact('WORKOUT_PLAN', unknown, red).safety_violations).toEqual(['UNKNOWN_EXERCISE:burpees']);
   });
 
   it('has no pregnancy load rule: no pregnancy data is collected (SAF-5 removed)', () => {
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, green)).toMatchObject({ status: 'APPROVED', safety_violations: [] });
+    expect(auditArtifact('WORKOUT_PLAN', strength, green)).toMatchObject({ status: 'APPROVED', safety_violations: [] });
   });
 
-  it('approves restorative work on RED and strength on GREEN or YELLOW', () => {
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', workoutPrescription, red).status).toBe('APPROVED');
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, green).status).toBe('APPROVED');
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', strength, { ...green, traffic_light_status: 'YELLOW' }).status).toBe(
+  it('approves gentle work on RED and strength on GREEN or YELLOW', () => {
+    expect(auditArtifact('WORKOUT_PLAN', workoutPlan, red).status).toBe('APPROVED');
+    expect(auditArtifact('WORKOUT_PLAN', strength, green).status).toBe('APPROVED');
+    expect(auditArtifact('WORKOUT_PLAN', strength, { ...green, traffic_light_status: 'YELLOW' }).status).toBe(
       'APPROVED',
     );
   });
 
   it('marks parity as not applicable (false) outside nutrition plans', () => {
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', workoutPrescription, green).atomic_parity_verified).toBe(false);
+    expect(auditArtifact('WORKOUT_PLAN', workoutPlan, green).atomic_parity_verified).toBe(false);
   });
 });
 
-describe('auditor: SAF-4 grocery parity', () => {
+describe('auditor: WEL-3 grocery parity', () => {
   it('replaces a wrong LLM grocery list with the recomputed one', () => {
     const wrong: WeeklyNutritionPlan = {
       ...weeklyNutritionPlan,
@@ -204,12 +204,12 @@ describe('auditor: WEL-4 dosing language', () => {
       'DOSE_LANGUAGE:AMOUNT_WITH_UNIT:seasonality_notes.0',
       'SUPPLEMENT_TERM:seasonality_notes.0',
     ]);
-    const workout: WorkoutPrescription = {
-      ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, safety_notes: 'Antes, toma 400 mg de ibuprofeno.' }],
+    const workout: WorkoutPlan = {
+      ...workoutPlan,
+      exercises: [{ ...workoutPlan.exercises[0]!, movement_notes: 'Antes, toma 400 mg de ibuprofeno.' }],
     };
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', workout, green).safety_violations).toContain(
-      'DOSE_LANGUAGE:AMOUNT_WITH_UNIT:exercises.0.safety_notes',
+    expect(auditArtifact('WORKOUT_PLAN', workout, green).safety_violations).toContain(
+      'DOSE_LANGUAGE:AMOUNT_WITH_UNIT:exercises.0.movement_notes',
     );
   });
 
@@ -220,27 +220,27 @@ describe('auditor: WEL-4 dosing language', () => {
 
 describe('auditor report', () => {
   it('returns the audited artifact as payload only when approved', () => {
-    const report = auditArtifact('WORKOUT_PRESCRIPTION', workoutPrescription, red);
+    const report = auditArtifact('WORKOUT_PLAN', workoutPlan, red);
     expect(report).toStrictEqual({
       status: 'APPROVED',
       contract_violations: [],
       safety_violations: [],
       atomic_parity_verified: false,
-      payload: workoutPrescription,
+      payload: workoutPlan,
     });
   });
 
   it('combines rules and keeps violations sorted and unique', () => {
-    const workout: WorkoutPrescription = {
+    const workout: WorkoutPlan = {
       ...strength,
       exercises: [
-        { ...strength.exercises[0]!, safety_notes: 'cada 8 horas' },
-        { ...strength.exercises[0]!, safety_notes: 'cada 8 horas' },
+        { ...strength.exercises[0]!, movement_notes: 'cada 8 horas' },
+        { ...strength.exercises[0]!, movement_notes: 'cada 8 horas' },
       ],
     };
-    expect(auditArtifact('WORKOUT_PRESCRIPTION', workout, red).safety_violations).toEqual([
-      'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.0.safety_notes',
-      'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.1.safety_notes',
+    expect(auditArtifact('WORKOUT_PLAN', workout, red).safety_violations).toEqual([
+      'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.0.movement_notes',
+      'DOSE_LANGUAGE:EVERY_N_HOURS:exercises.1.movement_notes',
       'DUPLICATE_EXERCISE:dumbbell_romanian_deadlift',
       'FORBIDDEN_LOAD_ON_RED:Sentadilla',
       'MODALITY_MISMATCH',

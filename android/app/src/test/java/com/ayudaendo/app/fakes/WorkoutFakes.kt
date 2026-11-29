@@ -6,7 +6,7 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.AuditStatus
 import com.ayudaendo.shared.model.AuditSummary
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
@@ -14,14 +14,14 @@ import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.Notice
 import com.ayudaendo.shared.model.NoticeCode
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.model.WorkoutPrescription
+import com.ayudaendo.shared.model.WorkoutPlan
 import java.time.LocalDate
 
 /** A stored check-in for [date] whose saved traffic light is [light] (synthetic values). */
 fun storedCheckIn(
     light: TrafficLight,
     date: LocalDate = TODAY,
-    checkIn: CheckIn = CheckIn(painScore = if (light == TrafficLight.RED) 6 else 2, energy = 3, bloating = 1, bleedingLevel = BleedingLevel.NONE),
+    checkIn: CheckIn = CheckIn(discomfort = if (light == TrafficLight.RED) 6 else 2, energy = 3, bloating = 1, flowLevel = FlowLevel.NONE),
     note: String? = null,
 ) = DailyCheckIn(
     date = date,
@@ -30,15 +30,15 @@ fun storedCheckIn(
     trafficLight = light,
 )
 
-/** A model pick as the edge composes it; the model `name` and `safety_notes` are never shown. */
+/** A model pick as the edge composes it; the model `name` and `movement_notes` are never shown. */
 fun pick(id: String, sets: Int? = null, loadTags: List<LoadTag> = emptyList()) =
-    Exercise(exerciseId = id, name = "Texto del modelo que nunca se muestra", loadTags = loadTags, sets = sets, safetyNotes = "Nota libre que nunca se muestra")
+    Exercise(exerciseId = id, name = "Texto del modelo que nunca se muestra", loadTags = loadTags, sets = sets, movementNotes = "Nota libre que nunca se muestra")
 
-fun prescription(modality: Modality, vararg exercises: Exercise) = WorkoutPrescription(modality, exercises.toList())
+fun plan(modality: Modality, vararg exercises: Exercise) = WorkoutPlan(modality, exercises.toList())
 
-fun workoutCompleted(prescription: WorkoutPrescription) = AgentResponse.Completed(
+fun workoutCompleted(plan: WorkoutPlan) = AgentResponse.Completed(
     requestType = AgentRequestType.WORKOUT_PLAN,
-    result = AgentArtifact.Workout(prescription),
+    result = AgentArtifact.Workout(plan),
     audit = AuditSummary(AuditStatus.APPROVED, emptyList(), emptyList(), atomicParityVerified = true),
     provider = "gemini",
     model = "test-model",

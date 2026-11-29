@@ -1,13 +1,13 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 6 (`android/app/schemas/.../6.json`): same tables,
+/// The schema, identical to Android's Room schema version 7 (`android/app/schemas/.../7.json`): same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 6
+    static let currentVersion = 7
 
     /// Every table, in creation order. Erase clears all of them.
     static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token"]
@@ -66,6 +66,18 @@ enum DatabaseSchema {
                 + "SELECT `id`, `last_period_start`, `cycle_length`, `period_length` FROM `profile`",
             "DROP TABLE `profile`",
             "ALTER TABLE `profile_new` RENAME TO `profile`",
+        ],
+        // 7. M4 (ADR-0009): `check_ins` with the wellness names, `pain_score` → `discomfort` and `bleeding_level` →
+        // `flow_level`, the same statements as Android's `MIGRATION_6_7`. The table is rebuilt in this step's transaction
+        // and every row is copied with every value unchanged (the flow values keep their names), its traffic light included.
+        [
+            "CREATE TABLE IF NOT EXISTS `check_ins_new` (`date` TEXT NOT NULL, `discomfort` INTEGER NOT NULL, "
+                + "`energy` INTEGER NOT NULL, `bloating` INTEGER NOT NULL, `flow_level` TEXT NOT NULL, `note` TEXT, "
+                + "`traffic_light` TEXT NOT NULL, PRIMARY KEY(`date`))",
+            "INSERT INTO `check_ins_new` (`date`, `discomfort`, `energy`, `bloating`, `flow_level`, `note`, `traffic_light`) "
+                + "SELECT `date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light` FROM `check_ins`",
+            "DROP TABLE `check_ins`",
+            "ALTER TABLE `check_ins_new` RENAME TO `check_ins`",
         ],
     ]
 

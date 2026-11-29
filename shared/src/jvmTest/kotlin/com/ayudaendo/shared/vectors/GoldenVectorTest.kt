@@ -8,9 +8,10 @@ import com.ayudaendo.shared.cycle.CycleInput
 import com.ayudaendo.shared.export.CivilDate
 import com.ayudaendo.shared.export.ExportDay
 import com.ayudaendo.shared.export.ExportRules
-import com.ayudaendo.shared.model.BiologicalState
+import com.ayudaendo.shared.interop.SwiftInterop
+import com.ayudaendo.shared.model.WellnessState
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
+import com.ayudaendo.shared.model.Intensity
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
@@ -21,7 +22,7 @@ import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.model.WorkoutPrescription
+import com.ayudaendo.shared.model.WorkoutPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
 import com.ayudaendo.shared.nutrition.GroceryParity
 import com.ayudaendo.shared.text.TextNormalizer
@@ -31,6 +32,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,7 +63,7 @@ class GoldenVectorTest {
         rulesVersion: String,
         cases: List<C>,
         name: (C) -> String,
-        expectedVersion: String = SharedInfo.SAFETY_RULES_VERSION,
+        expectedVersion: String = SharedInfo.WELLNESS_RULES_VERSION,
         check: (C) -> String?,
     ) {
         assertEquals(expectedVersion, rulesVersion, "$fileName rules_version")
@@ -110,7 +116,7 @@ class GoldenVectorTest {
             mismatch(case.expected, WorkoutGate.modalityFor(case.status))
         }
         runAll("workout_gate.json#violation_cases", file.rulesVersion, file.violationCases, { it.name }) { case ->
-            mismatch(case.expected, WorkoutGate.violations(case.prescription.toDomain(), case.status))
+            mismatch(case.expected, WorkoutGate.violations(case.plan.toDomain(), case.status))
         }
     }
 
@@ -118,10 +124,10 @@ class GoldenVectorTest {
     fun catalogGateVectors() {
         val file = load<CatalogGateFile>("catalog_gate.json")
         runAll("catalog_gate.json", file.rulesVersion, file.cases, { it.name }) { case ->
-            val result = WorkoutGate.evaluate(case.prescription, case.status, ExerciseCatalog.DEFAULT)
+            val result = WorkoutGate.evaluate(case.plan, case.status, ExerciseCatalog.DEFAULT)
             mismatch(case.expectedViolations, result.violations)?.let { "violations $it" }
                 ?: mismatch(case.expectedNormalized, result.normalized.exercises.map(NormalizedExercise::of))?.let { "normalized $it" }
-                ?: mismatch(case.prescription.modality, result.normalized.modality)?.let { "modality $it" }
+                ?: mismatch(case.plan.modality, result.normalized.modality)?.let { "modality $it" }
         }
     }
 
@@ -130,6 +136,21 @@ class GoldenVectorTest {
         val file = load<VectorFile<CycleCase>>("cycle.json")
         runAll("cycle.json", file.rulesVersion, file.cases, { it.name }, SharedInfo.CYCLE_RULES_VERSION) { case ->
             mismatch(case.expected, CycleEngine.forecast(case.input)?.let(ExpectedForecast::of))
+        }
+    }
+
+    /** M4: one wire document per case; a valid one is read back unchanged, an invalid one is rejected (strict keys). */
+    @Test
+    fun wellnessContractVectors() {
+        val file = load<WellnessContractFile>("wellness_contracts.json")
+        assertEquals(setOf("CheckIn", "WellnessState", "WorkoutPlan"), file.cases.map { it.contract }.toSet())
+        runAll("wellness_contracts.json", file.rulesVersion, file.cases, { "${it.contract}: ${it.name}" }) { case ->
+            val canonical = SwiftInterop.canonicalContractJson(case.contract, case.document.toString())
+            when {
+                !case.valid -> canonical?.let { "accepted as $it" }
+                canonical == null -> "rejected"
+                else -> mismatch(comparable(case.document), comparable(Json.parseToJsonElement(canonical)))
+            }
         }
     }
 
@@ -177,6 +198,24 @@ private data class ExportCase(
 )
 
 @Serializable
+private data class WellnessContractFile(
+    @SerialName("rules_version") val rulesVersion: String,
+    val notes: String,
+    val cases: List<WellnessContractCase>,
+)
+
+@Serializable
+private data class WellnessContractCase(val name: String, val contract: String, val document: JsonElement, val valid: Boolean)
+
+/** Numbers compare as numbers (`1` equals `1.0`); strings and everything else compare as written. */
+private fun comparable(element: JsonElement): Any? = when (element) {
+    is JsonObject -> element.mapValues { comparable(it.value) }
+    is JsonArray -> element.map(::comparable)
+    is JsonNull -> null
+    is JsonPrimitive -> if (element.isString) "\"${element.content}\"" else element.content.toDoubleOrNull() ?: element.content
+}
+
+@Serializable
 private data class TrafficLightCase(val name: String, val input: CheckIn, val expected: TrafficLight)
 
 @Serializable
@@ -199,7 +238,7 @@ private data class ModalityCase(val status: TrafficLight, val expected: Modality
 private data class ViolationCase(
     val name: String,
     val status: TrafficLight,
-    val prescription: LegacyPrescription,
+    val plan: LegacyPlan,
     val expected: List<String>,
 )
 
@@ -208,8 +247,8 @@ private data class ViolationCase(
  * the id, so each exercise gets a synthetic valid one.
  */
 @Serializable
-private data class LegacyPrescription(val modality: Modality, val exercises: List<LegacyExercise>) {
-    fun toDomain(): WorkoutPrescription = WorkoutPrescription(
+private data class LegacyPlan(val modality: Modality, val exercises: List<LegacyExercise>) {
+    fun toDomain(): WorkoutPlan = WorkoutPlan(
         modality,
         exercises.mapIndexed { i, it -> Exercise(exerciseId = "vector_exercise_$i", name = it.name, loadTags = it.loadTags) },
     )
@@ -229,7 +268,7 @@ private data class CatalogGateFile(
 private data class CatalogGateCase(
     val name: String,
     val status: TrafficLight,
-    val prescription: WorkoutPrescription,
+    val plan: WorkoutPlan,
     @SerialName("expected_violations") val expectedViolations: List<String>,
     @SerialName("expected_normalized") val expectedNormalized: List<NormalizedExercise>,
 )
@@ -261,7 +300,7 @@ private data class CycleCase(val name: String, val input: CycleInput, val expect
 /** `CycleForecast` flattened so a vector reads one row per field; positions 0–13 are offsets 1–14. */
 @Serializable
 private data class ExpectedForecast(
-    val state: BiologicalState,
+    val state: WellnessState,
     @SerialName("traffic_light_observed") val trafficLightObserved: Boolean,
     @SerialName("estimated_cycle_length") val estimatedCycleLength: Int,
     @SerialName("complete_cycles") val completeCycles: Int,
@@ -272,7 +311,7 @@ private data class ExpectedForecast(
     @SerialName("cycle_days") val cycleDays: List<Int>,
     val phases: List<CyclePhase>,
     @SerialName("risk_scores") val riskScores: List<Int>,
-    @SerialName("risk_intensities") val riskIntensities: List<RiskIntensity>,
+    @SerialName("intensities") val intensities: List<Intensity>,
 ) {
     companion object {
         fun of(forecast: CycleForecast): ExpectedForecast {
@@ -291,7 +330,7 @@ private data class ExpectedForecast(
                 cycleDays = days.map { it.cycleDay },
                 phases = days.map { it.phase },
                 riskScores = days.map { it.riskScore },
-                riskIntensities = days.map { it.riskIntensity },
+                intensities = days.map { it.intensity },
             )
         }
     }

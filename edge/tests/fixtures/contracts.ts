@@ -1,14 +1,14 @@
 import type { ZodType } from 'zod';
 import type {
   AuditReport,
-  BiologicalState,
+  WellnessState,
   CheckIn,
   GroceryItem,
   Ingredient,
   Meal,
   MenuDay,
   WeeklyNutritionPlan,
-  WorkoutPrescription,
+  WorkoutPlan,
 } from '../../src/core/contracts/index.ts';
 
 /** Returns `path:code` for every issue, or an empty list when the value parses. */
@@ -19,18 +19,18 @@ export function issues(schema: ZodType, value: unknown): string[] {
 }
 
 export const checkIn: CheckIn = {
-  pain_score: 3,
+  discomfort: 3,
   energy: 4,
   bloating: 1,
-  bleeding_level: 'LIGHT',
+  flow_level: 'LIGHT',
 };
 
-export const biologicalState: BiologicalState = {
+export const wellnessState: WellnessState = {
   current_phase: 'LUTEAL',
   traffic_light_status: 'YELLOW',
   cycle_day: 24,
-  confidence_score: 0.72,
-  projected_risk_window: { start_day: 26, end_day: 29, risk_intensity: 'HIGH' },
+  estimate_confidence: 0.72,
+  projected_low_energy_window: { start_day: 26, end_day: 29, intensity: 'HIGH' },
 };
 
 export const ingredient: Ingredient = { name: 'Calabaza', quantity: 0.5, unit: 'kg', category: 'PRODUCE' };
@@ -66,8 +66,8 @@ export const weeklyNutritionPlan: WeeklyNutritionPlan = {
   seasonality_notes: ['La calabaza está en temporada en otoño.'],
 };
 
-export const workoutPrescription: WorkoutPrescription = {
-  modality: 'RESTORATIVE',
+export const workoutPlan: WorkoutPlan = {
+  modality: 'GENTLE',
   exercises: [
     {
       exercise_id: 'diaphragmatic_breathing',
@@ -76,11 +76,11 @@ export const workoutPrescription: WorkoutPrescription = {
       sets: 3,
       reps_or_duration: '60 s',
       video_ref: 'catalog/diaphragmatic_breathing',
-      safety_notes: 'Detente si aumenta el dolor.',
+      movement_notes: 'Detente si aumenta el dolor.',
       load_tags: [],
     },
   ],
-  contraindicated_movements: ['Abdominales con carga'],
+  intensity_guidelines: ['Abdominales con carga'],
 };
 
 export const auditReport: AuditReport = {
@@ -88,5 +88,5 @@ export const auditReport: AuditReport = {
   contract_violations: [],
   safety_violations: [],
   atomic_parity_verified: true,
-  payload: workoutPrescription,
+  payload: workoutPlan,
 };

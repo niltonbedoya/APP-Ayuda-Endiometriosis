@@ -17,7 +17,7 @@ import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
@@ -93,11 +93,11 @@ class AppDatabaseMigrationTest {
                 listOf(
                     DailyCheckIn(
                         date = TODAY.minusDays(1),
-                        checkIn = CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY),
+                        checkIn = CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY),
                         note = "nota sintética",
                         trafficLight = TrafficLight.RED,
                     ),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.GREEN),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.GREEN),
                 ),
                 checkIns,
             )
@@ -179,15 +179,15 @@ class AppDatabaseMigrationTest {
         try {
             assertEquals(
                 listOf(
-                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.YELLOW),
                 ),
                 RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
             )
             val columns = db.openHelper.readableDatabase.query("SELECT name FROM pragma_table_info('check_ins') ORDER BY cid").use { cursor ->
                 buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
             }
-            assertEquals(listOf("date", "pain_score", "energy", "bloating", "bleeding_level", "note", "traffic_light"), columns)
+            assertEquals(listOf("date", "discomfort", "energy", "bloating", "flow_level", "note", "traffic_light"), columns)
             assertEquals(
                 UserProfile(TODAY.minusDays(22), 29, 6),
                 RoomProfileRepository(db.profileDao()).get(),
@@ -223,8 +223,8 @@ class AppDatabaseMigrationTest {
             assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf(
-                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.YELLOW),
                 ),
                 RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
             )
@@ -233,7 +233,7 @@ class AppDatabaseMigrationTest {
                     listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
                     listOf("2026-11-28", "2", "4", "0", "NONE", null, "YELLOW"),
                 ),
-                db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
+                db.rows("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date"),
             )
             assertEquals(
                 UserProfile(TODAY.minusDays(22), 29, 6),
@@ -268,7 +268,7 @@ class AppDatabaseMigrationTest {
 
         val db = AppDatabase.create(context, name, openHelperFactory = null)
         try {
-            assertEquals(6, db.openHelper.readableDatabase.version)
+            assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf("id", "last_period_start", "cycle_length", "period_length"),
                 db.rows("SELECT name FROM pragma_table_info('profile') ORDER BY cid").map { it.single() },
@@ -280,8 +280,68 @@ class AppDatabaseMigrationTest {
                     listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
                     listOf("2026-11-28", "2", "4", "0", "NONE", null, "YELLOW"),
                 ),
-                db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
+                db.rows("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date"),
             )
+            assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+        } finally {
+            db.close()
+        }
+    }
+
+    /**
+     * Version 7 (M4, ADR-0009) renames the check-in columns: `pain_score` becomes `discomfort` and `bleeding_level`
+     * becomes `flow_level`. Every row keeps every value (the flow values are the same names), its stored traffic light
+     * included, and every other table is untouched.
+     */
+    @Test
+    fun version6To7RenamesTheCheckInColumnsAndKeepsEveryValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        val flows = FlowLevel.entries
+        createFromSchema(6) {
+            flows.forEachIndexed { index, flow ->
+                execSQL(
+                    "INSERT INTO check_ins VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    arrayOf<Any?>("2026-11-${10 + index}", index * 2, 1 + index % 5, index % 4, flow.name, if (index % 2 == 0) "nota $index" else null, TrafficLight.entries[index % 3].name),
+                )
+            }
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6)")
+            execSQL("INSERT INTO consent VALUES (0, 1, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(
+                listOf("date", "discomfort", "energy", "bloating", "flow_level", "note", "traffic_light"),
+                db.rows("SELECT name FROM pragma_table_info('check_ins') ORDER BY cid").map { it.single() },
+            )
+            val expectedRows = flows.mapIndexed { index, flow ->
+                listOf(
+                    "2026-11-${10 + index}", "${index * 2}", "${1 + index % 5}", "${index % 4}", flow.name,
+                    if (index % 2 == 0) "nota $index" else null, TrafficLight.entries[index % 3].name,
+                )
+            }
+            assertEquals(
+                expectedRows,
+                db.rows("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date"),
+            )
+            val start = java.time.LocalDate.parse("2026-11-10")
+            assertEquals(
+                flows.mapIndexed { index, flow ->
+                    DailyCheckIn(
+                        start.plusDays(index.toLong()),
+                        CheckIn(index * 2, 1 + index % 5, index % 4, flow),
+                        if (index % 2 == 0) "nota $index" else null,
+                        TrafficLight.entries[index % 3],
+                    )
+                },
+                RoomCheckInRepository(db.checkInDao()).observeRange(start, start.plusDays(flows.size - 1L)).first(),
+            )
+            assertEquals(listOf(listOf("0", "2026-11-06", "29", "6")), db.rows("SELECT * FROM profile"))
             assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
             assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
             assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
@@ -293,12 +353,17 @@ class AppDatabaseMigrationTest {
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
         val current = Json.parseToJsonElement(schema(AppDatabase.VERSION).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(6, AppDatabase.VERSION)
+        assertEquals(7, AppDatabase.VERSION)
         assertEquals(AppDatabase.VERSION, current.getValue("version").jsonPrimitive.content.toInt())
         val entities = current.getValue("entities").jsonArray.map { it.jsonObject }
         assertEquals(
             setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"),
             entities.map { it.getValue("tableName").jsonPrimitive.content }.toSet(),
+        )
+        val checkIns = entities.single { it.getValue("tableName").jsonPrimitive.content == "check_ins" }
+        assertEquals(
+            listOf("date", "discomfort", "energy", "bloating", "flow_level", "note", "traffic_light"),
+            checkIns.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
         )
         val profile = entities.single { it.getValue("tableName").jsonPrimitive.content == "profile" }
         assertEquals(

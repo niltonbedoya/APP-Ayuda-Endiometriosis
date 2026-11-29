@@ -1,5 +1,5 @@
 {
-  "rules_version": "1",
+  "rules_version": "2",
   "cases": [
     { "name": "accents and case fold", "input": "Calabaza ASADA con Cúrcuma", "expected": "calabaza asada con curcuma" },
     { "name": "spanish letters fold", "input": "ÑOÑO Ç ÀÈÌÒÙ", "expected": "nono c aeiou" },

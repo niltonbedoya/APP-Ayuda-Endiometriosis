@@ -47,10 +47,10 @@ object ExportRules {
     /** One row's values, in [CSV_COLUMNS] order, before escaping: an ISO date, the numbers, and the enums' wire names. */
     fun cells(day: ExportDay): List<String> = listOf(
         CivilDate.isoDate(day.epochDay),
-        day.checkIn.painScore.toString(),
+        day.checkIn.discomfort.toString(),
         day.checkIn.energy.toString(),
         day.checkIn.bloating.toString(),
-        day.checkIn.bleedingLevel.name,
+        day.checkIn.flowLevel.name,
         day.trafficLight.name,
         day.note.orEmpty(),
     )

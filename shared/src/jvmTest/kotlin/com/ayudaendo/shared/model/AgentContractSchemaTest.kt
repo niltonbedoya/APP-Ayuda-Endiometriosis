@@ -173,13 +173,13 @@ class AgentContractSchemaTest {
             val result = json.parseToJsonElement(wire).jsonObject.getValue("result")
             assertValid(planSchema, result, "nutrition result")
         }
-        assertValid(schema("WorkoutPrescription"), json.parseToJsonElement(AgentSamples.WORKOUT), "workout result")
+        assertValid(schema("WorkoutPlan"), json.parseToJsonElement(AgentSamples.WORKOUT), "workout result")
     }
 
     /** P6-S2: `exercise_id` is required in the exported schema and uses the same pattern as [ExerciseId]. */
     @Test
     fun exerciseIdIsRequiredWithTheKotlinPattern() {
-        val exercise = schema("WorkoutPrescription").property("exercises").getValue("items").jsonObject
+        val exercise = schema("WorkoutPlan").property("exercises").getValue("items").jsonObject
         assertTrue("exercise_id" in exercise.getValue("required").jsonArray.map { it.jsonPrimitive.content }, "exercise_id not required")
         assertEquals(ExerciseId.PATTERN, exercise.property("exercise_id").getValue("pattern").jsonPrimitive.content)
     }

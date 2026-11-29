@@ -2,10 +2,12 @@
 
 > **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The pipeline no longer runs triage, and there is no `EMERGENCY_REDIRECT` envelope: after sanitizing the message, the orchestrator goes straight to the specialist. Every response carries `wellness_notice: 'WELLNESS_V1'` (WEL-1). The rest of the pipeline is unchanged: the auditor, the retry and the fallbacks.
 
+> **Update (M4, 2026-11-29).** The contracts are `WellnessState` and `WorkoutPlan` (modality `GENTLE` or `STRENGTH`), and the check-in carries `discomfort` and `flow_level`. SAF-3, SAF-4 and SAF-7 are now WEL-2, WEL-3 and WEL-5, with the same gates; the rules live in `docs/wellness/rules-v2.md`.
+>
 > **Update (M3, 2026-11-29).** `SUPPLEMENT_INFO`, the request `profile` and the `fitoterapista` agent are gone, and the auditor attaches no disclaimers (SAF-5 is retired). SAF-6 is widened into WEL-4: the auditor rejects any string that names a supplement or dosage form (`SUPPLEMENT_TERM`), a drug (`DRUG_TERM`) or a dose (`DOSE_LANGUAGE`, including `dosis` and amounts in mg, mcg, µg, UI or IU; g and ml stay allowed). The catalog gate no longer checks pregnancy.
 
 - Status: accepted (2026-11-28)
-- Related: ADR-0002 (LLM provider port), ADR-0003 (config and secrets), `docs/safety/rules-v1.md`
+- Related: ADR-0002 (LLM provider port), ADR-0003 (config and secrets), `docs/wellness/rules-v2.md` (it replaced `rules-v1` in M4)
 
 ## Context
 

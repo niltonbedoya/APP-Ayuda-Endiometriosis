@@ -9,7 +9,7 @@ import com.ayudaendo.shared.model.MeasureUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** rules-v1 §4. */
+/** rules-v2 §4. */
 class GroceryConsolidatorTest {
     private fun single(vararg ingredients: com.ayudaendo.shared.model.Ingredient) =
         GroceryConsolidator.consolidate(listOf(day(1, meal("Comida", *ingredients))), emptyList())

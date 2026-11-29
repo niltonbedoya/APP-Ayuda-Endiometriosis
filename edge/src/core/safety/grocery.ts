@@ -73,7 +73,7 @@ function compareLines(a: GroceryItem, b: GroceryItem): number {
 }
 
 /**
- * rules-v1 §4 (SAF-4): recomputes the whole grocery list from the menu. `checked` is carried over from
+ * rules-v2 §4 (WEL-3): recomputes the whole grocery list from the menu. `checked` is carried over from
  * `previous` by item + unit; previous lines that no longer appear are dropped.
  */
 export function consolidateGroceries(
@@ -99,7 +99,7 @@ export function consolidateGroceries(
 }
 
 /**
- * Parity invariant (rules-v1 §4): returns sorted unique codes `<CODE>:<item>:<unit>` with CODE one of
+ * Parity invariant (rules-v2 §4): returns sorted unique codes `<CODE>:<item>:<unit>` with CODE one of
  * `MISSING_ITEM`, `EXTRA_ITEM`, `WRONG_QUANTITY`, `DUPLICATE_ITEM`. Quantities are compared exactly
  * against the rounded sum; a duplicated line is also quantity-checked. Empty ⇒ parity holds.
  */

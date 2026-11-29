@@ -4,7 +4,7 @@ import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.model.WorkoutPrescription
+import com.ayudaendo.shared.model.WorkoutPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -29,7 +29,7 @@ class ExerciseCatalogTest {
 
     @Test
     fun holdsNineExercisesPerModality() {
-        assertEquals(9, catalog.exercises.count { it.modality == Modality.RESTORATIVE })
+        assertEquals(9, catalog.exercises.count { it.modality == Modality.GENTLE })
         assertEquals(9, catalog.exercises.count { it.modality == Modality.STRENGTH })
         assertEquals(catalog.exercises.size, catalog.exercises.map { it.id }.toSet().size)
     }
@@ -42,7 +42,7 @@ class ExerciseCatalogTest {
 
     @Test
     fun theDefaultSessionFollowsTheCatalogOrderWithDefaultSetsAndCatalogValues() {
-        val session = catalog.defaultSession(Modality.RESTORATIVE)
+        val session = catalog.defaultSession(Modality.GENTLE)
         assertEquals(
             listOf("diaphragmatic_breathing", "pelvic_floor_relaxation", "supine_knee_rock", "childs_pose", "supported_butterfly"),
             session.map { it.exerciseId },
@@ -74,17 +74,17 @@ class ExerciseCatalogTest {
                 entry("deadlift", Modality.STRENGTH, listOf(LoadTag.HEAVY_LOAD)),
                 entry("jumps", Modality.STRENGTH, listOf(LoadTag.IMPACT)),
             ),
-            defaultSessions = mapOf(Modality.STRENGTH to listOf("plank", "bridge", "deadlift", "jumps"), Modality.RESTORATIVE to emptyList()),
+            defaultSessions = mapOf(Modality.STRENGTH to listOf("plank", "bridge", "deadlift", "jumps"), Modality.GENTLE to emptyList()),
         )
         assertEquals(listOf("plank", "bridge", "deadlift", "jumps"), custom.defaultSession(Modality.STRENGTH).map { it.exerciseId })
-        assertEquals(emptyList(), custom.defaultSession(Modality.RESTORATIVE))
+        assertEquals(emptyList(), custom.defaultSession(Modality.GENTLE))
     }
 
     @Test
     fun everyDefaultSessionPassesTheCatalogGateForItsStatus() {
-        val restorative = WorkoutPrescription(Modality.RESTORATIVE, catalog.defaultSession(Modality.RESTORATIVE))
-        assertEquals(emptyList(), WorkoutGate.evaluate(restorative, TrafficLight.RED, catalog).violations)
-        val strength = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
+        val gentle = WorkoutPlan(Modality.GENTLE, catalog.defaultSession(Modality.GENTLE))
+        assertEquals(emptyList(), WorkoutGate.evaluate(gentle, TrafficLight.RED, catalog).violations)
+        val strength = WorkoutPlan(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
         for (status in listOf(TrafficLight.GREEN, TrafficLight.YELLOW)) {
             assertEquals(emptyList(), WorkoutGate.evaluate(strength, status, catalog).violations, "$status")
         }
@@ -92,20 +92,20 @@ class ExerciseCatalogTest {
 
     @Test
     fun theGateNormalizesTheDefaultSessionToItself() {
-        val session = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
+        val session = WorkoutPlan(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
         assertEquals(session, WorkoutGate.evaluate(session, TrafficLight.GREEN, catalog = catalog).normalized)
     }
 
     @Test
     fun rejectsAnInconsistentCatalog() {
         val bridge = entry("bridge", Modality.STRENGTH)
-        val rest = mapOf(Modality.STRENGTH to listOf("bridge"), Modality.RESTORATIVE to emptyList<String>())
+        val rest = mapOf(Modality.STRENGTH to listOf("bridge"), Modality.GENTLE to emptyList<String>())
         assertFailsWith<IllegalArgumentException> { ExerciseCatalog("t", listOf(bridge, bridge), rest) }
         assertFailsWith<IllegalArgumentException> {
-            ExerciseCatalog("t", listOf(bridge), mapOf(Modality.STRENGTH to listOf("missing"), Modality.RESTORATIVE to emptyList()))
+            ExerciseCatalog("t", listOf(bridge), mapOf(Modality.STRENGTH to listOf("missing"), Modality.GENTLE to emptyList()))
         }
         assertFailsWith<IllegalArgumentException> {
-            ExerciseCatalog("t", listOf(bridge), mapOf(Modality.STRENGTH to emptyList(), Modality.RESTORATIVE to listOf("bridge")))
+            ExerciseCatalog("t", listOf(bridge), mapOf(Modality.STRENGTH to emptyList(), Modality.GENTLE to listOf("bridge")))
         }
         assertFailsWith<IllegalArgumentException> { ExerciseCatalog("t", listOf(bridge), mapOf(Modality.STRENGTH to listOf("bridge"))) }
         assertFailsWith<IllegalArgumentException> { entry("bridge", Modality.STRENGTH, defaultSets = 4, maxSets = 3) }

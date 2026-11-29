@@ -1,4 +1,4 @@
-import type { AuditReport, TrafficLightStatus, WeeklyNutritionPlan, WorkoutPrescription } from '../core/contracts/index.ts';
+import type { AuditReport, TrafficLightStatus, WeeklyNutritionPlan, WorkoutPlan } from '../core/contracts/index.ts';
 import type { ZodType } from 'zod';
 import { catalogGate, groceryParityViolations } from '../core/safety/index.ts';
 import { normalizeText, sortedUnique } from '../core/safety/text.ts';
@@ -63,7 +63,7 @@ interface KindAudit {
 }
 
 /**
- * Kind-specific rules. Nutrition plans get their grocery list recomputed (SAF-4): an LLM list is never kept;
+ * Kind-specific rules. Nutrition plans get their grocery list recomputed (WEL-3): an LLM list is never kept;
  * on a replacement the app's list only carries `checked` over, and menu consensus applies; on a new plan
  * the requested day structure applies.
  */
@@ -89,13 +89,13 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
         parity: groceryParityViolations(artifact.days, artifact.grocery_list).length === 0,
       };
     }
-    case 'WORKOUT_PRESCRIPTION': {
-      // P6-S3: the catalog gate, which also runs the SAF-3 gate on the catalog's load tags. The artifact
+    case 'WORKOUT_PLAN': {
+      // P6-S3: the catalog gate, which also runs the WEL-2 gate on the catalog's load tags. The artifact
       // passed on is the normalized one: load_tags and video_ref always come from the catalog.
-      const prescription = data as WorkoutPrescription;
-      const gated = catalogGate(prescription, context.traffic_light_status, EXERCISE_CATALOG);
+      const plan = data as WorkoutPlan;
+      const gated = catalogGate(plan, context.traffic_light_status, EXERCISE_CATALOG);
       return {
-        artifact: { ...prescription, exercises: gated.exercises },
+        artifact: { ...plan, exercises: gated.exercises },
         contract: [],
         violations: gated.violations,
         parity: false,
@@ -105,8 +105,8 @@ function auditKind(kind: ArtifactKind, data: unknown, context: AuditContext): Ki
 }
 
 /**
- * The auditor gate (SAF-7), pure and deterministic: Zod contract, then no supplement, drug or dose (WEL-4) on
- * every string, then the kind's rules (P6-S3 catalog gate with the SAF-3 workout gate, SAF-4 grocery
+ * The auditor gate (WEL-5), pure and deterministic: Zod contract, then no supplement, drug or dose (WEL-4) on
+ * every string, then the kind's rules (P6-S3 catalog gate with the WEL-2 workout gate, WEL-3 grocery
  * recomputation) and, for a replacement, menu consensus (`MENU_CONSENSUS:<path>` contract
  * violations) or, for a new plan, its day structure (`PLAN_STRUCTURE:<path>` contract violations).
  * `payload` is the audited artifact only when approved, otherwise `null`: rejected output is never
@@ -133,7 +133,7 @@ export function pickRejection(schema: ZodType, output: unknown): AuditReport | u
 }
 
 /**
- * The client's own plan as a replace fallback may echo it (R1): grocery list recomputed (SAF-4, `checked`
+ * The client's own plan as a replace fallback may echo it (R1): grocery list recomputed (WEL-3, `checked`
  * kept), then held to the same contract and WEL-4 audit as any artifact. `undefined`
  * when it fails, so the fallback carries no `result`.
  */

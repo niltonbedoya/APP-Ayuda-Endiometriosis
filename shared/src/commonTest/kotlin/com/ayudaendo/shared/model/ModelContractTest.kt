@@ -9,12 +9,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** rules-v1 §1 ranges and snake_case wire names. */
+/** rules-v2 §1 ranges and snake_case wire names. */
 class ModelContractTest {
     private val json = Json
 
     @Test
-    fun painScoreRange() {
+    fun discomfortRange() {
         checkIn(pain = 0)
         checkIn(pain = 10)
         assertFailsWith<IllegalArgumentException> { checkIn(pain = -1) }
@@ -49,25 +49,25 @@ class ModelContractTest {
     @Test
     fun decodingRejectsOutOfRangeValues() {
         val outOfRange =
-            """{"pain_score":11,"energy":3,"bloating":0,"bleeding_level":"NONE"}"""
+            """{"discomfort":11,"energy":3,"bloating":0,"flow_level":"NONE"}"""
         assertFailsWith<IllegalArgumentException> { json.decodeFromString<CheckIn>(outOfRange) }
     }
 
     @Test
     fun checkInUsesSnakeCaseWireNames() {
-        val wire = """{"pain_score":10,"energy":2,"bloating":1,"bleeding_level":"VERY_HEAVY"}"""
+        val wire = """{"discomfort":10,"energy":2,"bloating":1,"flow_level":"VERY_HEAVY"}"""
         val decoded = json.decodeFromString<CheckIn>(wire)
-        assertEquals(checkIn(10, 2, 1, BleedingLevel.VERY_HEAVY), decoded)
+        assertEquals(checkIn(10, 2, 1, FlowLevel.VERY_HEAVY), decoded)
         assertEquals(wire, json.encodeToString(CheckIn.serializer(), decoded))
     }
 
     @Test
     fun checkInHasNoOnsetOrSymptoms() {
         assertFailsWith<SerializationException> {
-            json.decodeFromString<CheckIn>("""{"pain_score":10,"pain_onset":"SUDDEN","energy":2,"bloating":1,"bleeding_level":"NONE"}""")
+            json.decodeFromString<CheckIn>("""{"discomfort":10,"pain_onset":"SUDDEN","energy":2,"bloating":1,"flow_level":"NONE"}""")
         }
         assertFailsWith<SerializationException> {
-            json.decodeFromString<CheckIn>("""{"pain_score":1,"energy":2,"bloating":1,"bleeding_level":"NONE","symptoms":[]}""")
+            json.decodeFromString<CheckIn>("""{"discomfort":1,"energy":2,"bloating":1,"flow_level":"NONE","symptoms":[]}""")
         }
     }
 
@@ -106,14 +106,14 @@ class ModelContractTest {
     }
 
     @Test
-    fun workoutPrescriptionUsesSnakeCaseWireNames() {
+    fun workoutPlanUsesSnakeCaseWireNames() {
         val wire = """{"modality":"STRENGTH","exercises":[{"exercise_id":"burpees","name":"Burpees","load_tags":["IMPACT","HIGH_INTENSITY"]}]}"""
-        val prescription = json.decodeFromString<WorkoutPrescription>(wire)
+        val plan = json.decodeFromString<WorkoutPlan>(wire)
         assertEquals(
-            WorkoutPrescription(Modality.STRENGTH, listOf(Exercise("burpees", "Burpees", listOf(LoadTag.IMPACT, LoadTag.HIGH_INTENSITY)))),
-            prescription,
+            WorkoutPlan(Modality.STRENGTH, listOf(Exercise("burpees", "Burpees", listOf(LoadTag.IMPACT, LoadTag.HIGH_INTENSITY)))),
+            plan,
         )
-        assertEquals(wire, json.encodeToString(WorkoutPrescription.serializer(), prescription))
+        assertEquals(wire, json.encodeToString(WorkoutPlan.serializer(), plan))
     }
 
     /** Same rule as the edge Zod schema `z.string().regex(/^[a-z][a-z0-9_]{1,63}$/)`, applied on construction and decode. */
@@ -127,8 +127,8 @@ class ModelContractTest {
             assertFailsWith<IllegalArgumentException>("accepted \"$id\"") { Exercise(id, "x", emptyList()) }
         }
         val bad = """{"modality":"STRENGTH","exercises":[{"exercise_id":"Burpees","name":"Burpees","load_tags":[]}]}"""
-        assertFailsWith<IllegalArgumentException> { json.decodeFromString<WorkoutPrescription>(bad) }
+        assertFailsWith<IllegalArgumentException> { json.decodeFromString<WorkoutPlan>(bad) }
         val missing = """{"modality":"STRENGTH","exercises":[{"name":"Burpees","load_tags":[]}]}"""
-        assertFailsWith<SerializationException> { json.decodeFromString<WorkoutPrescription>(missing) }
+        assertFailsWith<SerializationException> { json.decodeFromString<WorkoutPlan>(missing) }
     }
 }

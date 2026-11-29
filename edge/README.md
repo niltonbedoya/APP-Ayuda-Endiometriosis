@@ -13,10 +13,10 @@ GET  /health
 | Path | What |
 |---|---|
 | `src/core/contracts/` | Zod contracts, exported as JSON Schema to `shared/contracts/schemas/` |
-| `src/core/safety/` | Deterministic rules (rules-v1, workout catalog gate), mirrored by the Kotlin shared domain |
+| `src/core/safety/` | Deterministic rules (rules-v2, workout catalog gate), mirrored by the Kotlin shared domain |
 | `src/core/workout/` | The exercise catalog bundled from `shared/contracts/catalog/exercises.json`, validated at load |
 | `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
-| `src/agents/` | Orchestrator, auditor (SAF-3..7, catalog gate, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode; receives the three risk-profile flags), workout trainer (picks catalog ids and sets; the edge composes the prescription), user-facing notices |
+| `src/agents/` | Orchestrator, auditor (WEL-2..7, catalog gate, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode; receives the three risk-profile flags), workout trainer (picks catalog ids and sets; the edge composes the plan), user-facing notices |
 | `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
 
 Security design and threat model: `docs/architecture/adr-0005-edge-gateway-security.md`. Providers: ADR-0002.

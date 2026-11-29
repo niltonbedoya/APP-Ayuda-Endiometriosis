@@ -7,7 +7,7 @@ import com.ayudaendo.app.domain.checkin.SubmitResult
 import com.ayudaendo.app.domain.model.toDraft
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.shared.checkin.CheckInDraft
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -56,13 +56,13 @@ class CheckInViewModel(
         _state.update { it.copy(draft = change(it.draft), saveFailed = false) }
     }
 
-    override fun setPain(score: Int) = edit { it.copy(painScore = score) }
+    override fun setPain(score: Int) = edit { it.copy(discomfort = score) }
 
     override fun setEnergy(level: Int) = edit { it.copy(energy = level) }
 
     override fun setBloating(level: Int) = edit { it.copy(bloating = level) }
 
-    override fun setBleeding(level: BleedingLevel) = edit { it.copy(bleedingLevel = level) }
+    override fun setBleeding(level: FlowLevel) = edit { it.copy(flowLevel = level) }
 
     override fun setNote(note: String) = edit { it.copy(note = note.take(CheckInDraft.NOTE_MAX_LENGTH)) }
 

@@ -3,7 +3,7 @@ import { IngredientSchema } from '../../src/core/contracts/index.ts';
 import { normalizeText } from '../../src/core/safety/index.ts';
 import { invalidIngredientNames, textNormalizationCases } from '../fixtures/vectors.ts';
 
-describe('text normalization golden vectors (rules-v1 §2.3)', () => {
+describe('text normalization golden vectors (rules-v2 §2)', () => {
   it.each(textNormalizationCases)('$name', ({ input, expected }) => {
     expect(normalizeText(input)).toBe(expected);
   });

@@ -1,7 +1,7 @@
 package com.ayudaendo.shared.cycle
 
-import com.ayudaendo.shared.model.BiologicalState
-import com.ayudaendo.shared.model.RiskIntensity
+import com.ayudaendo.shared.model.WellnessState
+import com.ayudaendo.shared.model.Intensity
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.checkin.TrafficLightClassifier
 
@@ -35,7 +35,7 @@ object CycleEngine {
                 cycleDay = day,
                 phase = CycleStats.phaseOf(day, length, periodLength),
                 riskScore = score,
-                riskIntensity = RiskModel.intensityOf(score),
+                intensity = RiskModel.intensityOf(score),
             )
         }
         val todayProjection = days.first()
@@ -43,12 +43,12 @@ object CycleEngine {
         val observed = checkIns.firstOrNull { it.epochDay == today }?.let { TrafficLightClassifier.classify(it.checkIn) }
 
         return CycleForecast(
-            state = BiologicalState(
+            state = WellnessState(
                 currentPhase = todayProjection.phase,
-                trafficLightStatus = observed ?: projectedLight(todayProjection.riskIntensity),
+                trafficLightStatus = observed ?: projectedLight(todayProjection.intensity),
                 cycleDay = cycleDay,
-                confidenceScore = CycleStats.confidence(lengths, overdueDays),
-                projectedRiskWindow = RiskModel.window(horizon),
+                estimateConfidence = CycleStats.confidence(lengths, overdueDays),
+                projectedLowEnergyWindow = RiskModel.window(horizon),
             ),
             trafficLightObserved = observed != null,
             estimatedCycleLength = length,
@@ -61,10 +61,10 @@ object CycleEngine {
         )
     }
 
-    private fun projectedLight(intensity: RiskIntensity): TrafficLight = when (intensity) {
-        RiskIntensity.HIGH -> TrafficLight.RED
-        RiskIntensity.MEDIUM -> TrafficLight.YELLOW
-        RiskIntensity.LOW -> TrafficLight.GREEN
+    private fun projectedLight(intensity: Intensity): TrafficLight = when (intensity) {
+        Intensity.HIGH -> TrafficLight.RED
+        Intensity.MEDIUM -> TrafficLight.YELLOW
+        Intensity.LOW -> TrafficLight.GREEN
     }
 
     /** Check-ins placed on the cycle they belong to (cycle-engine-v1 §5, personal history). */
@@ -76,7 +76,7 @@ object CycleEngine {
             Entry(
                 cycleStart = start,
                 cycleDay = dated.epochDay - start + 1,
-                pain = dated.checkIn.painScore,
+                pain = dated.checkIn.discomfort,
                 red = TrafficLightClassifier.classify(dated.checkIn) == TrafficLight.RED,
             )
         }

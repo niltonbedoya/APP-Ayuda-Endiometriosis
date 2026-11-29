@@ -33,7 +33,7 @@ import {
 } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
 import { checkIn } from '../fixtures/contracts.ts';
-import { strengthPrescription } from '../fixtures/workout.ts';
+import { strengthPlan } from '../fixtures/workout.ts';
 import { fullWeekPlan, replacedPlan, replacementMeal, replaceRequest, weekPlan } from '../fixtures/nutrition.ts';
 
 const SECRET = 'a-test-signing-secret-of-at-least-32-chars';
@@ -51,7 +51,7 @@ function gatewayDeps(overrides: Partial<GatewayDeps> = {}): GatewayDeps {
     rateLimiter: allowAll(),
     ipRateLimiter: allowAll(),
     registry: createSpecialistRegistry([fakeSpecialist('WORKOUT_PLAN')]),
-    provider: () => fakeProvider(strengthPrescription),
+    provider: () => fakeProvider(strengthPlan),
     log: () => undefined,
     ...overrides,
   };
@@ -668,7 +668,7 @@ describe('gateway: deadline-aware attempts (planner 120 s, others 30 s)', () => 
 
   it('still retries a WORKOUT_PLAN failure early in its 30 s deadline', async () => {
     const perCall: number[] = [];
-    const script = geminiFetch({ afterMs: 2_000, status: 500 }, { afterMs: 1_000, reply: strengthPrescription });
+    const script = geminiFetch({ afterMs: 2_000, status: 500 }, { afterMs: 1_000, reply: strengthPlan });
     const { response } = await start(validBody, script.fetch, perCall, createSpecialistRegistry([fakeSpecialist('WORKOUT_PLAN')]));
     await script.started;
     await vi.advanceTimersByTimeAsync(AGENT_DEADLINE_MS);

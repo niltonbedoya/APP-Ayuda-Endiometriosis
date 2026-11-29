@@ -24,20 +24,20 @@ func forEachLatest<T: Sendable>(
 
 /// Check-in answers as the form collects them; `nil` means "not answered yet" (shared `CheckInDraft`).
 struct CheckInForm: Equatable, Sendable {
-    var painScore: Int?
+    var discomfort: Int?
     var energy: Int?
     var bloating: Int?
-    var bleedingLevel: BleedingLevelValue?
+    var flowLevel: FlowLevelValue?
     var note = ""
 
     init() {}
 
     /// A stored check-in and its note, reopened for editing.
     init(_ record: DailyCheckIn) {
-        painScore = record.checkIn.painScore
+        discomfort = record.checkIn.discomfort
         energy = record.checkIn.energy
         bloating = record.checkIn.bloating
-        bleedingLevel = record.checkIn.bleedingLevel
+        flowLevel = record.checkIn.flowLevel
         note = record.note ?? ""
     }
 }
@@ -110,10 +110,10 @@ final class CheckInModel {
         if let existing, !edited { form = CheckInForm(existing) }
     }
 
-    func setPain(_ score: Int) { edit { $0.painScore = score } }
+    func setPain(_ score: Int) { edit { $0.discomfort = score } }
     func setEnergy(_ level: Int) { edit { $0.energy = level } }
     func setBloating(_ level: Int) { edit { $0.bloating = level } }
-    func setBleeding(_ level: BleedingLevelValue) { edit { $0.bleedingLevel = level } }
+    func setBleeding(_ level: FlowLevelValue) { edit { $0.flowLevel = level } }
 
     func setNote(_ note: String) {
         let capped = String(note.prefix(SharedRules.noteMaxLength))
@@ -212,8 +212,8 @@ final class HomeModel {
 
     /// Window days are offsets from today, so "dentro de 4 a 8 días" needs no date formatting. A LOW window is only
     /// the calmest stretch ahead, not days of higher risk.
-    static func riskWindowText(_ state: HomeState) -> String {
-        if state.riskIntensity == .low { return L10n.string(.home_risk_window_none) }
+    static func lowEnergyWindowText(_ state: HomeState) -> String {
+        if state.intensity == .low { return L10n.string(.home_risk_window_none) }
         if state.riskStart == state.riskEnd { return L10n.plural(.home_risk_window_single, state.riskStart) }
         return L10n.format(.home_risk_window_range, state.riskStart, state.riskEnd)
     }
@@ -327,10 +327,10 @@ final class CalendarModel {
     /// The summary lines of a stored day (Android `DayDetail`).
     static func detailLines(_ record: DailyCheckIn) -> [String] {
         let checkIn = record.checkIn
-        var lines = [L10n.format(.detail_pain, checkIn.painScore)]
+        var lines = [L10n.format(.detail_pain, checkIn.discomfort)]
         lines.append(L10n.format(.detail_energy, Labels.energy(checkIn.energy)))
         lines.append(L10n.format(.detail_bloating, Labels.bloating(checkIn.bloating)))
-        lines.append(L10n.format(.detail_bleeding, Labels.bleeding(checkIn.bleedingLevel)))
+        lines.append(L10n.format(.detail_bleeding, Labels.flow(checkIn.flowLevel)))
         if let note = record.note { lines.append(L10n.format(.detail_note, note)) }
         return lines
     }

@@ -2,7 +2,7 @@
 import XCTest
 
 /// Menu consensus (P5-S3, Android `NutritionViewModelTest`): a replacement is a proposal only when nothing but the
-/// target meal changed; the grocery list is always rebuilt on the device (SAF-4).
+/// target meal changed; the grocery list is always rebuilt on the device (WEL-3).
 @MainActor
 final class NutritionFlowTests: XCTestCase {
     private static let tags = #"{"gluten":false,"dairy_casein":false,"histamine":"LOW","legumes_lectins":false,"fodmap":"LOW"}"#
@@ -18,7 +18,7 @@ final class NutritionFlowTests: XCTestCase {
     private static let omelette = meal("Tortilla de espinacas", ingredient: "Huevo", quantity: 2, unit: "unit", category: "EGGS")
     private static let rice = meal("Arroz con verduras", ingredient: "Arroz integral", quantity: 70, unit: "g", category: "GRAINS")
 
-    /// One enabled day; the server list is never trusted (SAF-4), so it is left empty.
+    /// One enabled day; the server list is never trusted (WEL-3), so it is left empty.
     private static func plan(_ meals: [String]) -> String {
         #"{"days":[{"day_index":1,"enabled":true,"meals":["# + meals.joined(separator: ",")
             + #"]}],"grocery_list":[],"seasonality_notes":["La calabaza está en temporada en otoño."]}"#
@@ -68,7 +68,7 @@ final class NutritionFlowTests: XCTestCase {
         await model.accept()
         XCTAssertNil(model.proposal)
         await waitUntil("accepted plan") { model.active?.meal(dayIndex: 1, mealIndex: 0)?.name == "Tortilla de espinacas" }
-        // SAF-4: the list is the device's, derived from the new menu only.
+        // WEL-3: the list is the device's, derived from the new menu only.
         let names = model.active?.grocery.map { $0.displayName.lowercased() } ?? []
         XCTAssertTrue(names.contains { $0.contains("huevo") }, "\(names)")
         XCTAssertTrue(names.contains { $0.contains("avena") }, "\(names)")

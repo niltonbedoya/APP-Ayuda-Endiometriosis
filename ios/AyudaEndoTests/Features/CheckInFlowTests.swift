@@ -26,7 +26,7 @@ final class CheckInFlowTests: XCTestCase {
         XCTAssertEqual(saved.current, 1, "an ordinary save that closes the screen")
         let stored = app.checkIns.records.current[Fixtures.day]
         XCTAssertEqual(stored?.trafficLight, .red)
-        XCTAssertEqual(stored?.checkIn.painScore, 10)
+        XCTAssertEqual(stored?.checkIn.discomfort, 10)
         XCTAssertEqual(stored?.note, "me he desmayado y tengo fiebre")
         XCTAssertFalse(model.saveFailed)
     }
@@ -43,7 +43,7 @@ final class CheckInFlowTests: XCTestCase {
 
         XCTAssertTrue(model.saveFailed)
         XCTAssertEqual(saved.current, 0)
-        XCTAssertEqual(model.form.painScore, 3, "the answers stay for a retry")
+        XCTAssertEqual(model.form.discomfort, 3, "the answers stay for a retry")
     }
 
     func testAnOrdinaryCheckInIsSavedAndClosesTheScreen() async {

@@ -22,7 +22,7 @@ import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryEvent
 import com.ayudaendo.app.ui.state.EraseState
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryViewModel
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +53,7 @@ abstract class MainDispatcherTest {
 
 private fun stored(date: LocalDate, light: TrafficLight) = DailyCheckIn(
     date = date,
-    checkIn = CheckIn(2, 4, 0, BleedingLevel.NONE),
+    checkIn = CheckIn(2, 4, 0, FlowLevel.NONE),
     note = null,
     trafficLight = light,
 )
@@ -69,7 +69,7 @@ class CheckInViewModelTest : MainDispatcherTest() {
         setPain(2)
         setEnergy(4)
         setBloating(0)
-        setBleeding(BleedingLevel.NONE)
+        setBleeding(FlowLevel.NONE)
     }
 
     /** WEL-1: discomfort 10 with very heavy flow is saved as a RED day and only reports Saved. */
@@ -78,7 +78,7 @@ class CheckInViewModelTest : MainDispatcherTest() {
         val vm = viewModel()
         vm.answerCalm()
         vm.setPain(10)
-        vm.setBleeding(BleedingLevel.VERY_HEAVY)
+        vm.setBleeding(FlowLevel.VERY_HEAVY)
 
         vm.events.test {
             vm.save()
@@ -132,7 +132,7 @@ class CheckInViewModelTest : MainDispatcherTest() {
 
         val vm = viewModel()
 
-        assertEquals(2, vm.state.value.draft.painScore)
+        assertEquals(2, vm.state.value.draft.discomfort)
         assertTrue(vm.state.value.draft.isComplete)
     }
 }
@@ -175,7 +175,7 @@ class HomeViewModelTest : MainDispatcherTest() {
         assertTrue(state.todayProjected)
         assertEquals(forecast.state.trafficLightStatus, state.today)
         assertEquals(forecast.state.currentPhase, state.phase)
-        assertEquals(forecast.state.projectedRiskWindow, state.riskWindow)
+        assertEquals(forecast.state.projectedLowEnergyWindow, state.lowEnergyWindow)
         assertEquals(TrafficLight.RED, state.days[21])
     }
 
@@ -229,7 +229,7 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         // Three complete 28-day cycles detected from bleeding check-ins: confidence 0.5, no longer low.
         val start = TODAY.minusDays(84 + 9)
-        val bleeding = CheckIn(2, 4, 0, BleedingLevel.MODERATE)
+        val bleeding = CheckIn(2, 4, 0, FlowLevel.MODERATE)
         checkIns.records.value = listOf(0L, 28L, 56L, 84L).associate { offset ->
             val date = start.plusDays(offset)
             date to stored(date, TrafficLight.YELLOW).copy(checkIn = bleeding)

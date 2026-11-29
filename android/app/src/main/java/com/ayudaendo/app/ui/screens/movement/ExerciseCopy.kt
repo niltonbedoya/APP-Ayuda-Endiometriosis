@@ -7,7 +7,7 @@ import com.ayudaendo.app.R
 /**
  * es-ES display copy per catalog id (P6-S1): the name and 2–3 posture cues. Explicit references, so resource
  * shrinking keeps them and lint sees them used; `ExerciseCopyTest` fails when a catalog id has no copy.
- * The model's own `name` and `safety_notes` are never shown.
+ * The model's own `name` and `movement_notes` are never shown.
  */
 object ExerciseCopy {
     private data class Copy(@param:StringRes val name: Int, @param:ArrayRes val cues: Int)

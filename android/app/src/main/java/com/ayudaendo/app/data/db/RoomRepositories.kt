@@ -40,17 +40,17 @@ class RoomConsentRepository(private val dao: ConsentDao) : ConsentRepository {
 
 private fun DailyCheckIn.toEntity() = CheckInEntity(
     date = date,
-    painScore = checkIn.painScore,
+    discomfort = checkIn.discomfort,
     energy = checkIn.energy,
     bloating = checkIn.bloating,
-    bleedingLevel = checkIn.bleedingLevel,
+    flowLevel = checkIn.flowLevel,
     note = note,
     trafficLight = trafficLight,
 )
 
 private fun CheckInEntity.toDomain() = DailyCheckIn(
     date = date,
-    checkIn = CheckIn(painScore, energy, bloating, bleedingLevel),
+    checkIn = CheckIn(discomfort, energy, bloating, flowLevel),
     note = note,
     trafficLight = trafficLight,
 )

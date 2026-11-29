@@ -11,7 +11,7 @@ import {
 import * as safety from '../../src/core/safety/index.ts';
 import { ProviderError } from '../../src/providers/index.ts';
 import { fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
-import { checkIn, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, workoutPlan } from '../fixtures/contracts.ts';
 import { replaceRequest, weekPlan } from '../fixtures/nutrition.ts';
 
 /** WEL-1: no evaluation of the user's entries, and the wellness notice on every edge response. */
@@ -20,7 +20,7 @@ const completed: AgentResponse = {
   outcome: 'COMPLETED',
   request_type: 'WORKOUT_PLAN',
   wellness_notice: 'WELLNESS_V1',
-  result: workoutPrescription,
+  result: workoutPlan,
   audit: { status: 'APPROVED', contract_violations: [], safety_violations: [], atomic_parity_verified: false },
   provider: 'gemini',
   model: 'gemini-flash-latest',
@@ -34,7 +34,7 @@ const fallback: AgentResponse = {
 };
 
 /** A day that the removed triage used to stop: discomfort 10 with a sudden start, very heavy flow, a worried note. */
-const formerRedFlagDay = { ...checkIn, pain_score: 10, bleeding_level: 'VERY_HEAVY' } as const;
+const formerRedFlagDay = { ...checkIn, discomfort: 10, flow_level: 'VERY_HEAVY' } as const;
 const formerRedFlagMessage = 'Tengo fiebre, el abdomen duro y esta mañana me desmayé';
 const ZERO_WIDTH_SPACE = String.fromCodePoint(0x200b);
 const BELL = String.fromCodePoint(0x07);

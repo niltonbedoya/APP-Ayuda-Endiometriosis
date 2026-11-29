@@ -25,7 +25,7 @@ data class SessionExercise(
 }
 
 /**
- * Catalog data only: the model `name`, `safety_notes` and free text are never kept. An id the catalog does not
+ * Catalog data only: the model `name`, `movement_notes` and free text are never kept. An id the catalog does not
  * know is dropped (the gate has already rejected any answer that holds one).
  */
 fun List<Exercise>.toSession(catalog: ExerciseCatalog): List<SessionExercise> = mapNotNull { exercise ->
@@ -51,10 +51,10 @@ sealed interface WorkoutOutcome {
 
 /** The movement day rules (P6-S5), from today's stored traffic light (`null` without a check-in today). */
 object MovementRules {
-    /** Without a check-in today the day counts as RED: the conservative restorative session. */
+    /** Without a check-in today the day counts as RED: the conservative gentle session. */
     fun status(checkIn: TrafficLight?): TrafficLight = checkIn ?: TrafficLight.RED
 
-    /** SAF-3: always the shared gate rule, never chosen by a screen. */
+    /** WEL-2: always the shared gate rule, never chosen by a screen. */
     fun modality(checkIn: TrafficLight?): Modality = WorkoutGate.modalityFor(status(checkIn))
 
     /** "Personalizar" sends today's check-in, so it needs one and the current AI-data consent. */
@@ -82,11 +82,11 @@ object WorkoutRules {
         when (response) {
             is AgentResponse.Fallback -> WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
             is AgentResponse.Completed -> {
-                val prescription = (response.result as? AgentArtifact.Workout)?.prescription
-                if (prescription == null) {
+                val plan = (response.result as? AgentArtifact.Workout)?.plan
+                if (plan == null) {
                     WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT)
                 } else {
-                    val gate = WorkoutGate.evaluate(prescription, status, catalog)
+                    val gate = WorkoutGate.evaluate(plan, status, catalog)
                     val session = gate.normalized.exercises.toSession(catalog)
                     if (gate.violations.isEmpty() && session.isNotEmpty()) {
                         WorkoutOutcome.Personalized(status, session)

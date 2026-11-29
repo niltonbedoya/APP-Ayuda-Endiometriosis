@@ -24,7 +24,7 @@ export const GroceryCategorySchema = z.enum([
 ]);
 export type GroceryCategory = z.infer<typeof GroceryCategorySchema>;
 
-/** Structured ingredient (rules-v1 §4) so grocery parity is machine-checkable. */
+/** Structured ingredient (rules-v2 §4) so grocery parity is machine-checkable. */
 export const IngredientSchema = z.strictObject({
   name: z.string().max(MAX_NAME_CHARS).refine((name) => normalizeText(name) !== '', {
     message: 'must contain at least one letter or digit',

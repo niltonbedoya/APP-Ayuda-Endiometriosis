@@ -257,9 +257,9 @@ enum L10nKey: String, CaseIterable, Sendable {
     case movement_no_checkin_title
     case movement_no_checkin_body
     case movement_checkin
-    case movement_modality_restorative
+    case movement_modality_gentle
     case movement_modality_strength
-    case movement_restorative_guidance
+    case movement_gentle_guidance
     case movement_strength_guidance
     case movement_session_default
     case movement_session_personalized

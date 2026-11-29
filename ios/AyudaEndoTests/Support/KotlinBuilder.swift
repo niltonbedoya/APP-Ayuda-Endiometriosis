@@ -74,9 +74,9 @@ enum KotlinBuilder {
         return entry
     }
 
-    static func bleedingLevel(_ v: Any?) throws -> BleedingLevel {
-        try pick(v, [BleedingLevel.none, BleedingLevel.spotting, BleedingLevel.light, BleedingLevel.moderate,
-                     BleedingLevel.heavy, BleedingLevel.veryHeavy]) { $0.name }
+    static func flowLevel(_ v: Any?) throws -> FlowLevel {
+        try pick(v, [FlowLevel.none, FlowLevel.spotting, FlowLevel.light, FlowLevel.moderate,
+                     FlowLevel.heavy, FlowLevel.veryHeavy]) { $0.name }
     }
 
     static func trafficLight(_ v: Any?) throws -> TrafficLight {
@@ -101,7 +101,7 @@ enum KotlinBuilder {
     }
 
     static func modality(_ v: Any?) throws -> Modality {
-        try pick(v, [Modality.strength, Modality.restorative]) { $0.name }
+        try pick(v, [Modality.strength, Modality.gentle]) { $0.name }
     }
 
     static func loadTag(_ v: Any?) throws -> LoadTag {
@@ -112,8 +112,8 @@ enum KotlinBuilder {
         try pick(v, [CyclePhase.menstrual, CyclePhase.follicular, CyclePhase.ovulatory, CyclePhase.luteal]) { $0.name }
     }
 
-    static func riskIntensity(_ v: Any?) throws -> RiskIntensity {
-        try pick(v, [RiskIntensity.low, RiskIntensity.medium, RiskIntensity.high]) { $0.name }
+    static func intensity(_ v: Any?) throws -> Intensity {
+        try pick(v, [Intensity.low, Intensity.medium, Intensity.high]) { $0.name }
     }
 
     static func doseKind(_ v: Any?) throws -> DoseKind {
@@ -124,16 +124,16 @@ enum KotlinBuilder {
 
     static func checkIn(_ value: Any?) throws -> CheckIn {
         let o = try object(value)
-        let pain = try int(o["pain_score"])
+        let pain = try int(o["discomfort"])
         let energy = try int(o["energy"])
         let bloating = try int(o["bloating"])
-        // CheckIn.PAIN_RANGE, ENERGY_RANGE, BLOATING_RANGE.
+        // CheckIn.DISCOMFORT_RANGE, ENERGY_RANGE, BLOATING_RANGE.
         guard (0...10).contains(pain), (1...5).contains(energy), (0...3).contains(bloating) else { throw Failure(description: "check-in out of range") }
         return CheckIn(
-            painScore: pain,
+            discomfort: pain,
             energy: energy,
             bloating: bloating,
-            bleedingLevel: try bleedingLevel(o["bleeding_level"])
+            flowLevel: try flowLevel(o["flow_level"])
         )
     }
 
@@ -207,19 +207,19 @@ enum KotlinBuilder {
             sets: sets.map { KotlinInt(int: $0) },
             repsOrDuration: try ifPresent(o["reps_or_duration"], string) ?? "",
             videoRef: try ifPresent(o["video_ref"], string) ?? "",
-            safetyNotes: try ifPresent(o["safety_notes"], string) ?? ""
+            movementNotes: try ifPresent(o["movement_notes"], string) ?? ""
         )
     }
 
-    static func workoutPrescription(_ value: Any?, syntheticIds: Bool = false) throws -> WorkoutPrescription {
+    static func workoutPlan(_ value: Any?, syntheticIds: Bool = false) throws -> WorkoutPlan {
         let o = try object(value)
         let exercises = try array(o["exercises"]).enumerated().map { index, item in
             try exercise(item, exerciseId: syntheticIds ? "vector_exercise_\(index)" : nil)
         }
-        return WorkoutPrescription(
+        return WorkoutPlan(
             modality: try modality(o["modality"]),
             exercises: exercises,
-            contraindicatedMovements: try ifPresent(o["contraindicated_movements"], strings) ?? []
+            intensityGuidelines: try ifPresent(o["intensity_guidelines"], strings) ?? []
         )
     }
 
@@ -245,22 +245,22 @@ enum KotlinBuilder {
         )
     }
 
-    static func biologicalState(_ value: Any?) throws -> BiologicalState {
+    static func wellnessState(_ value: Any?) throws -> WellnessState {
         let o = try object(value)
-        let window = try object(o["projected_risk_window"])
+        let window = try object(o["projected_low_energy_window"])
         let start = try int(window["start_day"])
         let end = try int(window["end_day"])
         let cycleDay = try int(o["cycle_day"])
-        let confidence = try double(o["confidence_score"])
+        let confidence = try double(o["estimate_confidence"])
         guard start >= 1, end >= start, cycleDay >= 1, (0.0...1.0).contains(confidence) else {
-            throw Failure(description: "biological state out of range")
+            throw Failure(description: "wellness state out of range")
         }
-        return BiologicalState(
+        return WellnessState(
             currentPhase: try cyclePhase(o["current_phase"]),
             trafficLightStatus: try trafficLight(o["traffic_light_status"]),
             cycleDay: cycleDay,
-            confidenceScore: confidence,
-            projectedRiskWindow: RiskWindow(startDay: start, endDay: end, riskIntensity: try riskIntensity(window["risk_intensity"]))
+            estimateConfidence: confidence,
+            projectedLowEnergyWindow: LowEnergyWindow(startDay: start, endDay: end, intensity: try intensity(window["intensity"]))
         )
     }
 

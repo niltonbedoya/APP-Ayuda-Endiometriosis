@@ -11,7 +11,7 @@ import com.ayudaendo.shared.cycle.CycleEngine
 import com.ayudaendo.shared.cycle.CycleInput
 import com.ayudaendo.shared.cycle.CycleProfile
 import com.ayudaendo.shared.cycle.DatedCheckIn
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.TrafficLight
@@ -27,7 +27,7 @@ import java.time.LocalDate
 class ObserveCycleForecastUseCaseTest {
     private val checkIns = FakeCheckInRepository()
 
-    private fun record(date: LocalDate, pain: Int = 2, bleeding: BleedingLevel = BleedingLevel.NONE) = DailyCheckIn(
+    private fun record(date: LocalDate, pain: Int = 2, bleeding: FlowLevel = FlowLevel.NONE) = DailyCheckIn(
         date = date,
         checkIn = CheckIn(pain, 4, 0, bleeding),
         note = null,
@@ -56,7 +56,7 @@ class ObserveCycleForecastUseCaseTest {
     @Test
     fun mapsProfileLastPeriodAndStoredCheckInsToTheSharedEngineInput() = runTest {
         val start = TODAY.minusDays(40)
-        val bleeding = record(TODAY.minusDays(3), bleeding = BleedingLevel.MODERATE)
+        val bleeding = record(TODAY.minusDays(3), bleeding = FlowLevel.MODERATE)
         val calm = record(TODAY, pain = 1)
         store(bleeding, calm)
 
@@ -79,8 +79,8 @@ class ObserveCycleForecastUseCaseTest {
     @Test
     fun onlyCheckInsInsideTheLookbackReachTheEngine() = runTest {
         val start = TODAY.minusDays(200)
-        val tooOld = record(TODAY.minusDays(ObserveCycleForecastUseCase.LOOKBACK_DAYS), bleeding = BleedingLevel.HEAVY)
-        val oldest = record(TODAY.minusDays(ObserveCycleForecastUseCase.LOOKBACK_DAYS - 1), bleeding = BleedingLevel.HEAVY)
+        val tooOld = record(TODAY.minusDays(ObserveCycleForecastUseCase.LOOKBACK_DAYS), bleeding = FlowLevel.HEAVY)
+        val oldest = record(TODAY.minusDays(ObserveCycleForecastUseCase.LOOKBACK_DAYS - 1), bleeding = FlowLevel.HEAVY)
         store(tooOld, oldest)
 
         val result = forecastFor(sampleProfile(lastPeriodStart = start))!!

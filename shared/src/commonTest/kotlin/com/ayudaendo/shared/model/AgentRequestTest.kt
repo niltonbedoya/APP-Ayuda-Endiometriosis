@@ -28,8 +28,8 @@ class AgentRequestTest {
     @Test
     fun minimalNutritionPlanRequestOmitsAbsentOptionals() {
         assertEquals(
-            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"}}""",
+            """{"type":"NUTRITION_PLAN","checkin":{"discomfort":0,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"}}""",
             encode(nutritionPlanRequest(checkIn())),
         )
     }
@@ -44,8 +44,8 @@ class AgentRequestTest {
             message = "Sin lácteos",
         )
         val wire =
-            """{"type":"NUTRITION_PLAN","checkin":{"pain_score":4,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"current_phase":"LUTEAL",""" +
+            """{"type":"NUTRITION_PLAN","checkin":{"discomfort":4,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"},"current_phase":"LUTEAL",""" +
                 """"message":"Sin lácteos","projected_phases":["LUTEAL","MENSTRUAL"],"batch_cooking":true}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
@@ -70,8 +70,8 @@ class AgentRequestTest {
     @Test
     fun minimalWorkoutPlanRequestCarriesOnlyTheCheckIn() {
         assertEquals(
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"}}""",
+            """{"type":"WORKOUT_PLAN","checkin":{"discomfort":0,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"}}""",
             encode(workoutPlanRequest(checkIn())),
         )
     }
@@ -84,8 +84,8 @@ class AgentRequestTest {
             message = "Poco tiempo hoy",
         )
         val wire =
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":3,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
+            """{"type":"WORKOUT_PLAN","checkin":{"discomfort":3,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"},"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
         assertEquals(
@@ -99,8 +99,8 @@ class AgentRequestTest {
     fun workoutRequestKeepsItsPreviousShape() {
         val request = AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), currentPhase = CyclePhase.FOLLICULAR)
         assertEquals(
-            """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"current_phase":"FOLLICULAR"}""",
+            """{"type":"WORKOUT_PLAN","checkin":{"discomfort":0,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"},"current_phase":"FOLLICULAR"}""",
             encode(request),
         )
         assertEquals(request, decode(encode(request)))
@@ -115,7 +115,7 @@ class AgentRequestTest {
             AgentRequestType.entries,
         )
         assertFailsWith<SerializationException> {
-            decode("""{"type":"SUPPLEMENT_INFO","checkin":{"pain_score":0,"energy":5,"bloating":0,"bleeding_level":"NONE"}}""")
+            decode("""{"type":"SUPPLEMENT_INFO","checkin":{"discomfort":0,"energy":5,"bloating":0,"flow_level":"NONE"}}""")
         }
         val requests = listOf(
             nutritionPlanRequest(checkIn(), currentPhase = CyclePhase.LUTEAL, message = "Sin gluten"),
@@ -227,8 +227,8 @@ class AgentRequestTest {
     @Test
     fun decodingRejectsAnInvalidReplaceRequest() {
         val wire =
-            """{"type":"NUTRITION_REPLACE","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"message":"x","replace_target":{"day_index":1,"meal_index":0}}"""
+            """{"type":"NUTRITION_REPLACE","checkin":{"discomfort":0,"energy":5,"bloating":0,""" +
+                """"flow_level":"NONE"},"message":"x","replace_target":{"day_index":1,"meal_index":0}}"""
         assertFailsWith<IllegalArgumentException> { decode(wire) }
     }
 

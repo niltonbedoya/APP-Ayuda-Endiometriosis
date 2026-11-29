@@ -3,13 +3,13 @@ package com.ayudaendo.shared.home
 import com.ayudaendo.shared.cycle.CycleForecast
 import com.ayudaendo.shared.cycle.CycleProfile
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.LowEnergyWindow
 import com.ayudaendo.shared.model.TrafficLight
 
 /**
  * What Home shows. [days] has one entry per cycle day since the current cycle start (index 0 = day 1); `null` = not
  * logged. [today] is the stored status when there is a check-in today, otherwise the engine's projection, and then
- * [todayProjected] is true. [riskWindow] days are offsets from today.
+ * [todayProjected] is true. [lowEnergyWindow] days are offsets from today.
  */
 data class HomeRingState(
     val dayOfCycle: Int,
@@ -17,7 +17,7 @@ data class HomeRingState(
     val today: TrafficLight,
     val todayProjected: Boolean,
     val phase: CyclePhase,
-    val riskWindow: RiskWindow,
+    val lowEnergyWindow: LowEnergyWindow,
     val lowConfidence: Boolean,
     val overdue: Boolean,
     /** The cycle runs past the longest plausible length, so the recorded last period is likely stale. */
@@ -34,7 +34,7 @@ object HomeRing {
     /** Longest cycle the engine accepts as plausible. */
     val MAX_RING_DAYS: Int = CycleProfile.CYCLE_LENGTH_RANGE.last
 
-    fun isLowConfidence(confidenceScore: Double): Boolean = confidenceScore < LOW_CONFIDENCE
+    fun isLowConfidence(estimateConfidence: Double): Boolean = estimateConfidence < LOW_CONFIDENCE
 
     /**
      * [stored] maps epoch days to the stored traffic light of that day's check-in. Never throws.
@@ -52,8 +52,8 @@ object HomeRing {
             today = observed ?: forecast.state.trafficLightStatus,
             todayProjected = observed == null,
             phase = forecast.state.currentPhase,
-            riskWindow = forecast.state.projectedRiskWindow,
-            lowConfidence = isLowConfidence(forecast.state.confidenceScore),
+            lowEnergyWindow = forecast.state.projectedLowEnergyWindow,
+            lowConfidence = isLowConfidence(forecast.state.estimateConfidence),
             overdue = forecast.isOverdue,
             longOverdue = cycleDay > MAX_RING_DAYS,
         )

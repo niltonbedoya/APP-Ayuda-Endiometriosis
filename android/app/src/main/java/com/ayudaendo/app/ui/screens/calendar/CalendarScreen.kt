@@ -50,7 +50,7 @@ import com.ayudaendo.app.ui.components.WellnessNotice
 import com.ayudaendo.app.ui.components.statusFill
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import java.time.DayOfWeek
@@ -211,10 +211,10 @@ private fun DayDetail(title: String, record: DailyCheckIn?) {
         }
         StatusBadge(record.trafficLight)
         val checkIn = record.checkIn
-        DetailLine(stringResource(R.string.detail_pain, checkIn.painScore))
+        DetailLine(stringResource(R.string.detail_pain, checkIn.discomfort))
         DetailLine(stringResource(R.string.detail_energy, stringResource(Labels.energy(checkIn.energy))))
         DetailLine(stringResource(R.string.detail_bloating, stringResource(Labels.bloating(checkIn.bloating))))
-        DetailLine(stringResource(R.string.detail_bleeding, stringResource(Labels.bleeding(checkIn.bleedingLevel))))
+        DetailLine(stringResource(R.string.detail_bleeding, stringResource(Labels.flow(checkIn.flowLevel))))
         record.note?.let { DetailLine(stringResource(R.string.detail_note, it)) }
     }
 }
@@ -236,7 +236,7 @@ private fun CalendarScreenPreview() {
     val today = LocalDate.of(2026, 11, 28)
     val record = DailyCheckIn(
         date = today.minusDays(2),
-        checkIn = CheckIn(6, 2, 2, BleedingLevel.MODERATE),
+        checkIn = CheckIn(6, 2, 2, FlowLevel.MODERATE),
         note = null,
         trafficLight = TrafficLight.YELLOW,
     )

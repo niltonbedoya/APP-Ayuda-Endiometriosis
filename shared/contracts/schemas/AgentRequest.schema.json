@@ -14,7 +14,7 @@
     "checkin": {
       "type": "object",
       "properties": {
-        "pain_score": {
+        "discomfort": {
           "type": "integer",
           "minimum": 0,
           "maximum": 10
@@ -29,7 +29,7 @@
           "minimum": 0,
           "maximum": 3
         },
-        "bleeding_level": {
+        "flow_level": {
           "type": "string",
           "enum": [
             "NONE",
@@ -42,10 +42,10 @@
         }
       },
       "required": [
-        "pain_score",
+        "discomfort",
         "energy",
         "bloating",
-        "bleeding_level"
+        "flow_level"
       ],
       "additionalProperties": false
     },

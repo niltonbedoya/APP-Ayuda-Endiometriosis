@@ -26,7 +26,7 @@ import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.screens.nutrition.NutritionViewModel
 import com.ayudaendo.app.ui.screens.nutrition.NutritionWork
 import com.ayudaendo.shared.model.AgentRequestType
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.TrafficLight

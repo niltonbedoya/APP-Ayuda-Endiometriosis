@@ -15,9 +15,9 @@ interface VectorFile {
   readonly rules_version: string;
 }
 
-function loadVectors<T extends VectorFile>(file: string): T {
+function loadVectors<T extends VectorFile>(file: string, version = '2'): T {
   const vectors = JSON.parse(readFileSync(join(VECTORS_DIR, file), 'utf8')) as T;
-  if (vectors.rules_version !== '1') {
+  if (vectors.rules_version !== version) {
     throw new Error(`${file}: unsupported rules_version ${vectors.rules_version}`);
   }
   return vectors;
@@ -45,7 +45,7 @@ export interface GroceryCase {
 export interface WorkoutViolationCase {
   readonly name: string;
   readonly status: TrafficLightStatus;
-  readonly prescription: {
+  readonly plan: {
     readonly modality: Modality;
     readonly exercises: ReadonlyArray<{ readonly name: string; readonly load_tags: readonly LoadTag[] }>;
   };
@@ -69,7 +69,7 @@ const workoutVectors = loadVectors<
 export const modalityCases = workoutVectors.modality_cases;
 export const workoutViolationCases = workoutVectors.violation_cases;
 
-/** One exercise as a prescription sends it; load_tags and video_ref are what the gate overwrites. */
+/** One exercise as a plan sends it; load_tags and video_ref are what the gate overwrites. */
 export interface CatalogGateExercise {
   readonly exercise_id: string;
   readonly name: string;
@@ -82,7 +82,7 @@ export interface CatalogGateExercise {
 export interface CatalogGateCase {
   readonly name: string;
   readonly status: TrafficLightStatus;
-  readonly prescription: { readonly modality: Modality; readonly exercises: readonly CatalogGateExercise[] };
+  readonly plan: { readonly modality: Modality; readonly exercises: readonly CatalogGateExercise[] };
   readonly expected_violations: readonly string[];
   readonly expected_normalized: ReadonlyArray<Pick<CatalogGateExercise, 'exercise_id' | 'load_tags' | 'video_ref'>>;
 }
@@ -101,3 +101,15 @@ const textVectors = loadVectors<
 >('text_normalization.json');
 export const textNormalizationCases = textVectors.cases;
 export const invalidIngredientNames = textVectors.invalid_ingredient_names;
+
+/** M4 wellness contract vectors (`wellness_contracts.json`): one wire document per case, accepted or rejected. */
+export interface WellnessContractCase {
+  readonly name: string;
+  readonly contract: 'CheckIn' | 'WellnessState' | 'WorkoutPlan';
+  readonly document: unknown;
+  readonly valid: boolean;
+}
+
+export const wellnessContractCases = loadVectors<VectorFile & { cases: WellnessContractCase[] }>(
+  'wellness_contracts.json',
+).cases;

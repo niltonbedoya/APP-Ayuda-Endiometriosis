@@ -4,7 +4,7 @@ import com.ayudaendo.shared.text.TextNormalizer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Ingredient units (rules-v1 §4). [wire] is the JSON value. */
+/** Ingredient units (rules-v2 §4). [wire] is the JSON value. */
 @Serializable
 enum class MeasureUnit(val wire: String) {
     @SerialName("g") G("g"),
@@ -89,7 +89,7 @@ data class MenuDay(
     @SerialName("batch_cooking_flag") val batchCookingFlag: Boolean? = null,
 )
 
-/** One consolidated grocery line (rules-v1 §4 output item). */
+/** One consolidated grocery line (rules-v2 §4 output item). */
 @Serializable
 data class GroceryItem(
     @SerialName("item") val item: String,

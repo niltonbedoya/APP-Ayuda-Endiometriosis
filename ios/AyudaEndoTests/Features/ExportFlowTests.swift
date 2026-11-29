@@ -8,10 +8,10 @@ import XCTest
 /// before each export, when sharing ends, when the screen opens and at launch. Everything runs on fakes.
 @MainActor
 final class ExportFlowTests: XCTestCase {
-    private func record(_ date: LocalDate, pain: Int, light: TrafficLightValue, bleeding: BleedingLevelValue = .none, note: String? = nil) -> DailyCheckIn {
+    private func record(_ date: LocalDate, pain: Int, light: TrafficLightValue, bleeding: FlowLevelValue = .none, note: String? = nil) -> DailyCheckIn {
         DailyCheckIn(
             date: date,
-            checkIn: CheckInValues(painScore: pain, energy: 3, bloating: 1, bleedingLevel: bleeding),
+            checkIn: CheckInValues(discomfort: pain, energy: 3, bloating: 1, flowLevel: bleeding),
             note: note,
             trafficLight: light
         )
@@ -168,7 +168,7 @@ final class ExportFlowTests: XCTestCase {
         XCTAssertTrue(text.contains(Self.flatten(L10n.format(.export_pdf_range, L10n.longDate(model.from), L10n.longDate(model.to)))))
         XCTAssertTrue(text.contains(Self.flatten(L10n.string(.export_column_discomfort))))
         XCTAssertTrue(text.contains(Self.flatten(Labels.status(.red))), "a traffic light is its word, never a colour")
-        XCTAssertTrue(text.contains(Self.flatten(Labels.bleeding(.heavy))))
+        XCTAssertTrue(text.contains(Self.flatten(Labels.flow(.heavy))))
         XCTAssertTrue(text.contains(Self.flatten("Paseo corto")))
         XCTAssertEqual(document.page(at: 0)?.bounds(for: .mediaBox).size.width ?? 0, 595.2, accuracy: 0.5, "A4")
 
@@ -189,7 +189,7 @@ final class ExportFlowTests: XCTestCase {
         XCTAssertEqual(content.header, ExportPdf.columns.map { L10n.string($0) })
         XCTAssertEqual(content.header.count, ExportRules.shared.CSV_COLUMNS.count, "the same columns as the CSV")
         XCTAssertEqual(content.rows.count, 2)
-        XCTAssertEqual(Array(content.rows[1].dropFirst()), ["8", "3", "1", Labels.bleeding(.spotting), Labels.status(.red), "Descanso"])
+        XCTAssertEqual(Array(content.rows[1].dropFirst()), ["8", "3", "1", Labels.flow(.spotting), Labels.status(.red), "Descanso"])
         XCTAssertEqual(content.rows[0].last, "", "a day without a note has an empty cell")
     }
 

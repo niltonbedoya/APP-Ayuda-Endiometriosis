@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type AuditContext, auditArtifact, supplementDrugDoseViolations } from '../../src/agents/index.ts';
-import type { WeeklyNutritionPlan, WorkoutPrescription } from '../../src/core/contracts/index.ts';
-import { meal, weeklyNutritionPlan, workoutPrescription } from '../fixtures/contracts.ts';
+import type { WeeklyNutritionPlan, WorkoutPlan } from '../../src/core/contracts/index.ts';
+import { meal, weeklyNutritionPlan, workoutPlan } from '../fixtures/contracts.ts';
 
 /**
  * WEL-4: no supplement, drug or dose is named or recommended, in any form. The auditor rejects a plan or a
- * workout whose user-visible strings name one, so the orchestrator retries or falls back (SAF-7).
+ * workout whose user-visible strings name one, so the orchestrator retries or falls back (WEL-5).
  */
 const green: AuditContext = { traffic_light_status: 'GREEN' };
 
@@ -180,15 +180,15 @@ describe('WEL-4: every user-visible string of a plan or a workout', () => {
   });
 
   it('rejects a workout whose exercise notes name a drug or a dose', () => {
-    const workout: WorkoutPrescription = {
-      ...workoutPrescription,
-      exercises: [{ ...workoutPrescription.exercises[0]!, safety_notes: 'Antes, un analgésico de 400 mg.' }],
+    const workout: WorkoutPlan = {
+      ...workoutPlan,
+      exercises: [{ ...workoutPlan.exercises[0]!, movement_notes: 'Antes, un analgésico de 400 mg.' }],
     };
-    const report = auditArtifact('WORKOUT_PRESCRIPTION', workout, green);
+    const report = auditArtifact('WORKOUT_PLAN', workout, green);
     expect(report.status).toBe('REJECTED_WITH_RETRY');
     expect(report.payload).toBeNull();
     expect(report.safety_violations).toEqual(
-      expect.arrayContaining(['DOSE_LANGUAGE:AMOUNT_WITH_UNIT:exercises.0.safety_notes', 'DRUG_TERM:exercises.0.safety_notes']),
+      expect.arrayContaining(['DOSE_LANGUAGE:AMOUNT_WITH_UNIT:exercises.0.movement_notes', 'DRUG_TERM:exercises.0.movement_notes']),
     );
   });
 });

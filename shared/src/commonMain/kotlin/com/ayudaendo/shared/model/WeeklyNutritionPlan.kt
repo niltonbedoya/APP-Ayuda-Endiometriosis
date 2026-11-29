@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 /**
  * Weekly menu proposed by the `planificador` agent (`edge/src/core/contracts/weekly-nutrition-plan.ts`).
  * The rules of the edge contract are checked at construction, including on decode. Text limits count UTF-16 code
- * units (`String.length`), as Zod does. The grocery list must still be recomputed on-device from [days] (SAF-4);
+ * units (`String.length`), as Zod does. The grocery list must still be recomputed on-device from [days] (WEL-3);
  * a received list is never trusted.
  */
 @Serializable

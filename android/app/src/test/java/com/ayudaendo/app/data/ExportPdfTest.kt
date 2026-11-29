@@ -12,7 +12,7 @@ import com.ayudaendo.app.data.export.PdfPages
 import com.ayudaendo.app.domain.export.RecordsDocument
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.shared.export.ExportDay
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import org.junit.Assert.assertEquals
@@ -33,12 +33,12 @@ class ExportPdfTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val resources = context.resources
 
-    private fun day(date: LocalDate, pain: Int, light: TrafficLight, note: String? = null, flow: BleedingLevel = BleedingLevel.NONE) =
+    private fun day(date: LocalDate, pain: Int, light: TrafficLight, note: String? = null, flow: FlowLevel = FlowLevel.NONE) =
         ExportDay(Math.toIntExact(date.toEpochDay()), CheckIn(pain, 4, 2, flow), light, note)
 
     private fun document(rows: List<ExportDay> = listOf(
-        day(TODAY.minusDays(2), 3, TrafficLight.YELLOW, note = "Paseo corto por la tarde", flow = BleedingLevel.LIGHT),
-        day(TODAY.minusDays(1), 8, TrafficLight.RED, flow = BleedingLevel.HEAVY),
+        day(TODAY.minusDays(2), 3, TrafficLight.YELLOW, note = "Paseo corto por la tarde", flow = FlowLevel.LIGHT),
+        day(TODAY.minusDays(1), 8, TrafficLight.RED, flow = FlowLevel.HEAVY),
     )) = RecordsDocument(from = TODAY.minusDays(13), to = TODAY, rows = rows)
 
     /** Every string the writer draws, page by page. */

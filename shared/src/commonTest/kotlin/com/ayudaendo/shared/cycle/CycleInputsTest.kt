@@ -1,7 +1,7 @@
 package com.ayudaendo.shared.cycle
 
 import com.ayudaendo.shared.checkIn
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -12,7 +12,7 @@ class CycleInputsTest {
 
     @Test
     fun theProfileLastPeriodAndCheckInsBecomeTheEngineInput() {
-        val bleeding = DatedCheckIn(today - 2, checkIn(bleeding = BleedingLevel.MODERATE))
+        val bleeding = DatedCheckIn(today - 2, checkIn(bleeding = FlowLevel.MODERATE))
         val calm = DatedCheckIn(today, checkIn())
 
         val input = CycleInputs.fromProfile(today, lastPeriodStart = today - 10, cycleLength = 30, periodLength = 4, checkIns = listOf(bleeding, calm))

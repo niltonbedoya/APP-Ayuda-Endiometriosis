@@ -88,7 +88,7 @@ export function toAnthropicJsonSchema(schema: ZodType): JsonSchema {
 /**
  * The provider schema adapted to Gemini `responseJsonSchema`: the same constraint keywords are removed, because the
  * full weekly-plan schema otherwise fails with "too many states for serving". Structure, enums and required fields
- * still guide decoding; the Zod parse and the auditor reject anything out of bounds (SAF-7).
+ * still guide decoding; the Zod parse and the auditor reject anything out of bounds (WEL-5).
  */
 export function toGeminiJsonSchema(schema: ZodType): JsonSchema {
   return withoutConstraints(toProviderJsonSchema(schema), false) as JsonSchema;
