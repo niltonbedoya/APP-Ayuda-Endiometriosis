@@ -1,5 +1,6 @@
 package com.ayudaendo.app.ui
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.ayudaendo.app.domain.checkin.SubmitCheckInUseCase
@@ -130,6 +131,21 @@ class ConsentViewModelTest : MainDispatcherTest() {
         vm.accept()
         assertEquals(1, consents.saves)
         assertEquals(5, consents.record.value?.version)
+    }
+
+    /** The ticks live in the saved state, so a user who comes back after the process was killed finds them. */
+    @Test
+    fun theTicksSurviveProcessDeathThroughTheSavedState() = runTest {
+        val saved = SavedStateHandle()
+        val first = ConsentViewModel(consents, AcceptConsentUseCase(consents, fixedClock()), saved)
+        first.setChecked(ConsentDocument.TERMS_OF_USE, true)
+        first.setChecked(ConsentDocument.PRIVACY_POLICY, true)
+
+        val restored = ConsentViewModel(consents, AcceptConsentUseCase(consents, fixedClock()), SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) }))
+        assertEquals(setOf(ConsentDocument.TERMS_OF_USE, ConsentDocument.PRIVACY_POLICY), restored.checked.value)
+        assertFalse(restored.canAccept.value)
+        restored.setChecked(ConsentDocument.WELLNESS_DISCLAIMER, true)
+        assertTrue(restored.canAccept.value)
     }
 
     @Test

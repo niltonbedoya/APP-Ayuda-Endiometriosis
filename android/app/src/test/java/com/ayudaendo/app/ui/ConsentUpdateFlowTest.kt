@@ -67,7 +67,9 @@ class ConsentUpdateFlowTest {
         rule.onNodeWithText("Hemos actualizado estos textos. Léelos de nuevo para seguir usando Marea.").assertIsDisplayed()
         rule.onNodeWithTag(NavTags.HOME).assertDoesNotExist()
         rule.onNodeWithText("Versión 5 del consentimiento").performScrollTo().assertIsDisplayed()
-        assertEquals("nothing reaches the edge before v5 is accepted", emptyList<Any>(), container.agentGateway.requests)
+        // The gate offers no menu or workout action. The real guard, that the gateway itself sends nothing before v5,
+        // is pinned by HttpAgentGatewayTest.withAVersion4ConsentNothingIsSentUntilVersion5IsAccepted.
+        assertEquals("the gate reaches no plan screen, so nothing is asked of the gateway", emptyList<Any>(), container.agentGateway.requests)
         assertEquals(4, runBlocking { container.consents.observe().first() }!!.version)
     }
 

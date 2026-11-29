@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ayudaendo.app.BuildConfig
@@ -54,23 +55,37 @@ import java.time.ZoneId
 
 data class ConsentAcceptState(val accepting: Boolean = false, val failed: Boolean = false)
 
-class ConsentViewModel(consents: ConsentRepository, private val accept: AcceptConsentUseCase) : ViewModel() {
+class ConsentViewModel(
+    consents: ConsentRepository,
+    private val accept: AcceptConsentUseCase,
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
     val record: StateFlow<ConsentRecord?> = consents.observe().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _checked = MutableStateFlow<Set<ConsentDocument>>(emptySet())
+    /** Kept in the saved state by name, so the ticks survive process death as `rememberSaveable` ticks did. */
+    private val _checked = MutableStateFlow(
+        savedState.get<ArrayList<String>>(CHECKED_KEY).orEmpty()
+            .mapNotNull { name -> ConsentDocument.entries.firstOrNull { it.name == name } }
+            .toSet(),
+    )
 
     /** The documents the user ticked (v5: the wellness disclaimer, the terms and the privacy policy). */
     val checked: StateFlow<Set<ConsentDocument>> = _checked.asStateFlow()
 
     /** The shared rule: every one of the three documents is checked. */
-    val canAccept: StateFlow<Boolean> =
-        _checked.map(ConsentRules::canAccept).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val canAccept: StateFlow<Boolean> = _checked.map(ConsentRules::canAccept)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ConsentRules.canAccept(_checked.value))
 
     private val _acceptState = MutableStateFlow(ConsentAcceptState())
     val acceptState: StateFlow<ConsentAcceptState> = _acceptState.asStateFlow()
 
     fun setChecked(document: ConsentDocument, checked: Boolean) {
         _checked.value = if (checked) _checked.value + document else _checked.value - document
+        savedState[CHECKED_KEY] = ArrayList(_checked.value.map { it.name })
+    }
+
+    private companion object {
+        const val CHECKED_KEY = "consent_checked"
     }
 
     /**
