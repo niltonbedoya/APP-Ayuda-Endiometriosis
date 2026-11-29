@@ -5,7 +5,6 @@ import type {
   Ingredient,
   LoadTag,
   Modality,
-  SafetyEvaluation,
   TrafficLightStatus,
 } from '../../src/core/contracts/index.ts';
 
@@ -22,13 +21,6 @@ function loadVectors<T extends VectorFile>(file: string): T {
     throw new Error(`${file}: unsupported rules_version ${vectors.rules_version}`);
   }
   return vectors;
-}
-
-export interface TriageCase {
-  readonly name: string;
-  /** Raw wire input; tests parse it with the TriageInput contract. */
-  readonly input: unknown;
-  readonly expected: SafetyEvaluation;
 }
 
 export interface TrafficLightCase {
@@ -60,7 +52,6 @@ export interface WorkoutViolationCase {
   readonly expected: readonly string[];
 }
 
-export const triageCases = loadVectors<VectorFile & { cases: TriageCase[] }>('triage.json').cases;
 
 export const trafficLightCases = loadVectors<VectorFile & { cases: TrafficLightCase[] }>(
   'traffic_light.json',

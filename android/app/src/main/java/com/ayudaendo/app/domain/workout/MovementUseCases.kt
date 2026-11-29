@@ -7,14 +7,12 @@ import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.ProfileRepository
-import com.ayudaendo.app.domain.safety.onDeviceRedFlags
 import com.ayudaendo.app.domain.safety.riskOrNull
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.workoutPlanRequest
-import com.ayudaendo.shared.safety.OnDeviceSafety
 import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.MovementRules
 import com.ayudaendo.shared.workout.PersonalizeNotice
@@ -86,8 +84,7 @@ class DefaultSessionUseCase(private val catalog: ExerciseCatalog = ExerciseCatal
  * the risk flags and the current phase are sent (PRIV-2). The answer is shown only when the shared client gate
  * ([WorkoutGate.evaluate]) finds no violation for today's status and the pregnancy flag.
  *
- * Order: today's check-in, the on-device red-flag triage (SAF-1, whatever the consent), the consent, then the
- * request. A read that fails never throws: without the check-in or the consent nothing is sent, and without the
+ * Order: today's check-in, the consent, then the request. A read that fails never throws: without the check-in or the consent nothing is sent, and without the
  * profile nothing is sent either, because the pregnancy gate cannot be applied.
  */
 class RequestWorkoutUseCase(
@@ -104,8 +101,6 @@ class RequestWorkoutUseCase(
         val record = orNullOnFailure { checkIns.observe(today).first() } ?: return WorkoutOutcome.Unavailable
         val storedRisk = profiles.riskOrNull()
         val risk = storedRisk ?: RiskProfile()
-        val stored = OnDeviceSafety.storedEmergency(record.safetyStatus, record.emergencyReasons)
-        onDeviceRedFlags(record.checkIn, risk, record.note, stored).takeIf { it.isNotEmpty() }?.let { return WorkoutOutcome.Emergency(it) }
 
         if (!ConsentPolicy.isCurrent(orNullOnFailure { consents.observe().first() })) return WorkoutOutcome.Unavailable
         // Without the pregnancy flag the client gate cannot be applied safely, so nothing is sent.

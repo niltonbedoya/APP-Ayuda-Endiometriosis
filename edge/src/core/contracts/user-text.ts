@@ -18,7 +18,7 @@ export function foldLookalikes(text: string): string {
  * Input hygiene for user free text (OWASP LLM01): NFKC folds look-alike compatibility forms, format
  * characters (zero-width, bidi overrides) are removed so they cannot split or hide words, control
  * characters and line separators become spaces, whitespace collapses and the result is capped in code
- * points. Triage runs on this text, so a red flag hidden with zero-width characters is still found.
+ * points.
  * It lives with the contracts because `AgentRequest` defines "blank" as empty after this function.
  */
 export function sanitizeUserText(text: string, maxChars: number = MAX_MESSAGE_CHARS): string {

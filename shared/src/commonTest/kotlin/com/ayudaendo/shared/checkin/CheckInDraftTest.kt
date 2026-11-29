@@ -2,8 +2,6 @@ package com.ayudaendo.shared.checkin
 
 import com.ayudaendo.shared.checkIn
 import com.ayudaendo.shared.model.BleedingLevel
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.Symptom
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -39,24 +37,10 @@ class CheckInDraftTest {
     }
 
     @Test
-    fun theOnsetQuestionIsAskedFromSevenPain() {
-        assertFalse(CheckInDraft().asksOnset)
-        assertFalse(complete.copy(painScore = 6).asksOnset)
-        assertTrue(complete.copy(painScore = CheckInDraft.ONSET_QUESTION_MIN_PAIN).asksOnset)
-        assertTrue(complete.copy(painScore = 10).asksOnset)
-    }
-
-    @Test
-    fun theOnsetIsDroppedWhenTheQuestionWasNotAsked() {
-        assertNull(complete.copy(painScore = 6, painOnset = PainOnset.SUDDEN).toCheckIn().painOnset)
-        assertEquals(PainOnset.SUDDEN, complete.copy(painScore = 7, painOnset = PainOnset.SUDDEN).toCheckIn().painOnset)
-    }
-
-    @Test
     fun toCheckInCarriesEveryAnswer() {
-        val draft = complete.copy(painScore = 8, painOnset = PainOnset.GRADUAL, symptoms = setOf(Symptom.FEVER))
+        val draft = complete.copy(painScore = 10, bleedingLevel = BleedingLevel.HEAVY)
         assertEquals(
-            checkIn(pain = 8, onset = PainOnset.GRADUAL, energy = 4, bloating = 1, bleeding = BleedingLevel.LIGHT, symptoms = setOf(Symptom.FEVER)),
+            checkIn(pain = 10, energy = 4, bloating = 1, bleeding = BleedingLevel.HEAVY),
             draft.toCheckIn(),
         )
         assertEquals(draft.toCheckIn(), draft.toCheckInOrNull())
@@ -74,9 +58,9 @@ class CheckInDraftTest {
 
     @Test
     fun aStoredCheckInReopensAsADraftWithItsNote() {
-        val stored = checkIn(pain = 9, onset = PainOnset.SUDDEN, energy = 2, bloating = 3, bleeding = BleedingLevel.HEAVY, symptoms = setOf(Symptom.SYNCOPE))
+        val stored = checkIn(pain = 9, energy = 2, bloating = 3, bleeding = BleedingLevel.HEAVY)
         val draft = CheckInDraft.from(stored, "nota")
-        assertEquals(CheckInDraft(9, PainOnset.SUDDEN, 2, 3, BleedingLevel.HEAVY, setOf(Symptom.SYNCOPE), "nota"), draft)
+        assertEquals(CheckInDraft(9, 2, 3, BleedingLevel.HEAVY, "nota"), draft)
         assertEquals("", CheckInDraft.from(stored, null).note)
         assertEquals(stored, draft.toCheckIn())
     }

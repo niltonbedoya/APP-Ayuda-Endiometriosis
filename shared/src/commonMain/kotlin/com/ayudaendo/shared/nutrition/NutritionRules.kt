@@ -8,7 +8,6 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
@@ -24,9 +23,6 @@ fun WeeklyNutritionPlan.withDeviceGroceryList(previous: List<GroceryItem> = empt
 
 /** What a menu request ended in, the same on both apps. */
 sealed interface NutritionOutcome {
-    /** SAF-1: a red flag was found on the device (nothing was sent) or by the edge triage. */
-    data class Emergency(val reasons: List<EmergencyReason>) : NutritionOutcome
-
     /** A plan to review (HITL). [changed] is the replaced meal, or null for a new weekly plan. */
     data class Proposal(val plan: WeeklyNutritionPlan, val changed: ReplaceTarget?) : NutritionOutcome
 
@@ -71,7 +67,6 @@ object NutritionRules {
      * its list rebuilt here. A completed answer of another request type is malformed, like in [replaceOutcome].
      */
     fun planOutcome(response: AgentResponse): NutritionOutcome = when (response) {
-        is AgentResponse.EmergencyRedirect -> NutritionOutcome.Emergency(response.safety.emergencyReasons)
         is AgentResponse.Fallback -> NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         is AgentResponse.Completed -> {
             val plan = (response.result as? AgentArtifact.NutritionPlan)?.plan
@@ -89,7 +84,6 @@ object NutritionRules {
      * anything else, is [NutritionOutcome.Unchanged].
      */
     fun replaceOutcome(response: AgentResponse, current: WeeklyNutritionPlan, target: ReplaceTarget): NutritionOutcome = when (response) {
-        is AgentResponse.EmergencyRedirect -> NutritionOutcome.Emergency(response.safety.emergencyReasons)
         is AgentResponse.Fallback -> NutritionOutcome.Unchanged
         is AgentResponse.Completed -> {
             val candidate = (response.result as? AgentArtifact.NutritionPlan)?.plan

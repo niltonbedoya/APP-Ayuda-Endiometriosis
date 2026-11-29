@@ -9,17 +9,6 @@
 // the ranges first) and never decodes JSON with `AgentJson.json` directly: it uses the shared `SwiftInterop`
 // facade, whose decoders return `null` instead of throwing.
 
-extension PainOnsetValue {
-    init?(_ shared: PainOnset) { self.init(rawValue: shared.name) }
-
-    var asShared: PainOnset {
-        switch self {
-        case .sudden: return PainOnset.sudden
-        case .gradual: return PainOnset.gradual
-        }
-    }
-}
-
 extension BleedingLevelValue {
     init?(_ shared: BleedingLevel) { self.init(rawValue: shared.name) }
 
@@ -35,18 +24,6 @@ extension BleedingLevelValue {
     }
 }
 
-extension SymptomValue {
-    init?(_ shared: Symptom) { self.init(rawValue: shared.name) }
-
-    var asShared: Symptom {
-        switch self {
-        case .fever: return Symptom.fever
-        case .syncope: return Symptom.syncope
-        case .peritonealSigns: return Symptom.peritonealSigns
-        }
-    }
-}
-
 extension TrafficLightValue {
     init?(_ shared: TrafficLight) { self.init(rawValue: shared.name) }
 
@@ -55,31 +32,6 @@ extension TrafficLightValue {
         case .red: return TrafficLight.red
         case .yellow: return TrafficLight.yellow
         case .green: return TrafficLight.green
-        }
-    }
-}
-
-extension SafetyStatusValue {
-    init?(_ shared: SafetyStatus) { self.init(rawValue: shared.name) }
-
-    var asShared: SafetyStatus {
-        switch self {
-        case .safe: return SafetyStatus.safe
-        case .emergencyRedirect: return SafetyStatus.emergencyRedirect
-        }
-    }
-}
-
-extension EmergencyReasonValue {
-    init?(_ shared: EmergencyReason) { self.init(rawValue: shared.name) }
-
-    var asShared: EmergencyReason {
-        switch self {
-        case .suddenSeverePain: return EmergencyReason.suddenSeverePain
-        case .abnormalHeavyBleeding: return EmergencyReason.abnormalHeavyBleeding
-        case .peritonealSigns: return EmergencyReason.peritonealSigns
-        case .syncope: return EmergencyReason.syncope
-        case .fever: return EmergencyReason.fever
         }
     }
 }
@@ -117,35 +69,19 @@ extension CheckInValues {
         guard isWithinRanges else { return nil }
         return CheckIn(
             painScore: Int32(painScore),
-            painOnset: painOnset?.asShared,
             energy: Int32(energy),
             bloating: Int32(bloating),
-            bleedingLevel: bleedingLevel.asShared,
-            symptoms: Set(symptoms.map { $0.asShared })
+            bleedingLevel: bleedingLevel.asShared
         )
     }
 
     init?(_ shared: CheckIn) {
         guard let bleeding = BleedingLevelValue(shared.bleedingLevel) else { return nil }
-        var symptoms = Set<SymptomValue>()
-        for symptom in shared.symptoms {
-            guard let value = SymptomValue(symptom) else { return nil }
-            symptoms.insert(value)
-        }
-        let onset: PainOnsetValue?
-        if let sharedOnset = shared.painOnset {
-            guard let value = PainOnsetValue(sharedOnset) else { return nil }
-            onset = value
-        } else {
-            onset = nil
-        }
         self.init(
             painScore: Int(shared.painScore),
-            painOnset: onset,
             energy: Int(shared.energy),
             bloating: Int(shared.bloating),
-            bleedingLevel: bleeding,
-            symptoms: symptoms
+            bleedingLevel: bleeding
         )
     }
 }

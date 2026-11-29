@@ -56,20 +56,6 @@ final class GoldenVectorTests: XCTestCase {
 
     // MARK: Vectors
 
-    func testTriageVectors() throws {
-        let file = try load("triage.json")
-        runAll("triage.json", rulesVersion: file["rules_version"], cases: file["cases"], name: Self.caseName) { item in
-            let entry = try K.object(item)
-            let input = try K.object(entry["input"])
-            let actual = Triage.shared.evaluate(
-                checkIn: try K.checkIn(input["checkin"]),
-                profile: try K.riskProfile(input["profile"]),
-                message: input["message"] as? String
-            )
-            return Self.mismatch(try K.safetyEvaluation(entry["expected"]), actual)
-        }
-    }
-
     func testTrafficLightVectors() throws {
         let file = try load("traffic_light.json")
         runAll("traffic_light.json", rulesVersion: file["rules_version"], cases: file["cases"], name: Self.caseName) { item in

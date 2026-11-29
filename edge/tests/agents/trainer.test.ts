@@ -15,7 +15,7 @@ import {
   type WorkoutPrescription,
   WorkoutPrescriptionSchema,
 } from '../../src/core/contracts/index.ts';
-import { catalogGate, classifyTrafficLight, evaluateTriage, workoutViolations } from '../../src/core/safety/index.ts';
+import { catalogGate, classifyTrafficLight, workoutViolations } from '../../src/core/safety/index.ts';
 import { EXERCISE_CATALOG } from '../../src/core/workout/index.ts';
 import { ProviderError } from '../../src/providers/index.ts';
 import { type FakeProvider, fakeProvider } from '../fixtures/agents.ts';
@@ -330,26 +330,5 @@ describe('a fallback that fails its own audit is dropped and logged', () => {
     await runAgentPipeline(redWorkoutRequest, { ...deps(provider), onEvent: (event) => events.push(event) });
     expect(events).toHaveLength(1);
     expect(events[0]).not.toHaveProperty('fallback_rejected');
-  });
-});
-
-describe('SAF-1 the trainer never runs on red flags', () => {
-  it('answers WORKOUT_PLAN red flags with the emergency envelope and zero LLM calls', async () => {
-    const provider = fakeProvider(new Error('must not be called'));
-    let built = 0;
-    const request: AgentRequest = { ...greenWorkoutRequest, checkin: { ...checkIn, pain_score: 10, pain_onset: 'SUDDEN' } };
-    const outcome = await runAgentPipeline(request, {
-      registry: production,
-      provider: () => {
-        built += 1;
-        return provider;
-      },
-    });
-    expect(built).toBe(0);
-    expect(provider.requests).toHaveLength(0);
-    if (outcome.kind !== 'response') throw new Error(`unexpected ${outcome.kind}`);
-    expect(AgentResponseSchema.parse(outcome.response)).toStrictEqual(outcome.response);
-    expect(outcome.response).toMatchObject({ outcome: 'EMERGENCY_REDIRECT', safety: evaluateTriage(request) });
-    expect(outcome.response).not.toHaveProperty('result');
   });
 });

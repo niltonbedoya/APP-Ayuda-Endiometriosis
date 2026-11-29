@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { NonBlankStringSchema } from './primitives.ts';
-import { DisclaimerSchema } from './safety-evaluation.ts';
+import { DisclaimerSchema } from './risk-profile.ts';
 import { SupplementFactSheetSchema } from './supplement-fact-sheet.ts';
 import { ExerciseIdSchema } from './workout-prescription.ts';
 

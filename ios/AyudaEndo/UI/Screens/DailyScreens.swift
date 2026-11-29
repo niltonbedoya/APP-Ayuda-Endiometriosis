@@ -2,8 +2,8 @@ import Combine
 import SwiftUI
 import UIKit
 
-// "Hoy", the check-in, "Calendario", the emergency screen and "Ajustes", mirroring Android `HomeScreen.kt`,
-// `CheckInScreen.kt`, `CalendarScreen.kt`, `EmergencyScreen.kt` and `SettingsScreen.kt`.
+// "Hoy", the check-in, "Calendario" and "Ajustes", mirroring Android `HomeScreen.kt`, `CheckInScreen.kt`,
+// `CalendarScreen.kt` and `SettingsScreen.kt`.
 
 /// Calls [action] when the screen becomes active again and when the calendar day changes while it is open (Android
 /// `LifecycleEventEffect(ON_RESUME)` + `DateChangeEffect`).
@@ -31,11 +31,13 @@ extension View {
 
 /// "Hoy": cycle day and phase, the ring, today's status (recorded, or "previsto" from the on-device forecast), the
 /// next risk window and the single primary action. The forecast is an estimate: the copy says so, never alarming.
+/// Quiet entries to the guide, the reports and "Cuándo consultar" (WEL-1) sit below the primary action.
 struct HomeScreen: View {
     @State var model: HomeModel
     let onCheckIn: () -> Void
     let onOpenGuide: () -> Void
     let onOpenReports: () -> Void
+    let onOpenHelp: () -> Void
 
     var body: some View {
         ScreenScroll {
@@ -99,6 +101,15 @@ struct HomeScreen: View {
                         .contentShape(Rectangle())
                 }
                 .foregroundStyle(Color.mPrimary)
+                Button(action: onOpenHelp) {
+                    Text(L10n.string(.help_entry_home))
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: Targets.minimum)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Color.mPrimary)
             }
         }
         .followsToday { model.refreshToday() }
@@ -108,7 +119,7 @@ struct HomeScreen: View {
 
 // MARK: - Check-in
 
-/// Four required answers by tapping (< 30 s), red-flag checkboxes, optional note.
+/// Four required answers by tapping (< 30 s) and an optional note. Nothing here is evaluated (WEL-1).
 struct CheckInScreen: View {
     @State var model: CheckInModel
     let onClose: () -> Void
@@ -124,13 +135,6 @@ struct CheckInScreen: View {
                     options: CheckInValues.painRange.map { ChoiceOption(value: $0, label: String($0), description: L10n.format(.checkin_pain_option, $0)) },
                     selected: form.painScore
                 ) { model.setPain($0) }
-                if model.asksOnset {
-                    QuestionTitle(text: L10n.string(.checkin_onset_question))
-                    ChoiceChips(
-                        options: PainOnsetValue.allCases.map { ChoiceOption(value: $0, label: Labels.onset($0)) },
-                        selected: form.painOnset
-                    ) { model.setOnset($0) }
-                }
             }
             SectionCard {
                 QuestionTitle(text: L10n.string(.checkin_energy_question))
@@ -154,15 +158,6 @@ struct CheckInScreen: View {
                     },
                     selected: form.bleedingLevel
                 ) { model.setBleeding($0) }
-            }
-            SectionCard {
-                QuestionTitle(text: L10n.string(.checkin_flags_question))
-                SupportingText(text: L10n.string(.checkin_flags_hint))
-                ForEach(SymptomValue.allCases, id: \.self) { symptom in
-                    CheckboxRow(text: Labels.symptom(symptom), checked: form.symptoms.contains(symptom)) { _ in
-                        model.toggleSymptom(symptom)
-                    }
-                }
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(L10n.string(.checkin_note_label))
@@ -204,6 +199,7 @@ struct CalendarScreen: View {
     var body: some View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.nav_calendar))
+            WellnessNotice()
             header
             grid
             FlowLayout(spacing: Spacing.md) {
@@ -317,107 +313,10 @@ struct CalendarScreen: View {
             if let record {
                 StatusBadge(light: record.trafficLight)
                 ForEach(CalendarModel.detailLines(record), id: \.self) { BodyText(text: $0) }
-                if record.safetyStatus == .emergencyRedirect {
-                    Text(L10n.string(.detail_emergency))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.mError)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             } else {
                 SupportingText(text: L10n.string(.calendar_detail_unlogged))
             }
         }
-    }
-}
-
-// MARK: - Emergency
-
-/// Red-flag circuit breaker (SAF-1). It breaks the visual calm on purpose: alert background, white text, one
-/// primary action (call 112). No ordinary recommendation is shown, and the colors are the same in dark mode.
-struct EmergencyScreen: View {
-    let reasons: [EmergencyReasonValue]
-    let onInCare: () -> Void
-    @Environment(\.openURL) private var openURL
-    @State private var dialerMissing = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text(L10n.string(.emergency_title))
-                    .font(.largeTitle.weight(.bold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(L10n.string(.emergency_intro))
-                    .font(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(L10n.string(.emergency_reasons_title))
-                        .font(.title2.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(reasons, id: \.self) { reason in
-                        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                            Circle().fill(Color.onAlert).frame(width: 8, height: 8).accessibilityHidden(true)
-                            Text(Labels.reason(reason))
-                                .font(.body)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                Button(action: call) {
-                    HStack(spacing: Spacing.sm) {
-                        Image(systemName: "phone.fill").accessibilityHidden(true)
-                        Text(L10n.string(.emergency_call))
-                            .font(.title2.weight(.bold))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.vertical, Spacing.md)
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .foregroundStyle(Color.alert)
-                    .background(Color.onAlert, in: Capsule())
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                if dialerMissing {
-                    Text(L10n.string(.emergency_no_dialer))
-                        .font(.body.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(action: onInCare) {
-                    Text(L10n.string(.emergency_in_care))
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Spacing.lg)
-                        .padding(.vertical, Spacing.md)
-                        .frame(maxWidth: .infinity, minHeight: Targets.minimum)
-                        .overlay(Capsule().strokeBorder(Color.onAlert, lineWidth: 2))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                Text(L10n.string(.emergency_footer))
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(Color.onAlert)
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, Spacing.xl)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(Color.alert.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
-    }
-
-    /// Opens the phone app with 112 (iOS asks the user to confirm before calling). A device that cannot call (an
-    /// iPad, a simulator) refuses the URL, and the screen then says so (`emergency_no_dialer`).
-    private func call() {
-        guard let url = URL(string: "tel://\(L10n.string(.emergency_number))") else {
-            dialerMissing = true
-            return
-        }
-        openURL(url) { accepted in dialerMissing = !accepted }
     }
 }
 
@@ -429,6 +328,7 @@ struct SettingsScreen: View {
     let onReadConsent: () -> Void
     let onOpenGuide: () -> Void
     let onOpenReports: () -> Void
+    let onOpenHelp: () -> Void
     @State private var confirmErase = false
 
     var body: some View {
@@ -459,6 +359,11 @@ struct SettingsScreen: View {
                 QuestionTitle(text: L10n.string(.settings_reports_title))
                 SupportingText(text: L10n.string(.settings_reports_body))
                 SecondaryButton(text: L10n.string(.settings_reports_open), action: onOpenReports)
+            }
+            SectionCard {
+                QuestionTitle(text: L10n.string(.help_title))
+                SupportingText(text: L10n.string(.settings_help_body))
+                SecondaryButton(text: L10n.string(.settings_help_open), action: onOpenHelp)
             }
             SectionCard {
                 Toggle(isOn: Binding(get: { model.reminderEnabled }, set: { value in Task { await model.setReminder(value) } })) {

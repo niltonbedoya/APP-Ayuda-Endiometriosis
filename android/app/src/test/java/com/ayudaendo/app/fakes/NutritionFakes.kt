@@ -8,13 +8,10 @@ import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.AlertLevel
 import com.ayudaendo.shared.model.AuditStatus
 import com.ayudaendo.shared.model.AuditSummary
 import com.ayudaendo.shared.model.DigestiveLevel
 import com.ayudaendo.shared.model.DigestiveTags
-import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.Ingredient
@@ -23,15 +20,12 @@ import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Notice
 import com.ayudaendo.shared.model.NoticeCode
-import com.ayudaendo.shared.model.SafetyEvaluation
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Synthetic fixtures only (CLAUDE.md §6): no real health data. */
-val SAFE_EVALUATION = SafetyEvaluation(SafetyStatus.SAFE, AlertLevel.INFO, emptyList(), emptyList(), listOf(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE))
+/* Synthetic fixtures only (CLAUDE.md §6): no real health data. */
 
 private val CALM_TAGS = DigestiveTags(gluten = false, dairyCasein = false, histamine = DigestiveLevel.LOW, legumesLectins = false, fodmap = DigestiveLevel.LOW)
 
@@ -88,7 +82,6 @@ val DAIRY_FREE_MEAL = meal(
 
 fun completed(type: AgentRequestType, plan: WeeklyNutritionPlan) = AgentResponse.Completed(
     requestType = type,
-    safety = SAFE_EVALUATION,
     result = AgentArtifact.NutritionPlan(plan),
     audit = AuditSummary(AuditStatus.APPROVED, emptyList(), emptyList(), atomicParityVerified = true),
     provider = "gemini",
@@ -97,21 +90,13 @@ fun completed(type: AgentRequestType, plan: WeeklyNutritionPlan) = AgentResponse
 
 fun planFallback() = AgentResponse.Fallback(
     requestType = AgentRequestType.NUTRITION_PLAN,
-    safety = SAFE_EVALUATION,
     notice = Notice(NoticeCode.PROVIDER_UNAVAILABLE, "Texto del servidor que nunca se muestra."),
 )
 
 fun replaceFallback(current: WeeklyNutritionPlan) = AgentResponse.Fallback(
     requestType = AgentRequestType.NUTRITION_REPLACE,
-    safety = SAFE_EVALUATION,
     notice = Notice(NoticeCode.AUDIT_REJECTED, "Texto del servidor que nunca se muestra."),
     result = AgentArtifact.NutritionPlan(current),
-)
-
-fun edgeEmergency(type: AgentRequestType, reasons: List<EmergencyReason>) = AgentResponse.EmergencyRedirect(
-    requestType = type,
-    safety = SafetyEvaluation(SafetyStatus.EMERGENCY_REDIRECT, AlertLevel.CRITICAL, reasons, emptyList(), listOf(Disclaimer.GENERAL_NOT_MEDICAL_ADVICE)),
-    notice = Notice(NoticeCode.EMERGENCY_REDIRECT, "Llama al 112."),
 )
 
 /** Records every request; answers with [respond]. With [gate] set, a call stays in flight until it completes. */

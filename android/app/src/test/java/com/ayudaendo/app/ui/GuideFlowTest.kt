@@ -162,7 +162,7 @@ class GuideFlowTest {
         rule.awaitTag(GuideTags.SEARCH)
     }
 
-    /** The urgent-care article is information only: it links in-app to nothing, the emergency flow stays where it is. */
+    /** The urgent-care article is information only: it links in-app to nothing. */
     @Test
     fun anArticleShowsItsTitleSummaryParagraphsAndSourcesAndLinksNowhere() {
         openGuideFromHome()

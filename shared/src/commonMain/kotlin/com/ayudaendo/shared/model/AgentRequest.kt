@@ -34,7 +34,7 @@ data class ReplaceTarget(
 /**
  * Body of `POST /v1/agent` (`edge/src/core/contracts/agent-request.ts`, PRIV-2: the minimum de-identified payload).
  * The edge schema is strict, so every cross-field rule is checked here, including on decode. Encode with
- * [AgentJson.json]: absent optionals are omitted while the required `checkin.pain_onset: null` is kept.
+ * [AgentJson.json]: absent optionals are omitted.
  * Prefer [nutritionPlanRequest] and [nutritionReplaceRequest] for the nutrition flows and [workoutPlanRequest]
  * for the workout flow.
  */
@@ -147,9 +147,8 @@ fun nutritionReplaceRequest(
 )
 
 /**
- * JSON settings for the `/v1/agent` wire. `explicitNulls` stays on because the strict edge schema requires the
- * `checkin.pain_onset` key even when it is null; optional fields are omitted because they default to null and
- * defaults are not encoded. Unknown keys are ignored so newer edge responses keep decoding.
+ * JSON settings for the `/v1/agent` wire. `explicitNulls` stays on so a required nullable key is never dropped;
+ * optional fields are omitted because they default to null and defaults are not encoded. Unknown keys are ignored so newer edge responses keep decoding.
  */
 object AgentJson {
     val json: Json = Json {

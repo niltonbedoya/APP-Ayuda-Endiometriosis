@@ -4,12 +4,11 @@ import XCTest
 /// SAF-3 on "Movimiento" (Android `MovementViewModelTest`) and the set timer transitions (shared `SetTimerState`).
 @MainActor
 final class MovementFlowTests: XCTestCase {
-    private static let safe = #"{"status":"SAFE","alert_level":"INFO","emergency_reasons":[],"warning_reasons":[],"required_disclaimers":["GENERAL_NOT_MEDICAL_ADVICE"]}"#
     private static let audit = #"{"status":"APPROVED","contract_violations":[],"safety_violations":[],"atomic_parity_verified":true}"#
 
     /// A forged answer for a RED day: a restorative label around a heavy strength exercise.
-    private static let heavyOnRed = #"{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN","safety":"# + safe
-        + #","result":{"modality":"RESTORATIVE","exercises":["#
+    private static let heavyOnRed = #"{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN","wellness_notice":"WELLNESS_V1","#
+        + #""result":{"modality":"RESTORATIVE","exercises":["#
         + #"{"exercise_id":"childs_pose","name":"Postura del niño","biomechanical_target":"Descompresión lumbopélvica","sets":2,"reps_or_duration":"60 s","video_ref":"childs-pose","safety_notes":"Para si notas dolor.","load_tags":[]},"#
         + #"{"exercise_id":"dumbbell_romanian_deadlift","name":"Peso muerto rumano","biomechanical_target":"Isquiotibiales","sets":3,"reps_or_duration":"8","video_ref":"rdl","safety_notes":"Espalda larga.","load_tags":["HEAVY_LOAD","HIGH_INTRA_ABDOMINAL_PRESSURE"]}"#
         + #"],"contraindicated_movements":[]},"audit":"# + audit + #","provider":"gemini","model":"gemini-3-flash"}"#

@@ -229,7 +229,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará."
+            "value": "Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias."
           }
         }
       }
@@ -1018,39 +1018,6 @@
         }
       }
     },
-    "checkin_onset_question": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Cómo ha empezado este dolor?"
-          }
-        }
-      }
-    },
-    "checkin_onset_sudden": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De golpe"
-          }
-        }
-      }
-    },
-    "checkin_onset_gradual": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poco a poco"
-          }
-        }
-      }
-    },
     "checkin_energy_question": {
       "extractionState": "manual",
       "localizations": {
@@ -1315,61 +1282,6 @@
         }
       }
     },
-    "checkin_flags_question": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Tienes ahora alguno de estos síntomas?"
-          }
-        }
-      }
-    },
-    "checkin_flags_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Márcalos solo si los tienes ahora mismo."
-          }
-        }
-      }
-    },
-    "symptom_fever": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiebre"
-          }
-        }
-      }
-    },
-    "symptom_syncope": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Me he desmayado"
-          }
-        }
-      }
-    },
-    "symptom_peritoneal": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abdomen duro o rígido"
-          }
-        }
-      }
-    },
     "checkin_note_label": {
       "extractionState": "manual",
       "localizations": {
@@ -1425,95 +1337,62 @@
         }
       }
     },
-    "emergency_title": {
+    "wellness_notice": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Necesitas atención médica ahora"
+            "value": "Marea es una herramienta de bienestar y hábitos. No sustituye la consulta con un profesional sanitario."
           }
         }
       }
     },
-    "emergency_intro": {
+    "help_title": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por lo que has registrado, es importante que te vea un profesional cuanto antes."
+            "value": "Cuándo consultar"
           }
         }
       }
     },
-    "emergency_reasons_title": {
+    "help_intro": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo que nos preocupa"
+            "value": "Marea te ayuda a conocer tus propios patrones de energía y bienestar. No evalúa lo que registras ni sustituye a un profesional sanitario."
           }
         }
       }
     },
-    "reason_sudden_severe_pain": {
+    "help_concern": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un dolor muy intenso que ha empezado de golpe."
+            "value": "Si notas algo que te preocupa o que es muy distinto de lo habitual en ti, habla con tu profesional sanitario."
           }
         }
       }
     },
-    "reason_abnormal_heavy_bleeding": {
+    "help_emergency": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un sangrado muy abundante."
+            "value": "Si crees que se trata de una urgencia, llama al 112."
           }
         }
       }
     },
-    "reason_peritoneal_signs": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El abdomen duro o rígido."
-          }
-        }
-      }
-    },
-    "reason_syncope": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un desmayo."
-          }
-        }
-      }
-    },
-    "reason_fever": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiebre."
-          }
-        }
-      }
-    },
-    "emergency_call": {
+    "help_call": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1524,50 +1403,49 @@
         }
       }
     },
-    "emergency_in_care": {
+    "help_no_dialer": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya estoy recibiendo atención"
+            "value": "Este dispositivo no puede abrir el marcador. Llama al 112 desde otro teléfono."
           }
         }
       }
     },
-    "emergency_footer": {
+    "help_entry_home": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si no puedes llamar, pide a alguien que lo haga por ti o ve a urgencias."
+            "value": "Cuándo consultar"
           }
         }
       }
     },
-    "emergency_no_dialer": {
+    "settings_help_body": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no puede hacer llamadas. Pide a alguien que llame al 112."
+            "value": "Cuándo hablar con tu profesional sanitario. Funciona sin conexión."
           }
         }
       }
     },
-    "emergency_number": {
+    "settings_help_open": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "112"
+            "value": "Abrir"
           }
         }
-      },
-      "shouldTranslate": false
+      }
     },
     "calendar_previous_month": {
       "extractionState": "manual",
@@ -1657,17 +1535,6 @@
         }
       }
     },
-    "detail_onset": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicio del dolor: %1$@"
-          }
-        }
-      }
-    },
     "detail_energy": {
       "extractionState": "manual",
       "localizations": {
@@ -1701,17 +1568,6 @@
         }
       }
     },
-    "detail_symptoms": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Síntomas: %1$@"
-          }
-        }
-      }
-    },
     "detail_note": {
       "extractionState": "manual",
       "localizations": {
@@ -1719,17 +1575,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota: %1$@"
-          }
-        }
-      }
-    },
-    "detail_emergency": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ese día te recomendamos atención urgente."
           }
         }
       }
@@ -5639,28 +5484,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "report_section_emergency": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días en que la app indicó buscar atención urgente"
-          }
-        }
-      }
-    },
-    "report_emergency_none": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguno en este periodo."
           }
         }
       }

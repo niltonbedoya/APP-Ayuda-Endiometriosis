@@ -1,7 +1,7 @@
 package com.ayudaendo.shared.text
 
 /**
- * Text normalization shared by red-flag matching and grocery keys (rules-v1 §2.3 step 1).
+ * Text normalization for grocery keys and name checks (rules-v1 §2.3 step 1).
  *
  * Steps, in order: drop combining diacritical marks (U+0300..U+036F), fold the accented Latin-1/Spanish
  * letters listed in [FOLDINGS] to their base letter, lowercase ASCII, turn every character outside
@@ -39,7 +39,4 @@ object TextNormalizer {
         }
         return out.toString()
     }
-
-    /** Tokens of the normalized text; empty for blank input. */
-    fun tokens(text: String): List<String> = normalize(text).let { if (it.isEmpty()) emptyList() else it.split(' ') }
 }

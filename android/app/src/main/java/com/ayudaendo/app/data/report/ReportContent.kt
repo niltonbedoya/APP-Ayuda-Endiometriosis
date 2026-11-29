@@ -81,13 +81,6 @@ object ReportContent {
                 add(ReportBlock.Paragraph(painWeek(resources, week, LocalDate.ofEpochDay(week.start.toLong()).format(shortDate), locale)))
             }
 
-            add(ReportBlock.Heading(text(R.string.report_section_emergency)))
-            add(
-                ReportBlock.Paragraph(
-                    if (summary.emergencyDays.isEmpty()) text(R.string.report_emergency_none) else summary.emergencyDays.joinToString(separator) { long(it) },
-                ),
-            )
-
             add(ReportBlock.Heading(text(R.string.report_section_saved)))
             if (document.reports.isEmpty()) {
                 add(ReportBlock.Paragraph(text(R.string.report_saved_none)))

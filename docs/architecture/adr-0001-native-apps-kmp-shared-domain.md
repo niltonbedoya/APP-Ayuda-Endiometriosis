@@ -1,5 +1,7 @@
 # ADR-0001: Native apps with a Kotlin Multiplatform shared domain
 
+> **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** Red-flag triage is removed from the shared domain. The decision stands for the rules that remain: the traffic light, the grocery list, the workout gate and the cycle engine.
+
 - Status: accepted (2026-11-28)
 
 ## Context

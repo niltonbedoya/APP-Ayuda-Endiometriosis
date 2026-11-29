@@ -5,25 +5,18 @@ import Observation
 
 // "Comida" (P5, P8-S1), mirroring Android `NutritionUseCases.kt` and `NutritionViewModel.kt`. HITL: a menu from the
 // edge is only a proposal until the user chooses it. SAF-4: every grocery list shown or stored is rebuilt on the
-// device from the menu. SAF-1: the on-device triage runs before any request.
+// device from the menu.
 
-/// Everything a menu request may use. Only [checkIn], [risk] and the phases are sent (PRIV-2); [note] and [stored]
-/// stay on the device and only feed the on-device triage. [aiConsent] is the current consent to send that summary:
-/// the app gate already requires it, and each request checks it again (as Android does).
+/// Everything a menu request may use. Only [checkIn], [risk] and the phases are sent (PRIV-2); the day's note never
+/// leaves the device. [aiConsent] is the current consent to send that summary: the app gate already requires it, and
+/// each request checks it again (as Android does).
 @MainActor
 struct NutritionContext {
     let checkIn: CheckInValues
-    let note: String?
-    let stored: DailyCheckIn?
     let risk: RiskFlags
     let currentPhase: CyclePhase?
     let projectedPhases: [CyclePhase]?
     let aiConsent: Bool
-
-    /// SAF-1/SAF-2: the shared triage on today's check-in, its note and the new [message], before any network call.
-    func redFlags(message: String?) -> [EmergencyReasonValue] {
-        SharedRules.redFlags(checkIn: checkIn, risk: risk, note: note, stored: stored, message: message)
-    }
 }
 
 /// Today's check-in (or a neutral one), the risk profile and the on-device projection for plan days 1–7.
@@ -47,8 +40,6 @@ struct LoadNutritionContext {
         let phases = SharedRules.projectedPhases(forecast)
         return NutritionContext(
             checkIn: record?.checkIn ?? SharedRules.neutralCheckIn,
-            note: record?.note,
-            stored: record,
             risk: profile?.risk ?? RiskFlags(),
             currentPhase: phases?.first,
             projectedPhases: phases,
@@ -66,8 +57,6 @@ struct RequestNutritionPlan {
 
     func callAsFunction(batchCooking: Bool) async throws -> NutritionResult {
         let context = try await loadContext()
-        let flags = context.redFlags(message: nil)
-        if !flags.isEmpty { return .emergency(flags) }
         guard context.aiConsent else { return .failed(.unavailable) }
         guard let request = SharedRules.planRequest(
             checkIn: context.checkIn,
@@ -99,8 +88,6 @@ struct ReplaceMeal {
         guard let stored = try await plans.getActive(), let active = stored.decode() else { return .unchanged }
         let current = SharedRules.withDeviceGroceryList(active, previous: active.groceryList)
         let context = try await loadContext()
-        let flags = context.redFlags(message: message)
-        if !flags.isEmpty { return .emergency(flags) }
         guard context.aiConsent else { return .failed(.unavailable) }
         // A blank or overlong message, or a target that no longer exists: nothing to send.
         guard let request = SharedRules.replaceRequest(
@@ -196,9 +183,6 @@ final class NutritionModel {
     private(set) var editor: MealEditor?
     /// SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan.
     private(set) var disclaimers: [DisclaimerValue] = []
-
-    /// SAF-1: the emergency screen replaces this one.
-    @ObservationIgnored var onEmergency: (@MainActor ([EmergencyReasonValue]) -> Void)?
 
     @ObservationIgnored private var proposalPlan: WeeklyNutritionPlan?
     @ObservationIgnored private var lastRequest: (@MainActor () async -> Void)?
@@ -362,8 +346,6 @@ final class NutritionModel {
         }
         working = nil
         switch outcome {
-        case let .emergency(reasons):
-            onEmergency?(reasons)
         case let .proposal(plan, changed):
             proposalPlan = plan
             proposal = SharedRules.planView(plan)

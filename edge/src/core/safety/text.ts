@@ -32,11 +32,6 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
-export function tokenize(text: string): string[] {
-  const normalized = normalizeText(text);
-  return normalized === '' ? [] : normalized.split(' ');
-}
-
 /** Unicode code point order (not UTF-16 code unit order, never locale-aware). */
 export function compareCodePoints(a: string, b: string): number {
   let index = 0;

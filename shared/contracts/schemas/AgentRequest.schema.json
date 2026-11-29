@@ -20,20 +20,6 @@
           "minimum": 0,
           "maximum": 10
         },
-        "pain_onset": {
-          "anyOf": [
-            {
-              "type": "string",
-              "enum": [
-                "SUDDEN",
-                "GRADUAL"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "energy": {
           "type": "integer",
           "minimum": 1,
@@ -54,26 +40,13 @@
             "HEAVY",
             "VERY_HEAVY"
           ]
-        },
-        "symptoms": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "FEVER",
-              "SYNCOPE",
-              "PERITONEAL_SIGNS"
-            ]
-          }
         }
       },
       "required": [
         "pain_score",
-        "pain_onset",
         "energy",
         "bloating",
-        "bleeding_level",
-        "symptoms"
+        "bleeding_level"
       ],
       "additionalProperties": false
     },

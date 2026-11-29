@@ -5,10 +5,6 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import com.ayudaendo.shared.model.BleedingLevel
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.SafetyStatus
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import java.time.LocalDate
 
@@ -17,15 +13,11 @@ import java.time.LocalDate
 data class CheckInEntity(
     @PrimaryKey val date: LocalDate,
     @ColumnInfo(name = "pain_score") val painScore: Int,
-    @ColumnInfo(name = "pain_onset") val painOnset: PainOnset?,
     val energy: Int,
     val bloating: Int,
     @ColumnInfo(name = "bleeding_level") val bleedingLevel: BleedingLevel,
-    val symptoms: Set<Symptom>,
     val note: String?,
     @ColumnInfo(name = "traffic_light") val trafficLight: TrafficLight,
-    @ColumnInfo(name = "safety_status") val safetyStatus: SafetyStatus,
-    @ColumnInfo(name = "emergency_reasons") val emergencyReasons: List<EmergencyReason>,
 )
 
 @Entity(tableName = "profile")
@@ -55,24 +47,6 @@ class Converters {
 
     @TypeConverter
     fun textToDate(text: String?): LocalDate? = text?.let(LocalDate::parse)
-
-    @TypeConverter
-    fun symptomsToText(symptoms: Set<Symptom>): String = symptoms.map { it.name }.sorted().joinToString(SEPARATOR)
-
-    @TypeConverter
-    fun textToSymptoms(text: String): Set<Symptom> = text.splitNames().mapTo(mutableSetOf()) { Symptom.valueOf(it) }
-
-    @TypeConverter
-    fun reasonsToText(reasons: List<EmergencyReason>): String = reasons.joinToString(SEPARATOR) { it.name }
-
-    @TypeConverter
-    fun textToReasons(text: String): List<EmergencyReason> = text.splitNames().map { EmergencyReason.valueOf(it) }
-
-    private fun String.splitNames(): List<String> = if (isEmpty()) emptyList() else split(SEPARATOR)
-
-    private companion object {
-        const val SEPARATOR = ","
-    }
 }
 
 /**

@@ -10,21 +10,17 @@ import com.ayudaendo.app.domain.nutrition.RequestNutritionPlanUseCase
 import com.ayudaendo.app.domain.nutrition.ToggleGroceryItemUseCase
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.NutritionOutcome
 import com.ayudaendo.shared.text.isBlankAfterEdgeSanitizing
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,11 +52,6 @@ data class NutritionUiState(
     /** SAF-5: pregnancy, breastfeeding or anticoagulant disclaimers from the local profile, shown with any plan. */
     val disclaimers: List<Disclaimer> = emptyList(),
 )
-
-sealed interface NutritionEvent {
-    /** SAF-1: the emergency screen replaces this one. */
-    data class Emergency(val reasons: List<EmergencyReason>) : NutritionEvent
-}
 
 interface NutritionActions {
     fun setBatchCooking(enabled: Boolean)
@@ -107,8 +98,6 @@ class NutritionViewModel(
     observeDisclaimers: ObserveNutritionDisclaimersUseCase,
 ) : ViewModel(), NutritionActions {
     private val local = MutableStateFlow(LocalState())
-    private val _events = Channel<NutritionEvent>(Channel.BUFFERED)
-    val events: Flow<NutritionEvent> = _events.receiveAsFlow()
 
     /** What "Reintentar" repeats. */
     private var lastRequest: (() -> Unit)? = null
@@ -212,10 +201,6 @@ class NutritionViewModel(
                 NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
             }
             when (outcome) {
-                is NutritionOutcome.Emergency -> {
-                    local.update { it.copy(working = null) }
-                    _events.send(NutritionEvent.Emergency(outcome.reasons))
-                }
                 is NutritionOutcome.Proposal -> local.update { it.copy(working = null, proposal = PlanProposal(outcome.plan, outcome.changed)) }
                 NutritionOutcome.Unchanged -> local.update { it.copy(working = null, replaceUnchanged = true) }
                 is NutritionOutcome.Failed -> local.update { it.copy(working = null, failure = outcome.reason) }

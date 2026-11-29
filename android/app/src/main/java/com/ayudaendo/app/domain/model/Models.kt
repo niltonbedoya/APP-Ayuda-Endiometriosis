@@ -2,9 +2,7 @@ package com.ayudaendo.app.domain.model
 
 import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.profile.ProfileRules
 import java.time.Instant
@@ -29,14 +27,12 @@ data class UserProfile(
 /** The consent text version the user accepted, and when. */
 data class ConsentRecord(val version: Int, val acceptedAt: Instant)
 
-/** One stored check-in per local date, with the deterministic results computed when it was saved. */
+/** One stored check-in per local date, with the traffic light computed when it was saved. */
 data class DailyCheckIn(
     val date: LocalDate,
     val checkIn: CheckIn,
     val note: String?,
     val trafficLight: TrafficLight,
-    val safetyStatus: SafetyStatus,
-    val emergencyReasons: List<EmergencyReason>,
 )
 
 /** A stored check-in reopened as the shared form draft ([CheckInDraft.from]). */

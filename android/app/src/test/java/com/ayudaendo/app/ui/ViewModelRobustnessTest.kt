@@ -32,8 +32,6 @@ import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.shared.consent.AppGate
 import com.ayudaendo.shared.model.BleedingLevel
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.Symptom
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +45,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 
-/** A clock that fails when read: makes the check-in use case throw after triage ran. */
+/** A clock that fails when read: makes the check-in use case throw. */
 private object BrokenClock : Clock() {
     override fun getZone(): ZoneId = ZoneId.of("UTC")
 
@@ -59,8 +57,8 @@ private object BrokenClock : Clock() {
 class CheckInSaveFailureTest : MainDispatcherTest() {
     private val checkIns = FakeCheckInRepository()
 
-    // The screen's own clock works; only the submission fails, after triage.
-    private fun viewModel() = CheckInViewModel(SubmitCheckInUseCase(checkIns, FakeProfileRepository(sampleProfile()), BrokenClock), checkIns, fixedClock())
+    // The screen's own clock works; only the submission fails.
+    private fun viewModel() = CheckInViewModel(SubmitCheckInUseCase(checkIns, BrokenClock), checkIns, fixedClock())
 
     private fun CheckInViewModel.answerCalm() {
         setPain(2)
@@ -80,21 +78,6 @@ class CheckInSaveFailureTest : MainDispatcherTest() {
         }
         assertFalse(vm.state.value.saving)
         assertTrue(vm.state.value.saveFailed)
-    }
-
-    @Test
-    fun emergencyIsStillRoutedFirstWhenTheSaveThrows() = runTest {
-        val vm = viewModel()
-        vm.answerCalm()
-        vm.toggleSymptom(Symptom.SYNCOPE)
-
-        vm.events.test {
-            vm.save()
-            assertEquals(CheckInEvent.Emergency(listOf(EmergencyReason.SYNCOPE)), awaitItem())
-            expectNoEvents()
-        }
-        assertFalse(vm.state.value.saving)
-        assertFalse("the emergency screen already took over", vm.state.value.saveFailed)
     }
 }
 

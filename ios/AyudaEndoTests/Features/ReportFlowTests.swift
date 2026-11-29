@@ -234,14 +234,12 @@ final class ReportFlowTests: XCTestCase {
 
     // MARK: Gynecologist report
 
-    private func record(_ date: LocalDate, pain: Int, light: TrafficLightValue, status: SafetyStatusValue) -> DailyCheckIn {
+    private func record(_ date: LocalDate, pain: Int, light: TrafficLightValue) -> DailyCheckIn {
         DailyCheckIn(
             date: date,
-            checkIn: CheckInValues(painScore: pain, painOnset: nil, energy: 3, bloating: 0, bleedingLevel: .none, symptoms: []),
+            checkIn: CheckInValues(painScore: pain, energy: 3, bloating: 0, bleedingLevel: .none),
             note: nil,
-            trafficLight: light,
-            safetyStatus: status,
-            emergencyReasons: status == .emergencyRedirect ? [.fever] : []
+            trafficLight: light
         )
     }
 
@@ -249,14 +247,14 @@ final class ReportFlowTests: XCTestCase {
         GynecologistReportModel(checkIns: app.checkIns, profiles: app.profiles, reports: app.reports, clock: app.clock, files: files)
     }
 
-    func testTheReportUsesTheStoredLightAndTheStoredEmergencyOverTheLast90Days() async throws {
+    func testTheReportUsesTheStoredLightOverTheLast90Days() async throws {
         let app = FakeApp()
         let today = app.clock.today()
         // Pain 1 would classify GREEN: the summary must count the light stored with the check-in.
-        app.store(record(today.adding(days: -2), pain: 1, light: .red, status: .safe))
-        app.store(record(today.adding(days: -1), pain: 4, light: .yellow, status: .emergencyRedirect))
-        app.store(record(today, pain: 0, light: .green, status: .safe))
-        app.store(record(today.adding(days: -90), pain: 9, light: .red, status: .emergencyRedirect))
+        app.store(record(today.adding(days: -2), pain: 1, light: .red))
+        app.store(record(today.adding(days: -1), pain: 4, light: .yellow))
+        app.store(record(today, pain: 0, light: .green))
+        app.store(record(today.adding(days: -90), pain: 9, light: .red))
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let model = reportModel(app, files: ReportPdfFiles(directory: directory.url))
@@ -269,7 +267,6 @@ final class ReportFlowTests: XCTestCase {
         XCTAssertEqual(summary.totalDays, 90)
         XCTAssertEqual(summary.checkInDays, 3, "a day before the period does not count")
         XCTAssertEqual([summary.red, summary.yellow, summary.green], [1, 1, 1])
-        XCTAssertEqual(summary.emergencyDays, [today.adding(days: -1)], "emergency = the stored EMERGENCY_REDIRECT status")
         XCTAssertFalse(model.failed)
     }
 
@@ -294,7 +291,7 @@ final class ReportFlowTests: XCTestCase {
     func testANewPeriodDropsTheOldSummarySoItCannotBeShared() async throws {
         let app = FakeApp()
         let today = app.clock.today()
-        app.store(record(today, pain: 5, light: .yellow, status: .safe))
+        app.store(record(today, pain: 5, light: .yellow))
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let model = reportModel(app, files: ReportPdfFiles(directory: directory.url))
@@ -313,7 +310,7 @@ final class ReportFlowTests: XCTestCase {
 
     func testSharingWritesATemporaryPdfAndDeletesItAfterwards() async throws {
         let app = FakeApp()
-        app.store(record(app.clock.today(), pain: 5, light: .yellow, status: .safe))
+        app.store(record(app.clock.today(), pain: 5, light: .yellow))
         try await app.reports.save(Fixtures.report(title: "Ecografía de control", text: "MARKER-OCR-TEXT-7731"))
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
@@ -343,8 +340,8 @@ final class ReportFlowTests: XCTestCase {
         let from = today.adding(days: -13)
         // Week 1: pains 4 and 6 (mean 5,0). Week 2: no check-in.
         let records = [
-            record(from, pain: 4, light: .yellow, status: .safe),
-            record(from.adding(days: 1), pain: 6, light: .red, status: .safe),
+            record(from, pain: 4, light: .yellow),
+            record(from.adding(days: 1), pain: 6, light: .red),
         ]
         let summary = try XCTUnwrap(SharedRules.reportSummary(from: from, to: today, lastPeriodStart: nil, records: records))
         let reports = [

@@ -55,6 +55,7 @@ import com.ayudaendo.app.ui.components.ScreenTitle
 import com.ayudaendo.app.ui.components.SecondaryButton
 import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.SupportingText
+import com.ayudaendo.app.ui.components.WellnessNotice
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.DigestiveLevel
@@ -107,6 +108,7 @@ object NutritionTags {
 fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentPadding: PaddingValues) {
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.nutrition_title))
+        WellnessNotice()
         SupportingText(stringResource(R.string.nutrition_disclaimer))
         if (state.loading) return@ScreenColumn
 

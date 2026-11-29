@@ -1,5 +1,7 @@
 # ADR-0004: Android encrypted storage (Room + SQLCipher) and manual dependency injection
 
+> **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** A check-in now stores only its traffic light; no triage result is computed or stored. Schema version 4 (`MIGRATION_3_4`, and the same step on iOS) drops `pain_onset`, `symptoms`, `safety_status` and `emergency_reasons`, keeping every row and kept value. The use cases no longer run triage before a call; the day's note is still never sent (PRIV-2).
+
 - Status: accepted (2026-11-28)
 
 ## Context

@@ -10,11 +10,10 @@ import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
-import com.ayudaendo.app.domain.safety.onDeviceRedFlags
 import com.ayudaendo.app.domain.safety.riskOrDefault
+import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
@@ -23,7 +22,6 @@ import com.ayudaendo.shared.model.nutritionPlanRequest
 import com.ayudaendo.shared.nutrition.NutritionOutcome
 import com.ayudaendo.shared.nutrition.NutritionRules
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
-import com.ayudaendo.shared.safety.OnDeviceSafety
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -35,13 +33,11 @@ import java.time.LocalDate
 
 /**
  * Everything a menu request may use. Only [checkIn], [risk], [currentPhase] and [projectedPhases] are sent
- * (PRIV-2); [note] and [storedEmergency] stay on the device and only feed the on-device triage. [aiConsent] is the
+ * (PRIV-2); the day's note never leaves the device. [aiConsent] is the
  * current consent to send that summary: the app gate already requires it, and each request checks it again.
  */
 data class NutritionContext(
     val checkIn: CheckIn,
-    val note: String?,
-    val storedEmergency: List<EmergencyReason>,
     val risk: RiskProfile,
     val currentPhase: CyclePhase?,
     val projectedPhases: List<CyclePhase>?,
@@ -63,8 +59,6 @@ class LoadNutritionContextUseCase(
         val phases = NutritionRules.projectedPhases(observeForecast(today).first())
         return NutritionContext(
             checkIn = record?.checkIn ?: NEUTRAL_CHECK_IN,
-            note = record?.note,
-            storedEmergency = record?.let { OnDeviceSafety.storedEmergency(it.safetyStatus, it.emergencyReasons) }.orEmpty(),
             risk = profiles.riskOrDefault(),
             currentPhase = phases?.first(),
             projectedPhases = phases,
@@ -84,17 +78,10 @@ class LoadNutritionContextUseCase(
     companion object {
         const val PLAN_DAYS: Int = NutritionRules.PLAN_DAYS
 
-        /** Sent when there is no check-in today: no pain, middle energy, no bloating, no bleeding, no symptoms. */
-        val NEUTRAL_CHECK_IN: CheckIn = com.ayudaendo.app.domain.safety.NEUTRAL_CHECK_IN
+        /** Sent when there is no check-in today: no discomfort, middle energy, no bloating, no bleeding. */
+        val NEUTRAL_CHECK_IN: CheckIn = CheckIn(painScore = 0, energy = 3, bloating = 0, bleedingLevel = BleedingLevel.NONE)
     }
 }
-
-/**
- * SAF-1/SAF-2: the shared deterministic triage on today's check-in, its note and the new [message], all on the
- * device and before any network call. A check-in already stored as an emergency stays one.
- */
-private fun NutritionContext.redFlags(message: String?): List<EmergencyReason> =
-    onDeviceRedFlags(checkIn, risk, note, storedEmergency, message)
 
 /** Asks the edge planner for a 7-day menu. The answer is only a proposal: nothing is stored here. */
 class RequestNutritionPlanUseCase(
@@ -103,7 +90,6 @@ class RequestNutritionPlanUseCase(
 ) {
     suspend operator fun invoke(batchCooking: Boolean): NutritionOutcome {
         val context = loadContext()
-        context.redFlags(message = null).takeIf { it.isNotEmpty() }?.let { return NutritionOutcome.Emergency(it) }
         if (!context.aiConsent) return NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         val request = nutritionPlanRequest(
             checkIn = context.checkIn,
@@ -132,7 +118,6 @@ class ReplaceMealUseCase(
     suspend operator fun invoke(target: ReplaceTarget, message: String): NutritionOutcome {
         val current = plans.getActive()?.let { it.withDeviceGroceryList(it.groceryList) } ?: return NutritionOutcome.Unchanged
         val context = loadContext()
-        context.redFlags(message).takeIf { it.isNotEmpty() }?.let { return NutritionOutcome.Emergency(it) }
         if (!context.aiConsent) return NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         // A blank or overlong message, or a target that no longer exists: nothing to send.
         val request = NutritionRules.replaceRequest(current, target, message, context.checkIn, context.risk, context.currentPhase)

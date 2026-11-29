@@ -25,13 +25,13 @@ final class HttpAgentGatewayTests: XCTestCase {
 
     func testInstallsOnceThenSendsTheBearerTokenAndTheExactBody() async throws {
         let tokens = MemoryTokenStore()
-        serve { _ in .json(200, Fixtures.emergencyResponse(.workoutPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.workoutPlan)) }
         let gateway = self.gateway(tokens: tokens)
 
         let first = try await gateway.send(request())
         let second = try await gateway.send(request())
 
-        XCTAssertEqual(first, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.emergencyResponse(.workoutPlan))))
+        XCTAssertEqual(first, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.fallbackResponse(.workoutPlan))))
         XCTAssertEqual(second, first)
         XCTAssertEqual(registry.requests(to: "/v1/install").count, 1)
         let agentCalls = registry.requests(to: "/v1/agent")
@@ -46,9 +46,9 @@ final class HttpAgentGatewayTests: XCTestCase {
     }
 
     func testAStoredTokenIsReusedWithoutInstalling() async throws {
-        serve { _ in .json(200, Fixtures.emergencyResponse(.workoutPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.workoutPlan)) }
         let result = try await gateway(tokens: MemoryTokenStore(token: "kept")).send(request())
-        XCTAssertEqual(result, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.emergencyResponse(.workoutPlan))))
+        XCTAssertEqual(result, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.fallbackResponse(.workoutPlan))))
         XCTAssertTrue(registry.requests(to: "/v1/install").isEmpty)
         XCTAssertEqual(registry.requests(to: "/v1/agent").first?.headers["Authorization"], "Bearer kept")
     }
@@ -57,11 +57,11 @@ final class HttpAgentGatewayTests: XCTestCase {
         let tokens = MemoryTokenStore(token: "stale")
         serve(token: "fresh") { request in
             request.headers["Authorization"] == "Bearer fresh"
-                ? .json(200, Fixtures.emergencyResponse(.workoutPlan))
+                ? .json(200, Fixtures.fallbackResponse(.workoutPlan))
                 : .json(401, #"{"error":"unauthorized"}"#)
         }
         let result = try await gateway(tokens: tokens).send(request())
-        XCTAssertEqual(result, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.emergencyResponse(.workoutPlan))))
+        XCTAssertEqual(result, .success(AgentResponsePayload(kind: .workoutPlan, json: Fixtures.fallbackResponse(.workoutPlan))))
         XCTAssertEqual(registry.requests(to: "/v1/install").count, 1)
         XCTAssertEqual(registry.requests(to: "/v1/agent").map { $0.headers["Authorization"] }, ["Bearer stale", "Bearer fresh"])
         let stored = await tokens.token
@@ -110,7 +110,7 @@ final class HttpAgentGatewayTests: XCTestCase {
     }
 
     func testAResponseForAnotherRequestTypeIsMalformed() async throws {
-        serve { _ in .json(200, Fixtures.emergencyResponse(.nutritionPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.nutritionPlan)) }
         let result = try await gateway().send(request(.workoutPlan))
         XCTAssertEqual(result, .failure(.malformed))
     }
@@ -133,7 +133,7 @@ final class HttpAgentGatewayTests: XCTestCase {
     func testARedirectIsNeverFollowed() async throws {
         let elsewhere = URL(string: "http://localhost:8787/elsewhere")!
         serve { request in
-            request.path == "/elsewhere" ? .json(200, Fixtures.emergencyResponse(.workoutPlan)) : .redirect(status: 307, location: elsewhere)
+            request.path == "/elsewhere" ? .json(200, Fixtures.fallbackResponse(.workoutPlan)) : .redirect(status: 307, location: elsewhere)
         }
         let result = try await gateway().send(request())
         XCTAssertTrue(registry.requests(to: "/elsewhere").isEmpty, "the redirect target was requested")
@@ -168,7 +168,7 @@ final class HttpAgentGatewayTests: XCTestCase {
 
     func testPlannerRequestsWait130SecondsAndOthers40() async throws {
         // Only the recorded timeouts matter here, not the replies.
-        serve { _ in .json(200, Fixtures.emergencyResponse(.workoutPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.workoutPlan)) }
         let gateway = self.gateway(tokens: MemoryTokenStore(token: "t"))
         for kind in AgentRequestKind.allCases {
             _ = try await gateway.send(request(kind))
@@ -179,7 +179,7 @@ final class HttpAgentGatewayTests: XCTestCase {
     }
 
     func testWithoutABaseURLNothingIsSent() async throws {
-        serve { _ in .json(200, Fixtures.emergencyResponse(.workoutPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.workoutPlan)) }
         for missing in [nil, "", "   "] as [String?] {
             let result = try await gateway(base: missing).send(request())
             XCTAssertEqual(result, .failure(.unavailable))
@@ -190,7 +190,7 @@ final class HttpAgentGatewayTests: XCTestCase {
     func testATokenStoreThatCannotOpenIsUnavailable() async throws {
         let tokens = MemoryTokenStore()
         await tokens.fail(true)
-        serve { _ in .json(200, Fixtures.emergencyResponse(.workoutPlan)) }
+        serve { _ in .json(200, Fixtures.fallbackResponse(.workoutPlan)) }
         let result = try await gateway(tokens: tokens).send(request())
         XCTAssertEqual(result, .failure(.unavailable))
         XCTAssertTrue(registry.requests.isEmpty)

@@ -133,7 +133,7 @@ describe('P6-S6 exit: RED never yields strength or hyperpressure exercises', () 
     for (const answer of answers) {
       const request: AgentRequest = {
         type: 'WORKOUT_PLAN',
-        checkin: { pain_score: 7, pain_onset: 'GRADUAL', energy: 3, bloating: 1, bleeding_level: 'LIGHT', symptoms: [] },
+        checkin: { pain_score: 7, energy: 3, bloating: 1, bleeding_level: 'LIGHT' },
         profile: { pregnant, breastfeeding: false, anticoagulants: false },
       };
       const outcome = await runAgentPipeline(request, { registry, provider: () => fakeProvider(answer, answer) });

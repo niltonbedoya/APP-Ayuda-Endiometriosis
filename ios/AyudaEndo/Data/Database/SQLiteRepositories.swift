@@ -1,9 +1,8 @@
 import Foundation
 
 // Repositories over `EncryptedDatabase`, mirroring `RoomRepositories.kt` and `RoomNutritionRepositories.kt`.
-// Storage format (ADR-0004, same on both apps): dates as ISO-8601 text, enums by their wire name, the symptom set
-// as sorted comma-separated names, the emergency reasons as comma-separated names in their stored order, booleans
-// as 0/1, singleton rows with id 0.
+// Storage format (ADR-0004, same on both apps): dates as ISO-8601 text, enums by their wire name, booleans as 0/1,
+// singleton rows with id 0.
 
 /// A stored row that does not match the schema rules (an unknown enum name, a bad date). Never logged: it could
 /// carry health data.
@@ -11,20 +10,9 @@ struct CorruptRowError: Error, Equatable, Sendable {
     let table: String
 }
 
-private let separator = ","
-
-private func joinNames<S: Sequence>(_ names: S) -> String where S.Element == String {
-    names.joined(separator: separator)
-}
-
-private func splitNames(_ text: String) -> [String] {
-    text.isEmpty ? [] : text.components(separatedBy: separator)
-}
-
 struct SQLiteCheckInRepository: CheckInRepository {
     static let table = "check_ins"
-    private static let columns = "date, pain_score, pain_onset, energy, bloating, bleeding_level, symptoms, note, "
-        + "traffic_light, safety_status, emergency_reasons"
+    private static let columns = "date, pain_score, energy, bloating, bleeding_level, note, traffic_light"
 
     let database: EncryptedDatabase
 
@@ -32,7 +20,7 @@ struct SQLiteCheckInRepository: CheckInRepository {
         let bindings = Self.bindings(record)
         try await database.write(tables: [Self.table]) { connection in
             try connection.run(
-                "INSERT OR REPLACE INTO check_ins (\(Self.columns)) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO check_ins (\(Self.columns)) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 bindings
             )
         }
@@ -69,55 +57,29 @@ struct SQLiteCheckInRepository: CheckInRepository {
         return [
             .text(record.date.iso),
             .integer(Int64(values.painScore)),
-            values.painOnset.map { .text($0.rawValue) } ?? .null,
             .integer(Int64(values.energy)),
             .integer(Int64(values.bloating)),
             .text(values.bleedingLevel.rawValue),
-            .text(joinNames(values.symptoms.map(\.rawValue).sorted())),
             record.note.map { .text($0) } ?? .null,
             .text(record.trafficLight.rawValue),
-            .text(record.safetyStatus.rawValue),
-            .text(joinNames(record.emergencyReasons.map(\.rawValue))),
         ]
     }
 
     private static func decode(_ row: SQLiteRow) throws -> DailyCheckIn {
         func corrupt() -> CorruptRowError { CorruptRowError(table: table) }
         guard let date = row.text(0).flatMap(LocalDate.init(iso:)),
-              let bleeding = row.text(5).flatMap(BleedingLevelValue.init(rawValue:)),
-              let light = row.text(8).flatMap(TrafficLightValue.init(rawValue:)),
-              let status = row.text(9).flatMap(SafetyStatusValue.init(rawValue:)) else { throw corrupt() }
-        let onset: PainOnsetValue?
-        if row.isNull(2) {
-            onset = nil
-        } else {
-            guard let value = row.text(2).flatMap(PainOnsetValue.init(rawValue:)) else { throw corrupt() }
-            onset = value
-        }
-        var symptoms = Set<SymptomValue>()
-        for name in splitNames(row.text(6) ?? "") {
-            guard let symptom = SymptomValue(rawValue: name) else { throw corrupt() }
-            symptoms.insert(symptom)
-        }
-        var reasons: [EmergencyReasonValue] = []
-        for name in splitNames(row.text(10) ?? "") {
-            guard let reason = EmergencyReasonValue(rawValue: name) else { throw corrupt() }
-            reasons.append(reason)
-        }
+              let bleeding = row.text(4).flatMap(BleedingLevelValue.init(rawValue:)),
+              let light = row.text(6).flatMap(TrafficLightValue.init(rawValue:)) else { throw corrupt() }
         return DailyCheckIn(
             date: date,
             checkIn: CheckInValues(
                 painScore: Int(row.int(1)),
-                painOnset: onset,
-                energy: Int(row.int(3)),
-                bloating: Int(row.int(4)),
-                bleedingLevel: bleeding,
-                symptoms: symptoms
+                energy: Int(row.int(2)),
+                bloating: Int(row.int(3)),
+                bleedingLevel: bleeding
             ),
-            note: row.text(7),
-            trafficLight: light,
-            safetyStatus: status,
-            emergencyReasons: reasons
+            note: row.text(5),
+            trafficLight: light
         )
     }
 }

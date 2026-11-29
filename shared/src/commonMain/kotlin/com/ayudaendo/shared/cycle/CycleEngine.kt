@@ -3,7 +3,7 @@ package com.ayudaendo.shared.cycle
 import com.ayudaendo.shared.model.BiologicalState
 import com.ayudaendo.shared.model.RiskIntensity
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.triage.TrafficLightClassifier
+import com.ayudaendo.shared.checkin.TrafficLightClassifier
 
 /**
  * Deterministic on-device cycle forecast (`docs/architecture/cycle-engine-v1.md`).

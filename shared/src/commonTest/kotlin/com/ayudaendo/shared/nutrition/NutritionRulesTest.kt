@@ -9,7 +9,6 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.AgentSamples
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
@@ -25,7 +24,6 @@ class NutritionRulesTest {
 
     private val plan: WeeklyNutritionPlan = AgentJson.json.decodeFromString(WeeklyNutritionPlan.serializer(), AgentSamples.PLAN)
     private val target = ReplaceTarget(dayIndex = 1, mealIndex = 0)
-    private val emergency = response(AgentSamples.EMERGENCY_RESPONSE)
     private val planFallback = response(AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE).let {
         (it as AgentResponse.Fallback).copy(requestType = AgentRequestType.NUTRITION_PLAN)
     }
@@ -49,11 +47,6 @@ class NutritionRulesTest {
 
         val ticked = derived.groceryList.map { it.copy(checked = it.item == "salmon") }
         assertEquals(ticked, plan.withDeviceGroceryList(ticked).groceryList)
-    }
-
-    @Test
-    fun aPlanEmergencyIsAnEmergencyWithTheEdgeReasons() {
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), NutritionRules.planOutcome(emergency))
     }
 
     @Test
@@ -114,9 +107,8 @@ class NutritionRulesTest {
     }
 
     @Test
-    fun aReplacementFallbackChangesNothingAndAnEmergencyIsAnEmergency() {
+    fun aReplacementFallbackChangesNothing() {
         assertEquals(NutritionOutcome.Unchanged, NutritionRules.replaceOutcome(response(AgentSamples.FALLBACK_AUDIT_REJECTED), plan, target))
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), NutritionRules.replaceOutcome(emergency, plan, target))
     }
 
     @Test

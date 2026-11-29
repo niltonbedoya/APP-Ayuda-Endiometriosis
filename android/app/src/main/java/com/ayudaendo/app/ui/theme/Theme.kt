@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Shape hierarchy: the smaller and more repeated the element, the tighter the corner.
- * Option chips 10dp, cards 20dp, hero/emergency panels 32dp, actions are pills.
+ * Option chips 10dp, cards 20dp, hero panels 32dp, actions are pills.
  */
 val MareaShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),

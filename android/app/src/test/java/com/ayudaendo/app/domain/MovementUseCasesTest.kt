@@ -14,7 +14,6 @@ import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeConsentRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
-import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.pick
 import com.ayudaendo.app.fakes.prescription
@@ -22,9 +21,10 @@ import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
 import com.ayudaendo.app.fakes.workoutFallback
+import com.ayudaendo.shared.model.AgentJson
+import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
@@ -193,22 +193,14 @@ class MovementUseCasesTest {
         assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), request())
     }
 
+    /** WEL-1: nothing the user logs is evaluated; a hard day with a worrying note just asks for the session. */
     @Test
-    fun anEdgeEmergencyRedirectIsAnEmergency() = runTest {
-        save(TrafficLight.YELLOW)
-        gateway.answer(edgeEmergency(AgentRequestType.WORKOUT_PLAN, listOf(EmergencyReason.FEVER)))
-        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.FEVER)), request())
-    }
+    fun aHardDayAndItsNoteAreNeverEvaluatedAndTheNoteNeverLeaves() = runTest {
+        checkIns.save(storedCheckIn(TrafficLight.RED, note = "me he desmayado esta mañana"))
+        request()
 
-    @Test
-    fun aRedFlagOnTheDeviceIsAnEmergencyAndNothingIsSent() = runTest {
-        checkIns.save(storedCheckIn(TrafficLight.RED, emergency = listOf(EmergencyReason.SYNCOPE)))
-        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), request())
-
-        checkIns.save(storedCheckIn(TrafficLight.YELLOW, note = "me he desmayado esta mañana"))
-        val outcome = request()
-        assertTrue("$outcome", outcome is WorkoutOutcome.Emergency)
-        assertTrue(gateway.requests.isEmpty())
+        assertEquals(1, gateway.requests.size)
+        assertFalse(AgentJson.json.encodeToString(AgentRequest.serializer(), gateway.requests.single()).contains("desmayado"))
     }
 
     @Test
@@ -233,18 +225,6 @@ class MovementUseCasesTest {
     }
 
     @Test
-    fun aStoredRedFlagIsAnEmergencyWhateverTheConsent() = runTest {
-        checkIns.save(storedCheckIn(TrafficLight.RED, emergency = listOf(EmergencyReason.SYNCOPE)))
-        listOf(null, ConsentRecord(ConsentPolicy.CURRENT_VERSION - 1, Instant.EPOCH)).forEach { consent ->
-            consents.record.value = consent
-            assertEquals("consent $consent", WorkoutOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), request())
-        }
-        consents.failOnRead = true
-        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), request())
-        assertTrue(gateway.requests.isEmpty())
-    }
-
-    @Test
     fun checkInAndConsentReadFailuresSendNothing() = runTest {
         save(TrafficLight.GREEN)
         gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
@@ -266,10 +246,6 @@ class MovementUseCasesTest {
 
         assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), request())
         assertTrue(gateway.requests.isEmpty())
-
-        // Triage still runs first, with the empty default profile.
-        checkIns.save(storedCheckIn(TrafficLight.RED, emergency = listOf(EmergencyReason.FEVER)))
-        assertEquals(WorkoutOutcome.Emergency(listOf(EmergencyReason.FEVER)), request())
     }
 
     @Test

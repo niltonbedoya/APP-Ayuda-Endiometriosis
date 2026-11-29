@@ -15,18 +15,15 @@ import com.ayudaendo.app.fakes.FakeConsentRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.MutableClock
 import com.ayudaendo.app.fakes.TODAY
-import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.pick
 import com.ayudaendo.app.fakes.prescription
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
-import com.ayudaendo.app.ui.screens.movement.MovementEvent
 import com.ayudaendo.app.ui.screens.movement.MovementUiState
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
@@ -183,18 +180,6 @@ class MovementViewModelTest : MainDispatcherTest() {
 
         vm.dismissNotice()
         assertNull(vm.state.value.notice)
-    }
-
-    @Test
-    fun anEdgeEmergencyIsSentAsAnEvent() = runTest {
-        save(TrafficLight.YELLOW)
-        gateway.answer(edgeEmergency(AgentRequestType.WORKOUT_PLAN, listOf(EmergencyReason.SUDDEN_SEVERE_PAIN)))
-        val vm = started()
-        vm.events.test {
-            vm.personalize()
-            assertEquals(MovementEvent.Emergency(listOf(EmergencyReason.SUDDEN_SEVERE_PAIN)), awaitItem())
-        }
-        assertFalse(vm.state.value.working)
     }
 
     @Test

@@ -10,10 +10,7 @@ import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
-import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
@@ -48,8 +45,8 @@ class SwiftInteropTest {
 
     @Test
     fun anEnvelopeThatBreaksTheContractIsNull() {
-        // COMPLETED must carry a SAFE evaluation; this one carries the emergency evaluation.
-        val broken = AgentSamples.COMPLETED_NUTRITION_PLAN.replace(AgentSamples.SAFE, AgentSamples.EMERGENCY_SAFETY)
+        // Every envelope must carry the wellness notice (WEL-1); this one does not.
+        val broken = AgentSamples.COMPLETED_NUTRITION_PLAN.replace("," + AgentSamples.WELLNESS, "")
         assertNull(SwiftInterop.decodeAgentResponse(broken))
         // A WORKOUT_PLAN envelope whose result is a nutrition plan.
         assertNull(SwiftInterop.decodeAgentResponse(AgentSamples.COMPLETED_NUTRITION_PLAN.replace("\"NUTRITION_PLAN\"", "\"WORKOUT_PLAN\"")))
@@ -73,12 +70,9 @@ class SwiftInteropTest {
 
     @Test
     fun enumEntriesAreListedInDeclarationOrder() {
-        assertEquals(Symptom.entries, SwiftInterop.symptoms)
         assertEquals(BleedingLevel.entries, SwiftInterop.bleedingLevels)
-        assertEquals(PainOnset.entries, SwiftInterop.painOnsets)
         assertEquals(TrafficLight.entries, SwiftInterop.trafficLights)
         assertEquals(CyclePhase.entries, SwiftInterop.cyclePhases)
-        assertEquals(EmergencyReason.entries, SwiftInterop.emergencyReasons)
         assertEquals(Disclaimer.entries, SwiftInterop.disclaimers)
         assertEquals(ProfileError.entries, SwiftInterop.profileErrors)
         assertEquals(AppGate.entries, SwiftInterop.appGates)

@@ -211,7 +211,7 @@ private struct ProfileNotes: View {
     }
 }
 
-/// An article: title, summary, paragraphs and sources. Information only: it opens nothing, not even the emergency flow.
+/// An article: title, summary, paragraphs and sources. Information only: it opens nothing.
 struct GuideArticleScreen: View {
     @State var model: GuideArticleModel
     let onBack: () -> Void

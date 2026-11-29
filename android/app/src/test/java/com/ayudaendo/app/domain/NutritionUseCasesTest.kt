@@ -24,7 +24,6 @@ import com.ayudaendo.app.fakes.FakeNutritionPlanRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.completed
-import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.planFallback
 import com.ayudaendo.app.fakes.replaceFallback
@@ -36,12 +35,9 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.MeasureUnit
-import com.ayudaendo.shared.model.PainOnset
 import com.ayudaendo.shared.model.ReplaceTarget
 import com.ayudaendo.shared.model.RiskProfile
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
@@ -80,10 +76,10 @@ class NutritionUseCasesTest {
     private val accept = AcceptPlanUseCase(plans, planLock)
     private val toggle = ToggleGroceryItemUseCase(plans, planLock)
 
-    private val calm = CheckIn(3, null, 4, 1, BleedingLevel.LIGHT, emptySet())
+    private val calm = CheckIn(3, 4, 1, BleedingLevel.LIGHT)
 
-    private fun storeToday(checkIn: CheckIn, note: String? = null, status: SafetyStatus = SafetyStatus.SAFE, reasons: List<EmergencyReason> = emptyList()) {
-        checkIns.records.value = mapOf(TODAY to DailyCheckIn(TODAY, checkIn, note, TrafficLight.GREEN, status, reasons))
+    private fun storeToday(checkIn: CheckIn, note: String? = null, light: TrafficLight = TrafficLight.GREEN) {
+        checkIns.records.value = mapOf(TODAY to DailyCheckIn(TODAY, checkIn, note, light))
     }
 
     @Test
@@ -119,16 +115,6 @@ class NutritionUseCasesTest {
     }
 
     @Test
-    fun aRedFlagIsAnEmergencyEvenWithoutConsent() = runTest {
-        consents.record.value = null
-        storeToday(calm, status = SafetyStatus.EMERGENCY_REDIRECT, reasons = listOf(EmergencyReason.FEVER))
-
-        // SAF-1: the on-device triage runs before the consent check, so the emergency is never hidden.
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), requestPlan(batchCooking = false))
-        assertEquals(emptyList<Any>(), gateway.requests)
-    }
-
-    @Test
     fun withoutACheckInTodayTheRequestUsesTheNeutralCheckIn() = runTest {
         gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
 
@@ -138,31 +124,18 @@ class NutritionUseCasesTest {
         assertEquals(false, gateway.requests.single().batchCooking)
     }
 
+    /** WEL-1: a hard day with a worrying note is never evaluated; the plan is asked for and the note stays here. */
     @Test
-    fun aRedFlagCheckInTodayRoutesToEmergencyAndSendsNothing() = runTest {
-        storeToday(CheckIn(10, PainOnset.SUDDEN, 2, 2, BleedingLevel.NONE, emptySet()))
+    fun aHardDayAndItsNoteAreNeverEvaluated() = runTest {
+        val hardDay = CheckIn(10, 2, 2, BleedingLevel.VERY_HEAVY)
+        storeToday(hardDay, note = "Esta mañana me he desmayado", light = TrafficLight.RED)
+        gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
 
         val outcome = requestPlan(batchCooking = false)
 
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.SUDDEN_SEVERE_PAIN)), outcome)
-        assertTrue(gateway.requests.isEmpty())
-    }
-
-    @Test
-    fun aRedFlagInTodaysNoteRoutesToEmergencyAndSendsNothing() = runTest {
-        storeToday(calm, note = "Esta mañana me he desmayado")
-
-        val outcome = requestPlan(batchCooking = false)
-
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.SYNCOPE)), outcome)
-        assertTrue(gateway.requests.isEmpty())
-    }
-
-    @Test
-    fun theEdgeEmergencyRedirectRoutesToEmergency() = runTest {
-        gateway.answer(edgeEmergency(AgentRequestType.NUTRITION_PLAN, listOf(EmergencyReason.FEVER)))
-
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), requestPlan(batchCooking = false))
+        assertTrue("$outcome", outcome is NutritionOutcome.Proposal)
+        assertEquals(hardDay, gateway.requests.single().checkIn)
+        assertNull("the note never leaves the device", gateway.requests.single().message)
     }
 
     @Test
@@ -343,14 +316,15 @@ class NutritionUseCasesTest {
         assertTrue("the tick was lost", stored.groceryList.single { it.item == "pera" }.checked)
     }
 
+    /** WEL-1: the replace message is not screened on the device; it goes to the edge, which sanitizes it. */
     @Test
-    fun aRedFlagInTheReplaceMessageRoutesToEmergencyAndSendsNothing() = runTest {
+    fun aWorryingReplaceMessageIsSentLikeAnyOther() = runTest {
         accept(samplePlan())
 
-        val outcome = replaceMeal(ReplaceTarget(2, 1), "tengo fiebre, algo suave")
+        replaceMeal(ReplaceTarget(2, 1), "tengo fiebre, algo suave")
 
-        assertEquals(NutritionOutcome.Emergency(listOf(EmergencyReason.FEVER)), outcome)
-        assertTrue(gateway.requests.isEmpty())
+        assertEquals(1, gateway.requests.size)
+        assertEquals(AgentRequestType.NUTRITION_REPLACE, gateway.requests.single().type)
     }
 
     @Test

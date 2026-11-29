@@ -74,41 +74,13 @@ enum KotlinBuilder {
         return entry
     }
 
-    static func painOnset(_ v: Any?) throws -> PainOnset { try pick(v, [PainOnset.sudden, PainOnset.gradual]) { $0.name } }
-
     static func bleedingLevel(_ v: Any?) throws -> BleedingLevel {
         try pick(v, [BleedingLevel.none, BleedingLevel.spotting, BleedingLevel.light, BleedingLevel.moderate,
                      BleedingLevel.heavy, BleedingLevel.veryHeavy]) { $0.name }
     }
 
-    static func symptom(_ v: Any?) throws -> Symptom {
-        try pick(v, [Symptom.fever, Symptom.syncope, Symptom.peritonealSigns]) { $0.name }
-    }
-
     static func trafficLight(_ v: Any?) throws -> TrafficLight {
         try pick(v, [TrafficLight.red, TrafficLight.yellow, TrafficLight.green]) { $0.name }
-    }
-
-    static func safetyStatus(_ v: Any?) throws -> SafetyStatus {
-        try pick(v, [SafetyStatus.safe, SafetyStatus.emergencyRedirect]) { $0.name }
-    }
-
-    static func alertLevel(_ v: Any?) throws -> AlertLevel {
-        try pick(v, [AlertLevel.info, AlertLevel.warning, AlertLevel.critical]) { $0.name }
-    }
-
-    static func emergencyReason(_ v: Any?) throws -> EmergencyReason {
-        try pick(v, [EmergencyReason.suddenSeverePain, EmergencyReason.abnormalHeavyBleeding, EmergencyReason.peritonealSigns,
-                     EmergencyReason.syncope, EmergencyReason.fever]) { $0.name }
-    }
-
-    static func warningReason(_ v: Any?) throws -> WarningReason {
-        try pick(v, [WarningReason.severePain, WarningReason.heavyBleeding]) { $0.name }
-    }
-
-    static func disclaimer(_ v: Any?) throws -> Disclaimer {
-        try pick(v, [Disclaimer.generalNotMedicalAdvice, Disclaimer.pregnancy, Disclaimer.breastfeeding,
-                     Disclaimer.anticoagulants]) { $0.name }
     }
 
     /// `MeasureUnit` serializes as its lowercase `wire` value (`"g"`, `"kg"`, …), not its entry name.
@@ -159,32 +131,9 @@ enum KotlinBuilder {
         guard (0...10).contains(pain), (1...5).contains(energy), (0...3).contains(bloating) else { throw Failure(description: "check-in out of range") }
         return CheckIn(
             painScore: pain,
-            painOnset: try ifPresent(o["pain_onset"], painOnset),
             energy: energy,
             bloating: bloating,
-            bleedingLevel: try bleedingLevel(o["bleeding_level"]),
-            symptoms: Set(try list(o["symptoms"], symptom))
-        )
-    }
-
-    /// A missing profile is Kotlin's `RiskProfile()`; a missing flag is `false`, as the Kotlin defaults.
-    static func riskProfile(_ value: Any?) throws -> RiskProfile {
-        let o = isAbsent(value) ? [:] : try object(value)
-        return RiskProfile(
-            pregnant: try ifPresent(o["pregnant"], bool) ?? false,
-            breastfeeding: try ifPresent(o["breastfeeding"], bool) ?? false,
-            anticoagulants: try ifPresent(o["anticoagulants"], bool) ?? false
-        )
-    }
-
-    static func safetyEvaluation(_ value: Any?) throws -> SafetyEvaluation {
-        let o = try object(value)
-        return SafetyEvaluation(
-            status: try safetyStatus(o["status"]),
-            alertLevel: try alertLevel(o["alert_level"]),
-            emergencyReasons: try list(o["emergency_reasons"], emergencyReason),
-            warningReasons: try list(o["warning_reasons"], warningReason),
-            requiredDisclaimers: try list(o["required_disclaimers"], disclaimer)
+            bleedingLevel: try bleedingLevel(o["bleeding_level"])
         )
     }
 
@@ -336,8 +285,7 @@ enum KotlinBuilder {
         return ReportDay(
             epochDay: try int(o["day"]),
             checkIn: try checkIn(o["checkin"]),
-            trafficLight: try trafficLight(o["traffic_light"]),
-            emergency: try bool(o["emergency"])
+            trafficLight: try trafficLight(o["traffic_light"])
         )
     }
 
@@ -367,8 +315,7 @@ enum KotlinBuilder {
             green: try int(o["green"]),
             periodStarts: try kotlinInts("period_starts"),
             cycleLengths: try kotlinInts("cycle_lengths"),
-            painWeeks: try list(o["pain_weeks"], painWeek),
-            emergencyDays: try kotlinInts("emergency_days")
+            painWeeks: try list(o["pain_weeks"], painWeek)
         )
     }
 

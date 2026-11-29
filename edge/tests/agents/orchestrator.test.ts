@@ -85,13 +85,7 @@ describe('agent pipeline', () => {
     expect(response).toStrictEqual({
       outcome: 'COMPLETED',
       request_type: 'WORKOUT_PLAN',
-      safety: {
-        status: 'SAFE',
-        alert_level: 'INFO',
-        emergency_reasons: [],
-        warning_reasons: [],
-        required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'],
-      },
+      wellness_notice: 'WELLNESS_V1',
       result: strengthPrescription,
       audit: { status: 'APPROVED', contract_violations: [], safety_violations: [], atomic_parity_verified: false },
       provider: 'gemini',
@@ -109,20 +103,6 @@ describe('agent pipeline', () => {
         model: 'gemini-flash-latest',
       },
     ]);
-  });
-
-  it('logs no emergency outcome for a red-flag run: the event carries no outcome, notice or clinical code', async () => {
-    const provider = fakeProvider();
-    const events: PipelineEvent[] = [];
-    const response = await respond(
-      { ...workoutRequest, checkin: { ...checkIn, symptoms: ['SYNCOPE'] } },
-      deps(provider, (event) => events.push(event)),
-    );
-
-    expect(response.outcome).toBe('EMERGENCY_REDIRECT');
-    expect(provider.requests).toHaveLength(0);
-    expect(events).toStrictEqual([{ type: 'agent_pipeline', request_type: 'WORKOUT_PLAN', attempts: 0 }]);
-    expect(JSON.stringify(events)).not.toMatch(/EMERGENCY|SYNCOPE|CRITICAL/);
   });
 
   it('keeps user text out of the system prompt and passes it as escaped, delimited data', async () => {
@@ -234,22 +214,18 @@ describe('agent pipeline', () => {
     );
   });
 
-  it('reports warnings and disclaimers from deterministic triage', async () => {
-    const provider = fakeProvider(supplementFactSheet);
-    const onEvent = vi.fn();
-    const response = await respond(
-      {
-        type: 'SUPPLEMENT_INFO',
-        checkin: { ...checkIn, pain_score: 8 },
-        profile: { pregnant: false, breastfeeding: false, anticoagulants: true },
-      },
-      deps(provider, onEvent),
-    );
-    expect(response.safety).toMatchObject({
-      alert_level: 'WARNING',
-      warning_reasons: ['SEVERE_PAIN'],
-      required_disclaimers: ['ANTICOAGULANTS', 'GENERAL_NOT_MEDICAL_ADVICE'],
-    });
-    expect(response.outcome).toBe('COMPLETED');
+  it('still audits the profile disclaimers (SAF-5): a sheet without the anticoagulant topic is rejected', async () => {
+    const request: AgentRequest = {
+      type: 'SUPPLEMENT_INFO',
+      checkin: { ...checkIn, pain_score: 8 },
+      profile: { pregnant: false, breastfeeding: false, anticoagulants: true },
+    };
+    const approved = await respond(request, deps(fakeProvider(supplementFactSheet)));
+    expect(approved.outcome).toBe('COMPLETED');
+
+    const silent = { ...supplementFactSheet, warnings: [] };
+    const rejected = await respond(request, deps(fakeProvider(silent, silent)));
+    expect(rejected.outcome).toBe('FALLBACK');
+    expect(rejected.audit?.safety_violations).toStrictEqual(['MISSING_DISCLAIMER:ANTICOAGULANTS']);
   });
 });

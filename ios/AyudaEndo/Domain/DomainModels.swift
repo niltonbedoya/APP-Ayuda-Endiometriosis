@@ -82,11 +82,6 @@ struct LocalDate: Sendable, Hashable, Comparable, CustomStringConvertible {
 
 // Stable wire names: the raw values equal the Kotlin enum entry names stored by Android (ADR-0004).
 
-enum PainOnsetValue: String, Sendable, CaseIterable {
-    case sudden = "SUDDEN"
-    case gradual = "GRADUAL"
-}
-
 enum BleedingLevelValue: String, Sendable, CaseIterable {
     case none = "NONE"
     case spotting = "SPOTTING"
@@ -96,39 +91,18 @@ enum BleedingLevelValue: String, Sendable, CaseIterable {
     case veryHeavy = "VERY_HEAVY"
 }
 
-enum SymptomValue: String, Sendable, CaseIterable {
-    case fever = "FEVER"
-    case syncope = "SYNCOPE"
-    case peritonealSigns = "PERITONEAL_SIGNS"
-}
-
 enum TrafficLightValue: String, Sendable, CaseIterable {
     case red = "RED"
     case yellow = "YELLOW"
     case green = "GREEN"
 }
 
-enum SafetyStatusValue: String, Sendable, CaseIterable {
-    case safe = "SAFE"
-    case emergencyRedirect = "EMERGENCY_REDIRECT"
-}
-
-enum EmergencyReasonValue: String, Sendable, CaseIterable {
-    case suddenSeverePain = "SUDDEN_SEVERE_PAIN"
-    case abnormalHeavyBleeding = "ABNORMAL_HEAVY_BLEEDING"
-    case peritonealSigns = "PERITONEAL_SIGNS"
-    case syncope = "SYNCOPE"
-    case fever = "FEVER"
-}
-
 /// The answers of one daily check-in, as the shared `CheckIn` (rules-v1 §1).
 struct CheckInValues: Sendable, Equatable {
     var painScore: Int
-    var painOnset: PainOnsetValue?
     var energy: Int
     var bloating: Int
     var bleedingLevel: BleedingLevelValue
-    var symptoms: Set<SymptomValue>
 
     /// Mirrors `CheckIn.PAIN_RANGE`, `ENERGY_RANGE` and `BLOATING_RANGE`. A Kotlin `require` failure would
     /// terminate the app, so `SharedModelBridge` checks these before it builds a Kotlin `CheckIn`.
@@ -141,14 +115,12 @@ struct CheckInValues: Sendable, Equatable {
     }
 }
 
-/// One stored check-in per local date, with the deterministic results computed when it was saved.
+/// One stored check-in per local date, with the traffic light computed when it was saved.
 struct DailyCheckIn: Sendable, Equatable {
     var date: LocalDate
     var checkIn: CheckInValues
     var note: String?
     var trafficLight: TrafficLightValue
-    var safetyStatus: SafetyStatusValue
-    var emergencyReasons: [EmergencyReasonValue]
 }
 
 /// Conditions that require extra disclaimers (shared `RiskProfile`).

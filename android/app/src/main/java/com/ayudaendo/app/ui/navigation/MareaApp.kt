@@ -79,7 +79,6 @@ import com.ayudaendo.app.ui.screens.calendar.CalendarViewModel
 import com.ayudaendo.app.ui.screens.checkin.CheckInEvent
 import com.ayudaendo.app.ui.screens.checkin.CheckInScreen
 import com.ayudaendo.app.ui.screens.checkin.CheckInViewModel
-import com.ayudaendo.app.ui.screens.emergency.EmergencyRoute
 import com.ayudaendo.app.ui.screens.guide.GuideActions
 import com.ayudaendo.app.ui.screens.guide.GuideArticleScreen
 import com.ayudaendo.app.ui.screens.guide.GuideArticleViewModel
@@ -88,12 +87,11 @@ import com.ayudaendo.app.ui.screens.guide.GuideSheetScreen
 import com.ayudaendo.app.ui.screens.guide.GuideSheetViewModel
 import com.ayudaendo.app.ui.screens.guide.GuideViewModel
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
+import com.ayudaendo.app.ui.screens.help.HelpRoute
 import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
-import com.ayudaendo.app.ui.screens.movement.MovementEvent
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
-import com.ayudaendo.app.ui.screens.nutrition.NutritionEvent
 import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
 import com.ayudaendo.app.ui.screens.nutrition.NutritionViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ConsentMode
@@ -116,7 +114,6 @@ import com.ayudaendo.app.ui.screens.settings.SettingsEvent
 import com.ayudaendo.app.ui.screens.settings.SettingsRoute
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.shared.consent.AppGate
-import com.ayudaendo.shared.model.EmergencyReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -139,9 +136,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object CheckInDestination
 
-/** Reasons travel as their stable wire names. */
-@Serializable data class EmergencyDestination(val reasons: List<String>)
-
 @Serializable data object EditProfileDestination
 
 @Serializable data object ConsentReviewDestination
@@ -160,6 +154,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object ScanReportDestination
 
 @Serializable data object GynecologistReportDestination
+
+/** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
+@Serializable data object HelpDestination
 
 private data class TopLevel(val route: Any, @StringRes val label: Int, @DrawableRes val icon: Int, val tag: String)
 
@@ -274,34 +271,27 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                         onCheckIn = { nav.navigate(CheckInDestination) },
                         onOpenGuide = { nav.navigate(GuideDestination) },
                         onOpenReports = { nav.navigate(ReportsDestination) },
+                        onOpenHelp = { nav.navigate(HelpDestination) },
                         contentPadding = padding,
                     )
                 }
             }
+            composable<HelpDestination> {
+                HelpRoute(onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
             composable<CheckInDestination> {
                 val vm = viewModel {
-                    CheckInViewModel(SubmitCheckInUseCase(container.checkIns, container.profiles, container.clock), container.checkIns, container.clock)
+                    CheckInViewModel(SubmitCheckInUseCase(container.checkIns, container.clock), container.checkIns, container.clock)
                 }
                 val state by vm.state.collectAsStateWithLifecycle()
                 LaunchedEffect(vm) {
                     vm.events.collect { event ->
                         when (event) {
-                            is CheckInEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
-                                popUpTo(HomeDestination)
-                            }
                             CheckInEvent.Saved -> nav.popBackStack()
                         }
                     }
                 }
                 CheckInScreen(state, vm, onClose = { nav.popBackStack() }, contentPadding = padding)
-            }
-            composable<EmergencyDestination> { backStackEntry ->
-                val route = backStackEntry.toRoute<EmergencyDestination>()
-                EmergencyRoute(
-                    reasons = route.reasons.map { EmergencyReason.valueOf(it) },
-                    onInCare = { nav.popBackStack(HomeDestination, inclusive = false) },
-                    contentPadding = padding,
-                )
             }
             composable<CalendarDestination> {
                 val vm = viewModel { CalendarViewModel(container.checkIns, container.clock) }
@@ -311,16 +301,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
             composable<NutritionDestination> {
                 val vm = viewModel { nutritionViewModel(container) }
                 val state by vm.state.collectAsStateWithLifecycle()
-                LaunchedEffect(vm) {
-                    vm.events.collect { event ->
-                        when (event) {
-                            // SAF-1: the same emergency screen as the check-in, whoever found the red flag.
-                            is NutritionEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
-                                popUpTo(HomeDestination)
-                            }
-                        }
-                    }
-                }
                 NutritionScreen(state, vm, contentPadding = padding)
             }
             composable<MovementDestination> {
@@ -329,16 +309,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
                 DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
-                LaunchedEffect(vm) {
-                    vm.events.collect { event ->
-                        when (event) {
-                            // SAF-1: the same emergency screen as the check-in, whoever found the red flag.
-                            is MovementEvent.Emergency -> nav.navigate(EmergencyDestination(event.reasons.map { it.name })) {
-                                popUpTo(HomeDestination)
-                            }
-                        }
-                    }
-                }
                 MovementScreen(state, vm, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding)
             }
             composable<SettingsDestination> {
@@ -355,6 +325,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onReadConsent = { nav.navigate(ConsentReviewDestination) },
                     onOpenGuide = { nav.navigate(GuideDestination) },
                     onOpenReports = { nav.navigate(ReportsDestination) },
+                    onOpenHelp = { nav.navigate(HelpDestination) },
                     contentPadding = padding,
                 )
             }

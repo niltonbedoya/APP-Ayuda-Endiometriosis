@@ -2,6 +2,8 @@
 
 > **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** The supplement sheets and articles are removed in M3.
 
+> **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The urgent-care article still lists the red flags of the retired rules-v1 §2.1, but nothing evaluates them since triage is gone. It is removed with the other articles in M3.
+
 - Status: accepted (2026-11-28)
 - Related: ADR-0001 (KMP shared domain), ADR-0005 (edge gateway and auditor), `docs/safety/rules-v1.md` §2.4, SAF-5, SAF-6, SAF-7
 

@@ -10,8 +10,8 @@ import kotlin.test.assertNull
 class ReportRulesTest {
     private val from = CivilDate.epochDay(2026, 1, 1)!!
 
-    private fun day(offset: Int, pain: Int = 0, light: TrafficLight = TrafficLight.GREEN, bleeding: BleedingLevel = BleedingLevel.NONE, emergency: Boolean = false) =
-        ReportDay(from + offset, checkIn(pain = pain, bleeding = bleeding), light, emergency)
+    private fun day(offset: Int, pain: Int = 0, light: TrafficLight = TrafficLight.GREEN, bleeding: BleedingLevel = BleedingLevel.NONE) =
+        ReportDay(from + offset, checkIn(pain = pain, bleeding = bleeding), light)
 
     @Test
     fun anEmptyPeriodHasZeroAdherenceAndEmptyWeeks() {
@@ -34,7 +34,7 @@ class ReportRulesTest {
             day(0, pain = 3, light = TrafficLight.YELLOW),
             day(0, pain = 10, light = TrafficLight.RED),
             day(1, pain = 4, light = TrafficLight.YELLOW),
-            day(6, pain = 8, light = TrafficLight.RED, emergency = true),
+            day(6, pain = 8, light = TrafficLight.RED),
             day(7, pain = 1),
             day(10, pain = 9, light = TrafficLight.RED),
         )
@@ -42,7 +42,6 @@ class ReportRulesTest {
         assertEquals(4, summary.checkInDays)
         assertEquals(40, summary.adherencePercent)
         assertEquals(Triple(1, 2, 1), Triple(summary.red, summary.yellow, summary.green))
-        assertEquals(listOf(from + 6), summary.emergencyDays)
         // Week 1: 3, 4, 8 -> mean 5.0; week 2: 1.
         assertEquals(listOf(PainWeek(from, 3, 50, 8), PainWeek(from + 7, 1, 10, 1)), summary.painWeeks)
     }

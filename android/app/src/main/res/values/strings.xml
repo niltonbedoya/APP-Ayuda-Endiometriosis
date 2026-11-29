@@ -31,7 +31,7 @@
     <string name="consent_section_medical_title">Marea no es un dispositivo médico</string>
     <string name="consent_section_medical_body">No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario.</string>
     <string name="consent_section_emergency_title">Si es una urgencia</string>
-    <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias. Si lo registras, Marea te lo recordará.</string>
+    <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
     <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy, las fases de tu ciclo y si has indicado embarazo, lactancia o anticoagulantes. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
@@ -118,9 +118,6 @@
     <string name="checkin_pain_question">¿Cómo está tu dolor ahora?</string>
     <string name="checkin_pain_hint">0 es nada de dolor y 10, el peor dolor que puedas imaginar.</string>
     <string name="checkin_pain_option">Dolor %1$d de 10</string>
-    <string name="checkin_onset_question">¿Cómo ha empezado este dolor?</string>
-    <string name="checkin_onset_sudden">De golpe</string>
-    <string name="checkin_onset_gradual">Poco a poco</string>
     <string name="checkin_energy_question">¿Cuánta energía tienes?</string>
     <string name="energy_1">Sin energía</string>
     <string name="energy_2">Muy poca</string>
@@ -145,31 +142,23 @@
     <string name="bleeding_heavy_desc">Tengo que cambiarme cada dos horas o menos</string>
     <string name="bleeding_very_heavy">Muy abundante</string>
     <string name="bleeding_very_heavy_desc">Empapo una compresa o tampón en una hora</string>
-    <string name="checkin_flags_question">¿Tienes ahora alguno de estos síntomas?</string>
-    <string name="checkin_flags_hint">Márcalos solo si los tienes ahora mismo.</string>
-    <string name="symptom_fever">Fiebre</string>
-    <string name="symptom_syncope">Me he desmayado</string>
-    <string name="symptom_peritoneal">Abdomen duro o rígido</string>
     <string name="checkin_note_label">Nota (opcional)</string>
     <string name="checkin_note_placeholder">Algo que quieras recordar de hoy</string>
     <string name="checkin_save">Guardar</string>
     <string name="checkin_incomplete">Responde dolor, energía, hinchazón y sangrado para guardar.</string>
     <string name="checkin_save_failed">No hemos podido guardar el registro. Inténtalo de nuevo.</string>
 
-    <!-- Emergency (SAF-1): no ordinary recommendations on this screen -->
-    <string name="emergency_title">Necesitas atención médica ahora</string>
-    <string name="emergency_intro">Por lo que has registrado, es importante que te vea un profesional cuanto antes.</string>
-    <string name="emergency_reasons_title">Lo que nos preocupa</string>
-    <string name="reason_sudden_severe_pain">Un dolor muy intenso que ha empezado de golpe.</string>
-    <string name="reason_abnormal_heavy_bleeding">Un sangrado muy abundante.</string>
-    <string name="reason_peritoneal_signs">El abdomen duro o rígido.</string>
-    <string name="reason_syncope">Un desmayo.</string>
-    <string name="reason_fever">Fiebre.</string>
-    <string name="emergency_call">Llamar al 112</string>
-    <string name="emergency_in_care">Ya estoy recibiendo atención</string>
-    <string name="emergency_footer">Si no puedes llamar, pide a alguien que lo haga por ti o ve a urgencias.</string>
-    <string name="emergency_no_dialer">Este dispositivo no puede hacer llamadas. Pide a alguien que llame al 112.</string>
-    <string name="emergency_number" translatable="false">112</string>
+    <!-- Wellness (WEL-1): a static, offline page and a calm note; nothing here reads the records -->
+    <string name="wellness_notice">Marea es una herramienta de bienestar y hábitos. No sustituye la consulta con un profesional sanitario.</string>
+    <string name="help_title">Cuándo consultar</string>
+    <string name="help_intro">Marea te ayuda a conocer tus propios patrones de energía y bienestar. No evalúa lo que registras ni sustituye a un profesional sanitario.</string>
+    <string name="help_concern">Si notas algo que te preocupa o que es muy distinto de lo habitual en ti, habla con tu profesional sanitario.</string>
+    <string name="help_emergency">Si crees que se trata de una urgencia, llama al 112.</string>
+    <string name="help_call">Llamar al 112</string>
+    <string name="help_no_dialer">Este dispositivo no puede abrir el marcador. Llama al 112 desde otro teléfono.</string>
+    <string name="help_entry_home">Cuándo consultar</string>
+    <string name="settings_help_body">Cuándo hablar con tu profesional sanitario. Funciona sin conexión.</string>
+    <string name="settings_help_open">Abrir</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Mes anterior</string>
@@ -180,13 +169,10 @@
     <string name="calendar_empty_month">Aún no hay registros este mes.</string>
     <string name="calendar_detail_unlogged">No hay registro de este día.</string>
     <string name="detail_pain">Dolor: %1$d de 10</string>
-    <string name="detail_onset">Inicio del dolor: %1$s</string>
     <string name="detail_energy">Energía: %1$s</string>
     <string name="detail_bloating">Hinchazón: %1$s</string>
     <string name="detail_bleeding">Sangrado: %1$s</string>
-    <string name="detail_symptoms">Síntomas: %1$s</string>
     <string name="detail_note">Nota: %1$s</string>
-    <string name="detail_emergency">Ese día te recomendamos atención urgente.</string>
 
     <!-- Settings -->
     <string name="settings_profile_title">Tu perfil</string>
@@ -625,8 +611,6 @@
         <item quantity="many">%d días con registro</item>
         <item quantity="other">%d días con registro</item>
     </plurals>
-    <string name="report_section_emergency">Días en que la app indicó buscar atención urgente</string>
-    <string name="report_emergency_none">Ninguno en este periodo.</string>
     <string name="report_section_saved">Informes guardados</string>
     <string name="report_saved_entry">%1$s: %2$s</string>
     <string name="report_saved_none">No hay informes guardados.</string>

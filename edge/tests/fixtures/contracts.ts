@@ -7,7 +7,6 @@ import type {
   Ingredient,
   Meal,
   MenuDay,
-  SafetyEvaluation,
   SupplementFactSheet,
   WeeklyNutritionPlan,
   WorkoutPrescription,
@@ -22,19 +21,9 @@ export function issues(schema: ZodType, value: unknown): string[] {
 
 export const checkIn: CheckIn = {
   pain_score: 3,
-  pain_onset: 'GRADUAL',
   energy: 4,
   bloating: 1,
   bleeding_level: 'LIGHT',
-  symptoms: [],
-};
-
-export const safetyEvaluation: SafetyEvaluation = {
-  status: 'SAFE',
-  alert_level: 'INFO',
-  emergency_reasons: [],
-  warning_reasons: [],
-  required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'],
 };
 
 export const biologicalState: BiologicalState = {

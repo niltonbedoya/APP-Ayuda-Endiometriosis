@@ -21,17 +21,6 @@ class AgentResponseTest {
         assertFailsWith<IllegalArgumentException>("accepted: $wire") { decode(wire) }.message.orEmpty()
 
     @Test
-    fun decodesTheEmergencyRedirect() {
-        val response = assertIs<AgentResponse.EmergencyRedirect>(decode(AgentSamples.EMERGENCY_RESPONSE))
-        assertEquals(AgentOutcome.EMERGENCY_REDIRECT, response.outcome)
-        assertEquals(AgentRequestType.NUTRITION_PLAN, response.requestType)
-        assertEquals(SafetyStatus.EMERGENCY_REDIRECT, response.safety.status)
-        assertEquals(listOf(EmergencyReason.FEVER), response.safety.emergencyReasons)
-        assertEquals(NoticeCode.EMERGENCY_REDIRECT, response.notice.code)
-        assertEquals("Llama al 112 o acude a urgencias ahora.", response.notice.message)
-    }
-
-    @Test
     fun decodesEveryFallbackCode() {
         val unavailable = assertIs<AgentResponse.Fallback>(decode(AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE))
         assertEquals(NoticeCode.PROVIDER_UNAVAILABLE, unavailable.notice.code)
@@ -142,28 +131,14 @@ class AgentResponseTest {
     }
 
     @Test
-    fun emergencyMustCarryNoModelOutput() {
-        val withResult = AgentSamples.EMERGENCY_RESPONSE.dropLast(1) + ""","result":${AgentSamples.SUPPLEMENT}}"""
-        assertTrue("result" in rejected(withResult))
-        val withAudit = AgentSamples.EMERGENCY_RESPONSE.dropLast(1) + ""","audit":${AgentSamples.APPROVED_AUDIT}}"""
-        assertTrue("audit" in rejected(withAudit))
-        val withProvider = AgentSamples.EMERGENCY_RESPONSE.dropLast(1) + ""","provider":"gemini"}"""
-        assertTrue("provider" in rejected(withProvider))
-        val safeStatus = AgentSamples.EMERGENCY_RESPONSE.replace(AgentSamples.EMERGENCY_SAFETY, AgentSamples.SAFE)
-        assertTrue("safety.status" in rejected(safeStatus))
-        val wrongNotice = AgentSamples.EMERGENCY_RESPONSE.replace("\"code\":\"EMERGENCY_REDIRECT\"", "\"code\":\"AUDIT_REJECTED\"")
-        assertTrue("notice.code" in rejected(wrongNotice))
-    }
-
-    @Test
-    fun completedMustBeSafeApprovedAndServed() {
+    fun completedMustBeApprovedAndServed() {
         val completed = AgentSamples.COMPLETED_SUPPLEMENT
         assertTrue("result" in rejected(completed.replace(""""result":${AgentSamples.SUPPLEMENT},""", "")))
         assertTrue("audit" in rejected(completed.replace(""""audit":${AgentSamples.APPROVED_AUDIT},""", "")))
         assertTrue("audit.status" in rejected(completed.replace(AgentSamples.APPROVED_AUDIT, AgentSamples.REJECTED_AUDIT)))
         assertTrue("provider" in rejected(completed.replace(""","provider":"gemini"""", "")))
         assertTrue("model" in rejected(completed.replace(""","model":"gemini-3-flash"""", "")))
-        assertTrue("safety.status" in rejected(completed.replace(AgentSamples.SAFE, AgentSamples.EMERGENCY_SAFETY)))
+        assertTrue("wellness_notice" in rejected(completed.replace(""","wellness_notice":"WELLNESS_V1"""", "")))
         val withNotice = completed.dropLast(1) + ""","notice":{"code":"AUDIT_REJECTED","message":"x"}}"""
         assertTrue("notice" in rejected(withNotice))
     }
@@ -178,13 +153,13 @@ class AgentResponseTest {
     }
 
     @Test
-    fun fallbackMustBeSafeWithAFallbackNoticeAndNoResult() {
+    fun fallbackMustCarryANoticeAndNoResult() {
         val fallback = AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE
         val supplement = AgentSamples.FALLBACK_INVALID_MODEL_OUTPUT
         assertTrue("result" in rejected(supplement.dropLast(1) + ""","result":${AgentSamples.SUPPLEMENT}}"""))
         assertTrue("notice" in rejected(fallback.replace(Regex(""","notice":\{[^}]*\}"""), "")))
-        assertTrue("notice.code" in rejected(fallback.replace("PROVIDER_UNAVAILABLE", "EMERGENCY_REDIRECT")))
-        assertTrue("safety.status" in rejected(fallback.replace(AgentSamples.SAFE, AgentSamples.EMERGENCY_SAFETY)))
+        rejected(fallback.replace("PROVIDER_UNAVAILABLE", "EMERGENCY_REDIRECT"))
+        rejected(fallback.replace("WELLNESS_V1", "WELLNESS_V2"))
     }
 
     @Test

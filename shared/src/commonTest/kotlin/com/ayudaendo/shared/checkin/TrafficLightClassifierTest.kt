@@ -1,9 +1,7 @@
-package com.ayudaendo.shared.triage
+package com.ayudaendo.shared.checkin
 
 import com.ayudaendo.shared.checkIn
 import com.ayudaendo.shared.model.BleedingLevel
-import com.ayudaendo.shared.model.PainOnset
-import com.ayudaendo.shared.model.Symptom
 import com.ayudaendo.shared.model.TrafficLight
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,9 +13,7 @@ class TrafficLightClassifierTest {
         energy: Int = 5,
         bloating: Int = 0,
         bleeding: BleedingLevel = BleedingLevel.NONE,
-        symptoms: Set<Symptom> = emptySet(),
-        onset: PainOnset? = null,
-    ) = TrafficLightClassifier.classify(checkIn(pain, onset, energy, bloating, bleeding, symptoms))
+    ) = TrafficLightClassifier.classify(checkIn(pain = pain, energy = energy, bloating = bloating, bleeding = bleeding))
 
     @Test
     fun painBoundaries() {
@@ -53,10 +49,9 @@ class TrafficLightClassifierTest {
     }
 
     @Test
-    fun triageEmergencyForcesRedOnAnOtherwiseGreenDay() {
-        assertEquals(TrafficLight.RED, classify(symptoms = setOf(Symptom.FEVER)))
-        assertEquals(TrafficLight.RED, classify(symptoms = setOf(Symptom.SYNCOPE)))
-        assertEquals(TrafficLight.RED, classify(symptoms = setOf(Symptom.PERITONEAL_SIGNS)))
+    fun discomfortTenWithHeavyFlowIsRedFromTheThresholdsAlone() {
+        assertEquals(TrafficLight.RED, classify(pain = 10, energy = 4, bleeding = BleedingLevel.HEAVY))
+        assertEquals(TrafficLight.RED, classify(pain = 10))
     }
 
     @Test

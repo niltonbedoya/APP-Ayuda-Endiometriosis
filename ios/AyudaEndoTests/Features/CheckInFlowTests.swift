@@ -1,77 +1,68 @@
 @testable import AyudaEndo
 import XCTest
 
-/// SAF-1/SAF-2 on the check-in (Android `CheckInViewModelTest`): the on-device triage runs first, the emergency
-/// route goes out before anything is stored, and an emergency never counts as an ordinary save.
+/// The check-in (Android `CheckInViewModelTest`): the answers are only saved with their traffic light. Nothing is
+/// evaluated (WEL-1): a hard day is just a RED day and closes the screen like any other save.
 @MainActor
 final class CheckInFlowTests: XCTestCase {
-    private func answer(_ model: CheckInModel, fever: Bool) {
-        model.setPain(3)
+    private func answer(_ model: CheckInModel, pain: Int = 3) {
+        model.setPain(pain)
         model.setEnergy(3)
         model.setBloating(1)
         model.setBleeding(.light)
-        if fever { model.toggleSymptom(.fever) }
     }
 
-    func testRedFlagRoutesToEmergencyBeforeSavingAndNeverAsAnOrdinarySave() async {
+    func testAHardDayWithAWorryingNoteIsJustSavedAsARedDay() async {
         let app = FakeApp()
-        let model = CheckInModel(checkIns: app.checkIns, profiles: app.profiles, clock: app.clock)
-        let emergencies = ValueStore<[[EmergencyReasonValue]]>([])
-        let savesWhenRouted = ValueStore<Int?>(nil)
-        let ordinarySaves = ValueStore<Int>(0)
-        model.onEmergency = { reasons in
-            savesWhenRouted.set(app.checkIns.saves.current)
-            emergencies.set(emergencies.current + [reasons])
-        }
-        model.onSaved = { ordinarySaves.set(ordinarySaves.current + 1) }
+        let model = CheckInModel(checkIns: app.checkIns, clock: app.clock)
+        let saved = ValueStore<Int>(0)
+        model.onSaved = { saved.set(saved.current + 1) }
 
-        answer(model, fever: true)
+        answer(model, pain: 10)
+        model.setNote("me he desmayado y tengo fiebre")
         XCTAssertTrue(model.isComplete)
         await model.save()
 
-        XCTAssertEqual(emergencies.current, [[.fever]])
-        XCTAssertEqual(savesWhenRouted.current, 0, "the emergency route goes out before anything is stored")
-        XCTAssertEqual(ordinarySaves.current, 0, "an emergency is never an ordinary save")
+        XCTAssertEqual(saved.current, 1, "an ordinary save that closes the screen")
         let stored = app.checkIns.records.current[Fixtures.day]
-        XCTAssertEqual(stored?.safetyStatus, .emergencyRedirect)
         XCTAssertEqual(stored?.trafficLight, .red)
-        XCTAssertEqual(stored?.emergencyReasons, [.fever])
+        XCTAssertEqual(stored?.checkIn.painScore, 10)
+        XCTAssertEqual(stored?.note, "me he desmayado y tengo fiebre")
         XCTAssertFalse(model.saveFailed)
     }
 
-    func testAStorageFailureNeverHidesTheEmergency() async {
+    func testAStorageFailureShowsTheSaveErrorAndKeepsTheScreen() async {
         let app = FakeApp()
         app.checkIns.records.fail(with: InjectedStorageError())
-        let model = CheckInModel(checkIns: app.checkIns, profiles: app.profiles, clock: app.clock)
-        let routed = ValueStore<Bool>(false)
-        model.onEmergency = { _ in routed.set(true) }
+        let model = CheckInModel(checkIns: app.checkIns, clock: app.clock)
+        let saved = ValueStore<Int>(0)
+        model.onSaved = { saved.set(saved.current + 1) }
 
-        answer(model, fever: true)
+        answer(model)
         await model.save()
 
-        XCTAssertTrue(routed.current)
-        XCTAssertFalse(model.saveFailed, "the emergency screen is shown instead of a save error")
+        XCTAssertTrue(model.saveFailed)
+        XCTAssertEqual(saved.current, 0)
+        XCTAssertEqual(model.form.painScore, 3, "the answers stay for a retry")
     }
 
     func testAnOrdinaryCheckInIsSavedAndClosesTheScreen() async {
         let app = FakeApp()
-        let model = CheckInModel(checkIns: app.checkIns, profiles: app.profiles, clock: app.clock)
-        let routed = ValueStore<Bool>(false)
+        let model = CheckInModel(checkIns: app.checkIns, clock: app.clock)
         let saved = ValueStore<Int>(0)
-        model.onEmergency = { _ in routed.set(true) }
         model.onSaved = { saved.set(saved.current + 1) }
 
-        answer(model, fever: false)
+        answer(model)
         await model.save()
 
-        XCTAssertFalse(routed.current)
         XCTAssertEqual(saved.current, 1)
-        XCTAssertEqual(app.checkIns.records.current[Fixtures.day]?.safetyStatus, .safe)
+        XCTAssertEqual(app.checkIns.saves.current, 1)
+        XCTAssertEqual(app.checkIns.records.current[Fixtures.day]?.trafficLight, .yellow)
     }
 
     func testAnIncompleteFormSavesNothing() async {
         let app = FakeApp()
-        let model = CheckInModel(checkIns: app.checkIns, profiles: app.profiles, clock: app.clock)
+        let model = CheckInModel(checkIns: app.checkIns, clock: app.clock)
         model.setPain(3)
         XCTAssertFalse(model.isComplete)
         await model.save()

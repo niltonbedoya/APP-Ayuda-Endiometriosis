@@ -3,27 +3,20 @@ package com.ayudaendo.shared.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** How the pain started; `null` on a [CheckIn] means unknown. */
-@Serializable
-enum class PainOnset { SUDDEN, GRADUAL }
-
 /** `VERY_HEAVY` = soaking a pad or tampon in about an hour. */
 @Serializable
 enum class BleedingLevel { NONE, SPOTTING, LIGHT, MODERATE, HEAVY, VERY_HEAVY }
 
-/** Red-flag symptoms the user checks explicitly. */
-@Serializable
-enum class Symptom { FEVER, SYNCOPE, PERITONEAL_SIGNS }
-
-/** Daily check-in (rules-v1 §1). Out-of-range values are rejected at construction, including on decode. */
+/**
+ * Daily check-in (rules-v1 §1): the user's own entries, only ever classified into a traffic light. Out-of-range
+ * values are rejected at construction, including on decode.
+ */
 @Serializable
 data class CheckIn(
     @SerialName("pain_score") val painScore: Int,
-    @SerialName("pain_onset") val painOnset: PainOnset?,
     @SerialName("energy") val energy: Int,
     @SerialName("bloating") val bloating: Int,
     @SerialName("bleeding_level") val bleedingLevel: BleedingLevel,
-    @SerialName("symptoms") val symptoms: Set<Symptom>,
 ) {
     init {
         require(painScore in PAIN_RANGE) { "pain_score must be in $PAIN_RANGE, was $painScore" }
@@ -45,3 +38,7 @@ data class RiskProfile(
     @SerialName("breastfeeding") val breastfeeding: Boolean = false,
     @SerialName("anticoagulants") val anticoagulants: Boolean = false,
 )
+
+/** Disclaimers a supplement fact sheet must carry for the profile (rules-v1 §2.4, SAF-5). The entry name is the wire code. */
+@Serializable
+enum class Disclaimer { GENERAL_NOT_MEDICAL_ADVICE, PREGNANCY, BREASTFEEDING, ANTICOAGULANTS }

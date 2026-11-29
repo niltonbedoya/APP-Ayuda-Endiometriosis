@@ -274,23 +274,6 @@ describe('gateway: agent route', () => {
     expect(await res.json()).toStrictEqual({ error: 'unsupported_request_type' });
   });
 
-  it('answers red flags with the emergency envelope even without any provider configured', async () => {
-    const provider = vi.fn(() => {
-      throw new Error('must not be called');
-    });
-    const log = vi.fn();
-    const res = await handleRequest(
-      await agentRequest({ type: 'NUTRITION_PLAN', checkin: { ...checkIn, symptoms: ['SYNCOPE'] } }),
-      env,
-      gatewayDeps({ registry: createSpecialistRegistry([]), provider, log }),
-    );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ outcome: 'EMERGENCY_REDIRECT', notice: { code: 'EMERGENCY_REDIRECT' } });
-    expect(provider).not.toHaveBeenCalled();
-    // The structured log reaches Workers observability: it must not say the request was an emergency.
-    expect(log.mock.calls).toStrictEqual([[{ type: 'agent_pipeline', request_type: 'NUTRITION_PLAN', attempts: 0 }]]);
-  });
-
   it('never echoes provider errors', async () => {
     const error = new ProviderError('gemini', 'server_error', 500);
     const res = await handleRequest(

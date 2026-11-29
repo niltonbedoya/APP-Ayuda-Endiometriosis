@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.fakes.TODAY
-import com.ayudaendo.app.fakes.edgeEmergency
 import com.ayudaendo.app.fakes.pick
 import com.ayudaendo.app.fakes.prescription
 import com.ayudaendo.app.fakes.sampleProfile
@@ -29,7 +28,6 @@ import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
-import com.ayudaendo.app.ui.screens.emergency.EmergencyTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementTags
@@ -38,7 +36,6 @@ import com.ayudaendo.app.ui.screens.movement.NoMovementActions
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.EmergencyReason
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
@@ -174,17 +171,6 @@ class MovementFlowTest {
         rule.onNodeWithText("No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy.").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Tu sesión de hoy").performScrollTo().assertIsDisplayed()
         rule.onAllNodesWithText("Puente de glúteos").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
-    }
-
-    @Test
-    fun anEdgeEmergencyOpensTheEmergencyScreen() {
-        checkInToday(TrafficLight.YELLOW)
-        gateway.answer(edgeEmergency(AgentRequestType.WORKOUT_PLAN, listOf(EmergencyReason.FEVER)))
-        rule.setMareaApp(container)
-        openMovement()
-
-        rule.onNodeWithTag(MovementTags.PERSONALIZE).performScrollTo().performClick()
-        rule.awaitTag(EmergencyTags.CALL)
     }
 
     @Test

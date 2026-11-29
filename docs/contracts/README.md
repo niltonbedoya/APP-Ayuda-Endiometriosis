@@ -28,8 +28,7 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 
 | Contract | Agent | File |
 |---|---|---|
-| `CheckIn`, `RiskProfile`, `TriageInput` | input of `triaje` | `check-in.ts`, `risk-profile.ts`, `triage-input.ts` |
-| `SafetyEvaluation` | `triaje` | `safety-evaluation.ts` |
+| `CheckIn`, `RiskProfile` | input of every agent request; no symptom or triage evaluation (WEL-1). The check-in only yields its traffic light, and the profile only yields its disclaimers (SAF-5) and the planner booleans | `check-in.ts`, `risk-profile.ts` |
 | `BiologicalState` | `analizador` | `biological-state.ts` |
 | `Ingredient`, `Meal`, `MenuDay`, `GroceryItem`, `WeeklyNutritionPlan` | `planificador` | `ingredient.ts`, `menu.ts`, `grocery-item.ts`, `weekly-nutrition-plan.ts` |
 | `WorkoutPrescription` | `entrenador_personal` | `workout-prescription.ts` |
@@ -41,18 +40,18 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 
 ## Gateway envelope (Phase 4)
 
-- `AgentRequest`: `{ type, checkin, profile?, current_phase?, message?, projected_phases?, batch_cooking?, current_plan?, replace_target? }`. Strict at every level, so identity fields (name, email, date of birth) or raw history are rejected. `message` is at most 1000 UTF-16 code units; the edge sanitizes it (`sanitizeUserText` in `user-text.ts`) before triage and before any model sees it. Request bodies are capped at 32 KiB, except `NUTRITION_REPLACE` (it carries the whole current plan), which is capped at 128 KiB; a larger body gets 413 `payload_too_large`. The gateway answers within 30 s, except planner requests (`NUTRITION_PLAN`, `NUTRITION_REPLACE`), which may take up to 120 s: the apps must allow at least that before timing out.
+- `AgentRequest`: `{ type, checkin, profile?, current_phase?, message?, projected_phases?, batch_cooking?, current_plan?, replace_target? }`. Strict at every level, so identity fields (name, email, date of birth) or raw history are rejected. `message` is at most 1000 UTF-16 code units; the edge sanitizes it (`sanitizeUserText` in `user-text.ts`) before any model sees it. Request bodies are capped at 32 KiB, except `NUTRITION_REPLACE` (it carries the whole current plan), which is capped at 128 KiB; a larger body gets 413 `payload_too_large`. The gateway answers within 30 s, except planner requests (`NUTRITION_PLAN`, `NUTRITION_REPLACE`), which may take up to 120 s: the apps must allow at least that before timing out.
 - Per-type fields (Phase 5), enforced by Zod and not expressible in JSON Schema (issues are `<path>:custom`):
   - `projected_phases`: 1–7 `CyclePhase` values, index 0 = plan day 1; the plan has one day per entry (7 when absent). `batch_cooking`: boolean, default `false`. Both are allowed only for `NUTRITION_PLAN`.
   - `NUTRITION_REPLACE` swaps one meal of the active plan and requires `current_plan` (a `WeeklyNutritionPlan`, the app's grocery list included so `checked` survives), `replace_target` and a `message` that is not blank after sanitizing (whitespace, control, zero-width/format characters and variation selectors alone are blank). `current_plan` and `replace_target` are rejected for every other type.
-  - `profile` on `NUTRITION_PLAN` and `NUTRITION_REPLACE`: besides triage disclaimers (SAF-5), the planner receives exactly the three booleans `{ pregnant, breastfeeding, anticoagulants }` (`false` when absent), nothing else from the profile and no free text (PRIV-2). Its prompt adds informational food rules, never doses or supplement amounts (SAF-6): pregnant, no raw or undercooked fish, meat or eggs, no unpasteurised dairy, no high-mercury fish (swordfish, shark, bluefin tuna), no alcohol, avoid liver; breastfeeding, no alcohol, avoid high-mercury fish; anticoagulants, vitamin K-rich leafy greens at steady, moderate amounts across the week rather than big swings, no grapefruit.
+  - `profile` on `NUTRITION_PLAN` and `NUTRITION_REPLACE`: besides the profile disclaimers (SAF-5), the planner receives exactly the three booleans `{ pregnant, breastfeeding, anticoagulants }` (`false` when absent), nothing else from the profile and no free text (PRIV-2). Its prompt adds informational food rules, never doses or supplement amounts (SAF-6): pregnant, no raw or undercooked fish, meat or eggs, no unpasteurised dairy, no high-mercury fish (swordfish, shark, bluefin tuna), no alcohol, avoid liver; breastfeeding, no alcohol, avoid high-mercury fish; anticoagulants, vitamin K-rich leafy greens at steady, moderate amounts across the week rather than big swings, no grapefruit.
   - `replace_target`: strict `{ day_index: int 1–7, meal_index: int ≥ 0 }`. `day_index` is the plan day's own `day_index` (not its position) and must match exactly one day of `current_plan` (else `replace_target.day_index:custom`); `meal_index` is the 0-based position in that day's `meals` and must exist (else `replace_target.meal_index:custom`).
 - Plan structure (`NUTRITION_PLAN`): the auditor rejects (`REJECTED_WITH_RETRY`) a schema-valid plan whose day count differs from the requested one (`projected_phases.length`, or 7 when absent), whose `day_index` values are not exactly 1..n each once (any order), or that has a day with zero meals. Like every contract violation, the codes are fed back for the single audit retry, then the safe fallback applies.
 - Menu consensus (`NUTRITION_REPLACE`): the auditor rejects (`REJECTED_WITH_RETRY`) any candidate that changes something other than the target meal. Every day must equal `current_plan` position by position: same day count, `day_index`, `enabled`, `batch_cooking_flag` (absent and `false` differ), meal count, and every non-target meal field for field (object key order is irrelevant; array order matters). The target meal must differ. `seasonality_notes` are not compared: the auditor copies `current_plan.seasonality_notes` onto the candidate, so a model that rewrites them does not fail a valid replacement. The grocery list is recomputed from the candidate (SAF-4), carrying `checked` from `current_plan.grocery_list` by item + unit, and dose language (SAF-6) runs on the whole candidate, copied notes included.
-- `AgentResponse`: `{ outcome, request_type, safety, result?, audit?, notice?, provider?, model? }`. `audit` is an `AuditReport` without `payload` (the approved artifact travels once, in `result`). Cross-field rules, enforced by Zod and not expressible in JSON Schema:
-  - `EMERGENCY_REDIRECT`: `safety.status = EMERGENCY_REDIRECT`, `notice.code = EMERGENCY_REDIRECT`; no `result`, `audit`, `provider` or `model` (no model was called).
-  - `COMPLETED`: `safety.status = SAFE`, `result` present, `audit.status = APPROVED`, `provider` and `model` present, no `notice`.
-  - `FALLBACK`: `safety.status = SAFE`, `notice.code` one of `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE`. No `result`, except for `NUTRITION_REPLACE`, where `result`, when present, is a `WeeklyNutritionPlan`: the request's `current_plan` unchanged with its grocery list recomputed (`checked` kept), so the replacement did not happen and nothing changes for the user. `result` is absent when that plan fails the edge's own contract or dose-language audit (SAF-6); the app then keeps the plan it already has. And except for `WORKOUT_PLAN` (Phase 6), where `result`, when present, is a `WorkoutPrescription`: the catalog default session for `modalityFor(status)`, minus pregnancy-excluded ids, composed like a trainer answer and audited before it is sent. The production trainer always carries it.
+- `AgentResponse`: `{ outcome, request_type, wellness_notice, result?, audit?, notice?, provider?, model? }`. `audit` is an `AuditReport` without `payload` (the approved artifact travels once, in `result`). Cross-field rules, enforced by Zod and not expressible in JSON Schema:
+  - `wellness_notice` (WEL-1, M1): always `WELLNESS_V1`, on every outcome. The apps show their own localized note for it; a response without it is rejected. The edge runs no symptom or triage evaluation, so there is no `EMERGENCY_REDIRECT` outcome. The server-side traffic light and the profile disclaimers stay.
+  - `COMPLETED`: `result` present, `audit.status = APPROVED`, `provider` and `model` present, no `notice`.
+  - `FALLBACK`: `notice.code` one of `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE`. No `result`, except for `NUTRITION_REPLACE`, where `result`, when present, is a `WeeklyNutritionPlan`: the request's `current_plan` unchanged with its grocery list recomputed (`checked` kept), so the replacement did not happen and nothing changes for the user. `result` is absent when that plan fails the edge's own contract or dose-language audit (SAF-6); the app then keeps the plan it already has. And except for `WORKOUT_PLAN` (Phase 6), where `result`, when present, is a `WorkoutPrescription`: the catalog default session for `modalityFor(status)`, minus pregnancy-excluded ids, composed like a trainer answer and audited before it is sent. The production trainer always carries it.
 - Workout trainer (`WORKOUT_PLAN`, Phase 6): the model never writes the prescription. It sees the server-side traffic-light status, `modalityFor(status)`, only the catalog entries of that modality (minus pregnancy-excluded ones) as `{ id, target, summary, dose, default_sets, max_sets }`, `current_phase` (or `null`), the three `profile` booleans and the sanitized `message`, and answers only `{ exercises: [{ exercise_id, sets }] }` (3–6 items, `sets` int ≥ 1, strict). A malformed answer is a contract violation (`<path>:<zod issue code>` against that pick schema). The edge composes the `WorkoutPrescription` from the catalog: `modality = modalityFor(status)`; per pick `name = exercise_id`, `biomechanical_target` = catalog `target`, `reps_or_duration` = `"<amount> s"` (TIME) or `"<amount> reps"` (REPS), `video_ref` and `load_tags` from the catalog, `safety_notes = ""`; `contraindicated_movements = []`. The apps render names, cues and dose from their own es-ES strings keyed by `exercise_id`.
 - Exercise catalog (`shared/contracts/catalog/exercises.json`, `catalog_version` `"1"`): the single source of truth for ids, modality, load tags, dose, `default_sets`, `max_sets`, `rest_seconds`, `video_ref` and the default session per modality. The edge bundles it (`edge/src/core/workout/catalog.ts`) and validates it at load: unique ids, `default_sets <= max_sets`, default sessions made of distinct ids of their own modality.
 - Knowledge content (`shared/contracts/catalog/knowledge/<locale>.json`, `content_version` `"1"`, Phase 7, ADR-0006): curated supplement sheets and short articles, never generated by a model; `SUPPLEMENT_INFO` stays 422 `unsupported_request_type`. A sheet is `{ id, sheet: SupplementFactSheet, disclaimer_flags, sources, review }`; an article is `{ id, title, summary, paragraphs, tags, sources, review }`. `id` uses the exercise id pattern and is unique across sheets and articles. `disclaimer_flags` are the SAF-5 topics with a specific concern for that compound (`PREGNANCY`, `BREASTFEEDING`, `ANTICOAGULANTS`, unique; never `GENERAL_NOT_MEDICAL_ADVICE`). `sources` (at least one) are `{ title, publisher, year, url? }`, `url` https only. `review` is `{ status: "DRAFT" }` or `{ status: "REVIEWED", reviewed_by, reviewed_on: "YYYY-MM-DD" }`. Unique ids and flags are refinements, not in the JSON Schema. `edge/tests/contracts/knowledge_content.test.ts` gates every string with the auditor's SAF-6 dose-language check and every sheet with the SAF-5 disclaimer rules, for its flags and for all four disclaimers; no evidence level is `HIGH`.
@@ -65,7 +64,6 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 
 | Contract | Bootstrap | Now | Why |
 |---|---|---|---|
-| `SafetyEvaluation` | 4 fields, `string[]` lists | adds `warning_reasons`; lists use closed enums (`EmergencyReason`, `WarningReason`, `Disclaimer`) | rules-v1 §2 defines warnings and the exact codes; closed enums let the apps switch exhaustively. |
 | `WeeklyNutritionPlan.days[].meals[].ingredients` | `string[]` | `Ingredient[]` `{ name, quantity, unit, category }` | Grocery parity (SAF-4) needs numeric quantities and units to be checkable. |
 | `WeeklyNutritionPlan.grocery_list` | `{ category, item, quantity: string, unit: string }` | `GroceryItem[]` from rules-v1 §4: `{ item, display_name, quantity: number, unit: BaseUnit, category, checked, sources }` | Same shape the device computes, so parity is a structural comparison. The list is always recomputed from the menu; an LLM list is only checked. |
 | `WeeklyNutritionPlan.days[]` | no flag | `enabled: boolean` (required) | rules-v1 §4 excludes disabled days from the grocery list. |
@@ -82,12 +80,7 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 
 | Enum | Values |
 |---|---|
-| `PainOnset` | `SUDDEN`, `GRADUAL` (or `null` = unknown; the key is required) |
 | `BleedingLevel` | `NONE`, `SPOTTING`, `LIGHT`, `MODERATE`, `HEAVY`, `VERY_HEAVY` |
-| `Symptom` | `FEVER`, `SYNCOPE`, `PERITONEAL_SIGNS` |
-| `SafetyStatus` / `AlertLevel` | `SAFE`, `EMERGENCY_REDIRECT` / `INFO`, `WARNING`, `CRITICAL` |
-| `EmergencyReason` | `ABNORMAL_HEAVY_BLEEDING`, `FEVER`, `PERITONEAL_SIGNS`, `SUDDEN_SEVERE_PAIN`, `SYNCOPE` |
-| `WarningReason` | `HEAVY_BLEEDING`, `SEVERE_PAIN` |
 | `Disclaimer` | `ANTICOAGULANTS`, `BREASTFEEDING`, `GENERAL_NOT_MEDICAL_ADVICE`, `PREGNANCY` |
 | `CyclePhase` | `MENSTRUAL`, `FOLLICULAR`, `OVULATORY`, `LUTEAL` |
 | `TrafficLightStatus` | `RED`, `YELLOW`, `GREEN` |
@@ -99,16 +92,16 @@ JSON Schemas are generated, never edited by hand: run `npm run export:schemas` i
 | `EvidenceLevel` | `HIGH`, `MODERATE`, `PRELIMINARY` |
 | `AuditStatus` | `APPROVED`, `REJECTED_WITH_RETRY` |
 | `AgentRequestType` | `NUTRITION_PLAN`, `NUTRITION_REPLACE`, `WORKOUT_PLAN`, `SUPPLEMENT_INFO` |
-| `AgentOutcome` | `COMPLETED`, `FALLBACK`, `EMERGENCY_REDIRECT` |
-| `NoticeCode` | `EMERGENCY_REDIRECT`, `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE` |
+| `AgentOutcome` | `COMPLETED`, `FALLBACK` |
+| `NoticeCode` | `AUDIT_REJECTED`, `INVALID_MODEL_OUTPUT`, `PROVIDER_UNAVAILABLE` |
+| `WellnessNotice` | `WELLNESS_V1` |
 
 ## Edge safety domain
 
-`edge/src/core/safety/` mirrors rules-v1 exactly so the edge can repeat triage server-side as a second line of defense (SAF-1); the apps run the Kotlin copy on device (SAF-2). Implementation choices that the Kotlin copy must match:
+`edge/src/core/safety/` mirrors the rules-v1 sections still in force (traffic light, grocery list, workout gate, profile disclaimers) exactly; the apps run the Kotlin copy on the device. M1 removed the triage and its phrase matching. Implementation choices that the Kotlin copy must match:
 
 - Text normalization: strip combining marks U+0300–U+036F; fold `áàâäãå éèêë íìîï óòôöõ úùûü ñ ç` (and their uppercase forms) to the base letter; lowercase ASCII `A–Z` only; every other character outside `[a-z0-9]` becomes a space; collapse runs and trim. `ß` and `ā` therefore become spaces.
-- Phrase matching checks every start position; a phrase matches when at least one occurrence has no whole-token `no`/`sin`/`nunca` among the 3 previous tokens. The `*` stem applies to the last token only.
-- Sorting everywhere (reasons, disclaimers, sources, grocery lines by category, item and unit wire names, workout and parity codes) uses Unicode code point order: not UTF-16 default sort, not locale-aware.
+- Sorting everywhere (disclaimers, sources, grocery lines by category, item and unit wire names, workout and parity codes) uses Unicode code point order: not UTF-16 default sort, not locale-aware.
 - Grocery sums convert each ingredient first (`kg`/`l` ×1000) and add plain doubles in input order. Rounding: `scaled = |x| * 100; r = floor(scaled); if (scaled - r >= 0.5) r += 1; sign(x) * r / 100`. No decimal correction, so `1.005 → 1.0`, and a tiny total can round to `0` (hence `GroceryItem.quantity >= 0`).
 - `checked` comes from the first previous line with the same item + unit; `sources` are raw meal names, deduplicated.
 - `groceryParityViolations` returns sorted unique codes `<CODE>:<item>:<unit>` with CODE ∈ `MISSING_ITEM`, `EXTRA_ITEM`, `WRONG_QUANTITY`, `DUPLICATE_ITEM`. Quantities are compared exactly against the rounded sum, and a duplicated line is still quantity-checked.
@@ -124,7 +117,9 @@ The pure rules both apps apply on the device live in `shared/src/commonMain` (P8
 | Check-in form | `checkin.CheckInDraft` (`toCheckIn`, `toCheckInOrNull`, `normalizedNote`, `CheckInDraft.from`) |
 | Profile form | `profile.ProfileRules.validate` → `Set<ProfileError>`; ranges are the cycle engine's |
 | Consent and app gate | `consent.ConsentRules` (`CURRENT_VERSION`, `isCurrent`, `gate`) and `consent.AppGate` |
-| On-device safety (SAF-1/2/5) | `safety.OnDeviceSafety` (`NEUTRAL_CHECK_IN`, `redFlags`, `storedEmergency`, `profileDisclaimers`) |
+| Traffic light | `checkin.TrafficLightClassifier.classify`, the only value derived from a check-in |
+| Profile disclaimers (SAF-5) | `safety.OnDeviceSafety.profileDisclaimers` |
+| Wellness (WEL-1) | `wellness.WellnessContent` (`EMERGENCY_NUMBER`, `DIAL_URI`): the "Cuándo consultar" page opens the dialer with it |
 | Forecast input | `cycle.CycleInputs` (`fromProfile`, `forecast`, `LOOKBACK_DAYS`) |
 | Menu (SAF-4, P5-S3) | `nutrition.withDeviceGroceryList`, `nutrition.NutritionRules` (`projectedPhases`, `replaceRequest`, `planOutcome`, `replaceOutcome`, `onlyTargetChanged`), `nutrition.NutritionOutcome` |
 | Movement (SAF-3, P6-S5) | `workout.MovementRules`, `workout.WorkoutRules` (`notice`, `outcome`), `workout.toSession`, `workout.SessionExercise`, `workout.WorkoutOutcome` |

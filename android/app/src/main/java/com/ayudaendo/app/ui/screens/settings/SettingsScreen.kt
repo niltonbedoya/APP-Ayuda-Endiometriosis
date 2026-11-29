@@ -57,6 +57,7 @@ object SettingsTags {
     const val ERASE_CANCEL = "settings_erase_cancel"
     const val GUIDE = "settings_guide"
     const val REPORTS = "settings_reports"
+    const val HELP = "settings_help"
 }
 
 /** Requests POST_NOTIFICATIONS (API 33+) only when the user turns the reminder on. */
@@ -69,6 +70,7 @@ fun SettingsRoute(
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -94,6 +96,7 @@ fun SettingsRoute(
         onReadConsent = onReadConsent,
         onOpenGuide = onOpenGuide,
         onOpenReports = onOpenReports,
+        onOpenHelp = onOpenHelp,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
     )
@@ -109,6 +112,7 @@ fun SettingsScreen(
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenHelp: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -146,6 +150,12 @@ fun SettingsScreen(
             QuestionTitle(stringResource(R.string.settings_reports_title))
             SupportingText(stringResource(R.string.settings_reports_body))
             SecondaryButton(stringResource(R.string.settings_reports_open), onOpenReports, modifier = Modifier.testTag(SettingsTags.REPORTS))
+        }
+
+        SectionCard {
+            QuestionTitle(stringResource(R.string.help_title))
+            SupportingText(stringResource(R.string.settings_help_body))
+            SecondaryButton(stringResource(R.string.settings_help_open), onOpenHelp, modifier = Modifier.testTag(SettingsTags.HELP))
         }
 
         SectionCard {
@@ -224,6 +234,7 @@ private fun SettingsScreenPreview() {
             onReadConsent = {},
             onOpenGuide = {},
             onOpenReports = {},
+            onOpenHelp = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),
         )

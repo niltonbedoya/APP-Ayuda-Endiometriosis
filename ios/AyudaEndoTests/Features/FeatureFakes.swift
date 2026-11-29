@@ -291,15 +291,13 @@ final class FakeApp {
     }
 }
 
-/// A stored check-in for today with [light] and no red flag.
+/// A stored check-in for today with [light].
 func safeCheckIn(_ light: TrafficLightValue, on date: LocalDate = Fixtures.day) -> DailyCheckIn {
     DailyCheckIn(
         date: date,
-        checkIn: CheckInValues(painScore: light == .red ? 8 : 2, painOnset: light == .red ? .gradual : nil, energy: 3, bloating: 1, bleedingLevel: .light, symptoms: []),
+        checkIn: CheckInValues(painScore: light == .red ? 8 : 2, energy: 3, bloating: 1, bleedingLevel: .light),
         note: nil,
-        trafficLight: light,
-        safetyStatus: .safe,
-        emergencyReasons: []
+        trafficLight: light
     )
 }
 

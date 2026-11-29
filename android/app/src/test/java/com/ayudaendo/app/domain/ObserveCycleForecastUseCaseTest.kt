@@ -14,7 +14,6 @@ import com.ayudaendo.shared.cycle.DatedCheckIn
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.SafetyStatus
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -30,11 +29,9 @@ class ObserveCycleForecastUseCaseTest {
 
     private fun record(date: LocalDate, pain: Int = 2, bleeding: BleedingLevel = BleedingLevel.NONE) = DailyCheckIn(
         date = date,
-        checkIn = CheckIn(pain, null, 4, 0, bleeding, emptySet()),
+        checkIn = CheckIn(pain, 4, 0, bleeding),
         note = null,
         trafficLight = TrafficLight.GREEN,
-        safetyStatus = SafetyStatus.SAFE,
-        emergencyReasons = emptyList(),
     )
 
     private fun store(vararg records: DailyCheckIn) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CheckInSchema, SymptomSchema } from '../../src/core/contracts/index.ts';
+import { CheckInSchema } from '../../src/core/contracts/index.ts';
 import { classifyTrafficLight } from '../../src/core/safety/index.ts';
 import { checkIn } from '../fixtures/contracts.ts';
 import { trafficLightCases } from '../fixtures/vectors.ts';
@@ -14,12 +14,15 @@ describe('traffic-light golden vectors', () => {
   });
 });
 
-describe('traffic light follows triage', () => {
-  it.each(SymptomSchema.options)('a %s red flag on an otherwise green day is RED', (symptom) => {
-    expect(classifyTrafficLight({ ...checkIn, symptoms: [symptom] })).toBe('RED');
+describe('traffic light from the entries alone', () => {
+  it('discomfort 10 with heavy flow is RED, from the thresholds alone', () => {
+    expect(classifyTrafficLight({ ...checkIn, pain_score: 10, bleeding_level: 'HEAVY' })).toBe('RED');
   });
 
-  it('sudden 10/10 pain is RED', () => {
-    expect(classifyTrafficLight({ ...checkIn, pain_score: 10, pain_onset: 'SUDDEN' })).toBe('RED');
+  it('keeps the RED thresholds unchanged: discomfort 7, heavy or very heavy flow, energy 1', () => {
+    expect(classifyTrafficLight({ ...checkIn, pain_score: 7 })).toBe('RED');
+    expect(classifyTrafficLight({ ...checkIn, pain_score: 6 })).toBe('YELLOW');
+    expect(classifyTrafficLight({ ...checkIn, bleeding_level: 'VERY_HEAVY' })).toBe('RED');
+    expect(classifyTrafficLight({ ...checkIn, energy: 1 })).toBe('RED');
   });
 });
