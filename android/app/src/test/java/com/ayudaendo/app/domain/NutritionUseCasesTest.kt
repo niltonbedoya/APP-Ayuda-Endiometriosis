@@ -31,6 +31,7 @@ import com.ayudaendo.app.fakes.replacing
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.shared.model.AgentJson
+import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.BleedingLevel
@@ -69,7 +70,7 @@ class NutritionUseCasesTest {
     private val gateway = FakeAgentGateway()
     private val plans = FakeNutritionPlanRepository()
     private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
-    private val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
+    private val context = LoadNutritionContextUseCase(checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
     private val requestPlan = RequestNutritionPlanUseCase(context, gateway)
     private val replaceMeal = ReplaceMealUseCase(context, gateway, plans)
     private val planLock = Mutex()
@@ -83,7 +84,7 @@ class NutritionUseCasesTest {
     }
 
     @Test
-    fun planRequestCarriesTodaysCheckInRiskProfileAndEachDaysProjectedPhase() = runTest {
+    fun planRequestCarriesTodaysCheckInAndEachDaysProjectedPhaseButNoProfile() = runTest {
         storeToday(calm)
         gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
 
@@ -94,7 +95,7 @@ class NutritionUseCasesTest {
         val request = gateway.requests.single()
         assertEquals(AgentRequestType.NUTRITION_PLAN, request.type)
         assertEquals(calm, request.checkIn)
-        assertEquals(RiskProfile(breastfeeding = true), request.profile)
+        assertFalse("profile" in AgentJson.json.encodeToString(AgentRequest.serializer(), request))
         assertEquals(forecast.state.currentPhase, request.currentPhase)
         assertEquals(expected, request.projectedPhases)
         assertTrue("day 1..7 cross a phase change, so phases differ per day", expected.toSet().size > 1)

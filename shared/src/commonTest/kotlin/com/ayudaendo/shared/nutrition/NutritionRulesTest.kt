@@ -11,7 +11,6 @@ import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -113,13 +112,13 @@ class NutritionRulesTest {
 
     @Test
     fun theReplaceRequestTrimsTheMessageAndIsNullWhenThereIsNothingToSend() {
-        val request = assertNotNull(NutritionRules.replaceRequest(plan, target, "  sin pescado  ", checkIn(), RiskProfile(), null))
+        val request = assertNotNull(NutritionRules.replaceRequest(plan, target, "  sin pescado  ", checkIn(), null))
         assertEquals(AgentRequestType.NUTRITION_REPLACE, request.type)
         assertEquals("sin pescado", request.message)
         assertEquals(target, request.replaceTarget)
 
-        assertNull(NutritionRules.replaceRequest(plan, target, "   ", checkIn(), RiskProfile(), null), "blank message")
-        assertNull(NutritionRules.replaceRequest(plan, ReplaceTarget(5, 0), "sin pescado", checkIn(), RiskProfile(), null), "missing target")
+        assertNull(NutritionRules.replaceRequest(plan, target, "   ", checkIn(), null), "blank message")
+        assertNull(NutritionRules.replaceRequest(plan, ReplaceTarget(5, 0), "sin pescado", checkIn(), null), "missing target")
     }
 
     @Test

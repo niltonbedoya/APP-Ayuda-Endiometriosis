@@ -82,7 +82,6 @@ export interface CatalogGateExercise {
 export interface CatalogGateCase {
   readonly name: string;
   readonly status: TrafficLightStatus;
-  readonly pregnant: boolean;
   readonly prescription: { readonly modality: Modality; readonly exercises: readonly CatalogGateExercise[] };
   readonly expected_violations: readonly string[];
   readonly expected_normalized: ReadonlyArray<Pick<CatalogGateExercise, 'exercise_id' | 'load_tags' | 'video_ref'>>;

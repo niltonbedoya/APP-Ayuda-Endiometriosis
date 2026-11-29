@@ -8,15 +8,12 @@ import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
-import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.safety.ObserveProfileDisclaimersUseCase
-import com.ayudaendo.app.domain.safety.riskOrDefault
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
 import com.ayudaendo.shared.nutrition.NutritionOutcome
@@ -32,21 +29,19 @@ import java.time.Clock
 import java.time.LocalDate
 
 /**
- * Everything a menu request may use. Only [checkIn], [risk], [currentPhase] and [projectedPhases] are sent
+ * Everything a menu request may use. Only [checkIn], [currentPhase] and [projectedPhases] are sent
  * (PRIV-2); the day's note never leaves the device. [aiConsent] is the
  * current consent to send that summary: the app gate already requires it, and each request checks it again.
  */
 data class NutritionContext(
     val checkIn: CheckIn,
-    val risk: RiskProfile,
     val currentPhase: CyclePhase?,
     val projectedPhases: List<CyclePhase>?,
     val aiConsent: Boolean,
 )
 
-/** Today's check-in (or a neutral one), the risk profile and the on-device cycle projection for plan days 1–7. */
+/** Today's check-in (or a neutral one) and the on-device cycle projection for plan days 1–7. */
 class LoadNutritionContextUseCase(
-    private val profiles: ProfileRepository,
     private val checkIns: CheckInRepository,
     private val observeForecast: ObserveCycleForecastUseCase,
     private val clock: Clock,
@@ -59,7 +54,6 @@ class LoadNutritionContextUseCase(
         val phases = NutritionRules.projectedPhases(observeForecast(today).first())
         return NutritionContext(
             checkIn = record?.checkIn ?: NEUTRAL_CHECK_IN,
-            risk = profiles.riskOrDefault(),
             currentPhase = phases?.first(),
             projectedPhases = phases,
             aiConsent = hasCurrentConsent(),
@@ -95,7 +89,6 @@ class RequestNutritionPlanUseCase(
             checkIn = context.checkIn,
             projectedPhases = context.projectedPhases,
             batchCooking = batchCooking,
-            profile = context.risk,
             currentPhase = context.currentPhase,
         )
         return when (val result = gateway.send(request)) {
@@ -120,7 +113,7 @@ class ReplaceMealUseCase(
         val context = loadContext()
         if (!context.aiConsent) return NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE)
         // A blank or overlong message, or a target that no longer exists: nothing to send.
-        val request = NutritionRules.replaceRequest(current, target, message, context.checkIn, context.risk, context.currentPhase)
+        val request = NutritionRules.replaceRequest(current, target, message, context.checkIn, context.currentPhase)
             ?: return NutritionOutcome.Unchanged
         return when (val result = gateway.send(request)) {
             is GatewayResult.Failure -> NutritionOutcome.Failed(result.reason)

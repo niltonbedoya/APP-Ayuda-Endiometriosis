@@ -8,6 +8,7 @@ import {
 } from '../../src/agents/index.ts';
 import {
   type AgentRequest,
+  AgentRequestTypeSchema,
   AgentResponseSchema,
   type WeeklyNutritionPlan,
   type WorkoutPrescription,
@@ -15,7 +16,7 @@ import {
 import { consolidateGroceries } from '../../src/core/safety/index.ts';
 import { ProviderConfigError, ProviderError, ProviderExhaustedError } from '../../src/providers/index.ts';
 import { FAKE_SYSTEM_PROMPT, type FakeProvider, fakeProvider, fakeSpecialist } from '../fixtures/agents.ts';
-import { checkIn, supplementFactSheet, workoutPrescription } from '../fixtures/contracts.ts';
+import { checkIn, workoutPrescription } from '../fixtures/contracts.ts';
 import { weekPlan } from '../fixtures/nutrition.ts';
 import { strengthPrescription } from '../fixtures/workout.ts';
 
@@ -41,7 +42,6 @@ function deps(provider: FakeProvider, onEvent?: (event: PipelineEvent) => void):
     registry: createSpecialistRegistry([
       fakeSpecialist('WORKOUT_PLAN'),
       fakeSpecialist('NUTRITION_PLAN'),
-      fakeSpecialist('SUPPLEMENT_INFO'),
     ]),
     provider: () => provider,
     ...(onEvent === undefined ? {} : { onEvent }),
@@ -65,16 +65,12 @@ describe('agent pipeline', () => {
     expect(provider.requests).toHaveLength(0);
   });
 
-  it('serves WORKOUT_PLAN in production (P6-S4); SUPPLEMENT_INFO stays unsupported: fact sheets are curated only (P7-S4)', async () => {
+  it('serves WORKOUT_PLAN in production (P6-S4), and every request type has a production specialist (WEL-4)', async () => {
     const production = createSpecialistRegistry(PRODUCTION_SPECIALISTS);
     const picks = { exercises: ['glute_bridge', 'bird_dog', 'band_row'].map((exercise_id) => ({ exercise_id, sets: 2 })) };
     const response = await respond(workoutRequest, { registry: production, provider: () => fakeProvider(picks) });
     expect(response).toMatchObject({ outcome: 'COMPLETED', request_type: 'WORKOUT_PLAN' });
-
-    const provider = fakeProvider();
-    const outcome = await runAgentPipeline({ type: 'SUPPLEMENT_INFO', checkin: checkIn }, { registry: production, provider: () => provider });
-    expect(outcome).toStrictEqual({ kind: 'unsupported_request_type', type: 'SUPPLEMENT_INFO' });
-    expect(provider.requests).toHaveLength(0);
+    expect(PRODUCTION_SPECIALISTS.map((agent) => agent.requestType)).toStrictEqual(AgentRequestTypeSchema.options);
   });
 
   it('completes with the audited artifact, provider and model on the first approval', async () => {
@@ -137,9 +133,9 @@ describe('agent pipeline', () => {
   });
 
   it('returns the deterministic fallback after a second rejection and never the raw output', async () => {
-    const dosing = { ...supplementFactSheet, warnings: ['Toma 500 mg cada 8 horas.'] };
+    const dosing: WeeklyNutritionPlan = { ...weekPlan, seasonality_notes: ['Toma 500 mg cada 8 horas.'] };
     const provider = fakeProvider(dosing, dosing);
-    const response = await respond({ type: 'SUPPLEMENT_INFO', checkin: checkIn }, deps(provider));
+    const response = await respond({ type: 'NUTRITION_PLAN', checkin: checkIn }, deps(provider));
 
     expect(provider.requests).toHaveLength(2);
     expect(response).toMatchObject({
@@ -148,7 +144,7 @@ describe('agent pipeline', () => {
       audit: { status: 'REJECTED_WITH_RETRY' },
       provider: 'gemini',
     });
-    expect(response.audit?.safety_violations).toContain('DOSE_LANGUAGE:AMOUNT_WITH_UNIT:warnings.0');
+    expect(response.audit?.safety_violations).toContain('DOSE_LANGUAGE:AMOUNT_WITH_UNIT:seasonality_notes.0');
     expect(response).not.toHaveProperty('result');
     expect(JSON.stringify(response)).not.toContain('500 mg');
   });
@@ -214,18 +210,14 @@ describe('agent pipeline', () => {
     );
   });
 
-  it('still audits the profile disclaimers (SAF-5): a sheet without the anticoagulant topic is rejected', async () => {
-    const request: AgentRequest = {
-      type: 'SUPPLEMENT_INFO',
-      checkin: { ...checkIn, pain_score: 8 },
-      profile: { pregnant: false, breastfeeding: false, anticoagulants: true },
-    };
-    const approved = await respond(request, deps(fakeProvider(supplementFactSheet)));
-    expect(approved.outcome).toBe('COMPLETED');
-
-    const silent = { ...supplementFactSheet, warnings: [] };
-    const rejected = await respond(request, deps(fakeProvider(silent, silent)));
-    expect(rejected.outcome).toBe('FALLBACK');
-    expect(rejected.audit?.safety_violations).toStrictEqual(['MISSING_DISCLAIMER:ANTICOAGULANTS']);
+  it('retries a plan naming a supplement and falls back without showing it (WEL-4, SAF-7)', async () => {
+    const capsules: WeeklyNutritionPlan = { ...weekPlan, seasonality_notes: ['Acompaña con cúrcuma en cápsulas.'] };
+    const provider = fakeProvider(capsules, capsules);
+    const response = await respond({ type: 'NUTRITION_PLAN', checkin: checkIn }, deps(provider));
+    expect(provider.requests).toHaveLength(2);
+    expect(provider.requests[1]?.messages[1]?.content).toContain('SUPPLEMENT_TERM:seasonality_notes.0');
+    expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' } });
+    expect(response).not.toHaveProperty('result');
+    expect(JSON.stringify(response)).not.toContain('cápsulas');
   });
 });

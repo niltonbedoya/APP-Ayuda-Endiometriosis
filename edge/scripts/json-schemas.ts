@@ -7,7 +7,7 @@ export const SCHEMAS_DIR = resolve(import.meta.dirname, '../../shared/contracts/
 
 /**
  * Renders every contract as `<Name>.schema.json` content. `io: 'input'` describes what a producer must
- * send, so fields with defaults (RiskProfile flags) are optional on the wire.
+ * send, so fields with defaults are optional on the wire.
  */
 export function renderJsonSchemas(): Map<string, string> {
   const files = new Map<string, string>();

@@ -59,7 +59,7 @@ class NutritionViewModelTest : MainDispatcherTest() {
     private val planLock = Mutex()
 
     private fun viewModel(): NutritionViewModel {
-        val context = LoadNutritionContextUseCase(profiles, checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
+        val context = LoadNutritionContextUseCase(checkIns, ObserveCycleForecastUseCase(profiles, checkIns), fixedClock(), consents)
         return NutritionViewModel(
             ObserveActivePlanUseCase(plans),
             RequestNutritionPlanUseCase(context, gateway),

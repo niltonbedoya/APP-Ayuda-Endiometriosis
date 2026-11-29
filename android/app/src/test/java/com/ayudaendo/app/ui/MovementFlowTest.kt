@@ -78,7 +78,7 @@ class MovementFlowTest {
         var state by mutableStateOf(
             MovementUiState(
                 loading = false,
-                day = MovementDay(TODAY, TrafficLight.GREEN, pregnant = false, aiConsent = true),
+                day = MovementDay(TODAY, TrafficLight.GREEN, aiConsent = true),
                 session = listOf(unknown),
             ),
         )

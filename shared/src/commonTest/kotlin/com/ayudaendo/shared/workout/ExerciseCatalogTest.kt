@@ -41,18 +41,8 @@ class ExerciseCatalogTest {
     }
 
     @Test
-    fun pregnancyExcludesHeavyLoadAndAbdominalHyperpressureOnly() {
-        assertEquals(setOf(LoadTag.HEAVY_LOAD, LoadTag.HIGH_INTRA_ABDOMINAL_PRESSURE), ExerciseCatalog.PREGNANCY_EXCLUDED_LOAD_TAGS)
-        assertEquals(
-            listOf("forearm_plank", "dumbbell_romanian_deadlift"),
-            catalog.exercises.filter { it.isPregnancyExcluded }.map { it.id },
-        )
-        assertTrue(!entry("x_impact", Modality.STRENGTH, listOf(LoadTag.IMPACT)).isPregnancyExcluded)
-    }
-
-    @Test
     fun theDefaultSessionFollowsTheCatalogOrderWithDefaultSetsAndCatalogValues() {
-        val session = catalog.defaultSession(Modality.RESTORATIVE, pregnant = false)
+        val session = catalog.defaultSession(Modality.RESTORATIVE)
         assertEquals(
             listOf("diaphragmatic_breathing", "pelvic_floor_relaxation", "supine_knee_rock", "childs_pose", "supported_butterfly"),
             session.map { it.exerciseId },
@@ -70,12 +60,12 @@ class ExerciseCatalogTest {
         )
         assertEquals(
             listOf("glute_bridge", "bird_dog", "side_lying_clam", "dead_bug", "bodyweight_squat", "band_row"),
-            catalog.defaultSession(Modality.STRENGTH, pregnant = true).map { it.exerciseId },
+            catalog.defaultSession(Modality.STRENGTH).map { it.exerciseId },
         )
     }
 
     @Test
-    fun theDefaultSessionDropsPregnancyExcludedIds() {
+    fun theDefaultSessionKeepsEveryCatalogDefaultIdWhateverItsLoadTags() {
         val custom = ExerciseCatalog(
             version = "test",
             exercises = listOf(
@@ -86,27 +76,24 @@ class ExerciseCatalogTest {
             ),
             defaultSessions = mapOf(Modality.STRENGTH to listOf("plank", "bridge", "deadlift", "jumps"), Modality.RESTORATIVE to emptyList()),
         )
-        assertEquals(listOf("plank", "bridge", "deadlift", "jumps"), custom.defaultSession(Modality.STRENGTH, pregnant = false).map { it.exerciseId })
-        assertEquals(listOf("bridge", "jumps"), custom.defaultSession(Modality.STRENGTH, pregnant = true).map { it.exerciseId })
-        assertEquals(emptyList(), custom.defaultSession(Modality.RESTORATIVE, pregnant = false))
+        assertEquals(listOf("plank", "bridge", "deadlift", "jumps"), custom.defaultSession(Modality.STRENGTH).map { it.exerciseId })
+        assertEquals(emptyList(), custom.defaultSession(Modality.RESTORATIVE))
     }
 
     @Test
     fun everyDefaultSessionPassesTheCatalogGateForItsStatus() {
-        for (pregnant in listOf(false, true)) {
-            val restorative = WorkoutPrescription(Modality.RESTORATIVE, catalog.defaultSession(Modality.RESTORATIVE, pregnant))
-            assertEquals(emptyList(), WorkoutGate.evaluate(restorative, TrafficLight.RED, pregnant, catalog).violations)
-            val strength = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH, pregnant))
-            for (status in listOf(TrafficLight.GREEN, TrafficLight.YELLOW)) {
-                assertEquals(emptyList(), WorkoutGate.evaluate(strength, status, pregnant, catalog).violations, "$status pregnant=$pregnant")
-            }
+        val restorative = WorkoutPrescription(Modality.RESTORATIVE, catalog.defaultSession(Modality.RESTORATIVE))
+        assertEquals(emptyList(), WorkoutGate.evaluate(restorative, TrafficLight.RED, catalog).violations)
+        val strength = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
+        for (status in listOf(TrafficLight.GREEN, TrafficLight.YELLOW)) {
+            assertEquals(emptyList(), WorkoutGate.evaluate(strength, status, catalog).violations, "$status")
         }
     }
 
     @Test
     fun theGateNormalizesTheDefaultSessionToItself() {
-        val session = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH, pregnant = false))
-        assertEquals(session, WorkoutGate.evaluate(session, TrafficLight.GREEN, pregnant = false, catalog = catalog).normalized)
+        val session = WorkoutPrescription(Modality.STRENGTH, catalog.defaultSession(Modality.STRENGTH))
+        assertEquals(session, WorkoutGate.evaluate(session, TrafficLight.GREEN, catalog = catalog).normalized)
     }
 
     @Test

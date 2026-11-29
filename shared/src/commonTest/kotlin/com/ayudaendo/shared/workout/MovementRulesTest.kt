@@ -67,10 +67,10 @@ class MovementRulesTest {
 
     @Test
     fun theDefaultSessionComesFromTheCatalog() {
-        assertEquals(catalog.defaultSession(Modality.RESTORATIVE, false).toSession(catalog), MovementRules.defaultSession(null, pregnant = false, catalog))
-        val pregnantStrength = MovementRules.defaultSession(TrafficLight.GREEN, pregnant = true, catalog)
-        assertTrue(pregnantStrength.none { catalog.byId(it.exerciseId)!!.isPregnancyExcluded })
-        assertTrue(pregnantStrength.all { it.modality == Modality.STRENGTH })
+        assertEquals(catalog.defaultSession(Modality.RESTORATIVE).toSession(catalog), MovementRules.defaultSession(null, catalog))
+        val strength = MovementRules.defaultSession(TrafficLight.GREEN, catalog)
+        assertEquals(catalog.defaultSession(Modality.STRENGTH).toSession(catalog), strength)
+        assertTrue(strength.all { it.modality == Modality.STRENGTH })
     }
 
     @Test
@@ -86,13 +86,13 @@ class MovementRulesTest {
     fun aFallbackKeepsTheDefault() {
         assertEquals(
             WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT),
-            WorkoutRules.outcome(response(AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE), TrafficLight.RED, false, catalog),
+            WorkoutRules.outcome(response(AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE), TrafficLight.RED, catalog),
         )
     }
 
     @Test
     fun anAnswerTheGateAcceptsIsPersonalizedWithCatalogValues() {
-        val outcome = WorkoutRules.outcome(answer(Modality.RESTORATIVE, pick("childs_pose", sets = 2)), TrafficLight.RED, pregnant = false, catalog)
+        val outcome = WorkoutRules.outcome(answer(Modality.RESTORATIVE, pick("childs_pose", sets = 2)), TrafficLight.RED, catalog)
 
         assertEquals(WorkoutOutcome.Personalized(TrafficLight.RED, listOf(pick("childs_pose", sets = 2)).toSession(catalog)), outcome)
     }
@@ -109,14 +109,14 @@ class MovementRulesTest {
             answer(Modality.RESTORATIVE, pick("childs_pose")) to TrafficLight.GREEN,
         )
         forged.forEach { (response, status) ->
-            assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), WorkoutRules.outcome(response, status, pregnant = false, catalog), response.toString())
+            assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), WorkoutRules.outcome(response, status, catalog), response.toString())
         }
     }
 
+    /** SAF-5 removed: no pregnancy data is collected, so a loaded strength answer on GREEN is personalized. */
     @Test
-    fun pregnancyLoadIsRejected() {
+    fun aLoadedStrengthAnswerOnGreenIsPersonalized() {
         val loaded = answer(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))
-        assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), WorkoutRules.outcome(loaded, TrafficLight.GREEN, pregnant = true, catalog))
-        assertTrue(WorkoutRules.outcome(loaded, TrafficLight.GREEN, pregnant = false, catalog) is WorkoutOutcome.Personalized)
+        assertTrue(WorkoutRules.outcome(loaded, TrafficLight.GREEN, catalog) is WorkoutOutcome.Personalized)
     }
 }

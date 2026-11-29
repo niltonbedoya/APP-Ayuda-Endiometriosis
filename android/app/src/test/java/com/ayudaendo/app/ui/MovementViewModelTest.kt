@@ -24,7 +24,6 @@ import com.ayudaendo.app.ui.screens.movement.MovementUiState
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
@@ -56,9 +55,9 @@ class MovementViewModelTest : MainDispatcherTest() {
     private val catalog = ExerciseCatalog.DEFAULT
 
     private fun viewModel() = MovementViewModel(
-        observeDay = ObserveMovementDayUseCase(checkIns, profiles, consents),
+        observeDay = ObserveMovementDayUseCase(checkIns, consents),
         defaultSession = DefaultSessionUseCase(catalog),
-        requestWorkout = RequestWorkoutUseCase(checkIns, profiles, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, clock),
+        requestWorkout = RequestWorkoutUseCase(checkIns, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, clock),
         observeDisclaimers = ObserveProfileDisclaimersUseCase(profiles),
         clock = clock,
     )
@@ -183,14 +182,12 @@ class MovementViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun pregnancyAddsItsDisclaimerAndRemovesLoadedExercises() = runTest {
+    fun pregnancyAddsItsDisclaimer() = runTest {
         profiles.profile.value = sampleProfile(risk = RiskProfile(pregnant = true))
         save(TrafficLight.GREEN)
         val vm = started()
         val state = vm.state.value
         assertTrue(Disclaimer.PREGNANCY in state.disclaimers)
-        assertTrue(state.ids().none { catalog.byId(it)!!.isPregnancyExcluded })
-        assertTrue(state.session.none { LoadTag.HIGH_INTRA_ABDOMINAL_PRESSURE in it.loadTags || LoadTag.HEAVY_LOAD in it.loadTags })
     }
 
     @Test

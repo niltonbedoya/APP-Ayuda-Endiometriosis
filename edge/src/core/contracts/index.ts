@@ -8,7 +8,6 @@ import { GroceryItemSchema } from './grocery-item.ts';
 import { IngredientSchema } from './ingredient.ts';
 import { KnowledgeContentSchema } from './knowledge-content.ts';
 import { MealSchema, MenuDaySchema } from './menu.ts';
-import { RiskProfileSchema } from './risk-profile.ts';
 import { SupplementFactSheetSchema } from './supplement-fact-sheet.ts';
 import { WeeklyNutritionPlanSchema } from './weekly-nutrition-plan.ts';
 import { WorkoutPrescriptionSchema } from './workout-prescription.ts';
@@ -23,7 +22,6 @@ export * from './ingredient.ts';
 export * from './knowledge-content.ts';
 export * from './menu.ts';
 export * from './primitives.ts';
-export * from './risk-profile.ts';
 export * from './supplement-fact-sheet.ts';
 export * from './user-text.ts';
 export * from './weekly-nutrition-plan.ts';
@@ -41,7 +39,6 @@ export const CONTRACT_SCHEMAS: Readonly<Record<string, ZodType>> = {
   KnowledgeContent: KnowledgeContentSchema,
   Meal: MealSchema,
   MenuDay: MenuDaySchema,
-  RiskProfile: RiskProfileSchema,
   SupplementFactSheet: SupplementFactSheetSchema,
   WeeklyNutritionPlan: WeeklyNutritionPlanSchema,
   WorkoutPrescription: WorkoutPrescriptionSchema,

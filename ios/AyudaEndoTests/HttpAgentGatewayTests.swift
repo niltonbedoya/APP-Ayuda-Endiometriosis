@@ -174,8 +174,8 @@ final class HttpAgentGatewayTests: XCTestCase {
             _ = try await gateway.send(request(kind))
         }
         let timeouts = registry.requests(to: "/v1/agent").map(\.timeout)
-        XCTAssertEqual(timeouts, [130, 130, 40, 40])
-        XCTAssertEqual(AgentRequestKind.allCases, [.nutritionPlan, .nutritionReplace, .workoutPlan, .supplementInfo])
+        XCTAssertEqual(timeouts, [130, 130, 40])
+        XCTAssertEqual(AgentRequestKind.allCases, [.nutritionPlan, .nutritionReplace, .workoutPlan], "WEL-4: no supplement request type")
     }
 
     func testWithoutABaseURLNothingIsSent() async throws {

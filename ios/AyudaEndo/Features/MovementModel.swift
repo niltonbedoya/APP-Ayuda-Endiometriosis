@@ -5,14 +5,13 @@ import Observation
 
 // "Movimiento" (P6, P8-S1), mirroring Android `MovementUseCases.kt`, `SetTimer.kt` and `MovementViewModel.kt`.
 // SAF-3: the modality and the default session come only from the shared gate; a personalized session is shown only
-// when the shared client gate accepted it for today's exact status and pregnancy flag.
+// when the shared client gate accepted it for today's exact status.
 
 /// The day as the movement screen sees it. [checkIn] is today's stored traffic light (the same source Home uses),
 /// or `nil` without a check-in today.
 struct MovementDay: Equatable, Sendable {
     var date: LocalDate
     var checkIn: TrafficLightValue?
-    var pregnant: Bool
     var aiConsent: Bool
 }
 
@@ -26,10 +25,9 @@ extension MovementDay {
     var canPersonalize: Bool { SharedRules.canPersonalize(checkIn, aiConsent: aiConsent) }
 }
 
-/// "Personalizar": asks the edge trainer to pick catalog exercises for today. Only today's check-in values, the risk
-/// flags and the current phase are sent (PRIV-2). Order: today's check-in, the consent, then the request. A failed
-/// read never throws: without the check-in or the consent nothing is sent, and without the profile nothing is sent
-/// either (the pregnancy gate needs it).
+/// "Personalizar": asks the edge trainer to pick catalog exercises for today. Only today's check-in values and the
+/// current phase are sent (PRIV-2). Order: today's check-in, the consent, then the request. A failed read never
+/// throws: without the check-in or the consent nothing is sent; without the profile the phase is simply left out.
 @MainActor
 struct RequestWorkout {
     let checkIns: any CheckInRepository
@@ -42,20 +40,11 @@ struct RequestWorkout {
         let today = clock.today()
         let found: DailyCheckIn? = try? await checkIns.get(date: today)
         guard let record = found else { return .unavailable }
-        let storedProfile: UserProfile??
-        do {
-            storedProfile = .some(try await profiles.get())
-        } catch {
-            storedProfile = nil
-        }
-        let storedRisk: RiskFlags? = storedProfile.map { $0?.risk ?? RiskFlags() }
-        let risk = storedRisk ?? RiskFlags()
         let consent: ConsentRecord? = try? await consents.get()
         guard SharedRules.isCurrentConsent(consent) else { return .unavailable }
-        // Without the pregnancy flag the client gate cannot be applied safely, so nothing is sent.
-        guard storedRisk != nil else { return .kept(.keptDefault) }
+        let storedProfile: UserProfile?? = try? await profiles.get()
         let phase = await currentPhase(today: today, profile: storedProfile ?? nil)
-        guard let request = SharedRules.workoutRequest(checkIn: record.checkIn, risk: risk, currentPhase: phase) else {
+        guard let request = SharedRules.workoutRequest(checkIn: record.checkIn, currentPhase: phase) else {
             return .kept(.keptDefault)
         }
         switch try await gateway.send(request) {
@@ -63,7 +52,7 @@ struct RequestWorkout {
             return .kept(SharedRules.notice(for: reason))
         case let .success(payload):
             guard let response = payload.decode() else { return .kept(.keptDefault) }
-            return SharedRules.workoutOutcome(response, status: record.trafficLight, pregnant: risk.pregnant)
+            return SharedRules.workoutOutcome(response, status: record.trafficLight)
         }
     }
 
@@ -179,7 +168,6 @@ final class MovementModel {
     @ObservationIgnored private var personal: PersonalSession?
     @ObservationIgnored private var timerFor: TimerOwner?
     @ObservationIgnored private var record: DailyCheckIn??
-    @ObservationIgnored private var pregnant: Bool?
     @ObservationIgnored private var consent: ConsentRecord??
     @ObservationIgnored private let checkIns: any CheckInRepository
     @ObservationIgnored private let profiles: any ProfileRepository
@@ -216,13 +204,11 @@ final class MovementModel {
         if now != today { today = now }
     }
 
-    /// Today's check-in, the pregnancy flag, the consent and the disclaimers. A failed read never blocks the screen
-    /// and errs on the safe side: no check-in (restorative), pregnant (no loaded exercises), no consent. Restarted by
-    /// the screen for every [today] (`.task(id: today)`).
+    /// Today's check-in, the consent and the disclaimers. A failed read never blocks the screen and errs on the safe
+    /// side: no check-in (restorative), no consent. Restarted by the screen for every [today] (`.task(id: today)`).
     func observe() async {
         let date = today
         record = nil
-        pregnant = nil
         consent = nil
         let checkInStream = checkIns.observe(date: date)
         let profileStream = profiles.observe()
@@ -241,7 +227,7 @@ final class MovementModel {
                 do {
                     for try await profile in profileStream { await self?.receive(date, profile: profile) }
                 } catch {
-                    await self?.receiveProfileFailure(date)
+                    await self?.receiveProfileFailure()
                 }
             }
             group.addTask { [weak self] in
@@ -260,13 +246,10 @@ final class MovementModel {
 
     private func receive(_ date: LocalDate, profile: UserProfile?) {
         disclaimers = SharedRules.profileDisclaimers(profile?.risk)
-        receive(date) { $0.pregnant = profile?.risk.pregnant == true }
     }
 
-    /// A failed profile read errs on the safe side: treated as pregnant, so no loaded exercise is offered.
-    private func receiveProfileFailure(_ date: LocalDate) {
+    private func receiveProfileFailure() {
         disclaimers = []
-        receive(date) { $0.pregnant = true }
     }
 
     private func receive(_ date: LocalDate, consent value: ConsentRecord?) {
@@ -275,8 +258,8 @@ final class MovementModel {
 
     private func receive(_ date: LocalDate, _ change: (MovementModel) -> Void) {
         change(self)
-        guard let record, let pregnant, let consent else { return }
-        day = MovementDay(date: date, checkIn: record?.trafficLight, pregnant: pregnant, aiConsent: SharedRules.isCurrentConsent(consent))
+        guard let record, let consent else { return }
+        day = MovementDay(date: date, checkIn: record?.trafficLight, aiConsent: SharedRules.isCurrentConsent(consent))
         loading = false
         refreshSession()
     }
@@ -285,7 +268,7 @@ final class MovementModel {
         guard let day else { return }
         // SAF-3: a personalized session is shown only for the exact day and status the client gate checked.
         let accepted = personal.flatMap { $0.date == day.date && $0.status == day.checkIn ? $0 : nil }
-        session = accepted?.session ?? SharedRules.defaultSession(day.checkIn, pregnant: day.pregnant)
+        session = accepted?.session ?? SharedRules.defaultSession(day.checkIn)
         personalized = accepted != nil
         // SAF-3: a timer never outlives the session it was started from. It is closed, not just hidden.
         if timer.snapshot != nil, shownTimer == nil { timer.close() }

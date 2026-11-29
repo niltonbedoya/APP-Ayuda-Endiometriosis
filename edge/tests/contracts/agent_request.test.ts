@@ -16,14 +16,25 @@ const planRequest: AgentRequest = {
   batch_cooking: true,
 };
 
-describe('AgentRequest: request types', () => {
-  it('adds NUTRITION_REPLACE to the request types', () => {
-    expect(AgentRequestTypeSchema.options).toStrictEqual([
-      'NUTRITION_PLAN',
-      'NUTRITION_REPLACE',
-      'WORKOUT_PLAN',
-      'SUPPLEMENT_INFO',
+describe('AgentRequest: request types (WEL-4)', () => {
+  it('has exactly the nutrition and workout request types', () => {
+    expect(AgentRequestTypeSchema.options).toStrictEqual(['NUTRITION_PLAN', 'NUTRITION_REPLACE', 'WORKOUT_PLAN']);
+  });
+
+  it('rejects SUPPLEMENT_INFO', () => {
+    expect(issues(AgentRequestSchema, { type: 'SUPPLEMENT_INFO', checkin: checkIn, message: '¿Qué sabemos de la cúrcuma?' })).toStrictEqual([
+      'type:invalid_value',
     ]);
+  });
+});
+
+describe('AgentRequest: no risk profile (SAF-5 removed)', () => {
+  it.each(['profile', 'risk_profile'])('rejects a %s key on every request type', (key) => {
+    for (const type of AgentRequestTypeSchema.options) {
+      const request = type === 'NUTRITION_REPLACE' ? replaceRequest : { type, checkin: checkIn };
+      const flags = { pregnant: true, breastfeeding: false, anticoagulants: true };
+      expect(issues(AgentRequestSchema, { ...request, [key]: flags })).toStrictEqual([':unrecognized_keys']);
+    }
   });
 });
 
@@ -50,7 +61,7 @@ describe('AgentRequest: NUTRITION_PLAN options (P5-S1)', () => {
     expect(issues(AgentRequestSchema, { ...planRequest, batch_cooking: 'yes' })).toStrictEqual(['batch_cooking:invalid_type']);
   });
 
-  it.each(['NUTRITION_REPLACE', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)(
+  it.each(['NUTRITION_REPLACE', 'WORKOUT_PLAN'] as const)(
     'rejects projected_phases and batch_cooking on %s',
     (type) => {
       const request = { ...replaceRequest, type, projected_phases: ['LUTEAL'], batch_cooking: false };
@@ -133,7 +144,7 @@ describe('AgentRequest: NUTRITION_REPLACE (P5-S3)', () => {
     expect(issues(AgentRequestSchema, { ...replaceRequest, current_plan: broken })).toContain('current_plan.days.0.day_index:too_big');
   });
 
-  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN', 'SUPPLEMENT_INFO'] as const)(
+  it.each(['NUTRITION_PLAN', 'WORKOUT_PLAN'] as const)(
     'rejects current_plan and replace_target on %s',
     (type) => {
       const found = issues(AgentRequestSchema, { ...replaceRequest, type });
@@ -147,9 +158,8 @@ describe('AgentRequest: regression without the new fields', () => {
   it.each<AgentRequest>([
     { type: 'NUTRITION_PLAN', checkin: checkIn },
     { type: 'NUTRITION_PLAN', checkin: checkIn, current_phase: 'MENSTRUAL', message: 'Sin lácteos, por favor' },
-    { type: 'WORKOUT_PLAN', checkin: checkIn, profile: { pregnant: false, breastfeeding: false, anticoagulants: false } },
-    { type: 'SUPPLEMENT_INFO', checkin: checkIn, message: '¿Qué sabemos de la cúrcuma?' },
-    { type: 'SUPPLEMENT_INFO', checkin: checkIn, message: '   ' },
+    { type: 'WORKOUT_PLAN', checkin: checkIn },
+    { type: 'WORKOUT_PLAN', checkin: checkIn, current_phase: 'FOLLICULAR', message: '   ' },
   ])('parses $type unchanged', (request) => {
     expect(AgentRequestSchema.parse(request)).toStrictEqual(request);
   });

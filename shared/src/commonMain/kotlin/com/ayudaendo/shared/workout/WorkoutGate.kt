@@ -31,11 +31,10 @@ object WorkoutGate {
     const val UNKNOWN_EXERCISE_PREFIX: String = "UNKNOWN_EXERCISE:"
     const val CATALOG_MODALITY_PREFIX: String = "CATALOG_MODALITY:"
     const val SETS_ABOVE_CATALOG_PREFIX: String = "SETS_ABOVE_CATALOG:"
-    const val PREGNANCY_LOAD_PREFIX: String = "PREGNANCY_LOAD:"
     const val DUPLICATE_EXERCISE_PREFIX: String = "DUPLICATE_EXERCISE:"
 
     /**
-     * Catalog gate (P6-S3), the same as the edge: checks [prescription] against [status], [pregnant] and [catalog],
+     * Catalog gate (P6-S3), the same as the edge: checks [prescription] against [status] and [catalog],
      * and returns the sorted unique violation codes with the normalized prescription, whose load tags and video_ref
      * always come from the catalog (an unknown id keeps its own). [violations] then runs on the normalized
      * prescription, so STRENGTH_ON_RED and FORBIDDEN_LOAD_ON_RED see the catalog tags, never the model's.
@@ -43,7 +42,6 @@ object WorkoutGate {
     fun evaluate(
         prescription: WorkoutPrescription,
         status: TrafficLight,
-        pregnant: Boolean,
         catalog: ExerciseCatalog = ExerciseCatalog.DEFAULT,
     ): CatalogGateResult {
         val codes = mutableListOf<String>()
@@ -58,7 +56,6 @@ object WorkoutGate {
             }
             if (entry.modality != prescription.modality) codes += CATALOG_MODALITY_PREFIX + id
             if (exercise.sets != null && exercise.sets > entry.maxSets) codes += SETS_ABOVE_CATALOG_PREFIX + id
-            if (pregnant && entry.isPregnancyExcluded) codes += PREGNANCY_LOAD_PREFIX + id
             if (!seen.add(id)) codes += DUPLICATE_EXERCISE_PREFIX + id
             exercise.copy(loadTags = entry.loadTags, videoRef = entry.videoRef)
         }

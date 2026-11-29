@@ -1,5 +1,6 @@
 package com.ayudaendo.shared.model
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -97,20 +98,11 @@ class AgentResponseTest {
         )
     }
 
+    /** WEL-4: there is no supplement request type, so a supplement envelope never decodes. */
     @Test
-    fun decodesACompletedSupplementFactSheet() {
-        val response = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_SUPPLEMENT))
-        assertEquals(
-            SupplementFactSheet(
-                compound = "Cúrcuma",
-                biologicalTarget = "Vías inflamatorias",
-                evidenceLevel = EvidenceLevel.PRELIMINARY,
-                suggestedBioavailabilityNotes = "Se absorbe mejor con grasa.",
-                warnings = listOf("Consulta si tomas anticoagulantes."),
-                mandatoryDisclaimer = "Información general, no es consejo médico.",
-            ),
-            assertIs<AgentArtifact.Supplement>(response.result).sheet,
-        )
+    fun aSupplementEnvelopeIsRejected() {
+        val supplement = AgentSamples.COMPLETED_NUTRITION_PLAN.replace("NUTRITION_PLAN", "SUPPLEMENT_INFO").replace(AgentSamples.PLAN, AgentSamples.SUPPLEMENT)
+        assertFailsWith<SerializationException> { decode(supplement) }
     }
 
     @Test
@@ -132,8 +124,8 @@ class AgentResponseTest {
 
     @Test
     fun completedMustBeApprovedAndServed() {
-        val completed = AgentSamples.COMPLETED_SUPPLEMENT
-        assertTrue("result" in rejected(completed.replace(""""result":${AgentSamples.SUPPLEMENT},""", "")))
+        val completed = AgentSamples.COMPLETED_WORKOUT
+        assertTrue("result" in rejected(completed.replace(""""result":${AgentSamples.WORKOUT},""", "")))
         assertTrue("audit" in rejected(completed.replace(""""audit":${AgentSamples.APPROVED_AUDIT},""", "")))
         assertTrue("audit.status" in rejected(completed.replace(AgentSamples.APPROVED_AUDIT, AgentSamples.REJECTED_AUDIT)))
         assertTrue("provider" in rejected(completed.replace(""","provider":"gemini"""", "")))
@@ -145,18 +137,18 @@ class AgentResponseTest {
 
     @Test
     fun completedResultMustMatchTheRequestType() {
-        rejected(AgentSamples.COMPLETED_WORKOUT.replace(AgentSamples.WORKOUT, AgentSamples.SUPPLEMENT))
+        rejected(AgentSamples.COMPLETED_WORKOUT.replace(AgentSamples.WORKOUT, AgentSamples.PLAN))
         rejected(AgentSamples.COMPLETED_NUTRITION_PLAN.replace(AgentSamples.PLAN, AgentSamples.WORKOUT))
-        val supplement = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_SUPPLEMENT))
-        val message = assertFailsWith<IllegalArgumentException> { supplement.copy(requestType = AgentRequestType.WORKOUT_PLAN) }.message
+        val plan = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_NUTRITION_PLAN))
+        val message = assertFailsWith<IllegalArgumentException> { plan.copy(requestType = AgentRequestType.WORKOUT_PLAN) }.message
         assertTrue("result" in message.orEmpty(), message)
     }
 
     @Test
     fun fallbackMustCarryANoticeAndNoResult() {
         val fallback = AgentSamples.FALLBACK_PROVIDER_UNAVAILABLE
-        val supplement = AgentSamples.FALLBACK_INVALID_MODEL_OUTPUT
-        assertTrue("result" in rejected(supplement.dropLast(1) + ""","result":${AgentSamples.SUPPLEMENT}}"""))
+        val plan = AgentSamples.FALLBACK_INVALID_MODEL_OUTPUT
+        assertTrue("result" in rejected(plan.dropLast(1) + ""","result":${AgentSamples.PLAN}}"""))
         assertTrue("notice" in rejected(fallback.replace(Regex(""","notice":\{[^}]*\}"""), "")))
         rejected(fallback.replace("PROVIDER_UNAVAILABLE", "EMERGENCY_REDIRECT"))
         rejected(fallback.replace("WELLNESS_V1", "WELLNESS_V2"))
@@ -210,8 +202,6 @@ class AgentResponseTest {
     fun artifactContractsAreEnforcedOnDecode() {
         rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"sets\":2", "\"sets\":0"))
         assertTrue("exercise_id" in rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"diaphragmatic_breathing\"", "\"Diaphragmatic-Breathing\"")))
-        rejected(AgentSamples.COMPLETED_SUPPLEMENT.replace("\"compound\":\"Cúrcuma\"", "\"compound\":\"\""))
-        rejected(AgentSamples.COMPLETED_SUPPLEMENT.replace("\"mandatory_disclaimer\":\"Información general, no es consejo médico.\"", "\"mandatory_disclaimer\":\" \""))
         rejected(AgentSamples.COMPLETED_NUTRITION_PLAN.replace(""""digestive_tags":""", """"ignored_tags":"""))
     }
 }

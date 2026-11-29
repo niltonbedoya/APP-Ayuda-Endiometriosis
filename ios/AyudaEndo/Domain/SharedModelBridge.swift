@@ -44,7 +44,6 @@ extension AgentRequestKind {
         case .nutritionPlan: return AgentRequestType.nutritionPlan
         case .nutritionReplace: return AgentRequestType.nutritionReplace
         case .workoutPlan: return AgentRequestType.workoutPlan
-        case .supplementInfo: return AgentRequestType.supplementInfo
         }
     }
 }

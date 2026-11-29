@@ -104,7 +104,6 @@ final class CatalogAndBridgeTests: XCTestCase {
         let request = AgentRequest(
             type: AgentRequestType.workoutPlan,
             checkIn: checkIn,
-            profile: nil,
             currentPhase: nil,
             message: nil,
             projectedPhases: nil,
@@ -117,6 +116,7 @@ final class CatalogAndBridgeTests: XCTestCase {
         let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: payload.body) as? [String: Any])
         XCTAssertEqual(object["type"] as? String, "WORKOUT_PLAN")
         XCTAssertNotNil(object["checkin"])
+        XCTAssertNil(object["profile"], "no risk profile is sent")
     }
 
     func testResponseValidationChecksTheContractAndTheRequestType() {

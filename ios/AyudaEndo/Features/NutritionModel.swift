@@ -7,19 +7,18 @@ import Observation
 // edge is only a proposal until the user chooses it. SAF-4: every grocery list shown or stored is rebuilt on the
 // device from the menu.
 
-/// Everything a menu request may use. Only [checkIn], [risk] and the phases are sent (PRIV-2); the day's note never
+/// Everything a menu request may use. Only [checkIn] and the phases are sent (PRIV-2); the day's note never
 /// leaves the device. [aiConsent] is the current consent to send that summary: the app gate already requires it, and
 /// each request checks it again (as Android does).
 @MainActor
 struct NutritionContext {
     let checkIn: CheckInValues
-    let risk: RiskFlags
     let currentPhase: CyclePhase?
     let projectedPhases: [CyclePhase]?
     let aiConsent: Bool
 }
 
-/// Today's check-in (or a neutral one), the risk profile and the on-device projection for plan days 1–7.
+/// Today's check-in (or a neutral one) and the on-device projection for plan days 1–7.
 @MainActor
 struct LoadNutritionContext {
     let profiles: any ProfileRepository
@@ -40,7 +39,6 @@ struct LoadNutritionContext {
         let phases = SharedRules.projectedPhases(forecast)
         return NutritionContext(
             checkIn: record?.checkIn ?? SharedRules.neutralCheckIn,
-            risk: profile?.risk ?? RiskFlags(),
             currentPhase: phases?.first,
             projectedPhases: phases,
             // A failed read counts as no consent: nothing is sent (the same safe side as the movement day).
@@ -60,7 +58,6 @@ struct RequestNutritionPlan {
         guard context.aiConsent else { return .failed(.unavailable) }
         guard let request = SharedRules.planRequest(
             checkIn: context.checkIn,
-            risk: context.risk,
             currentPhase: context.currentPhase,
             projectedPhases: context.projectedPhases,
             batchCooking: batchCooking
@@ -95,7 +92,6 @@ struct ReplaceMeal {
             target: target,
             message: message,
             checkIn: context.checkIn,
-            risk: context.risk,
             currentPhase: context.currentPhase
         ) else { return .unchanged }
         switch try await gateway.send(request) {

@@ -372,7 +372,6 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
 
 private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
     val context = LoadNutritionContextUseCase(
-        container.profiles,
         container.checkIns,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.clock,
@@ -389,11 +388,10 @@ private fun nutritionViewModel(container: AppContainer): NutritionViewModel {
 }
 
 private fun movementViewModel(container: AppContainer): MovementViewModel = MovementViewModel(
-    observeDay = ObserveMovementDayUseCase(container.checkIns, container.profiles, container.consents),
+    observeDay = ObserveMovementDayUseCase(container.checkIns, container.consents),
     defaultSession = DefaultSessionUseCase(),
     requestWorkout = RequestWorkoutUseCase(
         container.checkIns,
-        container.profiles,
         container.consents,
         ObserveCycleForecastUseCase(container.profiles, container.checkIns),
         container.agentGateway,

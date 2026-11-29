@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { NonBlankStringSchema } from './primitives.ts';
-import { DisclaimerSchema } from './risk-profile.ts';
 import { SupplementFactSheetSchema } from './supplement-fact-sheet.ts';
 import { ExerciseIdSchema } from './workout-prescription.ts';
+
+/** The SAF-5 disclaimer topics; the wire code is the name. */
+export const DisclaimerSchema = z.enum(['ANTICOAGULANTS', 'BREASTFEEDING', 'GENERAL_NOT_MEDICAL_ADVICE', 'PREGNANCY']);
+export type Disclaimer = z.infer<typeof DisclaimerSchema>;
 
 /** Ids of sheets and articles follow the exercise id pattern (`^[a-z][a-z0-9_]{1,63}$`), unique across the file. */
 export const KnowledgeIdSchema = ExerciseIdSchema;

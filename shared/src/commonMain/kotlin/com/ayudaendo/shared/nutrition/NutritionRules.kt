@@ -10,7 +10,6 @@ import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.ReplaceTarget
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionReplaceRequest
 
@@ -54,10 +53,9 @@ object NutritionRules {
         target: ReplaceTarget,
         message: String,
         checkIn: CheckIn,
-        risk: RiskProfile,
         currentPhase: CyclePhase?,
     ): AgentRequest? = try {
-        nutritionReplaceRequest(current, target.dayIndex, target.mealIndex, message.trim(), checkIn, risk, currentPhase)
+        nutritionReplaceRequest(current, target.dayIndex, target.mealIndex, message.trim(), checkIn, currentPhase)
     } catch (_: IllegalArgumentException) {
         null
     }

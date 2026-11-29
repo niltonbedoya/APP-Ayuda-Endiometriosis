@@ -4,7 +4,7 @@ import type { AgentRequest, MenuDay, WeeklyNutritionPlan } from '../../src/core/
 import { checkIn } from '../fixtures/contracts.ts';
 import { planOfDays, weekPlan } from '../fixtures/nutrition.ts';
 
-const base: AuditContext = { traffic_light_status: 'GREEN', required_disclaimers: ['GENERAL_NOT_MEDICAL_ADVICE'] };
+const base: AuditContext = { traffic_light_status: 'GREEN' };
 
 function audit(candidate: WeeklyNutritionPlan, day_count: number) {
   return auditArtifact('WEEKLY_NUTRITION_PLAN', { ...candidate, grocery_list: [] }, { ...base, day_count });

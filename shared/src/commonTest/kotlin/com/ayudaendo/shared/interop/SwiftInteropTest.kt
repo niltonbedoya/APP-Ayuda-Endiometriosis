@@ -10,7 +10,6 @@ import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.BleedingLevel
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.Disclaimer
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionPlanRequest
@@ -23,7 +22,7 @@ import kotlin.test.assertNull
 class SwiftInteropTest {
     @Test
     fun aRequestEncodesToTheSameJsonTheAndroidGatewaySends() {
-        val request = nutritionPlanRequest(checkIn(pain = 3), listOf(CyclePhase.LUTEAL), batchCooking = true, profile = RiskProfile(pregnant = true))
+        val request = nutritionPlanRequest(checkIn(pain = 3), listOf(CyclePhase.LUTEAL), batchCooking = true, currentPhase = CyclePhase.LUTEAL)
 
         val text = SwiftInterop.encodeAgentRequest(request)
 

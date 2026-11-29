@@ -1,11 +1,9 @@
-import type { AgentRequest, CheckIn, RiskProfile, WorkoutPrescription } from '../../src/core/contracts/index.ts';
+import type { AgentRequest, CheckIn, WorkoutPrescription } from '../../src/core/contracts/index.ts';
 import { checkIn } from './contracts.ts';
 
 /** Synthetic check-ins per traffic light (rules-v1 §3); `checkIn` itself is GREEN. */
 export const redCheckIn: CheckIn = { ...checkIn, pain_score: 7 };
 export const yellowCheckIn: CheckIn = { ...checkIn, pain_score: 5 };
-
-export const pregnantProfile: RiskProfile = { pregnant: true, breastfeeding: false, anticoagulants: false };
 
 export const greenWorkoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: checkIn };
 export const redWorkoutRequest: AgentRequest = { type: 'WORKOUT_PLAN', checkin: redCheckIn, current_phase: 'MENSTRUAL' };
@@ -19,7 +17,7 @@ export const restorativePicks = {
   ],
 };
 
-/** Valid on GREEN/YELLOW without pregnancy; `forearm_plank` is excluded in pregnancy. */
+/** Valid on GREEN and YELLOW. */
 export const strengthPicks = {
   exercises: [
     { exercise_id: 'glute_bridge', sets: 3 },
@@ -28,7 +26,7 @@ export const strengthPicks = {
   ],
 };
 
-/** A catalog-consistent STRENGTH prescription, approved on GREEN and YELLOW without pregnancy. */
+/** A catalog-consistent STRENGTH prescription, approved on GREEN and YELLOW. */
 export const strengthPrescription: WorkoutPrescription = {
   modality: 'STRENGTH',
   exercises: [

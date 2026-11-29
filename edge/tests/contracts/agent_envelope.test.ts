@@ -12,7 +12,6 @@ import { checkIn, weeklyNutritionPlan, workoutPrescription } from '../fixtures/c
 const request: AgentRequest = {
   type: 'WORKOUT_PLAN',
   checkin: checkIn,
-  profile: { pregnant: false, breastfeeding: false, anticoagulants: false },
   current_phase: 'FOLLICULAR',
   message: 'Hoy me noto con energía',
 };
@@ -132,7 +131,7 @@ describe('AgentResponse contract: NUTRITION_REPLACE fallback (P5-S3)', () => {
     ]);
   });
 
-  it.each(['NUTRITION_PLAN', 'SUPPLEMENT_INFO'] as const)('still forbids a result on a %s fallback', (type) => {
+  it.each(['NUTRITION_PLAN'] as const)('still forbids a result on a %s fallback', (type) => {
     expect(issueCodes({ ...fallback, request_type: type, result: weeklyNutritionPlan })).toEqual(['result:must be absent']);
   });
 

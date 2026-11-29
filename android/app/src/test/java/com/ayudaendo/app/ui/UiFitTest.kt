@@ -365,8 +365,8 @@ private fun setNutrition(state: NutritionUiState) {
 
     @Test
     fun movementPersonalizedWithDisclaimersAndNoticeFitsWithLargeText() {
-        val day = MovementDay(TODAY, TrafficLight.GREEN, pregnant = true, aiConsent = true)
-        val ids = ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH && !it.isPregnancyExcluded }.map { it.id }
+        val day = MovementDay(TODAY, TrafficLight.GREEN, aiConsent = true)
+        val ids = ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH }.map { it.id }
         setMovement(
             MovementUiState(
                 loading = false,
@@ -398,7 +398,7 @@ private fun setNutrition(state: NutritionUiState) {
     @Test
     fun movementTimerFitsWithLargeText() {
         val plan = ExerciseCatalog.DEFAULT.byId("dead_bug")!!.let { TimerPlan(it.id, it.maxSets, it.dose.kind, it.dose.amount, it.restSeconds) }
-        val day = MovementDay(TODAY, TrafficLight.YELLOW, pregnant = false, aiConsent = true)
+        val day = MovementDay(TODAY, TrafficLight.YELLOW, aiConsent = true)
         val states = listOf(
             SetTimerState(plan, set = 1, phase = TimerPhase.WORK, remainingSeconds = null),
             SetTimerState(plan, set = 3, phase = TimerPhase.REST, remainingSeconds = 45, paused = true),

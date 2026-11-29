@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ExerciseIdSchema } from '../../src/core/contracts/index.ts';
-import { isPregnancyExcluded } from '../../src/core/safety/index.ts';
 import { EXERCISE_CATALOG, loadExerciseCatalog } from '../../src/core/workout/index.ts';
 
 /** The shared catalog read from disk, to prove the bundled import is the same file. */
@@ -40,19 +39,13 @@ describe('P6-S1 exercise catalog', () => {
     expect(restorative.filter((entry) => entry.load_tags.length > 0)).toStrictEqual([]);
   });
 
-  it('default sessions use known ids of their own modality, none excluded in pregnancy', () => {
+  it('default sessions use known ids of their own modality', () => {
     for (const [modality, ids] of Object.entries(EXERCISE_CATALOG.default_sessions)) {
       for (const id of ids) {
         const entry = EXERCISE_CATALOG.byId.get(id);
         expect(entry?.modality, id).toBe(modality);
-        expect(entry !== undefined && isPregnancyExcluded(entry), id).toBe(false);
       }
     }
-  });
-
-  it('excludes exactly the heavy-load and abdominal-hyperpressure entries in pregnancy', () => {
-    const excluded = EXERCISE_CATALOG.exercises.filter(isPregnancyExcluded).map((entry) => entry.id);
-    expect(excluded).toStrictEqual(['forearm_plank', 'dumbbell_romanian_deadlift']);
   });
 
   it.each([

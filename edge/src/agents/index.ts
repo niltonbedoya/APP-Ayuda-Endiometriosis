@@ -1,5 +1,5 @@
 export { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifacts.ts';
-export { type AuditContext, auditArtifact, auditedEcho, doseLanguageViolations, pickRejection } from './auditor.ts';
+export { type AuditContext, auditArtifact, auditedEcho, pickRejection, supplementDrugDoseViolations } from './auditor.ts';
 export { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 export { NOTICE_MESSAGES } from './messages.ts';
 export { planStructureViolations } from './plan-structure.ts';
@@ -19,7 +19,7 @@ export {
   PLANNER_REQUEST_TYPES,
   planDayCount,
 } from './planner.ts';
-export { dataBlock, profileInput, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
+export { dataBlock, SYSTEM_PREAMBLE, sanitizeUserText } from './prompting.ts';
 export {
   type ArtifactComposer,
   createSpecialistRegistry,
@@ -29,7 +29,7 @@ export {
   type SpecialistContext,
   type SpecialistRegistry,
 } from './registry.ts';
-export { DISCLAIMER_TERMS, DOSE_PATTERNS } from './safety-patterns.ts';
+export { DOSE_PATTERNS, DRUG_TERMS, SUPPLEMENT_TERMS } from './safety-patterns.ts';
 export {
   allowedExercises,
   composePrescription,

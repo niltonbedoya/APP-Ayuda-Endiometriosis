@@ -352,7 +352,7 @@ private fun TimerButtons(timer: SetTimerState, actions: MovementActions) {
     SecondaryButton(stringResource(R.string.timer_finish), onClick = actions::finishTimer, modifier = Modifier.testTag(MovementTags.TIMER_FINISH))
 }
 
-private val PREVIEW_DAY = MovementDay(LocalDate.of(2026, 11, 28), TrafficLight.RED, pregnant = true, aiConsent = true)
+private val PREVIEW_DAY = MovementDay(LocalDate.of(2026, 11, 28), TrafficLight.RED, aiConsent = true)
 
 @MareaPreviews
 @Composable
@@ -363,7 +363,7 @@ private fun MovementScreenPreview() {
             state = MovementUiState(
                 loading = false,
                 day = PREVIEW_DAY,
-                session = catalog.defaultSession(PREVIEW_DAY.modality, PREVIEW_DAY.pregnant).toSession(catalog),
+                session = catalog.defaultSession(PREVIEW_DAY.modality).toSession(catalog),
                 disclaimers = listOf(Disclaimer.PREGNANCY),
             ),
             actions = NoMovementActions,

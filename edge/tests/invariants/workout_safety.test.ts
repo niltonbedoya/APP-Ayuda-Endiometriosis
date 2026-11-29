@@ -42,8 +42,8 @@ describe('P6-S3 catalog gate golden vectors', () => {
     expect(catalogGateCases.length).toBeGreaterThan(0);
   });
 
-  it.each(catalogGateCases)('$name', ({ status, pregnant, prescription, expected_violations, expected_normalized }) => {
-    const gated = catalogGate(prescription, status, pregnant, EXERCISE_CATALOG);
+  it.each(catalogGateCases)('$name', ({ status, prescription, expected_violations, expected_normalized }) => {
+    const gated = catalogGate(prescription, status, EXERCISE_CATALOG);
     expect(gated.violations).toStrictEqual(expected_violations);
     expect(
       gated.exercises.map(({ exercise_id, load_tags, video_ref }) => ({ exercise_id, load_tags, video_ref })),
@@ -52,7 +52,7 @@ describe('P6-S3 catalog gate golden vectors', () => {
 
   it('keeps every other field of each exercise, in order', () => {
     const exercise = { exercise_id: 'glute_bridge', name: 'Puente', sets: 2, load_tags: ['IMPACT' as const], video_ref: 'x' };
-    const gated = catalogGate({ modality: 'STRENGTH', exercises: [exercise] }, 'GREEN', false, EXERCISE_CATALOG);
+    const gated = catalogGate({ modality: 'STRENGTH', exercises: [exercise] }, 'GREEN', EXERCISE_CATALOG);
     expect(gated.exercises).toStrictEqual([{ ...exercise, load_tags: [], video_ref: 'catalog/glute_bridge' }]);
     expect(exercise.load_tags).toStrictEqual(['IMPACT']);
   });
@@ -62,12 +62,12 @@ describe('P6-S3 catalog gate golden vectors', () => {
       { exercise_id: 'band_row', name: 'Remo', sets: 4, load_tags: [], video_ref: '' },
       { exercise_id: 'bird_dog', name: 'Bird dog', load_tags: [], video_ref: '' },
     ];
-    expect(catalogGate({ modality: 'STRENGTH', exercises }, 'YELLOW', false, EXERCISE_CATALOG).violations).toStrictEqual([]);
+    expect(catalogGate({ modality: 'STRENGTH', exercises }, 'YELLOW', EXERCISE_CATALOG).violations).toStrictEqual([]);
   });
 
   it('skips every other check for an unknown id, repeated or not', () => {
     const unknown = { exercise_id: 'burpees', name: 'Burpees', sets: 99, load_tags: [], video_ref: '' };
-    const gated = catalogGate({ modality: 'STRENGTH', exercises: [unknown, unknown] }, 'GREEN', true, EXERCISE_CATALOG);
+    const gated = catalogGate({ modality: 'STRENGTH', exercises: [unknown, unknown] }, 'GREEN', EXERCISE_CATALOG);
     expect(gated.violations).toStrictEqual(['UNKNOWN_EXERCISE:burpees']);
   });
 });
@@ -129,12 +129,11 @@ describe('P6-S6 exit: RED never yields strength or hyperpressure exercises', () 
     new ProviderError('gemini', 'server_error', 503),
   ];
 
-  it.each([false, true])('pregnant %s: every emitted RED prescription is restorative and unloaded', async (pregnant) => {
+  it('every emitted RED prescription is restorative and unloaded', async () => {
     for (const answer of answers) {
       const request: AgentRequest = {
         type: 'WORKOUT_PLAN',
         checkin: { pain_score: 7, energy: 3, bloating: 1, bleeding_level: 'LIGHT' },
-        profile: { pregnant, breastfeeding: false, anticoagulants: false },
       };
       const outcome = await runAgentPipeline(request, { registry, provider: () => fakeProvider(answer, answer) });
       if (outcome.kind !== 'response') throw new Error(`unexpected ${outcome.kind}`);

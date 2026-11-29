@@ -242,7 +242,7 @@ final class FakeApp {
         )
     }
 
-    /// A current consent and a non-pregnant profile whose last period started [daysAgo] days before today.
+    /// A current consent and a profile whose last period started [daysAgo] days before today.
     func onboard(daysAgo: Int = 3, risk: RiskFlags = RiskFlags()) {
         consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: clock.now()))
         profiles.store.set(UserProfile(lastPeriodStart: clock.today().adding(days: -daysAgo), cycleLength: 28, periodLength: 5, risk: risk))

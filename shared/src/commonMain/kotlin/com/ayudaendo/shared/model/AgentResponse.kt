@@ -57,9 +57,6 @@ sealed interface AgentArtifact {
 
     /** `WORKOUT_PLAN`. */
     data class Workout(val prescription: WorkoutPrescription) : AgentArtifact
-
-    /** `SUPPLEMENT_INFO`. */
-    data class Supplement(val sheet: SupplementFactSheet) : AgentArtifact
 }
 
 /**
@@ -130,7 +127,6 @@ sealed class AgentResponse {
 private fun artifactMatches(type: AgentRequestType, artifact: AgentArtifact): Boolean = when (type) {
     AgentRequestType.NUTRITION_PLAN, AgentRequestType.NUTRITION_REPLACE -> artifact is AgentArtifact.NutritionPlan
     AgentRequestType.WORKOUT_PLAN -> artifact is AgentArtifact.Workout
-    AgentRequestType.SUPPLEMENT_INFO -> artifact is AgentArtifact.Supplement
 }
 
 /** Flat wire shape of the envelope; [AgentResponseSerializer] maps it to the [AgentResponse] subtypes. */
@@ -200,13 +196,11 @@ internal object AgentResponseSerializer : KSerializer<AgentResponse> {
         AgentRequestType.NUTRITION_PLAN, AgentRequestType.NUTRITION_REPLACE ->
             AgentArtifact.NutritionPlan(json.decodeFromJsonElement(WeeklyNutritionPlan.serializer(), result))
         AgentRequestType.WORKOUT_PLAN -> AgentArtifact.Workout(json.decodeFromJsonElement(WorkoutPrescriptionWire.serializer(), result).toDomain())
-        AgentRequestType.SUPPLEMENT_INFO -> AgentArtifact.Supplement(json.decodeFromJsonElement(SupplementFactSheet.serializer(), result))
     }
 
     private fun encodeArtifact(json: Json, artifact: AgentArtifact): JsonElement = when (artifact) {
         is AgentArtifact.NutritionPlan -> json.encodeToJsonElement(WeeklyNutritionPlan.serializer(), artifact.plan)
         is AgentArtifact.Workout -> json.encodeToJsonElement(WorkoutPrescriptionWire.serializer(), WorkoutPrescriptionWire.of(artifact.prescription))
-        is AgentArtifact.Supplement -> json.encodeToJsonElement(SupplementFactSheet.serializer(), artifact.sheet)
     }
 }
 

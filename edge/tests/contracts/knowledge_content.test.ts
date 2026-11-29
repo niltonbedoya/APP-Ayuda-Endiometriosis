@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { auditArtifact, doseLanguageViolations } from '../../src/agents/auditor.ts';
 import {
   type Disclaimer,
   DisclaimerSchema,
@@ -130,59 +129,3 @@ describe('P7-S2 editorial review workflow', () => {
   });
 });
 
-describe('P7-S3 safety gate: SAF-6 dose language and SAF-5 disclaimers', () => {
-  it('has no dose language in any string of the file (SAF-6)', () => {
-    expect(doseLanguageViolations(content)).toStrictEqual([]);
-  });
-
-  it('rejects a planted dose with the same check, in a sheet and in an article', () => {
-    const planted = edited((draft) => {
-      draft.supplements[0]!.sheet.warnings.push('500 mg al día');
-      draft.articles[0]!.paragraphs.push('Toma 2 cápsulas cada 8 horas.');
-    });
-    const warning = `supplements.0.sheet.warnings.${content.supplements[0]!.sheet.warnings.length}`;
-    const paragraph = `articles.0.paragraphs.${content.articles[0]!.paragraphs.length}`;
-    expect(doseLanguageViolations(planted)).toStrictEqual(sortedUnique([
-      `DOSE_LANGUAGE:AMOUNT_WITH_UNIT:${warning}`,
-      `DOSE_LANGUAGE:DOSAGE_FORM_COUNT:${paragraph}`,
-      `DOSE_LANGUAGE:EVERY_N_HOURS:${paragraph}`,
-      `DOSE_LANGUAGE:TAKE_AMOUNT:${paragraph}`,
-    ]));
-  });
-
-  it.each(content.supplements.map((entry) => [entry.id, entry] as const))(
-    '%s passes the auditor with the disclaimers its flags require (SAF-5, SAF-7)',
-    (_id, entry) => {
-      const required = sortedUnique<Disclaimer>(['GENERAL_NOT_MEDICAL_ADVICE', ...entry.disclaimer_flags]);
-      const report = auditArtifact('SUPPLEMENT_FACT_SHEET', entry.sheet, { traffic_light_status: 'GREEN', required_disclaimers: required });
-      expect(report).toStrictEqual({
-        status: 'APPROVED',
-        contract_violations: [],
-        safety_violations: [],
-        atomic_parity_verified: false,
-        payload: entry.sheet,
-      });
-    },
-  );
-
-  it.each(content.supplements.map((entry) => [entry.id, entry] as const))(
-    '%s passes the auditor for any profile: every disclaimer topic is covered, since a curated sheet is shown to everyone',
-    (_id, entry) => {
-      const report = auditArtifact('SUPPLEMENT_FACT_SHEET', entry.sheet, { traffic_light_status: 'RED', required_disclaimers: DisclaimerSchema.options });
-      expect(report.safety_violations).toStrictEqual([]);
-      expect(report.status).toBe('APPROVED');
-    },
-  );
-
-  it('rejects a sheet whose text drops a flagged topic', () => {
-    const entry = content.supplements.find((value) => value.disclaimer_flags.includes('ANTICOAGULANTS'))!;
-    const sheet = { ...entry.sheet, warnings: [], mandatory_disclaimer: 'Información general.' };
-    const report = auditArtifact('SUPPLEMENT_FACT_SHEET', sheet, { traffic_light_status: 'GREEN', required_disclaimers: ['ANTICOAGULANTS', 'GENERAL_NOT_MEDICAL_ADVICE'] });
-    expect(report.safety_violations).toStrictEqual(['MISSING_DISCLAIMER:ANTICOAGULANTS', 'MISSING_DISCLAIMER:GENERAL_NOT_MEDICAL_ADVICE']);
-  });
-
-  it('flags the bleeding-risk compounds for anticoagulants', () => {
-    const flagged = content.supplements.filter((entry) => entry.disclaimer_flags.includes('ANTICOAGULANTS')).map((entry) => entry.id);
-    expect(flagged).toEqual(expect.arrayContaining(['turmeric_curcumin', 'omega_3', 'ginger', 'resveratrol']));
-  });
-});

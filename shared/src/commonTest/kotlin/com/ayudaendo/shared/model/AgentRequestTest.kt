@@ -4,6 +4,7 @@ import com.ayudaendo.shared.checkIn
 import com.ayudaendo.shared.model.WeeklyNutritionPlanTest.Companion.plan
 import com.ayudaendo.shared.model.WeeklyNutritionPlanTest.Companion.tagged
 import com.ayudaendo.shared.model.WeeklyNutritionPlanTest.Companion.taggedMeal
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,13 +40,12 @@ class AgentRequestTest {
             checkIn = checkIn(pain = 4),
             projectedPhases = listOf(CyclePhase.LUTEAL, CyclePhase.MENSTRUAL),
             batchCooking = true,
-            profile = RiskProfile(pregnant = true),
             currentPhase = CyclePhase.LUTEAL,
             message = "Sin lácteos",
         )
         val wire =
             """{"type":"NUTRITION_PLAN","checkin":{"pain_score":4,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"profile":{"pregnant":true},"current_phase":"LUTEAL",""" +
+                """"bleeding_level":"NONE"},"current_phase":"LUTEAL",""" +
                 """"message":"Sin lácteos","projected_phases":["LUTEAL","MENSTRUAL"],"batch_cooking":true}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
@@ -77,36 +77,55 @@ class AgentRequestTest {
     }
 
     @Test
-    fun fullWorkoutPlanRequestSendsTheRiskFlagsPhaseAndMessageAndRoundTrips() {
+    fun fullWorkoutPlanRequestSendsThePhaseAndMessageAndRoundTrips() {
         val request = workoutPlanRequest(
             checkIn = checkIn(pain = 3),
-            profile = RiskProfile(pregnant = true, breastfeeding = true, anticoagulants = true),
             currentPhase = CyclePhase.LUTEAL,
             message = "Poco tiempo hoy",
         )
         val wire =
             """{"type":"WORKOUT_PLAN","checkin":{"pain_score":3,"energy":5,"bloating":0,""" +
-                """"bleeding_level":"NONE"},"profile":{"pregnant":true,"breastfeeding":true,"anticoagulants":true},""" +
-                """"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
+                """"bleeding_level":"NONE"},"current_phase":"LUTEAL","message":"Poco tiempo hoy"}"""
         assertEquals(wire, encode(request))
         assertEquals(request, decode(wire))
         assertEquals(
-            setOf("type", "checkin", "profile", "current_phase", "message"),
+            setOf("type", "checkin", "current_phase", "message"),
             json.parseToJsonElement(encode(request)).jsonObject.keys,
         )
         assertTrue("at most 1000" in rejected { workoutPlanRequest(checkIn(), message = "a".repeat(1001)) })
     }
 
     @Test
-    fun workoutAndSupplementRequestsKeepTheirPreviousShape() {
+    fun workoutRequestKeepsItsPreviousShape() {
+        val request = AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), currentPhase = CyclePhase.FOLLICULAR)
         assertEquals(
             """{"type":"WORKOUT_PLAN","checkin":{"pain_score":0,"energy":5,"bloating":0,""" +
                 """"bleeding_level":"NONE"},"current_phase":"FOLLICULAR"}""",
-            encode(AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), currentPhase = CyclePhase.FOLLICULAR)),
+            encode(request),
         )
-        val supplement = AgentRequest(AgentRequestType.SUPPLEMENT_INFO, checkIn(), message = "cúrcuma")
-        assertEquals(supplement, decode(encode(supplement)))
-        assertNull(supplement.currentPlan)
+        assertEquals(request, decode(encode(request)))
+        assertNull(request.currentPlan)
+    }
+
+    /** WEL-4 and SAF-5 removed: there is no supplement request type and no risk profile on the wire. */
+    @Test
+    fun hasNoSupplementRequestTypeAndNoRiskProfile() {
+        assertEquals(
+            listOf(AgentRequestType.NUTRITION_PLAN, AgentRequestType.NUTRITION_REPLACE, AgentRequestType.WORKOUT_PLAN),
+            AgentRequestType.entries,
+        )
+        assertFailsWith<SerializationException> {
+            decode("""{"type":"SUPPLEMENT_INFO","checkin":{"pain_score":0,"energy":5,"bloating":0,"bleeding_level":"NONE"}}""")
+        }
+        val requests = listOf(
+            nutritionPlanRequest(checkIn(), currentPhase = CyclePhase.LUTEAL, message = "Sin gluten"),
+            workoutPlanRequest(checkIn(), currentPhase = CyclePhase.LUTEAL, message = "Poco tiempo"),
+            nutritionReplaceRequest(currentPlan, dayIndex = 1, mealIndex = 0, message = "Otra cosa", checkIn = checkIn()),
+        )
+        for (request in requests) {
+            val keys = json.parseToJsonElement(encode(request)).jsonObject.keys
+            assertTrue("profile" !in keys && "risk_profile" !in keys, request.type.name)
+        }
     }
 
     @Test
@@ -142,7 +161,7 @@ class AgentRequestTest {
     @Test
     fun batchCookingIsOnlyForNutritionPlan() {
         nutritionPlanRequest(checkIn(), batchCooking = false)
-        assertTrue("batch_cooking" in rejected { AgentRequest(AgentRequestType.SUPPLEMENT_INFO, checkIn(), batchCooking = true) })
+        assertTrue("batch_cooking" in rejected { AgentRequest(AgentRequestType.WORKOUT_PLAN, checkIn(), batchCooking = true) })
     }
 
     @Test

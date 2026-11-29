@@ -8,7 +8,7 @@ import type {
   WeeklyNutritionPlan,
 } from '../core/contracts/index.ts';
 import { WELLNESS_NOTICE } from '../core/contracts/index.ts';
-import { classifyTrafficLight, requiredDisclaimers } from '../core/safety/index.ts';
+import { classifyTrafficLight } from '../core/safety/index.ts';
 import {
   type LlmMessage,
   type LlmProvider,
@@ -124,10 +124,8 @@ class Pipeline {
   #auditContext({ traffic_light_status }: SpecialistContext): AuditContext {
     return {
       traffic_light_status,
-      required_disclaimers: requiredDisclaimers(this.#request.profile),
       replacement: this.#replacement,
       day_count: this.#request.type === 'NUTRITION_PLAN' ? planDayCount(this.#request) : undefined,
-      pregnant: this.#request.profile?.pregnant ?? false,
     };
   }
 
@@ -187,7 +185,7 @@ class Pipeline {
 
   /**
    * What a fallback carries, if anything. A replace that cannot be completed keeps the user's plan (nothing
-   * changes but the recomputed list), unless that plan fails the edge's own contract or dose audit (SAF-6):
+   * changes but the recomputed list), unless that plan fails the edge's own contract or WEL-4 audit:
    * then nothing is echoed. A composing specialist carries its deterministic safe artifact, audited first.
    */
   #fallbackResult(agent: SpecialistAgent, context: SpecialistContext): unknown {

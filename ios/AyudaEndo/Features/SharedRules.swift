@@ -396,14 +396,13 @@ enum SharedRules {
 
     static var planDays: Int { Int(NutritionRules.shared.PLAN_DAYS) }
 
-    /// A `NUTRITION_PLAN` request: today's values, the three risk flags, the phases and batch cooking (PRIV-2).
-    static func planRequest(checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?, projectedPhases: [CyclePhase]?, batchCooking: Bool) -> AgentRequestPayload? {
+    /// A `NUTRITION_PLAN` request: today's values, the phases and batch cooking (PRIV-2).
+    static func planRequest(checkIn: CheckInValues, currentPhase: CyclePhase?, projectedPhases: [CyclePhase]?, batchCooking: Bool) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared() else { return nil }
         let phases = projectedPhases.flatMap { (1...7).contains($0.count) ? $0 : nil }
         let request = AgentRequest(
             type: AgentRequestType.nutritionPlan,
             checkIn: shared,
-            profile: risk.toShared(),
             currentPhase: currentPhase,
             message: nil,
             projectedPhases: phases,
@@ -415,14 +414,13 @@ enum SharedRules {
     }
 
     /// `nil` when there is nothing to send: a blank or overlong message, or a target that no longer exists.
-    static func replaceRequest(current: WeeklyNutritionPlan, target: MealTarget, message: String, checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?) -> AgentRequestPayload? {
+    static func replaceRequest(current: WeeklyNutritionPlan, target: MealTarget, message: String, checkIn: CheckInValues, currentPhase: CyclePhase?) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared(), let replaceTarget = replaceTarget(target) else { return nil }
         guard let request = NutritionRules.shared.replaceRequest(
             current: current,
             target: replaceTarget,
             message: message,
             checkIn: shared,
-            risk: risk.toShared(),
             currentPhase: currentPhase
         ) else { return nil }
         return AgentRequestPayload(request)
@@ -543,17 +541,16 @@ enum SharedRules {
         MovementRules.shared.canPersonalize(checkIn: checkIn?.asShared, aiConsent: aiConsent)
     }
 
-    static func defaultSession(_ checkIn: TrafficLightValue?, pregnant: Bool) -> [SessionItem] {
-        sessionItems(MovementRules.shared.defaultSession(checkIn: checkIn?.asShared, pregnant: pregnant, catalog: catalog))
+    static func defaultSession(_ checkIn: TrafficLightValue?) -> [SessionItem] {
+        sessionItems(MovementRules.shared.defaultSession(checkIn: checkIn?.asShared, catalog: catalog))
     }
 
-    /// A `WORKOUT_PLAN` request: only today's check-in values, the three risk flags and the phase (PRIV-2).
-    static func workoutRequest(checkIn: CheckInValues, risk: RiskFlags, currentPhase: CyclePhase?) -> AgentRequestPayload? {
+    /// A `WORKOUT_PLAN` request: only today's check-in values and the phase (PRIV-2).
+    static func workoutRequest(checkIn: CheckInValues, currentPhase: CyclePhase?) -> AgentRequestPayload? {
         guard let shared = checkIn.toShared() else { return nil }
         let request = AgentRequest(
             type: AgentRequestType.workoutPlan,
             checkIn: shared,
-            profile: risk.toShared(),
             currentPhase: currentPhase,
             message: nil,
             projectedPhases: nil,
@@ -565,8 +562,8 @@ enum SharedRules {
     }
 
     /// The shared client gate (`WorkoutGate.evaluate` inside `WorkoutRules.outcome`) decides what is shown.
-    static func workoutOutcome(_ response: AgentResponse, status: TrafficLightValue, pregnant: Bool) -> WorkoutResult {
-        let outcome = WorkoutRules.shared.outcome(response: response, status: status.asShared, pregnant: pregnant, catalog: catalog)
+    static func workoutOutcome(_ response: AgentResponse, status: TrafficLightValue) -> WorkoutResult {
+        let outcome = WorkoutRules.shared.outcome(response: response, status: status.asShared, catalog: catalog)
         if let personalized = outcome as? WorkoutOutcomePersonalized {
             return .personalized(TrafficLightValue(personalized.status) ?? status, sessionItems(personalized.session))
         }

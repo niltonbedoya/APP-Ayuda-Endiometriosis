@@ -20,7 +20,6 @@ import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Modality
-import com.ayudaendo.shared.model.RiskProfile
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WorkoutPrescription
 import com.ayudaendo.shared.nutrition.GroceryConsolidator
@@ -119,7 +118,7 @@ class GoldenVectorTest {
     fun catalogGateVectors() {
         val file = load<CatalogGateFile>("catalog_gate.json")
         runAll("catalog_gate.json", file.rulesVersion, file.cases, { it.name }) { case ->
-            val result = WorkoutGate.evaluate(case.prescription, case.status, case.pregnant, ExerciseCatalog.DEFAULT)
+            val result = WorkoutGate.evaluate(case.prescription, case.status, ExerciseCatalog.DEFAULT)
             mismatch(case.expectedViolations, result.violations)?.let { "violations $it" }
                 ?: mismatch(case.expectedNormalized, result.normalized.exercises.map(NormalizedExercise::of))?.let { "normalized $it" }
                 ?: mismatch(case.prescription.modality, result.normalized.modality)?.let { "modality $it" }
@@ -230,7 +229,6 @@ private data class CatalogGateFile(
 private data class CatalogGateCase(
     val name: String,
     val status: TrafficLight,
-    val pregnant: Boolean,
     val prescription: WorkoutPrescription,
     @SerialName("expected_violations") val expectedViolations: List<String>,
     @SerialName("expected_normalized") val expectedNormalized: List<NormalizedExercise>,

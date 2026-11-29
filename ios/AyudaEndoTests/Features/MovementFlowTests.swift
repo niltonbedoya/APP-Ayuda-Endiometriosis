@@ -53,7 +53,7 @@ final class MovementFlowTests: XCTestCase {
     }
 
     func testTheDefaultRedSessionHasNoLoadedWork() {
-        let session = SharedRules.defaultSession(.red, pregnant: false)
+        let session = SharedRules.defaultSession(.red)
         XCTAssertFalse(session.isEmpty)
         XCTAssertTrue(session.allSatisfy { $0.modality == .restorative && !$0.hasLoadTags })
     }

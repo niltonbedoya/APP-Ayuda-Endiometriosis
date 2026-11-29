@@ -131,7 +131,6 @@ final class GoldenVectorTests: XCTestCase {
             let result = WorkoutGate.shared.evaluate(
                 prescription: prescription,
                 status: try K.trafficLight(entry["status"]),
-                pregnant: try K.bool(entry["pregnant"]),
                 catalog: catalog
             )
             if let problem = Self.mismatch(try K.strings(entry["expected_violations"]), result.violations) {
