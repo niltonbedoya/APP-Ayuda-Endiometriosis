@@ -239,6 +239,7 @@ final class ExportFlowTests: XCTestCase {
             },
             reminderScheduler: FakeReminderScheduler(),
             reminderPermission: FakeReminderPermission(),
+            reminderCenter: FakeReminderCenter(),
             exportFiles: files,
             clock: FixedClock(),
             versionName: "test"

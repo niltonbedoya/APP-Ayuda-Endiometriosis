@@ -181,21 +181,100 @@ final class GatedReminderPermission: ReminderPermission, @unchecked Sendable {
     func answer(_ granted: Bool) { answering.yield(granted) }
 }
 
+final class FakeReminders: PersonalReminderRepository {
+    let store = ValueStore<[ReminderValue]>([])
+
+    func all() async throws -> [ReminderValue] { try store.read() }
+    func get(id: String) async throws -> ReminderValue? { try store.read().first { $0.id == id } }
+    func observeAll() -> AsyncThrowingStream<[ReminderValue], any Error> { store.observe() }
+
+    func save(_ reminder: ReminderValue) async throws {
+        var all = try store.read()
+        if let index = all.firstIndex(where: { $0.id == reminder.id }) {
+            all[index] = reminder
+        } else {
+            all.append(reminder)
+        }
+        store.set(all)
+    }
+
+    func delete(id: String) async throws {
+        store.set(try store.read().filter { $0.id != id })
+    }
+}
+
+final class FakeReminderLog: ReminderLogRepository {
+    let store = ValueStore<[ReminderLogValue]>([])
+
+    func mark(_ entry: ReminderLogValue) async throws -> Bool {
+        let all = try store.read()
+        guard !all.contains(where: { $0.key == entry.key }) else { return false }
+        store.set(all + [entry])
+        return true
+    }
+
+    func undo(key: String, today: Int) async throws {
+        store.set(try store.read().filter { !($0.key == key && $0.scheduledDay == today) })
+    }
+
+    func entries(scheduledFrom from: Int, to: Int) async throws -> [ReminderLogValue] {
+        try store.read().filter { $0.scheduledDay >= from && $0.scheduledDay <= to }
+    }
+
+    func observeEntries(scheduledFrom from: Int, to: Int) -> AsyncThrowingStream<[ReminderLogValue], any Error> {
+        mapStream(store.observe()) { all in all.filter { $0.scheduledDay >= from && $0.scheduledDay <= to } }
+    }
+}
+
+/// The notification centre in memory: pending requests by identifier, in the order they were added, and the delivered
+/// identifiers a test plants.
+final class FakeReminderCenter: ReminderNotificationCenter {
+    let pending = ValueStore<[String]>([])
+    let requests = ValueStore<[String: ReminderAlertRequest]>([:])
+    let delivered = ValueStore<[String]>([])
+
+    func pendingIdentifiers() async -> [String] { pending.current }
+    func deliveredIdentifiers() async -> [String] { delivered.current }
+
+    func add(_ request: ReminderAlertRequest) async throws {
+        if !pending.current.contains(request.identifier) { pending.set(pending.current + [request.identifier]) }
+        var all = requests.current
+        all[request.identifier] = request
+        requests.set(all)
+    }
+
+    func removePending(_ identifiers: [String]) async {
+        pending.set(pending.current.filter { !identifiers.contains($0) })
+        requests.set(requests.current.filter { !identifiers.contains($0.key) })
+    }
+
+    func removeDelivered(_ identifiers: [String]) async {
+        delivered.set(delivered.current.filter { !identifiers.contains($0) })
+    }
+
+    /// The pending personal reminder requests, by alert moment.
+    var reminderRequests: [ReminderAlertRequest] {
+        pending.current.filter(ReminderNotifications.isReminder).compactMap { requests.current[$0] }
+    }
+}
+
 final class FakeEraser: LocalDataEraser {
     let erasures = ValueStore<Int>(0)
     func eraseAll() async throws { erasures.set(erasures.current + 1) }
 }
 
-/// Noon of [day] in the device calendar, so `today()` is that day in any time zone.
+/// Noon of [day] in the device calendar (or [minuteOfDay]), so `today()` is that day in any time zone.
 struct FixedClock: AppClock {
     var day: LocalDate = Fixtures.day
+    var minuteOfDay = 12 * 60
 
     func now() -> Date {
         var components = DateComponents()
         components.year = day.year
         components.month = day.month
         components.day = day.day
-        components.hour = 12
+        components.hour = minuteOfDay / 60
+        components.minute = minuteOfDay % 60
         return Calendar.current.date(from: components) ?? Date(timeIntervalSince1970: 0)
     }
 }
@@ -211,7 +290,10 @@ final class FakeApp {
     let reminderSettings = FakeReminderSettings()
     let scheduler = FakeReminderScheduler()
     let eraser = FakeEraser()
-    let clock = FixedClock()
+    let reminders = FakeReminders()
+    let reminderLog = FakeReminderLog()
+    let reminderCenter = FakeReminderCenter()
+    var clock = FixedClock()
     /// A folder of its own under the test run's temporary directory, so no test sees another test's export.
     let exportFiles = ExportFiles(
         directory: FileManager.default.temporaryDirectory.appendingPathComponent("exports-\(UUID().uuidString)", isDirectory: true)
@@ -229,6 +311,9 @@ final class FakeApp {
             reminderSettings: reminderSettings,
             reminderScheduler: scheduler,
             reminderPermission: reminderPermission,
+            reminders: reminders,
+            reminderLog: reminderLog,
+            reminderAlerts: ReminderAlertScheduler(reminders: reminders, center: reminderCenter, clock: clock),
             eraser: eraser,
             clock: clock,
             nutritionPlanLock: SerialLock(),

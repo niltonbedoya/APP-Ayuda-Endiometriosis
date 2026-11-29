@@ -64,10 +64,20 @@ struct AppDependencies {
     let reminderSettings: any ReminderSettings
     let reminderScheduler: any ReminderScheduler
     let reminderPermission: any ReminderPermission
+    /// The personal reminders and their log (S2, S3): local only, never given to the gateway or the records export.
+    let reminders: any PersonalReminderRepository
+    let reminderLog: any ReminderLogRepository
+    /// The pending personal reminder notifications of this data stack.
+    let reminderAlerts: ReminderAlertScheduler
     let eraser: any LocalDataEraser
     let clock: any AppClock
     let nutritionPlanLock: SerialLock
     let versionName: String
+
+    /// "Hecho" and its undo, from the notification and from the "Hoy" list.
+    @MainActor var reminderActions: ReminderActions {
+        ReminderActions(reminders: reminders, log: reminderLog, alerts: reminderAlerts, clock: clock)
+    }
 }
 
 /// Holds the data stack. "Borrar todos mis datos" and "Empezar de nuevo" shut the database down for good
@@ -81,10 +91,13 @@ final class AppModel {
     private(set) var dependencies: AppDependencies
     /// Changes after every erase; the root view keys its whole tree on it.
     private(set) var generation = 0
+    /// Set when the user taps a reminder notification; the tab view opens "Recordatorios" and clears it.
+    private(set) var remindersRequested = false
 
     @ObservationIgnored private let makeContainer: () -> DataContainer
     @ObservationIgnored private let reminderScheduler: any ReminderScheduler
     @ObservationIgnored private let reminderPermission: any ReminderPermission
+    @ObservationIgnored private let reminderCenter: any ReminderNotificationCenter
     @ObservationIgnored private let exportFiles: ExportFiles
     @ObservationIgnored private let clock: any AppClock
     @ObservationIgnored private let versionName: String
@@ -93,6 +106,7 @@ final class AppModel {
         makeContainer: @escaping () -> DataContainer = { DataContainer() },
         reminderScheduler: any ReminderScheduler = NotificationReminderScheduler(),
         reminderPermission: any ReminderPermission = NotificationReminderPermission(),
+        reminderCenter: any ReminderNotificationCenter = SystemReminderNotificationCenter(),
         exportFiles: ExportFiles = .temporary,
         clock: any AppClock = SystemClock(),
         versionName: String = AppModel.bundleVersion
@@ -100,6 +114,7 @@ final class AppModel {
         self.makeContainer = makeContainer
         self.reminderScheduler = reminderScheduler
         self.reminderPermission = reminderPermission
+        self.reminderCenter = reminderCenter
         self.exportFiles = exportFiles
         self.clock = clock
         self.versionName = versionName
@@ -107,15 +122,39 @@ final class AppModel {
         exportFiles.removeAll()
         let container = makeContainer()
         self.container = container
-        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, exportFiles, clock, versionName)
+        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, reminderCenter, exportFiles, clock, versionName)
     }
 
     /// Call once the eraser finished: a fresh, empty data stack and a restart at the gate.
     func dataErased() {
         let fresh = makeContainer()
         container = fresh
-        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, exportFiles, clock, versionName)
+        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, reminderCenter, exportFiles, clock, versionName)
         generation += 1
+    }
+
+    // MARK: Personal reminder notifications (S3)
+
+    /// Refills the pending reminder notifications in the background (the app became active, the clock or the time
+    /// zone changed, a reminder notification was shown or acted on).
+    func refillReminders() {
+        let alerts = dependencies.reminderAlerts
+        Task { await alerts.refill() }
+    }
+
+    /// "Hecho" in a notification: one log entry, written even when the app never opens. A failure is not shown or
+    /// logged: the occurrence stays in the "Hoy" list with its button.
+    func reminderDone(_ payload: ReminderNotificationPayload) async {
+        _ = try? await dependencies.reminderActions.markDone(reminderId: payload.reminderId, day: payload.day, minute: payload.minute)
+    }
+
+    /// A tap on a reminder notification.
+    func openReminders() {
+        remindersRequested = true
+    }
+
+    func remindersOpened() {
+        remindersRequested = false
     }
 
     nonisolated static var bundleVersion: String {
@@ -126,11 +165,13 @@ final class AppModel {
         _ container: DataContainer,
         _ scheduler: any ReminderScheduler,
         _ permission: any ReminderPermission,
+        _ center: any ReminderNotificationCenter,
         _ exportFiles: ExportFiles,
         _ clock: any AppClock,
         _ versionName: String
     ) -> AppDependencies {
-        AppDependencies(
+        let alerts = ReminderAlertScheduler(reminders: container.reminders, center: center, clock: clock)
+        return AppDependencies(
             checkIns: container.checkIns,
             profiles: container.profile,
             consents: container.consent,
@@ -140,7 +181,10 @@ final class AppModel {
             reminderSettings: container.reminderSettings,
             reminderScheduler: scheduler,
             reminderPermission: permission,
-            eraser: container.makeEraser(reminders: scheduler),
+            reminders: container.reminders,
+            reminderLog: container.reminderLog,
+            reminderAlerts: alerts,
+            eraser: container.makeEraser(checkInReminder: scheduler, cancelReminderAlerts: { await alerts.cancelAll() }),
             clock: clock,
             nutritionPlanLock: SerialLock(),
             versionName: versionName
