@@ -37,7 +37,7 @@ export const strengthPlan: WorkoutPlan = {
       sets: 3,
       reps_or_duration: '12 reps',
       video_ref: 'catalog/glute_bridge',
-      movement_notes: 'Detente si aumenta el dolor.',
+      movement_notes: 'Detente si notas más molestia.',
       load_tags: [],
     },
   ],

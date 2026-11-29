@@ -99,17 +99,17 @@ class ExerciseCatalog(
                     time(60), 3, 5, 20,
                 ),
                 gentle(
-                    "pelvic_floor_relaxation", "pelvic floor down-training",
+                    "pelvic_floor_relaxation", "relaxation with the breath",
                     "Lying with the knees supported, gentle release of the pelvic floor timed with the exhale, no squeezing.",
                     time(45), 3, 5, 20,
                 ),
                 gentle(
-                    "childs_pose", "lumbopelvic decompression",
+                    "childs_pose", "gentle back and hip mobility",
                     "Kneeling, hips back towards the heels, arms forward, a cushion under the chest if needed.",
                     time(60), 2, 4, 20,
                 ),
                 gentle(
-                    "supine_knee_rock", "lumbopelvic decompression",
+                    "supine_knee_rock", "gentle back and hip mobility",
                     "Lying on the back, knees bent and together, slow small rocks from side to side within comfort.",
                     time(45), 3, 5, 15,
                 ),
@@ -129,8 +129,8 @@ class ExerciseCatalog(
                     time(120), 1, 2, 20,
                 ),
                 gentle(
-                    "glute_ball_release", "myofascial release of the glutes",
-                    "Lying or standing against a wall with a soft ball under one buttock, slow pressure that never hurts.",
+                    "glute_ball_release", "gentle self-massage of the glutes",
+                    "Lying or standing against a wall with a soft ball under one buttock, slow pressure that stays comfortable.",
                     time(60), 2, 4, 15,
                 ),
                 gentle(

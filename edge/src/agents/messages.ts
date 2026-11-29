@@ -6,7 +6,7 @@ import type { NoticeCode } from '../core/contracts/index.ts';
  */
 export const NOTICE_MESSAGES: Readonly<Record<NoticeCode, string>> = {
   AUDIT_REJECTED:
-    'No hemos podido preparar una recomendación que cumpla nuestras normas de seguridad. Inténtalo de nuevo más tarde.',
+    'No hemos podido preparar una propuesta que cumpla nuestras pautas de bienestar. Inténtalo de nuevo más tarde.',
   INVALID_MODEL_OUTPUT: 'No hemos podido preparar tu recomendación en este momento. Inténtalo de nuevo más tarde.',
   PROVIDER_UNAVAILABLE:
     'El servicio de recomendaciones no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.',

@@ -3,11 +3,13 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { glossaryMatcher, glossaryTerms, termPattern } from '../fixtures/glossary.ts';
 import { normalizeText } from '../../src/core/safety/text.ts';
+import { NOTICE_MESSAGES, PRODUCTION_SPECIALISTS, SYSTEM_PREAMBLE } from '../../src/agents/index.ts';
 
 /**
  * WEL-6: no user-facing text, prompt, schema or store listing names a disease or uses diagnostic language. The
  * glossary of `spec-delta.md` is the data (see `fixtures/glossary.ts`); this test scans every input with it:
- * the Android string resources, the iOS string catalog, the exercise catalog and the store listing drafts.
+ * the Android string resources, the iOS string catalog, the edge system prompts and notice messages, the exercise
+ * catalog and the store listing drafts.
  *
  * ONE exception: the static "Cuándo consultar" page (WEL-1) keeps its mandated sentence, allowlisted by key.
  */
@@ -153,6 +155,18 @@ describe('WEL-6: no glossary term in user-facing copy', () => {
 
   it('the iOS string catalog uses none, except the help page sentence', () => {
     expect(violations(iosStrings(), HELP_PAGE_ALLOWLIST)).toEqual([]);
+  });
+
+  it('the edge system prompts use none: the preamble and every specialist prompt', () => {
+    const prompts: Entry[] = [
+      ['SYSTEM_PREAMBLE', SYSTEM_PREAMBLE],
+      ...PRODUCTION_SPECIALISTS.map((agent): Entry => [`${agent.requestType}.systemPrompt`, agent.systemPrompt]),
+    ];
+    expect(violations(prompts)).toEqual([]);
+  });
+
+  it('the edge notice messages, its only user-facing copy, use none', () => {
+    expect(violations(Object.entries(NOTICE_MESSAGES).map(([code, text]): Entry => [`NOTICE_MESSAGES.${code}`, text]))).toEqual([]);
   });
 
   it('the exercise catalog uses none', () => {
