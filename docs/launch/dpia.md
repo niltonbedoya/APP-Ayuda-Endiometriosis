@@ -31,6 +31,7 @@ Adult users: the terms and the privacy policy say 18+. There is no account, no s
 | Consent record: version and date | Encrypted database | Never | Proof of consent (art. 7(1)) |
 | Install token: a random install id plus its issue time, HMAC-signed, valid 30 days | Encrypted database | Yes, as a bearer token | Rate limiting and abuse control |
 | Daily reminder time | App preferences (DataStore / UserDefaults). Not encrypted; not health data | Never | Local notification |
+| Personal reminders ("Recordatorios"): a name the user types, times, days, alert offset, and a log of when each was marked "Hecho" | Encrypted database. The name may reveal health information, so it is treated as health data | **Never.** Only in the "Mis recordatorios" PDF the user shares through the system share sheet | Local notifications and the user's own log (art. 15) |
 | IP address | Not stored by the app | Seen by Cloudflare on each request | Transport; per-IP rate-limit key |
 | Exported PDF or CSV ("Exportar mis registros", Android) | A temporary cache file. It is deleted on the next export, when the export screen opens again, at app start, and on erase. It is not deleted right after sharing, because the receiving app may read it later | Only when the user shares it through the system share sheet | The user's own copy (art. 15 and art. 20) |
 
