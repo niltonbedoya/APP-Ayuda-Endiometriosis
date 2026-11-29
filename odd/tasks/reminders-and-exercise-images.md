@@ -1,0 +1,55 @@
+# Exercise illustrations and personal reminders
+
+Objective: show a simple posture illustration for every catalog exercise, and add personal reminders (name, times, days, alert) with a local log of what was marked done and a PDF export of that log.
+Branches: `feat/exercise-illustrations`, `feat/reminders-shared`, then `feat/reminders-android`, `feat/reminders-ios`. Delivery strategy: auto-chain, one PR per unit (about 400 changed lines, generated assets excluded). Test runners: `./gradlew :shared:jvmTest :androidApp:testDebugUnitTest`, edge Vitest, iOS on macOS CI (`gh workflow run ios.yml --ref <branch>`).
+
+## Specs
+
+- **S1. Exercise illustrations.** User: "que le añadas una imagen a los ejercicios más o menos de cómo hay que hacerlo. Es decir, el momento que elijas hacer un ejercicio, que le muestre una imagen sencilla de cómo debe posicionarse y todo esto en la parte de los ejercicios."
+  - Every exercise of `shared/contracts/catalog/exercises.json` has one simple, calm line illustration of its key position. Android: a VectorDrawable. iOS: a vector asset. Both come from one source.
+  - The illustration shows on the exercise card in "Movimiento" and on the set timer card, the moment the user starts the exercise.
+  - It never replaces the posture cues: the text stays. For TalkBack and VoiceOver the image is decorative, because the name and cues already say everything.
+  - A test fails when a catalog id has no illustration, on each platform.
+  - There is no text inside the images. They use the theme colors and read well in light and dark mode.
+- **S2. Reminder settings.** User: "en la parte de los recordatorios en configuración, que primero permitas poner la cantidad de medicamentos que ella quiera recordar, a qué horas debe tomar y a qué horas quiere que salga la alarma y qué días. Entonces créame una pestaña de configuración para los recordatorios donde pueda ponerle nombre a cada uno".
+  - Settings gets a "Recordatorios" screen: a list of any number of reminders, plus add, edit and delete.
+  - Each reminder has a name the user types, one or more times of day, the days of the week, and when the alert fires. The alert is at the time itself or 5, 10, 15, 30 or 60 minutes before it.
+  - The name is required, at most 60 characters, trimmed. A reminder needs at least one time and one day.
+  - The existing daily check-in reminder stays as it is.
+- **S3. Notify and record on approval.** User: "que le vaya recordando el sistema para que registre también cuando se toma"; clarification: "nosotros lo tomamos como un recordatorio del que guardamos registro cuando lo haga, pero el nombre al recordatorio lo pondrá el usuario como quiera … no es muy diferente de una alarma, solo que nosotros guardamos registro de ella cuando el usuario lo apruebe".
+  - At each alert time the system shows a notification with the reminder's name and its time, and a "Hecho" action.
+  - The app also lists today's occurrences with a "Hecho" button.
+  - A log entry is written only when the user taps "Hecho". It stores the reminder name at that moment, the scheduled date and time, and the time it was marked. A wrong tap can be undone the same day.
+  - Notifications survive a reboot and a time zone or clock change. Deleting a reminder cancels its alerts and keeps its past log entries.
+- **S4. PDF export.** User: "y luego lo pueda pasar a un PDF y pasárselo a un médico si fuera necesario".
+  - A "Exportar recordatorios" action produces a plain-table PDF, "Mis recordatorios", for a chosen range (the last 90 days by default). The columns are date, scheduled time, name, and marked time.
+  - There is no summary, percentage, adherence figure or interpretation.
+  - It follows the records-export file rules of M2: one temporary folder, the system share sheet only, deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase.
+- **S5. Language.** User: "no pongas medicación, pon recordatorio y ya esta".
+  - No user-facing string, notification channel, store text or doc uses "medicación", "medicamento", "pastilla", "dosis" or any drug term. The feature is "Recordatorios" and "Recordatorio".
+  - The WEL-6 and WEL-4 language tests scan the new strings. A test also pins that none of those words appears in strings.xml or Localizable.xcstrings.
+  - The name the user types is user content: it is shown only on the device and is never checked or rewritten.
+- **S6. Privacy.**
+  - Reminders and their log live only on the device, in the encrypted database (PRIV-1), and are erased with "Borrar mis datos".
+  - They are never sent to the edge or included in any `AgentRequest`. They are not part of the "Exportar mis registros" CSV or PDF.
+  - The privacy policy and the records-of-processing describe the new local data. No data type collected by the edge changes.
+
+## Tasks
+
+| ID | Specs | Unit | Route | Status | Commit |
+|----|-------|------|-------|--------|--------|
+| T1 | S1 | Exercise illustrations, Android and iOS, from one SVG source | delegated (parallel unit, writer A) | pending | |
+| T2 | S2, S3, S4, S5 | Shared KMP `reminder` rules: validation, occurrence and alert times, log row and PDF column rules, plus a golden vector | delegated (writer B) | pending | |
+| T3 | S2, S3, S4, S5, S6 | Android: encrypted tables and migration, scheduling, notification action, settings screens, today list, PDF, erase | delegated (parallel unit, writer C) | pending | |
+| T4 | S2, S3, S4, S5, S6 | iOS: GRDB tables and migration, UNUserNotificationCenter scheduling (64 pending limit), action, screens, PDF, erase | delegated (parallel unit, writer D) | pending | |
+| T5 | S6 | Legal text in `edge/src/legal/`, records of processing, DPIA note, launch checklist | inline | pending | |
+
+Route evidence:
+- T1 and T2 run in parallel: disjoint surfaces, each several files.
+- T3 and T4 run in parallel after T2 merges. Their surfaces are disjoint (android/ and ios/).
+
+## Log
+
+- L1 (2026-11-29, user, verbatim): "Bueno, necesito que hagas una cosa, que le añadas una imagen a los ejercicios más o menos de cómo hay que hacerlo. Es decir, el momento que elijas hacer un ejercicio, que le muestre una imagen sencilla de cómo debe posicionarse y todo esto en la parte de los ejercicios. Y necesito que en la parte de los recordatorios en configuración, que primero permitas poner la cantidad de medicamentos que ella quiera recordar, a qué horas debe tomar y a qué horas quiere que salga la alarma y qué días. Entonces créame una pestaña de configuración para los recordatorios donde pueda ponerle nombre a cada uno y que le vaya recordando el sistema para que registre también cuando se toma la medicación y luego lo pueda pasar a un PDF y pasárselo a un médico si fuera necesario."
+- L2 (2026-11-29, user, verbatim answer to the WEL-4 question): "La medicación no es algo de la app, nosotros lo tomamos como un recordatorio del que guardamos registro cuando lo haga, pero el nombre al recordatorio lo pondrá ell usuario como quiera, no pongas medicación, pon recordatorio y ya esta, no es muy diferente de una alarma, solo que nosotros guardamos registro de ella cuando el usuario lo apruebe"
+- L3 (2026-11-29): decision. Generic personal reminders, which keep WEL-4, WEL-6 and the store position unchanged. The alert is an offset before the time, so "a qué horas debe tomar" is the time and "a qué horas quiere que salga la alarma" is the alert.
