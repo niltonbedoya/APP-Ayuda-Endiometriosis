@@ -59,6 +59,7 @@ struct ExportScreen: View {
                 }
             }
         }
+        .onAppear { model.appeared() }
         .task(id: model.range) { await model.load() }
         .sheet(item: Binding(get: { model.shareFile }, set: { if $0 == nil { model.finishShare() } })) { file in
             let model = self.model

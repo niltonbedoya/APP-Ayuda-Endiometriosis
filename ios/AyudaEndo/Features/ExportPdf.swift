@@ -1,3 +1,4 @@
+@preconcurrency import Shared
 import Foundation
 import UIKit
 

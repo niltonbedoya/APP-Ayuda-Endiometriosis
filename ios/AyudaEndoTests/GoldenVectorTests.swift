@@ -45,13 +45,14 @@ final class GoldenVectorTests: XCTestCase {
             }
         }
         print("\(file): \(cases.count) cases executed, \(failures.count) failed")
-        XCTAssertTrue(failures.isEmpty, "\(file) failures:\n" + failures.joined(separator: "\n"))
+        // One line: the CI log keeps only the first line of a failure message.
+        XCTAssertTrue(failures.isEmpty, "\(file) failures: " + failures.joined(separator: " | "))
     }
 
     private static func caseName(_ item: Any) -> String { (item as? [String: Any])?["name"] as? String ?? "?" }
 
     private static func mismatch<T: Equatable>(_ expected: T, _ actual: T) -> String? {
-        expected == actual ? nil : "expected <\(expected)> but was <\(actual)>"
+        expected == actual ? nil : "expected \(String(reflecting: expected)) but was \(String(reflecting: actual))"
     }
 
     // MARK: Vectors
@@ -200,7 +201,15 @@ final class GoldenVectorTests: XCTestCase {
             )
             let dates = rows.map { CivilDate.shared.isoDate(epochDay: $0.epochDay) }
             if let problem = Self.mismatch(try K.strings(entry["expected_dates"]), dates) { return "dates \(problem)" }
-            return Self.mismatch(try K.string(entry["expected_csv"]), ExportRules.shared.csv(rows: rows)).map { "csv \($0)" }
+            // Compared as UTF-8 bytes, with the BOM checked on its own: a JSON parser may drop a leading U+FEFF.
+            let csv = ExportRules.shared.csv(rows: rows)
+            guard Array(csv.utf8).starts(with: [0xEF, 0xBB, 0xBF]) else { return "csv does not start with the BOM" }
+            let expected = try K.string(entry["expected_csv"])
+            func body(_ text: String) -> [UInt8] {
+                let bytes = Array(text.utf8)
+                return bytes.starts(with: [0xEF, 0xBB, 0xBF]) ? Array(bytes.dropFirst(3)) : bytes
+            }
+            return body(expected) == body(csv) ? nil : "csv expected \(expected.debugDescription) but was \(csv.debugDescription)"
         }
     }
 
