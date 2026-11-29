@@ -405,6 +405,8 @@ enum AndroidStringKeys {
         "export_pdf_page",
         "checkbox_checked",
         "checkbox_unchecked",
+        "reminders_notification_body",
+        "reminders_notification_done",
     ]
 
     static let plurals: [String] = [

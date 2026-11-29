@@ -26,6 +26,7 @@ final class DeviceDataEraserTests: XCTestCase {
         }
         return DeviceDataEraser(
             cancelReminder: { try step("cancelReminder") },
+            cancelReminderAlerts: { try step("cancelReminderAlerts") },
             clearDatabase: { try step("clearDatabase") },
             deleteDatabaseFiles: { try step("deleteDatabaseFiles") },
             wipePassphrase: { try step("wipePassphrase") },
@@ -34,7 +35,7 @@ final class DeviceDataEraserTests: XCTestCase {
         )
     }
 
-    private let order = ["cancelReminder", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "clearPreferences"]
+    private let order = ["cancelReminder", "cancelReminderAlerts", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "clearPreferences"]
 
     func testStepsRunInAndroidOrder() async throws {
         let log = StepLog()
@@ -45,7 +46,7 @@ final class DeviceDataEraserTests: XCTestCase {
     func testEveryStepRunsAndTheFirstRemovalFailureIsThrown() async {
         let log = StepLog()
         do {
-            try await eraser(log, failing: ["cancelReminder", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles"]).eraseAll()
+            try await eraser(log, failing: ["cancelReminder", "cancelReminderAlerts", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles"]).eraseAll()
             XCTFail("a failed removal was not reported")
         } catch {
             XCTAssertEqual(error as? StepFailure, StepFailure(step: "cancelReminder"))
@@ -67,7 +68,7 @@ final class DeviceDataEraserTests: XCTestCase {
         } catch {
             XCTAssertTrue(error is CancellationError)
         }
-        XCTAssertEqual(log.all, Array(order.prefix(3)))
+        XCTAssertEqual(log.all, Array(order.prefix(4)))
     }
 
     /// The real steps on a real database: nothing survives, and a rebuilt stack starts empty with a new key.
@@ -85,6 +86,15 @@ final class DeviceDataEraserTests: XCTestCase {
         try await SQLiteCheckInRepository(database: database).save(Fixtures.checkIn())
         try await SQLiteNutritionPlanRepository(database: database).saveActive(XCTUnwrap(StoredNutritionPlan(validating: Fixtures.planJson)))
         try await SQLiteInstallTokenStore(database: database).save("install-token")
+        // S6: a personal reminder, its log entry and its notifications; the check-in reminder is cancelled on its own.
+        try await SQLiteReminderRepository(database: database).save(ReminderValue(id: "r1", name: "Agua", times: [480], days: [1], alertOffset: .atTime))
+        _ = try await SQLiteReminderLogRepository(database: database).mark(
+            ReminderLogValue(reminderId: "r1", name: "Agua", scheduledDay: 20787, scheduledMinute: 480, markedDay: 20787, markedMinute: 481, key: "r1:20787:480")
+        )
+        let center = FakeReminderCenter()
+        center.pending.set(["reminder.r1:20794:480", NotificationReminderScheduler.identifier])
+        center.delivered.set(["reminder.r1:20787:480"])
+        let alerts = await ReminderAlertScheduler(reminders: SQLiteReminderRepository(database: database), center: center, clock: FixedClock())
         let oldKey = try XCTUnwrap(storage.keychain.item())
         // An export left by an interrupted share, and a PDF an earlier version left in its old folder.
         let legacyFolder = directory.url.appendingPathComponent("reports", isDirectory: true)
@@ -96,6 +106,7 @@ final class DeviceDataEraserTests: XCTestCase {
 
         let eraser = DeviceDataEraser(
             cancelReminder: {},
+            cancelReminderAlerts: { await alerts.cancelAll() },
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
@@ -111,6 +122,8 @@ final class DeviceDataEraserTests: XCTestCase {
         XCTAssertFalse(location.allFileURLs.contains { FileManager.default.fileExists(atPath: $0.path) })
         XCTAssertNil(storage.keychain.item())
         XCTAssertFalse(settings.isReminderEnabled())
+        XCTAssertEqual(center.pending.current, [NotificationReminderScheduler.identifier], "only the check-in request is left for its own step")
+        XCTAssertEqual(center.delivered.current, [])
         do {
             _ = try await SQLiteCheckInRepository(database: database).get(date: Fixtures.day)
             XCTFail("the erased database was reopened")
@@ -122,6 +135,10 @@ final class DeviceDataEraserTests: XCTestCase {
         let checkIn = try await SQLiteCheckInRepository(database: rebuilt.database).get(date: Fixtures.day)
         let plan = try await SQLiteNutritionPlanRepository(database: rebuilt.database).getActive()
         let token = try await SQLiteInstallTokenStore(database: rebuilt.database).get()
+        let reminders = try await SQLiteReminderRepository(database: rebuilt.database).all()
+        let entries = try await SQLiteReminderLogRepository(database: rebuilt.database).entries(scheduledFrom: 0, to: 100_000)
+        XCTAssertEqual(reminders, [])
+        XCTAssertEqual(entries, [])
         XCTAssertNil(checkIn)
         XCTAssertNil(plan)
         XCTAssertNil(token)

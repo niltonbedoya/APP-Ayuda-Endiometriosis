@@ -4617,6 +4617,28 @@
           }
         }
       }
+    },
+    "reminders_notification_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto a las %1$@"
+          }
+        }
+      }
+    },
+    "reminders_notification_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

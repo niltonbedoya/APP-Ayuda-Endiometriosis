@@ -43,15 +43,20 @@ final class DataContainer: Sendable {
         self.reminderSettings = reminderSettings
     }
 
-    /// The eraser for "Borrar todos mis datos" and "Empezar de nuevo". [reminders] is the notification
-    /// scheduler, which the UI layer owns.
-    func makeEraser(reminders: any ReminderScheduler) -> DeviceDataEraser {
+    /// The eraser for "Borrar todos mis datos" and "Empezar de nuevo". [checkInReminder] is the daily check-in
+    /// notification scheduler and [cancelReminderAlerts] removes every personal reminder notification; the UI layer
+    /// owns both.
+    func makeEraser(
+        checkInReminder: any ReminderScheduler,
+        cancelReminderAlerts: @escaping @Sendable () async -> Void
+    ) -> DeviceDataEraser {
         let database = self.database
         let location = self.location
         let passphrases = self.passphrases
         let settings = self.reminderSettings
         return DeviceDataEraser(
-            cancelReminder: { try await reminders.cancel() },
+            cancelReminder: { try await checkInReminder.cancel() },
+            cancelReminderAlerts: cancelReminderAlerts,
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },

@@ -405,4 +405,6 @@ enum L10nKey: String, CaseIterable, Sendable {
     case export_pdf_page
     case checkbox_checked
     case checkbox_unchecked
+    case reminders_notification_body
+    case reminders_notification_done
 }
