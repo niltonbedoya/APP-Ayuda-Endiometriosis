@@ -96,7 +96,7 @@ fun ConsentScreen(record: ConsentRecord?, mode: ConsentMode, contentPadding: Pad
         }
         SupportingText(stringResource(R.string.consent_intro))
         ConsentSection(R.string.consent_section_medical_title, R.string.consent_section_medical_body)
-        ConsentSection(R.string.consent_section_emergency_title, R.string.consent_section_emergency_body)
+        ConsentSection(R.string.consent_section_help_title, R.string.consent_section_help_body)
         ConsentSection(
             R.string.consent_section_data_title,
             R.string.consent_section_data_body,

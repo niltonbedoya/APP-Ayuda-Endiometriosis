@@ -35,7 +35,7 @@ struct ConsentScreen: View {
             }
             SupportingText(text: L10n.string(.consent_intro))
             ConsentSection(title: .consent_section_medical_title, bodies: [.consent_section_medical_body])
-            ConsentSection(title: .consent_section_emergency_title, bodies: [.consent_section_emergency_body])
+            ConsentSection(title: .consent_section_help_title, bodies: [.consent_section_help_body])
             ConsentSection(
                 title: .consent_section_data_title,
                 bodies: [.consent_section_data_body, .consent_section_data_menu_body, .consent_section_data_offline_body]

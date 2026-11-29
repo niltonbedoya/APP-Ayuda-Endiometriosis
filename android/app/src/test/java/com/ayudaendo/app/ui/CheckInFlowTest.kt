@@ -52,7 +52,7 @@ class CheckInFlowTest {
         rule.setMareaApp(container)
         openCheckIn()
 
-        rule.onNodeWithContentDescription("Dolor 10 de 10").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Molestia 10 de 10").performScrollTo().performClick()
         listOf(
             "¿Cómo ha empezado este dolor?",
             "De golpe",
@@ -79,7 +79,7 @@ class CheckInFlowTest {
         openCheckIn()
 
         rule.onNodeWithTag(CheckInTags.SAVE).performScrollTo().assertIsNotEnabled()
-        rule.onNodeWithContentDescription("Dolor 2 de 10").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Molestia 2 de 10").performScrollTo().performClick()
         rule.onNodeWithText("De golpe").assertDoesNotExist()
         tap("Mucha")
         tap("Un poco")
@@ -87,7 +87,7 @@ class CheckInFlowTest {
         rule.onNodeWithTag(CheckInTags.SAVE).performScrollTo().performClick()
 
         rule.awaitText("Registrado hoy")
-        rule.onNodeWithContentDescription("Día tranquilo").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Buen día").performScrollTo().assertIsDisplayed()
         assertEquals(TrafficLight.GREEN, runBlocking { container.checkIns.observe(TODAY).first() }!!.trafficLight)
     }
 

@@ -77,7 +77,7 @@ struct HomeScreen: View {
                     if state.lowConfidence {
                         SupportingText(text: L10n.string(.home_low_confidence))
                     }
-                    SupportingText(text: L10n.string(.home_risk_window_note))
+                    SupportingText(text: L10n.string(.home_low_energy_note))
                 }
             }
             if model.loaded {
@@ -119,10 +119,10 @@ struct CheckInScreen: View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.checkin_title), onBack: onClose)
             SectionCard {
-                QuestionTitle(text: L10n.string(.checkin_pain_question))
-                SupportingText(text: L10n.string(.checkin_pain_hint))
+                QuestionTitle(text: L10n.string(.checkin_discomfort_question))
+                SupportingText(text: L10n.string(.checkin_discomfort_hint))
                 ChoiceChips(
-                    options: CheckInValues.discomfortRange.map { ChoiceOption(value: $0, label: String($0), description: L10n.format(.checkin_pain_option, $0)) },
+                    options: CheckInValues.discomfortRange.map { ChoiceOption(value: $0, label: String($0), description: L10n.format(.checkin_discomfort_option, $0)) },
                     selected: form.discomfort
                 ) { model.setPain($0) }
             }
@@ -141,7 +141,7 @@ struct CheckInScreen: View {
                 ) { model.setBloating($0) }
             }
             SectionCard {
-                QuestionTitle(text: L10n.string(.checkin_bleeding_question))
+                QuestionTitle(text: L10n.string(.checkin_flow_question))
                 DescribedChoiceList(
                     options: FlowLevelValue.allCases.map {
                         ChoiceOption(value: $0, label: Labels.flow($0), description: Labels.flowDescription($0))

@@ -116,11 +116,11 @@ class MovementFlowTest {
         openMovement()
 
         rule.onNodeWithText("Aún no has registrado cómo estás hoy").assertIsDisplayed()
-        rule.onNodeWithText("Recuperación suave", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Movimiento suave", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Respiración diafragmática").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Al tomar aire, deja que la tripa suba y el suelo pélvico baje.", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("3 series · 60 s", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.")
+        rule.onNodeWithText("Para si notas más molestia, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.")
             .performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Marea es una herramienta de bienestar", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE_UNAVAILABLE, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
@@ -140,7 +140,7 @@ class MovementFlowTest {
         rule.setMareaApp(container)
         openMovement()
 
-        rule.onNodeWithText("Día tranquilo", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("Buen día", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithText("Fuerza progresiva", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("(actualmente, Google Gemini)", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE).performScrollTo().assertIsEnabled().performClick()
@@ -163,7 +163,7 @@ class MovementFlowTest {
         rule.setMareaApp(container)
         openMovement()
 
-        rule.onNodeWithText("Hoy toca cuidarte", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Hoy es un día para ir con calma", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE).performScrollTo().performClick()
         rule.awaitTag(MovementTags.NOTICE)
         rule.onNodeWithText("No hemos podido personalizar la sesión ahora. Seguimos con la sesión de hoy.").performScrollTo().assertIsDisplayed()

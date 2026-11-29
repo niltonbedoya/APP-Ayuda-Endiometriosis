@@ -1,11 +1,13 @@
 name: Edge
 
+# The WEL-6 glossary test (edge/tests/invariants/wellness_language.test.ts) also reads the app strings, the
+# store listing drafts and the glossary in spec-delta.md, so a change to any of them runs this workflow.
 on:
   pull_request:
-    paths: ['edge/**', 'shared/contracts/**', '.github/workflows/edge.yml']
+    paths: ['edge/**', 'shared/contracts/**', 'android/app/src/main/res/values/strings.xml', 'ios/AyudaEndo/Resources/Localizable.xcstrings', 'docs/store/**', 'openspec/changes/wellness-repositioning/spec-delta.md', '.github/workflows/edge.yml']
   push:
     branches: [main]
-    paths: ['edge/**', 'shared/contracts/**', '.github/workflows/edge.yml']
+    paths: ['edge/**', 'shared/contracts/**', 'android/app/src/main/res/values/strings.xml', 'ios/AyudaEndo/Resources/Localizable.xcstrings', 'docs/store/**', 'openspec/changes/wellness-repositioning/spec-delta.md', '.github/workflows/edge.yml']
 
 concurrency:
   group: edge-${{ github.ref }}

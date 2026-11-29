@@ -211,10 +211,10 @@ private fun DayDetail(title: String, record: DailyCheckIn?) {
         }
         StatusBadge(record.trafficLight)
         val checkIn = record.checkIn
-        DetailLine(stringResource(R.string.detail_pain, checkIn.discomfort))
+        DetailLine(stringResource(R.string.detail_discomfort, checkIn.discomfort))
         DetailLine(stringResource(R.string.detail_energy, stringResource(Labels.energy(checkIn.energy))))
         DetailLine(stringResource(R.string.detail_bloating, stringResource(Labels.bloating(checkIn.bloating))))
-        DetailLine(stringResource(R.string.detail_bleeding, stringResource(Labels.flow(checkIn.flowLevel))))
+        DetailLine(stringResource(R.string.detail_flow, stringResource(Labels.flow(checkIn.flowLevel))))
         record.note?.let { DetailLine(stringResource(R.string.detail_note, it)) }
     }
 }

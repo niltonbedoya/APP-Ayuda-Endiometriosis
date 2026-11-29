@@ -56,10 +56,10 @@ fun CheckInScreen(
         ScreenTitle(stringResource(R.string.checkin_title), onBack = onClose)
 
         SectionCard {
-            QuestionTitle(stringResource(R.string.checkin_pain_question))
-            SupportingText(stringResource(R.string.checkin_pain_hint))
+            QuestionTitle(stringResource(R.string.checkin_discomfort_question))
+            SupportingText(stringResource(R.string.checkin_discomfort_hint))
             ChoiceChips(
-                options = CheckIn.DISCOMFORT_RANGE.map { ChoiceOption(it, it.toString(), stringResource(R.string.checkin_pain_option, it)) },
+                options = CheckIn.DISCOMFORT_RANGE.map { ChoiceOption(it, it.toString(), stringResource(R.string.checkin_discomfort_option, it)) },
                 selected = draft.discomfort,
                 onSelect = actions::setPain,
             )
@@ -84,7 +84,7 @@ fun CheckInScreen(
         }
 
         SectionCard {
-            QuestionTitle(stringResource(R.string.checkin_bleeding_question))
+            QuestionTitle(stringResource(R.string.checkin_flow_question))
             DescribedChoiceList(
                 options = FlowLevel.entries.map {
                     ChoiceOption(it, stringResource(Labels.flow(it)), stringResource(Labels.flowDescription(it)))

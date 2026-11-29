@@ -69,7 +69,7 @@ class ExportPdfTest {
 
         assertEquals(ExportBlock.Title("Mis registros"), blocks.first())
         assertTrue(text, text.contains("Del 15 de noviembre de 2026 al 28 de noviembre de 2026."))
-        assertTrue(text, text.contains("Registro personal de bienestar. No es un informe médico."))
+        assertTrue(text, text.contains("Registro personal de bienestar, tal como lo anotaste, sin interpretación."))
     }
 
     @Test
@@ -82,8 +82,8 @@ class ExportPdfTest {
         )
         assertEquals(
             listOf(
-                listOf("26 nov 2026", "3", "4", "2", "Leve", "Día de cuidado", "Paseo corto por la tarde"),
-                listOf("27 nov 2026", "8", "4", "2", "Abundante", "Día de crisis", ""),
+                listOf("26 nov 2026", "3", "4", "2", "Leve", "Día moderado", "Paseo corto por la tarde"),
+                listOf("27 nov 2026", "8", "4", "2", "Abundante", "Día de descanso", ""),
             ),
             table.rows,
         )
