@@ -280,6 +280,16 @@ enum KotlinBuilder {
         )
     }
 
+    static func exportDay(_ value: Any?) throws -> ExportDay {
+        let o = try object(value)
+        return ExportDay(
+            epochDay: try int(o["day"]),
+            checkIn: try checkIn(o["checkin"]),
+            trafficLight: try trafficLight(o["traffic_light"]),
+            note: try ifPresent(o["note"], string)
+        )
+    }
+
     static func reportDay(_ value: Any?) throws -> ReportDay {
         let o = try object(value)
         return ReportDay(

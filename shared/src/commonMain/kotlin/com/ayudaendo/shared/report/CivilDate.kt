@@ -17,6 +17,21 @@ object CivilDate {
         return era * 146_097 + dayOfEra - 719_468
     }
 
+    /** [epochDay] as ISO `yyyy-MM-dd`, the inverse of [epochDay] for years 0 to 9999. */
+    fun isoDate(epochDay: Int): String {
+        // Civil from days (H. Hinnant), the inverse of the formula above.
+        val z = epochDay + 719_468
+        val era = (if (z >= 0) z else z - 146_096) / 146_097
+        val dayOfEra = z - era * 146_097
+        val yearOfEra = (dayOfEra - dayOfEra / 1_460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+        val dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        val monthIndex = (5 * dayOfYear + 2) / 153
+        val day = dayOfYear - (153 * monthIndex + 2) / 5 + 1
+        val month = if (monthIndex < 10) monthIndex + 3 else monthIndex - 9
+        val year = yearOfEra + era * 400 + if (month <= 2) 1 else 0
+        return "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
+    }
+
     private fun daysIn(year: Int, month: Int): Int =
         if (month == 2 && isLeap(year)) 29 else DAYS_IN_MONTH[month - 1]
 

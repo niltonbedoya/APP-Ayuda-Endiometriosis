@@ -172,6 +172,39 @@ final class GoldenVectorTests: XCTestCase {
         }
     }
 
+    /// R4 (M2): the "Exportar mis registros" CSV, byte for byte, and the rows it lists.
+    func testExportColumnsVectors() throws {
+        let file = try load("export_columns.json")
+        XCTAssertEqual(try K.strings(file["columns"]), ExportRules.shared.CSV_COLUMNS, "export_columns.json columns")
+        runAll(
+            "export_columns.json#field_cases",
+            rulesVersion: file["rules_version"],
+            expectedVersion: ExportRules.shared.RULES_VERSION,
+            cases: file["field_cases"],
+            name: Self.caseName
+        ) { item in
+            let entry = try K.object(item)
+            return Self.mismatch(try K.string(entry["expected"]), ExportRules.shared.field(value: try K.string(entry["raw"])))
+        }
+        runAll(
+            "export_columns.json#cases",
+            rulesVersion: file["rules_version"],
+            expectedVersion: ExportRules.shared.RULES_VERSION,
+            cases: file["cases"],
+            name: Self.caseName
+        ) { item in
+            let entry = try K.object(item)
+            let rows = ExportRules.shared.rows(
+                from: try K.int(entry["from"]),
+                to: try K.int(entry["to"]),
+                days: try K.list(entry["days"], K.exportDay)
+            )
+            let dates = rows.map { CivilDate.shared.isoDate(epochDay: $0.epochDay) }
+            if let problem = Self.mismatch(try K.strings(entry["expected_dates"]), dates) { return "dates \(problem)" }
+            return Self.mismatch(try K.string(entry["expected_csv"]), ExportRules.shared.csv(rows: rows)).map { "csv \($0)" }
+        }
+    }
+
     /// P9-S1 (ADR-0008): the `isLegible` contract, with the file's fixed `today`.
     func testScanLegibilityVectors() throws {
         let file = try load("scan_legibility.json")

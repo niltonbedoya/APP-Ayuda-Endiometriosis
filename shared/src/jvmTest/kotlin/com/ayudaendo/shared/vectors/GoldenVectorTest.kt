@@ -5,6 +5,9 @@ import com.ayudaendo.shared.checkin.TrafficLightClassifier
 import com.ayudaendo.shared.cycle.CycleEngine
 import com.ayudaendo.shared.cycle.CycleForecast
 import com.ayudaendo.shared.cycle.CycleInput
+import com.ayudaendo.shared.export.ExportDay
+import com.ayudaendo.shared.export.ExportRules
+import com.ayudaendo.shared.report.CivilDate
 import com.ayudaendo.shared.model.BiologicalState
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.RiskIntensity
@@ -139,6 +142,20 @@ class GoldenVectorTest {
     }
 
     @Test
+    fun exportColumnsVectors() {
+        val file = load<ExportVectorFile>("export_columns.json")
+        assertEquals(ExportRules.CSV_COLUMNS, file.columns, "export_columns.json columns")
+        runAll("export_columns.json#field_cases", file.rulesVersion, file.fieldCases, { it.name }, ExportRules.RULES_VERSION) { case ->
+            mismatch(case.expected, ExportRules.field(case.raw))
+        }
+        runAll("export_columns.json#cases", file.rulesVersion, file.cases, { it.name }, ExportRules.RULES_VERSION) { case ->
+            val rows = ExportRules.rows(case.from, case.to, case.days)
+            mismatch(case.expectedDates, rows.map { CivilDate.isoDate(it.epochDay) })?.let { "dates $it" }
+                ?: mismatch(case.expectedCsv, ExportRules.csv(rows))?.let { "csv $it" }
+        }
+    }
+
+    @Test
     fun scanLegibilityVectors() {
         val file = load<ScanVectorFile>("scan_legibility.json")
         runAll("scan_legibility.json", file.rulesVersion, file.cases, { it.name }, ScanRules.RULES_VERSION) { case ->
@@ -167,6 +184,28 @@ class GoldenVectorTest {
 private data class VectorFile<C>(
     @SerialName("rules_version") val rulesVersion: String,
     val cases: List<C>,
+)
+
+@Serializable
+private data class ExportVectorFile(
+    @SerialName("rules_version") val rulesVersion: String,
+    val notes: String,
+    val columns: List<String>,
+    @SerialName("field_cases") val fieldCases: List<FieldCase>,
+    val cases: List<ExportCase>,
+)
+
+@Serializable
+private data class FieldCase(val name: String, val raw: String, val expected: String)
+
+@Serializable
+private data class ExportCase(
+    val name: String,
+    val from: Int,
+    val to: Int,
+    val days: List<ExportDay>,
+    @SerialName("expected_dates") val expectedDates: List<String>,
+    @SerialName("expected_csv") val expectedCsv: String,
 )
 
 @Serializable
