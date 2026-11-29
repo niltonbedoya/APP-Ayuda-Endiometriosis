@@ -19,7 +19,8 @@ Do not select any medical category: medical reference and education, condition m
 - it does not evaluate what the user logs;
 - it does not suggest care, products or medication;
 - it does not read medical documents;
-- "Cuándo consultar" is a static page of general guidance that never reads the user's records.
+- "Cuándo consultar" is a static page of general guidance that never reads the user's records;
+- "Recordatorios" are generic, user-named alarms with a local log of what the user marked done. The app never names, suggests or schedules a product, a drug or a dose, and never evaluates the log.
 
 Selecting a medical category would ask for regulatory proof that Marea does not have, because it does not need it.
 

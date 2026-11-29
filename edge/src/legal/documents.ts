@@ -80,9 +80,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: 'Qué datos se guardan y dónde',
       blocks: [
-        'Tus registros diarios (molestia física, energía, hinchazón, flujo menstrual y la nota del día), los datos de tu ciclo (inicio del último periodo, duración del ciclo y del periodo), tu menú, la versión y la fecha de tu consentimiento y un identificador anónimo de instalación se guardan solo en tu teléfono.',
+        'Tus registros diarios (molestia física, energía, hinchazón, flujo menstrual y la nota del día), los datos de tu ciclo (inicio del último periodo, duración del ciclo y del periodo), tu menú, tus recordatorios personales y cuándo marcaste cada uno como hecho, la versión y la fecha de tu consentimiento y un identificador anónimo de instalación se guardan solo en tu teléfono.',
         'Los datos de tu ciclo y tus registros son datos relativos a la salud. Se guardan cifrados con SQLCipher, con una clave que solo existe en este dispositivo (Android Keystore o el llavero de iOS), y no se incluyen en las copias de seguridad. No tenemos ninguna copia en nuestro servidor.',
         'La hora del recordatorio diario, si lo activas, se guarda también en el teléfono.',
+        'Los recordatorios personales que creas (el nombre que les pones, sus horas, sus días y su aviso) y su historial se guardan cifrados, igual que tus registros, y nunca se envían a nuestro servidor. Solo salen del teléfono si exportas su PDF y lo compartes tú.',
       ],
     },
     {
@@ -143,7 +144,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         {
           list: [
             'acceso y portabilidad: «Exportar mis registros» en Ajustes crea un PDF o un CSV con tus registros diarios;',
-            'supresión: «Borrar todos mis datos» en Ajustes elimina de este teléfono tus registros, tu perfil, tu menú y tu consentimiento, al momento;',
+            'supresión: «Borrar todos mis datos» en Ajustes elimina de este teléfono tus registros, tu perfil, tu menú, tus recordatorios y su historial y tu consentimiento, al momento;',
             'retirada del consentimiento: borrar tus datos retira tu consentimiento, y desde entonces la app no envía nada.',
           ],
         },
