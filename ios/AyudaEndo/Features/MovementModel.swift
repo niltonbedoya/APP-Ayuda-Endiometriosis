@@ -311,7 +311,7 @@ enum ExerciseCopy {
     /// S1: the asset of the decorative posture drawing for a catalog id (`tools/illustrations/generate.mjs`), or nil
     /// when the app has none, so an unknown id shows no drawing. It never replaces the cues.
     static func illustration(_ exerciseId: String) -> String? {
-        let name = "exercise_(exerciseId)"
+        let name = "exercise_\(exerciseId)"
         return UIImage(named: name, in: .main, with: nil) == nil ? nil : name
     }
 
