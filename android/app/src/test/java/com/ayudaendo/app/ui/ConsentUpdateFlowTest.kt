@@ -1,31 +1,42 @@
 package com.ayudaendo.app.ui
 
+import android.app.Application
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.BuildConfig
 import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
+import com.ayudaendo.shared.consent.ConsentDocument
+import com.ayudaendo.shared.consent.ConsentRules
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
 /**
- * Consent version 2 (Phase 5): the menu feature sends a minimal summary to the edge, so the text changed
- * materially and everyone who accepted version 1 is asked again before the app opens.
+ * Consent v5 (M6): the privacy policy, the terms of use and the wellness disclaimer, each accepted with its own
+ * checkbox. Everyone who accepted an earlier text (v4 included) is asked again before the app opens, and until then
+ * nothing is sent to the edge.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -38,40 +49,76 @@ class ConsentUpdateFlowTest {
     @After
     fun closeDatabase() = container.database.close()
 
-    private fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
-
-    private fun acceptedAnEarlierText(version: Int = 1) = runBlocking {
+    private fun acceptedAnEarlierText(version: Int) = runBlocking {
         container.consents.save(ConsentRecord(version = version, acceptedAt = Instant.EPOCH))
         container.profiles.save(sampleProfile())
     }
 
+    private fun check(document: ConsentDocument) = rule.onNodeWithTag(ConsentTags.check(document)).performScrollTo().performClick()
+
+    private fun acceptButton() = rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo()
+
     @Test
-    fun anAcceptanceOfThePreviousTextRoutesBackToTheConsentScreen() {
-        // Version 3 covered sending only for menus, not for personalizing the movement session.
-        acceptedAnEarlierText(version = 3)
+    fun aVersion4AcceptanceRoutesToTheVersion5ScreenAndNothingIsSent() {
+        acceptedAnEarlierText(version = 4)
         rule.setMareaApp(container)
 
         rule.awaitTag(ConsentTags.ACCEPT)
-        rule.onNodeWithText("Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea.").assertIsDisplayed()
+        rule.onNodeWithText("Hemos actualizado estos textos. Léelos de nuevo para seguir usando Marea.").assertIsDisplayed()
         rule.onNodeWithTag(NavTags.HOME).assertDoesNotExist()
-        rule.onNodeWithText("Versión 4 del consentimiento").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Versión 5 del consentimiento").performScrollTo().assertIsDisplayed()
+        assertEquals("nothing reaches the edge before v5 is accepted", emptyList<Any>(), container.agentGateway.requests)
+        assertEquals(4, runBlocking { container.consents.observe().first() }!!.version)
     }
 
     @Test
-    fun acceptingTheNewTextOpensTheApp() {
-        acceptedAnEarlierText()
+    fun theAcceptButtonStaysDisabledUntilAllThreeAreCheckedThenOpensTheApp() {
+        acceptedAnEarlierText(version = 4)
         rule.setMareaApp(container)
         rule.awaitTag(ConsentTags.ACCEPT)
 
-        tap("Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
-        tap(
-            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
-                "un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
-        )
-        rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().performClick()
+        acceptButton().assertIsNotEnabled()
+        rule.onNodeWithText("Marca las tres casillas para continuar.").performScrollTo().assertIsDisplayed()
+        check(ConsentDocument.WELLNESS_DISCLAIMER)
+        acceptButton().assertIsNotEnabled()
+        check(ConsentDocument.TERMS_OF_USE)
+        acceptButton().assertIsNotEnabled()
+        check(ConsentDocument.PRIVACY_POLICY)
+        acceptButton().assertIsEnabled()
+        check(ConsentDocument.TERMS_OF_USE)
+        acceptButton().assertIsNotEnabled()
+        check(ConsentDocument.TERMS_OF_USE)
+        acceptButton().assertIsEnabled().performClick()
 
         rule.awaitTag(HomeTags.CHECK_IN)
-        assertEquals(4, runBlocking { container.consents.observe().first() }!!.version)
+        assertEquals(5, runBlocking { container.consents.observe().first() }!!.version)
+    }
+
+    @Test
+    fun eachDocumentHasAnExplicitCheckboxASummaryAndALinkToItsPublicPage() {
+        rule.setMareaApp(container)
+        rule.awaitTag(ConsentTags.ACCEPT)
+
+        rule.onNodeWithText("Acepto el aviso de bienestar: entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
+            .performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("He leído y acepto los términos de uso.").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(
+            "He leído la política de privacidad y doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este " +
+                "dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito " +
+                "para prepararlo (artículo 9.2.a del RGPD).",
+        ).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("sin finalidad médica ni diagnóstica", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Cuándo consultar", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("legislación española", substring = true).performScrollTo().assertIsDisplayed()
+
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        for (document in ConsentDocument.entries) {
+            rule.onNodeWithTag(ConsentTags.link(document)).performScrollTo().assertIsDisplayed().performClick()
+            val opened = shadowOf(application).nextStartedActivity
+            assertEquals(Intent.ACTION_VIEW, opened.action)
+            assertEquals(ConsentRules.documentUrl(BuildConfig.EDGE_BASE_URL, document), opened.dataString)
+        }
+        assertTrue(ConsentRules.documentUrl(BuildConfig.EDGE_BASE_URL, ConsentDocument.PRIVACY_POLICY)!!.endsWith("/legal/privacidad"))
     }
 
     @Test
@@ -91,12 +138,8 @@ class ConsentUpdateFlowTest {
                 "a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. " +
                 "Nunca se envían tus notas, tu nombre ni tu historial.",
         ).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText(
-            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
-                "un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
-        ).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("en el servidor no se guarda nada", substring = true).assertDoesNotExist()
         rule.onNodeWithText("Todo lo demás funciona sin conexión.").performScrollTo().assertIsDisplayed()
-        assertEquals(4, ConsentPolicy.CURRENT_VERSION)
+        assertEquals(5, ConsentPolicy.CURRENT_VERSION)
     }
 }

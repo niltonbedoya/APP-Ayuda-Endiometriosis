@@ -114,7 +114,7 @@ The pure rules both apps apply on the device live in `shared/src/commonMain` (P8
 |------|--------------------|
 | Check-in form | `checkin.CheckInDraft` (`toCheckIn`, `toCheckInOrNull`, `normalizedNote`, `CheckInDraft.from`) |
 | Profile form | `profile.ProfileRules.validate` → `Set<ProfileError>`; ranges are the cycle engine's |
-| Consent and app gate | `consent.ConsentRules` (`CURRENT_VERSION`, `isCurrent`, `gate`) and `consent.AppGate` |
+| Consent and app gate | `consent.ConsentRules` (`CURRENT_VERSION` = 5, `isCurrent`, `gate`, `canAccept`, `documentUrl`), `consent.ConsentDocument` (v5: wellness disclaimer, terms, privacy policy, each with its public `/legal/*` path) and `consent.AppGate`. Only the accepted version is stored, so v5 needs no migration |
 | Traffic light | `checkin.TrafficLightClassifier.classify`, the only value derived from a check-in |
 | Wellness (WEL-1) | `wellness.WellnessContent` (`EMERGENCY_NUMBER`, `DIAL_URI`): the "Cuándo consultar" page opens the dialer with it |
 | Forecast input | `cycle.CycleInputs` (`fromProfile`, `forecast`, `LOOKBACK_DAYS`) |

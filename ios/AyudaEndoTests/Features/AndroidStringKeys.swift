@@ -3,7 +3,7 @@
 
 /// The Android resource names, expanded like the catalog: string-arrays become numbered keys (`_1`, `_2`, …).
 enum AndroidStringKeys {
-    /// 329 strings, 18 string-arrays, 13 plurals.
+    /// 333 strings, 18 string-arrays, 13 plurals.
     static let all: [String] = [
         "app_name",
         "content_locale",
@@ -21,18 +21,22 @@ enum AndroidStringKeys {
         "consent_review_title",
         "consent_intro",
         "consent_updated_notice",
-        "consent_section_medical_title",
-        "consent_section_medical_body",
-        "consent_section_help_title",
-        "consent_section_help_body",
+        "consent_section_wellness_title",
+        "consent_section_wellness_body",
+        "consent_section_terms_title",
+        "consent_section_terms_body",
         "consent_section_data_title",
         "consent_section_data_body",
         "consent_section_data_menu_body",
         "consent_section_data_offline_body",
-        "consent_section_rights_title",
         "consent_section_rights_body",
-        "consent_check_medical",
-        "consent_check_data",
+        "consent_link_wellness",
+        "consent_link_terms",
+        "consent_link_privacy",
+        "consent_link_failed",
+        "consent_check_wellness",
+        "consent_check_terms",
+        "consent_check_privacy",
         "consent_accept",
         "consent_accept_hint",
         "consent_accept_failed",

@@ -6,18 +6,65 @@ import SwiftUI
 // MARK: - Consent
 
 enum ConsentMode {
-    /// The blocking gate: both statements must be checked.
+    /// The blocking gate: each of the three documents must be checked.
     case gate
     /// Read-only, from Settings.
     case review(onBack: () -> Void)
 }
 
-/// Versioned medical and privacy consent (GDPR art. 9.2.a explicit consent for health data).
+/// The in-app summary, the link label and the checkbox text of each consent v5 document (Android `ConsentScreen.kt`).
+struct ConsentDocumentCopy {
+    let title: L10nKey
+    let bodies: [L10nKey]
+    let link: L10nKey
+    let check: L10nKey
+
+    static func of(_ document: ConsentDocumentValue) -> ConsentDocumentCopy {
+        switch document {
+        case .wellnessDisclaimer:
+            return ConsentDocumentCopy(
+                title: .consent_section_wellness_title,
+                bodies: [.consent_section_wellness_body],
+                link: .consent_link_wellness,
+                check: .consent_check_wellness
+            )
+        case .termsOfUse:
+            return ConsentDocumentCopy(
+                title: .consent_section_terms_title,
+                bodies: [.consent_section_terms_body],
+                link: .consent_link_terms,
+                check: .consent_check_terms
+            )
+        case .privacyPolicy:
+            return ConsentDocumentCopy(
+                title: .consent_section_data_title,
+                bodies: [
+                    .consent_section_data_body,
+                    .consent_section_data_menu_body,
+                    .consent_section_data_offline_body,
+                    .consent_section_rights_body
+                ],
+                link: .consent_link_privacy,
+                check: .consent_check_privacy
+            )
+        }
+    }
+}
+
+/// Versioned consent v5 (M6): the wellness disclaimer, the terms of use and the privacy policy, each with an in-app
+/// summary, a link to its public page on the edge host and, in the gate, its own explicit checkbox. The privacy
+/// checkbox carries the explicit health-data consent (GDPR art. 9.2.a).
 struct ConsentScreen: View {
     @State var model: ConsentModel
     let mode: ConsentMode
-    @State private var medical = false
-    @State private var data = false
+    @Environment(\.openURL) private var openURL
+    /// The page the browser could not open, shown as text instead.
+    @State private var unopened: URL?
+
+    private var isGate: Bool {
+        if case .gate = mode { return true }
+        return false
+    }
 
     var body: some View {
         ScreenScroll {
@@ -34,25 +81,22 @@ struct ConsentScreen: View {
                 ScreenTitle(text: L10n.string(.consent_review_title), onBack: onBack)
             }
             SupportingText(text: L10n.string(.consent_intro))
-            ConsentSection(title: .consent_section_medical_title, bodies: [.consent_section_medical_body])
-            ConsentSection(title: .consent_section_help_title, bodies: [.consent_section_help_body])
-            ConsentSection(
-                title: .consent_section_data_title,
-                bodies: [.consent_section_data_body, .consent_section_data_menu_body, .consent_section_data_offline_body]
-            )
-            ConsentSection(title: .consent_section_rights_title, bodies: [.consent_section_rights_body])
+            ForEach(ConsentDocumentValue.allCases, id: \.self) { document in
+                documentSection(document)
+            }
+            if let unopened {
+                BodyText(text: L10n.format(.consent_link_failed, unopened.absoluteString))
+            }
             SupportingText(text: L10n.format(.consent_version, model.currentVersion))
             switch mode {
             case .gate:
-                CheckboxRow(text: L10n.string(.consent_check_medical), checked: medical) { medical = $0 }
-                CheckboxRow(text: L10n.string(.consent_check_data), checked: data) { data = $0 }
-                if !(medical && data) {
+                if !model.canAccept {
                     SupportingText(text: L10n.string(.consent_accept_hint))
                 }
                 if model.failed {
                     ErrorText(text: L10n.string(.consent_accept_failed))
                 }
-                PrimaryButton(text: L10n.string(.consent_accept), enabled: medical && data && !model.accepting) {
+                PrimaryButton(text: L10n.string(.consent_accept), enabled: model.canAccept && !model.accepting) {
                     Task { await model.accept() }
                 }
             case .review:
@@ -63,19 +107,31 @@ struct ConsentScreen: View {
         }
         .task { await model.observe() }
     }
-}
 
-private struct ConsentSection: View {
-    let title: L10nKey
-    let bodies: [L10nKey]
-
-    var body: some View {
+    @ViewBuilder
+    private func documentSection(_ document: ConsentDocumentValue) -> some View {
+        let copy = ConsentDocumentCopy.of(document)
         SectionCard {
-            QuestionTitle(text: L10n.string(title))
-            ForEach(bodies, id: \.self) { key in
+            QuestionTitle(text: L10n.string(copy.title))
+            ForEach(copy.bodies, id: \.self) { key in
                 BodyText(text: L10n.string(key))
             }
+            if let url = model.documentURL(document) {
+                SecondaryButton(text: L10n.string(copy.link)) { open(url) }
+                    .accessibilityIdentifier("consent_link_\(document.rawValue)")
+            }
         }
+        if isGate {
+            CheckboxRow(text: L10n.string(copy.check), checked: model.checked.contains(document)) { value in
+                model.setChecked(document, value)
+            }
+            .accessibilityIdentifier("consent_check_\(document.rawValue)")
+        }
+    }
+
+    /// The system opens the page in the browser; if it refuses, the address is shown instead.
+    private func open(_ url: URL) {
+        openURL(url) { accepted in unopened = accepted ? nil : url }
     }
 }
 

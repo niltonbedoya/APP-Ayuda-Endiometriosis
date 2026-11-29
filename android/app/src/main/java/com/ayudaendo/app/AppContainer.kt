@@ -83,9 +83,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val nutritionPlans: NutritionPlanRepository by lazy { RoomNutritionPlanRepository(database.nutritionPlanDao()) }
     override val nutritionPlanLock: Mutex = Mutex()
 
-    /** PRIV-2: no keys in the app. The install token is kept in the encrypted database and erased with it. */
+    /**
+     * PRIV-2: no keys in the app. The install token is kept in the encrypted database and erased with it. The gateway
+     * re-reads the consent before every exchange: without the current version (v5) nothing reaches the edge.
+     */
     override val agentGateway: AgentGateway by lazy {
-        HttpAgentGateway(BuildConfig.EDGE_BASE_URL, RoomInstallTokenStore(database.installTokenDao()))
+        HttpAgentGateway(BuildConfig.EDGE_BASE_URL, RoomInstallTokenStore(database.installTokenDao()), consents)
     }
 
     override val recordExporter: RecordExporter by lazy { CacheRecordExporter(context) }

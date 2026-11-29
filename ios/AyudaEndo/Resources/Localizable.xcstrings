@@ -174,7 +174,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Es corto: léelo con calma."
+            "value": "Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Para empezar, lee y acepta estos tres textos: aquí tienes un resumen de cada uno, y el texto completo se abre en el navegador."
           }
         }
       }
@@ -185,51 +185,51 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea."
+            "value": "Hemos actualizado estos textos. Léelos de nuevo para seguir usando Marea."
           }
         }
       }
     },
-    "consent_section_medical_title": {
+    "consent_section_wellness_title": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marea no es un dispositivo médico"
+            "value": "Aviso de bienestar"
           }
         }
       }
     },
-    "consent_section_medical_body": {
+    "consent_section_wellness_body": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario."
+            "value": "Marea ofrece información educativa sobre bienestar y hábitos, sin finalidad médica ni diagnóstica. No es un dispositivo médico, no valora lo que registras y no sustituye a un profesional sanitario. Si algo te preocupa, habla con uno. En la pantalla Hoy y en Ajustes tienes la página «Cuándo consultar», con orientación general, que funciona sin conexión."
           }
         }
       }
     },
-    "consent_section_help_title": {
+    "consent_section_terms_title": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuándo consultar"
+            "value": "Términos de uso"
           }
         }
       }
     },
-    "consent_section_help_body": {
+    "consent_section_terms_body": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marea no valora lo que registras. Si algo te preocupa, habla con un profesional sanitario. En la pantalla Hoy y en Ajustes tienes una página con orientación general, que funciona sin conexión."
+            "value": "Marea es para uso personal de personas adultas, de 18 años o más. Los menús y las sesiones son sugerencias generales que pueden tener errores: revisa los ingredientes y adapta el movimiento a cómo te sientes. Los términos se rigen por la legislación española."
           }
         }
       }
@@ -278,17 +278,6 @@
         }
       }
     },
-    "consent_section_rights_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tú decides"
-          }
-        }
-      }
-    },
     "consent_section_rights_body": {
       "extractionState": "manual",
       "localizations": {
@@ -300,24 +289,79 @@
         }
       }
     },
-    "consent_check_medical": {
+    "consent_link_wellness": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta."
+            "value": "Leer el aviso completo en el navegador"
           }
         }
       }
     },
-    "consent_check_data": {
+    "consent_link_terms": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD)."
+            "value": "Leer los términos completos en el navegador"
+          }
+        }
+      }
+    },
+    "consent_link_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer la política de privacidad completa en el navegador"
+          }
+        }
+      }
+    },
+    "consent_link_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido abrir el navegador. Puedes leer el texto en %1$@"
+          }
+        }
+      }
+    },
+    "consent_check_wellness": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepto el aviso de bienestar: entiendo que Marea no es un dispositivo médico y no sustituye a una consulta."
+          }
+        }
+      }
+    },
+    "consent_check_terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He leído y acepto los términos de uso."
+          }
+        }
+      }
+    },
+    "consent_check_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He leído la política de privacidad y doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD)."
           }
         }
       }
@@ -339,7 +383,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca las dos casillas para continuar."
+            "value": "Marca las tres casillas para continuar."
           }
         }
       }

@@ -185,7 +185,8 @@ fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> U
                 val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
                 val record by vm.record.collectAsStateWithLifecycle()
                 val acceptState by vm.acceptState.collectAsStateWithLifecycle()
-                ConsentScreen(record, ConsentMode.Gate(onAccept = vm::accept, state = acceptState), insets)
+                val checked by vm.checked.collectAsStateWithLifecycle()
+                ConsentScreen(record, ConsentMode.Gate(checked, vm::setChecked, vm::accept, acceptState), insets)
             }
             AppGate.PROFILE_REQUIRED -> {
                 val vm = profileViewModel(container, key = "onboarding")

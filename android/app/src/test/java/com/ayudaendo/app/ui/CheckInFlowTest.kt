@@ -16,6 +16,7 @@ import com.ayudaendo.app.ui.screens.checkin.CheckInTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
+import com.ayudaendo.shared.consent.ConsentDocument
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -92,17 +93,16 @@ class CheckInFlowTest {
     }
 
     @Test
-    fun onboardingRequiresBothConsentsThenAProfile() {
+    fun onboardingRequiresTheThreeConsentsThenAProfile() {
         rule.setMareaApp(container)
 
         rule.awaitTag(ConsentTags.ACCEPT)
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
-        tap("Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
+        tap("Acepto el aviso de bienestar: entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.")
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
-        tap(
-            "Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida " +
-                "un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).",
-        )
+        tap("He leído y acepto los términos de uso.")
+        rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithTag(ConsentTags.check(ConsentDocument.PRIVACY_POLICY)).performScrollTo().performClick()
         rule.onNodeWithTag(ConsentTags.ACCEPT).performScrollTo().assertIsEnabled().performClick()
 
         rule.awaitTag(ProfileTags.SAVE)

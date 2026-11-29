@@ -21,18 +21,22 @@ enum L10nKey: String, CaseIterable, Sendable {
     case consent_review_title
     case consent_intro
     case consent_updated_notice
-    case consent_section_medical_title
-    case consent_section_medical_body
-    case consent_section_help_title
-    case consent_section_help_body
+    case consent_section_wellness_title
+    case consent_section_wellness_body
+    case consent_section_terms_title
+    case consent_section_terms_body
     case consent_section_data_title
     case consent_section_data_body
     case consent_section_data_menu_body
     case consent_section_data_offline_body
-    case consent_section_rights_title
     case consent_section_rights_body
-    case consent_check_medical
-    case consent_check_data
+    case consent_link_wellness
+    case consent_link_terms
+    case consent_link_privacy
+    case consent_link_failed
+    case consent_check_wellness
+    case consent_check_terms
+    case consent_check_privacy
     case consent_accept
     case consent_accept_hint
     case consent_accept_failed

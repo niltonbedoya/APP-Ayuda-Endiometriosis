@@ -48,6 +48,7 @@ import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionUiState
 import com.ayudaendo.app.ui.screens.nutrition.PlanProposal
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
+import com.ayudaendo.shared.consent.ConsentDocument
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
@@ -211,6 +212,19 @@ class UiFitTest {
         rule.awaitTag(ConsentTags.ACCEPT)
         assertActionFits(ConsentTags.ACCEPT)
         assertButtonLabelFits("Aceptar y continuar")
+        // Consent v5: each document's link and its checkbox fit at 320 dp with font scale 2.0, as 48 dp targets.
+        for (document in ConsentDocument.entries) {
+            rule.onNodeWithTag(ConsentTags.link(document)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+                .assertHeightIsAtLeast(48.dp)
+            rule.onNodeWithTag(ConsentTags.check(document)).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
+                .assertHeightIsAtLeast(48.dp)
+        }
+        listOf(
+            "Leer el aviso completo en el navegador",
+            "Leer los términos completos en el navegador",
+            "Leer la política de privacidad completa en el navegador",
+            "He leído y acepto los términos de uso.",
+        ).forEach { label -> rule.onNodeWithText(label, useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule) }
     }
 
     @Test

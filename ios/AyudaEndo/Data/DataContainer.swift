@@ -28,11 +28,13 @@ final class DataContainer: Sendable {
         self.database = database
         checkIns = SQLiteCheckInRepository(database: database)
         profile = SQLiteProfileRepository(database: database)
-        consent = SQLiteConsentRepository(database: database)
+        let consents = SQLiteConsentRepository(database: database)
+        consent = consents
         nutritionPlan = SQLiteNutritionPlanRepository(database: database)
         let tokens = SQLiteInstallTokenStore(database: database)
         installTokens = tokens
-        gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens)
+        // The gateway re-reads the consent before every exchange: without the current version nothing is sent.
+        gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens, consents: consents)
         self.reminderSettings = reminderSettings
     }
 

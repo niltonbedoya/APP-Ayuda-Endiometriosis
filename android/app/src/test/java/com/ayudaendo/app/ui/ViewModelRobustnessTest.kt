@@ -31,6 +31,7 @@ import com.ayudaendo.app.ui.screens.onboarding.ConsentViewModel
 import com.ayudaendo.app.ui.screens.onboarding.ProfileViewModel
 import com.ayudaendo.app.ui.screens.settings.SettingsViewModel
 import com.ayudaendo.shared.consent.AppGate
+import com.ayudaendo.shared.consent.ConsentDocument
 import com.ayudaendo.shared.model.FlowLevel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -104,9 +105,37 @@ class ConsentViewModelTest : MainDispatcherTest() {
     private val consents = GatedConsentRepository()
     private fun viewModel() = ConsentViewModel(consents, AcceptConsentUseCase(consents, fixedClock()))
 
+    private fun ConsentViewModel.checkAll() = ConsentDocument.entries.forEach { setChecked(it, true) }
+
+    /** v5: the wellness disclaimer, the terms and the privacy policy are each checked explicitly before accepting. */
+    @Test
+    fun acceptingIsIgnoredUntilAllThreeDocumentsAreChecked() = runTest {
+        val vm = viewModel()
+        consents.release.complete(Unit)
+        assertEquals(emptySet<ConsentDocument>(), vm.checked.value)
+        assertFalse(vm.canAccept.value)
+
+        for (document in ConsentDocument.entries) {
+            vm.accept()
+            assertEquals("nothing is stored before every box is checked", 0, consents.saves)
+            vm.setChecked(document, true)
+        }
+        assertTrue(vm.canAccept.value)
+        vm.setChecked(ConsentDocument.TERMS_OF_USE, false)
+        assertFalse(vm.canAccept.value)
+        vm.accept()
+        assertEquals(0, consents.saves)
+
+        vm.setChecked(ConsentDocument.TERMS_OF_USE, true)
+        vm.accept()
+        assertEquals(1, consents.saves)
+        assertEquals(5, consents.record.value?.version)
+    }
+
     @Test
     fun aDoubleTapStoresTheConsentOnce() = runTest {
         val vm = viewModel()
+        vm.checkAll()
 
         vm.accept()
         vm.accept()
@@ -121,6 +150,7 @@ class ConsentViewModelTest : MainDispatcherTest() {
     @Test
     fun aFailedAcceptIsShownAndCanBeRetried() = runTest {
         val vm = viewModel()
+        vm.checkAll()
         consents.failNext = true
         consents.release.complete(Unit)
 
