@@ -428,6 +428,8 @@ enum L10nKey: String, CaseIterable, Sendable {
     case reminders_item_days
     case reminders_item_alert
     case reminders_every_day
+    case reminders_exact_off
+    case reminders_exact_open
     case reminders_edit_description
     case reminders_editor_new_title
     case reminders_editor_edit_title

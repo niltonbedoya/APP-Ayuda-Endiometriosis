@@ -428,6 +428,8 @@ enum AndroidStringKeys {
         "reminders_item_days",
         "reminders_item_alert",
         "reminders_every_day",
+        "reminders_exact_off",
+        "reminders_exact_open",
         "reminders_edit_description",
         "reminders_editor_new_title",
         "reminders_editor_edit_title",

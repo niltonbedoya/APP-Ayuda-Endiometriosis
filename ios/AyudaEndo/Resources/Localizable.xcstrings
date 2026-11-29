@@ -5442,6 +5442,28 @@
           }
         }
       }
+    },
+    "reminders_exact_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos pueden llegar unos minutos tarde. Si quieres que lleguen a la hora exacta, permite las alarmas y recordatorios de Marea."
+          }
+        }
+      }
+    },
+    "reminders_exact_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir avisos a la hora exacta"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
