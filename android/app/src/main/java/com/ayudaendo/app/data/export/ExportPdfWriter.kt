@@ -85,7 +85,7 @@ object ExportPdfWriter {
         }
 
         fun drawTable(table: ExportBlock.Table) {
-            val widths = columnWidths(table.header.size)
+            val widths = columnWidths(table.header.size, table.weights)
             val lineHeight = maxOf(styles.cell.fontSpacing, styles.cellHeader.fontSpacing)
             val header = table.header.mapIndexed { i, text -> wrap(text, styles.cellHeader, widths[i]) }
 
@@ -123,8 +123,8 @@ object ExportPdfWriter {
         finishPage()
     }
 
-    private fun columnWidths(count: Int): List<Float> {
-        val weights = if (count == COLUMN_WEIGHTS.size) COLUMN_WEIGHTS else List(count) { 1f }
+    private fun columnWidths(count: Int, given: List<Float>?): List<Float> {
+        val weights = given?.takeIf { it.size == count } ?: if (count == COLUMN_WEIGHTS.size) COLUMN_WEIGHTS else List(count) { 1f }
         val available = CONTENT_WIDTH - CELL_GAP * (count - 1)
         return weights.map { available * it / weights.sum() }
     }

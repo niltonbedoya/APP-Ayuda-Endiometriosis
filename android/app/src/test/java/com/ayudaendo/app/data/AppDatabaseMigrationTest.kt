@@ -12,6 +12,11 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
+import com.ayudaendo.app.data.db.RoomReminderLogRepository
+import com.ayudaendo.shared.reminder.AlertOffset
+import com.ayudaendo.shared.reminder.Reminder
+import com.ayudaendo.shared.reminder.ReminderLogEntry
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.model.UserProfile
@@ -314,7 +319,7 @@ class AppDatabaseMigrationTest {
 
         val db = AppDatabase.create(context, name, openHelperFactory = null)
         try {
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf("date", "discomfort", "energy", "bloating", "flow_level", "note", "traffic_light"),
                 db.rows("SELECT name FROM pragma_table_info('check_ins') ORDER BY cid").map { it.single() },
@@ -350,14 +355,59 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Version 8 (personal reminders, S2, S3) adds `reminders` and `reminder_log`. Additive only: every existing row and
+     * value survives, and both new tables start empty and work.
+     */
+    @Test
+    fun version7To8AddsTheReminderTablesAndKeepsEveryValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(7) {
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-28', 2, 4, 0, 'NONE', NULL, 'YELLOW')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6)")
+            execSQL("INSERT INTO consent VALUES (0, 5, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(
+                listOf(
+                    listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
+                    listOf("2026-11-28", "2", "4", "0", "NONE", null, "YELLOW"),
+                ),
+                db.rows("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins ORDER BY date"),
+            )
+            assertEquals(listOf(listOf("0", "2026-11-06", "29", "6")), db.rows("SELECT * FROM profile"))
+            assertEquals(listOf(listOf("0", "5", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+
+            val reminders = RoomPersonalReminderRepository(db.personalReminderDao())
+            val log = RoomReminderLogRepository(db.reminderLogDao())
+            assertEquals(emptyList<Reminder>(), reminders.getAll())
+            val reminder = Reminder("r-1", "Paseo", listOf(510), listOf(1, 3), AlertOffset.MIN_5)
+            reminders.save(reminder)
+            val entry = ReminderLogEntry("r-1", "Paseo", 20_785, 510, 20_785, 512)
+            log.add(entry)
+            assertEquals(listOf(reminder), reminders.getAll())
+            assertEquals(listOf(entry), log.observeDay(20_785).first())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
         val current = Json.parseToJsonElement(schema(AppDatabase.VERSION).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(7, AppDatabase.VERSION)
+        assertEquals(8, AppDatabase.VERSION)
         assertEquals(AppDatabase.VERSION, current.getValue("version").jsonPrimitive.content.toInt())
         val entities = current.getValue("entities").jsonArray.map { it.jsonObject }
         assertEquals(
-            setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"),
+            setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log"),
             entities.map { it.getValue("tableName").jsonPrimitive.content }.toSet(),
         )
         val checkIns = entities.single { it.getValue("tableName").jsonPrimitive.content == "check_ins" }
@@ -369,6 +419,16 @@ class AppDatabaseMigrationTest {
         assertEquals(
             listOf("id", "last_period_start", "cycle_length", "period_length"),
             profile.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
+        )
+        val reminders = entities.single { it.getValue("tableName").jsonPrimitive.content == "reminders" }
+        assertEquals(
+            listOf("id", "name", "times", "days", "alert_offset", "position"),
+            reminders.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
+        )
+        val log = entities.single { it.getValue("tableName").jsonPrimitive.content == "reminder_log" }
+        assertEquals(
+            listOf("occurrence_key", "reminder_id", "name", "scheduled_day", "scheduled_minute", "marked_day", "marked_minute"),
+            log.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
         )
     }
 
