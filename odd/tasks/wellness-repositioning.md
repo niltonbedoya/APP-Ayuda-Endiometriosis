@@ -34,7 +34,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | M4 | S6 | inline | done | `df4fe53` (contracts on every side, WEL-2), `0bdcdb8` (migration alone), docs commit on `feat/m4-wellness-contracts` |
 | M5 | S1, S6 | inline | done | `b444bc6` (WEL-6 glossary test, copy rewrite, iOS strings), `849d2db` (prompts and auditor WEL-6 rules), `f5c540f` (domain and application ID alone, risk item 5), docs commit on `feat/m5-copy-domain` |
 | M6 | S7 | inline | done | `fda5594` (edge legal pages), `5c8a7c6` (consent v5, risk item 3), docs commit on `feat/m6-legal` |
-| M7 | all | judges + inline | pending | — |
+| M7 | all | judges + inline | done | `a2150cd` (iOS privacy manifest), docs and comment commit on `feat/m7-final` |
 
 The route is inline because no Writer trigger reason applies: the milestones are sequential, and M4 depends on M1 to M3.
 
@@ -162,3 +162,18 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - The checkbox state lives in the ViewModel and the model, so a v5 accept cannot happen without all three.
   - Left for later: set the two Worker secrets and deploy (manual); the DPIA action plan (counsel review, a paid LLM tier, Cloudflare DPA and log retention); the iOS privacy manifest.
   - Next: M7.
+- **L11 (2026-11-29, M7 done on `feat/m7-final`, based on main after the M6 merge):**
+  - Judgment Day over the whole change (`e6461ff..54374b6`, 128 changed source files), two blind judges, two sweeps. The second sweep read every file the first one sampled past (edge planner, trainer, orchestrator, menu consensus, prompting; shared cycle and grocery; the iOS models and screens; the Android screens).
+    - Verdict: APPROVED. No CRITICAL finding, and no WARNING that both judges confirmed.
+    - Suspects (one judge each, both pre-existing, not auto-fixed):
+      - A replace may come back unchanged when the stored plan has text that the edge hygiene normalizes (NFKC, double spaces): the edge sanitizes `current_plan`, while the device compares the candidate with its unsanitized copy.
+      - The calendar fixes "today" when it is built, so an app left open past midnight at a month end cannot page to the new month until the screen is rebuilt.
+    - Confirmed, minor: internal names from before the repositioning (`setPain`, `setBleeding`, `painSum`, `RiskModel`, `riskStart`). They are not user-visible, so they stay; the stale `HomeScreen` comment is fixed.
+  - UI fit: `UiFitTest` (320 x 568 dp, font scale 2.0) already covers onboarding with consent v5, help, export, nutrition and movement, and `DialogFitTest` covers the dialogs; both pass on CI.
+  - The iOS privacy manifest `PrivacyInfo.xcprivacy` matches the App Store privacy labels; `PrivacyManifestTests` pins it.
+  - Release config: the local `marea.edgeBaseUrlRelease` now points to `https://marea.services-nba.com`. A new signed release APK was built and checked with apksigner.
+  - Left for the owner, by design:
+    - set the Worker secrets `LEGAL_CONTROLLER_NAME` and `LEGAL_CONTACT_EMAIL`, then `wrangler deploy`;
+    - the real-phone test of check-in, calendar, export and menu: the new application ID installs as a separate app, so export the records from the old build first;
+    - the DPIA action plan.
+  - Next: none; the repositioning milestones are complete.
