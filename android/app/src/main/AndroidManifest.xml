@@ -5,12 +5,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Requested at runtime only when the reminder is turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Requested at runtime only when the user taps "Hacer una foto" to scan a report; the photo picker needs none. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
 
     <application
         android:name=".MareaApplication"
@@ -32,7 +26,7 @@
             </intent-filter>
         </activity>
 
-        <!-- ADR-0008: shares only the temporary camera capture and the PDF in the cache (res/xml/file_paths.xml). -->
+        <!-- R4: shares only the temporary export in the cache (res/xml/file_paths.xml). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

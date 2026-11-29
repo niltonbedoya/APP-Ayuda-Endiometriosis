@@ -1,16 +1,16 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 4 (`android/app/schemas/.../4.json`): same tables,
+/// The schema, identical to Android's Room schema version 5 (`android/app/schemas/.../5.json`): same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 4
+    static let currentVersion = 5
 
     /// Every table, in creation order. Erase clears all of them.
-    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"]
+    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token"]
 
     /// `steps[n - 1]` migrates version `n - 1` to `n`.
     static let steps: [[String]] = [
@@ -50,6 +50,11 @@ enum DatabaseSchema {
                 + "SELECT `date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light` FROM `check_ins`",
             "DROP TABLE `check_ins`",
             "ALTER TABLE `check_ins_new` RENAME TO `check_ins`",
+        ],
+        // 5. M2 (ADR-0009): no `medical_report` (the report scanner is gone), the same statement as Android's
+        // `MIGRATION_4_5`. Every saved scan goes with the table; no other table is touched.
+        [
+            "DROP TABLE IF EXISTS `medical_report`",
         ],
     ]
 

@@ -166,7 +166,6 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.datastore.preferences)
     implementation(libs.work.runtime.ktx)
-    implementation(libs.mlkit.text.recognition)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

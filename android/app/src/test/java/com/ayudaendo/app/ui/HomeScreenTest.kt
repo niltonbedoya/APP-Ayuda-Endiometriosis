@@ -38,7 +38,7 @@ class HomeScreenTest {
     )
 
     private fun show(state: HomeUiState) {
-        rule.setContent { MareaTheme { HomeScreen(state, onCheckIn = {}, onOpenGuide = {}, onOpenReports = {}, onOpenHelp = {}, contentPadding = PaddingValues()) } }
+        rule.setContent { MareaTheme { HomeScreen(state, onCheckIn = {}, onOpenGuide = {}, onOpenExport = {}, onOpenHelp = {}, contentPadding = PaddingValues()) } }
     }
 
     private fun assertShown(text: String) {

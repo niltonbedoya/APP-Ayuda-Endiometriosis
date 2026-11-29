@@ -56,7 +56,7 @@ object SettingsTags {
     const val ERASE_CONFIRM = "settings_erase_confirm"
     const val ERASE_CANCEL = "settings_erase_cancel"
     const val GUIDE = "settings_guide"
-    const val REPORTS = "settings_reports"
+    const val EXPORT = "settings_export"
     const val HELP = "settings_help"
 }
 
@@ -69,7 +69,7 @@ fun SettingsRoute(
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
-    onOpenReports: () -> Unit,
+    onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -95,7 +95,7 @@ fun SettingsRoute(
         onEditProfile = onEditProfile,
         onReadConsent = onReadConsent,
         onOpenGuide = onOpenGuide,
-        onOpenReports = onOpenReports,
+        onOpenExport = onOpenExport,
         onOpenHelp = onOpenHelp,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
@@ -111,7 +111,7 @@ fun SettingsScreen(
     onEditProfile: () -> Unit,
     onReadConsent: () -> Unit,
     onOpenGuide: () -> Unit,
-    onOpenReports: () -> Unit,
+    onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
@@ -147,9 +147,9 @@ fun SettingsScreen(
         }
 
         SectionCard {
-            QuestionTitle(stringResource(R.string.settings_reports_title))
-            SupportingText(stringResource(R.string.settings_reports_body))
-            SecondaryButton(stringResource(R.string.settings_reports_open), onOpenReports, modifier = Modifier.testTag(SettingsTags.REPORTS))
+            QuestionTitle(stringResource(R.string.settings_export_title))
+            SupportingText(stringResource(R.string.settings_export_body))
+            SecondaryButton(stringResource(R.string.settings_export_open), onOpenExport, modifier = Modifier.testTag(SettingsTags.EXPORT))
         }
 
         SectionCard {
@@ -233,7 +233,7 @@ private fun SettingsScreenPreview() {
             onEditProfile = {},
             onReadConsent = {},
             onOpenGuide = {},
-            onOpenReports = {},
+            onOpenExport = {},
             onOpenHelp = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),

@@ -2,6 +2,8 @@
 
 > **Superseded by [ADR-0009](adr-0009-wellness-positioning.md).** The report scan is removed, and the gynecologist PDF becomes "Exportar mis registros", in M2.
 
+> **Applied (M2, 2026-11-29).** The scanner, ML Kit, Vision, the CAMERA permission, `NSCameraUsageDescription`, `ScanRules`, `ReportTitle`, `ReportRules` and their vectors are removed, and the `medical_report` table is dropped (Room schema 5, iOS step 5). The gynecologist PDF is replaced by "Exportar mis registros": a PDF and a CSV of the stored check-ins with no summary (`shared/export/ExportRules`, vector `export_columns.json`). The rest of this record is history.
+
 > **Update (M1, 2026-11-29, [ADR-0009](adr-0009-wellness-positioning.md)).** The report no longer has an emergency-days section, because triage results are no longer stored.
 
 - Status: accepted (2026-11-28)

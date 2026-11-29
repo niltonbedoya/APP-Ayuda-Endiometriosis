@@ -45,13 +45,14 @@ final class GoldenVectorTests: XCTestCase {
             }
         }
         print("\(file): \(cases.count) cases executed, \(failures.count) failed")
-        XCTAssertTrue(failures.isEmpty, "\(file) failures:\n" + failures.joined(separator: "\n"))
+        // One line: the CI log keeps only the first line of a failure message.
+        XCTAssertTrue(failures.isEmpty, "\(file) failures: " + failures.joined(separator: " | "))
     }
 
     private static func caseName(_ item: Any) -> String { (item as? [String: Any])?["name"] as? String ?? "?" }
 
     private static func mismatch<T: Equatable>(_ expected: T, _ actual: T) -> String? {
-        expected == actual ? nil : "expected <\(expected)> but was <\(actual)>"
+        expected == actual ? nil : "expected \(String(reflecting: expected)) but was \(String(reflecting: actual))"
     }
 
     // MARK: Vectors
@@ -172,62 +173,44 @@ final class GoldenVectorTests: XCTestCase {
         }
     }
 
-    /// P9-S1 (ADR-0008): the `isLegible` contract, with the file's fixed `today`.
-    func testScanLegibilityVectors() throws {
-        let file = try load("scan_legibility.json")
-        let today = try K.int(file["today"])
+    /// R4 (M2): the "Exportar mis registros" CSV, byte for byte, and the rows it lists.
+    func testExportColumnsVectors() throws {
+        let file = try load("export_columns.json")
+        XCTAssertEqual(try K.strings(file["columns"]), ExportRules.shared.CSV_COLUMNS, "export_columns.json columns")
         runAll(
-            "scan_legibility.json",
+            "export_columns.json#field_cases",
             rulesVersion: file["rules_version"],
-            expectedVersion: ScanRules.shared.RULES_VERSION,
-            cases: file["cases"],
+            expectedVersion: ExportRules.shared.RULES_VERSION,
+            cases: file["field_cases"],
             name: Self.caseName
         ) { item in
             let entry = try K.object(item)
-            let actual = ScanRules.shared.evaluate(lines: try K.list(entry["lines"], K.recognizedLine), today: today)
-            return Self.mismatch(try K.scanResult(entry["expected"]), actual)
+            return Self.mismatch(try K.string(entry["expected"]), ExportRules.shared.field(value: try K.string(entry["raw"])))
         }
-    }
-
-    /// P9-S4: the gynecologist report summary; a `null` expectation means no summary (a reversed period).
-    func testReportSummaryVectors() throws {
-        let file = try load("report_summary.json")
         runAll(
-            "report_summary.json",
+            "export_columns.json#cases",
             rulesVersion: file["rules_version"],
-            expectedVersion: ReportRules.shared.RULES_VERSION,
+            expectedVersion: ExportRules.shared.RULES_VERSION,
             cases: file["cases"],
             name: Self.caseName
         ) { item in
             let entry = try K.object(item)
-            let actual = ReportRules.shared.summarize(
+            let rows = ExportRules.shared.rows(
                 from: try K.int(entry["from"]),
                 to: try K.int(entry["to"]),
-                lastPeriodStart: try K.ifPresent(entry["last_period_start"], K.int).map { KotlinInt(int: $0) },
-                days: try K.list(entry["days"], K.reportDay)
+                days: try K.list(entry["days"], K.exportDay)
             )
-            if K.isAbsent(entry["expected"]) {
-                return actual == nil ? nil : "expected no summary but got \(String(describing: actual))"
+            let dates = rows.map { CivilDate.shared.isoDate(epochDay: $0.epochDay) }
+            if let problem = Self.mismatch(try K.strings(entry["expected_dates"]), dates) { return "dates \(problem)" }
+            // Compared as UTF-8 bytes, with the BOM checked on its own: a JSON parser may drop a leading U+FEFF.
+            let csv = ExportRules.shared.csv(rows: rows)
+            guard Array(csv.utf8).starts(with: [0xEF, 0xBB, 0xBF]) else { return "csv does not start with the BOM" }
+            let expected = try K.string(entry["expected_csv"])
+            func body(_ text: String) -> [UInt8] {
+                let bytes = Array(text.utf8)
+                return bytes.starts(with: [0xEF, 0xBB, 0xBF]) ? Array(bytes.dropFirst(3)) : bytes
             }
-            guard let actual else { return "expected a summary but got none" }
-            return Self.mismatch(try K.reportSummary(entry["expected"]), actual)
-        }
-    }
-
-    /// P10-S2: the report title as typed: one line, at most `ReportTitle.MAX_LENGTH` UTF-16 units, no half emoji.
-    func testReportTitleVectors() throws {
-        let file = try load("report_title.json")
-        XCTAssertEqual(ReportTitle.shared.MAX_LENGTH, 120)
-        runAll(
-            "report_title.json",
-            rulesVersion: file["rules_version"],
-            expectedVersion: ReportTitle.shared.RULES_VERSION,
-            cases: file["cases"],
-            name: Self.caseName
-        ) { item in
-            let entry = try K.object(item)
-            let actual = ReportTitle.shared.input(raw: try K.string(entry["raw"]))
-            return Self.mismatch(try K.string(entry["expected"]), actual)
+            return body(expected) == body(csv) ? nil : "csv expected \(expected.debugDescription) but was \(csv.debugDescription)"
         }
     }
 

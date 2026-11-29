@@ -22,6 +22,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.port.StorageLockedException
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.export.ExportTags
+import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
@@ -97,7 +99,7 @@ class DialogFitTest {
         assertDialogFits(
             texts = listOf(
                 "¿Borrar todos tus datos?",
-                "Se eliminarán para siempre tus registros, tus informes guardados, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
+                "Se eliminarán para siempre tus registros, tu perfil, tu menú, tu consentimiento y la clave de cifrado. No existe ninguna copia.",
             ),
             actions = listOf("Sí, borrar todo", "Cancelar"),
         )
@@ -169,5 +171,25 @@ class DialogFitTest {
         rule.onNode(hasText("Aceptar") and hasAnyAncestor(isDialog()), useUnmergedTree = true).performClick()
         rule.onAllNodes(isDialog()).assertCountEquals(0)
         rule.onNodeWithTag(ProfileTags.LAST_PERIOD).assertIsDisplayed()
+    }
+
+    /** R4: the export range picker on a 320 dp window at 200 %: the dialog fits and its actions are fully visible. */
+    @Test
+    fun exportRangePickerFitsWithLargeDeviceFont() {
+        rule.setMareaApp(container)
+        rule.awaitTag(HomeTags.EXPORT)
+        rule.onNodeWithTag(HomeTags.EXPORT).performScrollTo().performClick()
+        rule.awaitTag(ExportTags.FROM)
+        rule.onNodeWithTag(ExportTags.FROM).performScrollTo().performClick()
+        rule.waitUntil(5_000L) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+
+        val size = rule.onNode(isDialog()).fetchSemanticsNode().size
+        val metrics = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics
+        assertTrue("dialog ${size.width} px is wider than the window", size.width <= metrics.widthPixels)
+        assertTrue("dialog ${size.height} px is taller than the window", size.height <= metrics.heightPixels)
+        assertDialogFits(texts = emptyList(), actions = listOf("Aceptar", "Cancelar"))
+
+        rule.onNode(hasText("Cancelar") and hasAnyAncestor(isDialog()), useUnmergedTree = true).performClick()
+        rule.onAllNodes(isDialog()).assertCountEquals(0)
     }
 }

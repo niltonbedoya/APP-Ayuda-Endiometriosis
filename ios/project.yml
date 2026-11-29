@@ -41,9 +41,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         # P10-S1: iPhone only. The app is portrait-only, and XcodeGen's iOS default ('1,2') would also ship it to iPad.
         TARGETED_DEVICE_FAMILY: "1"
-        # P9-S2 (ADR-0008): the camera only photographs a report, read on the device; the photo is never kept.
-        # The photo picker needs no permission.
-        INFOPLIST_KEY_NSCameraUsageDescription: "Marea usa la cámara solo para fotografiar tus informes médicos. El texto se lee en este teléfono y la foto no se guarda."
+        # R4 (ADR-0009): no camera, photo library or Vision use, so the app asks for no such permission.
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"

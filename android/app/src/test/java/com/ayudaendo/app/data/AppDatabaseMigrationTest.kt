@@ -8,8 +8,6 @@ import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
-import com.ayudaendo.app.data.db.RoomMedicalReportRepository
-import com.ayudaendo.app.domain.report.MedicalReport
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
@@ -72,6 +70,11 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /** Every row of [sql] as strings, read through the open database. */
+    private fun AppDatabase.rows(sql: String): List<List<String?>> = openHelper.readableDatabase.query(sql).use { cursor ->
+        buildList { while (cursor.moveToNext()) add((0 until cursor.columnCount).map { cursor.getString(it) }) }
+    }
+
     @Test
     fun version1To2KeepsEveryCheckInProfileAndConsentAndAddsTheNutritionTables() = runTest {
         createFromSchema(1) {
@@ -119,7 +122,7 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
-    fun version2To3KeepsEveryRowAndAddsAnEmptyMedicalReportTable() = runTest {
+    fun version2To3KeepsEveryRow() = runTest {
         val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
         createFromSchema(2) {
             execSQL(
@@ -145,12 +148,7 @@ class AppDatabaseMigrationTest {
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
             assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
             assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
-
-            val reports = RoomMedicalReportRepository(db.medicalReportDao())
-            assertEquals(emptyList<MedicalReport>(), reports.observeAll().first())
-            val report = MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))
-            reports.save(report)
-            assertEquals(listOf(report), reports.observeAll().first())
+            assertEquals("version 5 drops the table again", emptyList<List<String?>>(), db.rows(MEDICAL_REPORT_TABLE))
         } finally {
             db.close()
         }
@@ -198,10 +196,55 @@ class AppDatabaseMigrationTest {
             assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
             assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
             assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+            assertEquals("version 5 drops the table", emptyList<List<String?>>(), db.rows(MEDICAL_REPORT_TABLE))
+        } finally {
+            db.close()
+        }
+    }
+
+    /**
+     * Version 5 (M2, ADR-0009) drops the `medical_report` table of the removed report scanner, with every saved
+     * report in it. Every other table keeps every row and value.
+     */
+    @Test
+    fun version4To5DropsTheMedicalReportTableAndKeepsEveryOtherValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(4) {
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-28', 2, 4, 0, 'NONE', NULL, 'YELLOW')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6, 0, 1, 1)")
+            execSQL("INSERT INTO consent VALUES (0, 1, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+            execSQL("INSERT INTO medical_report VALUES ('r-1', 'Ecografía', 20785, 'Texto sintético', 1764288000000)")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(5, db.openHelper.readableDatabase.version)
             assertEquals(
-                listOf(MedicalReport("r-1", "Ecografía", TODAY, "Texto sintético", Instant.ofEpochMilli(1764288000000))),
-                RoomMedicalReportRepository(db.medicalReportDao()).observeAll().first(),
+                listOf(
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                ),
+                RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
             )
+            assertEquals(
+                listOf(
+                    listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
+                    listOf("2026-11-28", "2", "4", "0", "NONE", null, "YELLOW"),
+                ),
+                db.rows("SELECT date, pain_score, energy, bloating, bleeding_level, note, traffic_light FROM check_ins ORDER BY date"),
+            )
+            assertEquals(
+                UserProfile(TODAY.minusDays(22), 29, 6, RiskProfile(pregnant = false, breastfeeding = true, anticoagulants = true)),
+                RoomProfileRepository(db.profileDao()).get(),
+            )
+            assertEquals(listOf(listOf("0", "1", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
+            assertEquals(ConsentRecord(1, Instant.ofEpochMilli(1764288000000)), RoomConsentRepository(db.consentDao()).observe().first())
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+            assertEquals("the scanned reports table is gone", emptyList<List<String?>>(), db.rows(MEDICAL_REPORT_TABLE))
         } finally {
             db.close()
         }
@@ -209,9 +252,14 @@ class AppDatabaseMigrationTest {
 
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
-        val current = Json.parseToJsonElement(schema(4).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(4, current.getValue("version").jsonPrimitive.content.toInt())
+        val current = Json.parseToJsonElement(schema(5).readText()).jsonObject.getValue("database").jsonObject
+        assertEquals(5, current.getValue("version").jsonPrimitive.content.toInt())
         val tables = current.getValue("entities").jsonArray.map { it.jsonObject.getValue("tableName").jsonPrimitive.content }.toSet()
-        assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "medical_report"), tables)
+        assertEquals(setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token"), tables)
+    }
+
+    private companion object {
+        /** The `medical_report` table's entry in `sqlite_master`: no row once version 5 dropped it. */
+        const val MEDICAL_REPORT_TABLE = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'medical_report'"
     }
 }

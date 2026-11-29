@@ -72,21 +72,9 @@ interface InstallTokenDao {
     suspend fun clear()
 }
 
-@Dao
-interface MedicalReportDao {
-    @Upsert
-    suspend fun upsert(entity: MedicalReportEntity)
-
-    @Query("SELECT * FROM medical_report ORDER BY report_date DESC, created_at DESC")
-    fun observeAll(): Flow<List<MedicalReportEntity>>
-
-    @Query("DELETE FROM medical_report WHERE id = :id")
-    suspend fun delete(id: String)
-}
-
 /**
  * Version 3 (Phase 9): adds `medical_report` (ADR-0008). Additive only: no existing table or row is touched. The SQL
- * is the statement Room exports in `3.json`, so the migrated schema validates against the current entities.
+ * is the statement Room exported in `3.json`. [MIGRATION_4_5] drops the table again.
  */
 val MIGRATION_2_3: Migration = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -120,12 +108,24 @@ val MIGRATION_3_4: Migration = object : Migration(3, 4) {
 }
 
 /**
+ * Version 5 (M2, ADR-0009): drops `medical_report`, the saved scans of the removed report scanner, with every row in
+ * it. No other table is touched, so every check-in, the profile, the consent, the menu and the install token keep
+ * every value. `IF EXISTS` keeps the step safe on a database that never had the table.
+ */
+val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `medical_report`")
+    }
+}
+
+/**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
  *    auto-migration adds them and every existing row is kept.
  * 3. Phase 9: `medical_report` (saved report scans), added by [MIGRATION_2_3]. Every existing row is kept.
  * 4. M1: `check_ins` without the removed triage columns, rebuilt by [MIGRATION_3_4]. Every row and kept value survive.
+ * 5. M2: no `medical_report` (the report scanner is gone), dropped by [MIGRATION_4_5]. Every other row is kept.
  */
 @Database(
     entities = [
@@ -134,9 +134,8 @@ val MIGRATION_3_4: Migration = object : Migration(3, 4) {
         ConsentEntity::class,
         NutritionPlanEntity::class,
         InstallTokenEntity::class,
-        MedicalReportEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
@@ -152,8 +151,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun installTokenDao(): InstallTokenDao
 
-    abstract fun medicalReportDao(): MedicalReportDao
-
     companion object {
         const val NAME: String = "marea.db"
 
@@ -167,7 +164,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4).apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

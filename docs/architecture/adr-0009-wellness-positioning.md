@@ -15,25 +15,25 @@ Only the folders that change are shown.
 shared/src/commonMain/kotlin/com/ayudaendo/shared/
   triage/            removed (M1)
   safety/            red-flag rules removed; workout gate kept (M1)
-  scan/              removed (M2)
-  report/            becomes export/: records export rules, CSV columns (M2)
+  scan/              removed (M2, done)
+  report/            became export/: records export rules, CSV columns (M2, done)
   knowledge/         removed (M3)
   cycle/             CycleEngine → produces WellnessState (M4)
   wellness/          new: notice + "Cuándo consultar" content keys (M1)
 shared/contracts/
   vectors/triage.json                         removed (M1)
   vectors/scan_legibility, report_title,
-          report_summary                      removed or replaced by export vectors (M2)
+          report_summary                      removed; vectors/export_columns.json added (M2, done)
   catalog/knowledge/                          removed (M3)
   catalog/exercises.json                      modality GENTLE | STRENGTH (M4)
   schemas/                                    regenerated from Zod (M4)
 android/app/src/main/java/com/ayudaendo/app/
   ui/screens/emergency/     removed (M1)
   ui/screens/help/          new: "Cuándo consultar" (M1)
-  ui/screens/reports/       scan removed; becomes ui/screens/export/ (M2)
+  ui/screens/reports/       scan removed; became ui/screens/export/ (M2, done)
   ui/screens/guide/         supplement sheets and articles removed (M3)
-  data/scan/                removed, with ML Kit and CAMERA (M2)
-  data/report/              becomes data/export/ (M2)
+  data/scan/                removed, with ML Kit and CAMERA (M2, done)
+  data/report/              became data/export/ (M2, done)
   data/knowledge/           removed (M3)
 ios/AyudaEndo/Features/     same removals and additions as Android
                             (VisionTextRecognizer, Reports, ReportPdf, Guide)

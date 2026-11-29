@@ -31,6 +31,10 @@ import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.calendar.CalendarTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
+import com.ayudaendo.app.ui.screens.export.ExportScreen
+import com.ayudaendo.app.ui.screens.export.ExportTags
+import com.ayudaendo.app.ui.screens.export.ExportUiState
+import com.ayudaendo.app.ui.screens.export.NoExportActions
 import com.ayudaendo.app.ui.screens.help.HelpScreen
 import com.ayudaendo.app.ui.screens.help.HelpTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
@@ -47,6 +51,9 @@ import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.app.ui.theme.MareaTheme
+import com.ayudaendo.shared.export.ExportDay
+import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Disclaimer
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.ReplaceTarget
@@ -428,5 +435,38 @@ private fun setNutrition(state: NutritionUiState) {
         assertTargetFits(MovementTags.TIMER_CLOSE)
         assertButtonLabelFits("Volver a la sesión")
     }
-}
 
+    private fun setExport(state: ExportUiState) {
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { ExportScreen(state, NoExportActions, PaddingValues()) } } }
+    }
+
+    private fun assertMessageFits(tag: String) {
+        rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertTextFits()
+    }
+
+    /** R4: "Exportar mis registros" at 320 dp and 200 %: both ranges, both actions and every message fit. */
+    @Test
+    fun exportFitsWithLargeText() {
+        val row = ExportDay(Math.toIntExact(TODAY.toEpochDay()), CheckIn(3, 3, 1, BleedingLevel.LIGHT), TrafficLight.GREEN, null)
+        setExport(ExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false, rows = listOf(row), exportFailed = true))
+
+        listOf(ExportTags.FROM, ExportTags.TO, ExportTags.PDF, ExportTags.CSV).forEach(::assertTargetFits)
+        assertButtonLabelFits("Exportar PDF")
+        assertButtonLabelFits("Exportar CSV")
+        assertMessageFits(ExportTags.EXPORT_FAILED)
+        assertMessageFits(ExportTags.SHARE_NOTE)
+    }
+
+    @Test
+    fun exportMessagesFitWithLargeText() {
+        var shown by mutableStateOf(ExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false))
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { ExportScreen(shown, NoExportActions, PaddingValues()) } } }
+        assertMessageFits(ExportTags.EMPTY)
+
+        shown = shown.copy(from = TODAY, to = TODAY.minusDays(1))
+        assertMessageFits(ExportTags.RANGE_INVALID)
+
+        shown = shown.copy(from = TODAY.minusDays(1), to = TODAY, failed = true)
+        assertMessageFits(ExportTags.UNAVAILABLE)
+    }
+}

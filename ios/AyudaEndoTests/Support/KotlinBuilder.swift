@@ -264,58 +264,15 @@ enum KotlinBuilder {
         )
     }
 
-    // MARK: Scan and report (P9-S1, P9-S4)
+    // MARK: Records export (R4)
 
-    static func recognizedLine(_ value: Any?) throws -> RecognizedLine {
+    static func exportDay(_ value: Any?) throws -> ExportDay {
         let o = try object(value)
-        return RecognizedLine(text: try string(o["text"]), confidence: try double(o["confidence"]))
-    }
-
-    static func scanResult(_ value: Any?) throws -> ScanResult {
-        let o = try object(value)
-        return ScanResult(
-            isLegible: try bool(o["is_legible"]),
-            text: try string(o["text"]),
-            detectedDate: try ifPresent(o["detected_date"], int).map { KotlinInt(int: $0) }
-        )
-    }
-
-    static func reportDay(_ value: Any?) throws -> ReportDay {
-        let o = try object(value)
-        return ReportDay(
+        return ExportDay(
             epochDay: try int(o["day"]),
             checkIn: try checkIn(o["checkin"]),
-            trafficLight: try trafficLight(o["traffic_light"])
-        )
-    }
-
-    static func painWeek(_ value: Any?) throws -> PainWeek {
-        let o = try object(value)
-        return PainWeek(
-            start: try int(o["start"]),
-            days: try int(o["days"]),
-            meanPainTenths: try ifPresent(o["mean_pain_tenths"], int).map { KotlinInt(int: $0) },
-            maxPain: try ifPresent(o["max_pain"], int).map { KotlinInt(int: $0) }
-        )
-    }
-
-    static func reportSummary(_ value: Any?) throws -> ReportSummary {
-        let o = try object(value)
-        func kotlinInts(_ field: String) throws -> [KotlinInt] {
-            try list(o[field]) { KotlinInt(int: try int($0)) }
-        }
-        return ReportSummary(
-            from: try int(o["from"]),
-            to: try int(o["to"]),
-            totalDays: try int(o["total_days"]),
-            checkInDays: try int(o["checkin_days"]),
-            adherencePercent: try int(o["adherence_percent"]),
-            red: try int(o["red"]),
-            yellow: try int(o["yellow"]),
-            green: try int(o["green"]),
-            periodStarts: try kotlinInts("period_starts"),
-            cycleLengths: try kotlinInts("cycle_lengths"),
-            painWeeks: try list(o["pain_weeks"], painWeek)
+            trafficLight: try trafficLight(o["traffic_light"]),
+            note: try ifPresent(o["note"], string)
         )
     }
 

@@ -58,9 +58,8 @@ struct AppDependencies {
     let profiles: any ProfileRepository
     let consents: any ConsentRepository
     let nutritionPlans: any NutritionPlanRepository
-    let medicalReports: any MedicalReportRepository
-    /// On-device OCR for report scans (Vision). Never a network call.
-    let textRecognizer: any TextRecognizer
+    /// The one temporary folder "Exportar mis registros" writes to.
+    let exportFiles: ExportFiles
     let gateway: any AgentGateway
     let reminderSettings: any ReminderSettings
     let reminderScheduler: any ReminderScheduler
@@ -87,7 +86,7 @@ final class AppModel {
     @ObservationIgnored private let makeContainer: () -> DataContainer
     @ObservationIgnored private let reminderScheduler: any ReminderScheduler
     @ObservationIgnored private let reminderPermission: any ReminderPermission
-    @ObservationIgnored private let textRecognizer: any TextRecognizer
+    @ObservationIgnored private let exportFiles: ExportFiles
     @ObservationIgnored private let clock: any AppClock
     @ObservationIgnored private let guide: GuideLibrary
     @ObservationIgnored private let versionName: String
@@ -96,7 +95,7 @@ final class AppModel {
         makeContainer: @escaping () -> DataContainer = { DataContainer() },
         reminderScheduler: any ReminderScheduler = NotificationReminderScheduler(),
         reminderPermission: any ReminderPermission = NotificationReminderPermission(),
-        textRecognizer: any TextRecognizer = VisionTextRecognizer(),
+        exportFiles: ExportFiles = .temporary,
         clock: any AppClock = SystemClock(),
         guide: GuideLibrary = GuideLibrary(source: BundledKnowledgeSource()),
         versionName: String = AppModel.bundleVersion
@@ -104,20 +103,22 @@ final class AppModel {
         self.makeContainer = makeContainer
         self.reminderScheduler = reminderScheduler
         self.reminderPermission = reminderPermission
-        self.textRecognizer = textRecognizer
+        self.exportFiles = exportFiles
         self.clock = clock
         self.guide = guide
         self.versionName = versionName
+        // R4: an export left by an earlier run (a share the system ended for the app) is deleted at launch.
+        exportFiles.removeAll()
         let container = makeContainer()
         self.container = container
-        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, textRecognizer, clock, guide, versionName)
+        dependencies = Self.dependencies(container, reminderScheduler, reminderPermission, exportFiles, clock, guide, versionName)
     }
 
     /// Call once the eraser finished: a fresh, empty data stack and a restart at the gate.
     func dataErased() {
         let fresh = makeContainer()
         container = fresh
-        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, textRecognizer, clock, guide, versionName)
+        dependencies = Self.dependencies(fresh, reminderScheduler, reminderPermission, exportFiles, clock, guide, versionName)
         generation += 1
     }
 
@@ -129,7 +130,7 @@ final class AppModel {
         _ container: DataContainer,
         _ scheduler: any ReminderScheduler,
         _ permission: any ReminderPermission,
-        _ recognizer: any TextRecognizer,
+        _ exportFiles: ExportFiles,
         _ clock: any AppClock,
         _ guide: GuideLibrary,
         _ versionName: String
@@ -139,8 +140,7 @@ final class AppModel {
             profiles: container.profile,
             consents: container.consent,
             nutritionPlans: container.nutritionPlan,
-            medicalReports: container.medicalReports,
-            textRecognizer: recognizer,
+            exportFiles: exportFiles,
             gateway: container.gateway,
             reminderSettings: container.reminderSettings,
             reminderScheduler: scheduler,

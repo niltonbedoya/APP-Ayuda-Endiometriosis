@@ -205,43 +205,6 @@ struct MemoryKnowledge: KnowledgeTextSource {
     func load() async -> String? { text }
 }
 
-/// Saved reports in memory, ordered like the real repository: newest report date first, then newest saved.
-final class FakeMedicalReports: MedicalReportRepository {
-    let store = ValueStore<[MedicalReport]>([])
-
-    func save(_ report: MedicalReport) async throws {
-        let others = try store.read().filter { $0.id != report.id }
-        store.set(Self.ordered(others + [report]))
-    }
-
-    func all() async throws -> [MedicalReport] { try store.read() }
-
-    func observeAll() -> AsyncThrowingStream<[MedicalReport], any Error> { store.observe() }
-
-    func delete(id: String) async throws {
-        store.set(try store.read().filter { $0.id != id })
-    }
-
-    private static func ordered(_ reports: [MedicalReport]) -> [MedicalReport] {
-        reports.sorted { ($0.reportDate, $0.createdAtEpochMs) > ($1.reportDate, $1.createdAtEpochMs) }
-    }
-}
-
-/// Answers every image with [lines], or throws [failure]. Records how many images it was given.
-final class FakeTextRecognizer: TextRecognizer {
-    let lines = ValueStore<[RecognizedTextLine]>([])
-    let failure = ValueStore<Bool>(false)
-    let calls = ValueStore<Int>(0)
-
-    struct Failure: Error {}
-
-    func recognize(_ image: Data) async throws -> [RecognizedTextLine] {
-        calls.set(calls.current + 1)
-        if failure.current { throw Failure() }
-        return lines.current
-    }
-}
-
 /// Every port faked, wired like the app wires the real ones.
 @MainActor
 final class FakeApp {
@@ -254,8 +217,10 @@ final class FakeApp {
     let scheduler = FakeReminderScheduler()
     let eraser = FakeEraser()
     let clock = FixedClock()
-    let reports = FakeMedicalReports()
-    let recognizer = FakeTextRecognizer()
+    /// A folder of its own under the test run's temporary directory, so no test sees another test's export.
+    let exportFiles = ExportFiles(
+        directory: FileManager.default.temporaryDirectory.appendingPathComponent("exports-\(UUID().uuidString)", isDirectory: true)
+    )
     var reminderPermission: any ReminderPermission = FakeReminderPermission()
 
     var dependencies: AppDependencies {
@@ -264,8 +229,7 @@ final class FakeApp {
             profiles: profiles,
             consents: consents,
             nutritionPlans: plans,
-            medicalReports: reports,
-            textRecognizer: recognizer,
+            exportFiles: exportFiles,
             gateway: gateway,
             reminderSettings: reminderSettings,
             reminderScheduler: scheduler,
