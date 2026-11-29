@@ -8,6 +8,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -27,7 +31,12 @@ import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.nutrition.NutritionTags
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
 import com.ayudaendo.app.ui.screens.recovery.StorageRecoveryTags
+import com.ayudaendo.app.ui.components.TimePickerTags
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorTags
+import com.ayudaendo.app.ui.screens.reminders.RemindersTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
+import com.ayudaendo.shared.reminder.AlertOffset
+import com.ayudaendo.shared.reminder.Reminder
 import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -191,5 +200,61 @@ class DialogFitTest {
 
         rule.onNode(hasText("Cancelar") and hasAnyAncestor(isDialog()), useUnmergedTree = true).performClick()
         rule.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
+    private fun openReminderEditor(existing: Boolean) {
+        if (existing) runBlocking { container.reminders.save(Reminder("r-1", "Paseo", listOf(510), listOf(1), AlertOffset.AT_TIME)) }
+        rule.setMareaApp(container)
+        rule.awaitTag(NavTags.SETTINGS)
+        rule.onNodeWithTag(NavTags.SETTINGS).performClick()
+        rule.awaitTag(SettingsTags.REMINDERS)
+        rule.onNodeWithTag(SettingsTags.REMINDERS).performScrollTo().performClick()
+        if (existing) {
+            rule.awaitTag(RemindersTags.reminder("r-1"))
+            rule.onNodeWithTag(RemindersTags.reminder("r-1")).performScrollTo().performClick()
+        } else {
+            rule.awaitTag(RemindersTags.ADD)
+            rule.onNodeWithTag(RemindersTags.ADD).performScrollTo().performClick()
+        }
+        rule.awaitTag(ReminderEditorTags.ADD_TIME)
+    }
+
+    /** S2: deleting a reminder asks first; the dialog fits at 200 % and its actions are fully visible. */
+    @Test
+    fun reminderDeleteConfirmationFitsWithLargeDeviceFont() {
+        openReminderEditor(existing = true)
+        rule.awaitTag(ReminderEditorTags.DELETE)
+        rule.onNodeWithTag(ReminderEditorTags.DELETE).performScrollTo().performClick()
+        rule.awaitTag(ReminderEditorTags.DELETE_CONFIRM)
+
+        assertDialogFits(
+            texts = listOf("¿Eliminar este recordatorio?", "Dejarás de recibir sus avisos. Lo que ya marcaste como hecho se conserva."),
+            actions = listOf("Eliminar", "Cancelar"),
+        )
+    }
+
+    /** S2: the time picker on a 320 dp window at 200 %: the dialog fits, its fields are reachable and its actions visible. */
+    @Test
+    fun reminderTimePickerFitsWithLargeDeviceFont() {
+        openReminderEditor(existing = false)
+        rule.onNodeWithTag(ReminderEditorTags.ADD_TIME).performScrollTo().performClick()
+        rule.waitUntil(5_000L) { rule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+
+        val dialog = rule.onNode(isDialog())
+        val size = dialog.fetchSemanticsNode().size
+        val metrics = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics
+        assertTrue("dialog is wider than the window", size.width <= metrics.widthPixels)
+        assertTrue("dialog is taller than the window", size.height <= metrics.heightPixels)
+        assertDialogFits(texts = listOf("Hora 1"), actions = listOf("Aceptar", "Cancelar"))
+        rule.onNodeWithTag(TimePickerTags.FIELD).performScrollTo().assertIsDisplayed().assertInside(dialog).assertContentDescriptionContains("Hora 1")
+        rule.onNode(hasText("09:00") and hasAnyAncestor(isDialog()), useUnmergedTree = true).assertTextFits().assertInside(dialog)
+
+        // A time out of range cannot be accepted; a valid one can.
+        rule.onNodeWithTag(TimePickerTags.FIELD).performTextReplacement("24:00")
+        rule.onNodeWithTag(TimePickerTags.CONFIRM).assertIsNotEnabled()
+        rule.onNodeWithTag(TimePickerTags.FIELD).performTextReplacement("21:15")
+        rule.onNodeWithTag(TimePickerTags.CONFIRM).assertIsEnabled().performClick()
+        rule.onAllNodes(isDialog()).assertCountEquals(0)
+        rule.awaitTag(ReminderEditorTags.time(21 * 60 + 15))
     }
 }

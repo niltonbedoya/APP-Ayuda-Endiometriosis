@@ -162,6 +162,25 @@ val MIGRATION_6_7: Migration = object : Migration(6, 7) {
 }
 
 /**
+ * Version 8 (personal reminders, S2, S3): adds `reminders` and `reminder_log`. Additive only: no existing table or
+ * row is touched. The SQL is the statements Room exports in `8.json`.
+ */
+val MIGRATION_7_8: Migration = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reminders` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `times` TEXT NOT NULL, " +
+                "`days` TEXT NOT NULL, `alert_offset` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reminder_log` (`occurrence_key` TEXT NOT NULL, `reminder_id` TEXT NOT NULL, " +
+                "`name` TEXT NOT NULL, `scheduled_day` INTEGER NOT NULL, `scheduled_minute` INTEGER NOT NULL, " +
+                "`marked_day` INTEGER NOT NULL, `marked_minute` INTEGER NOT NULL, PRIMARY KEY(`occurrence_key`))",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_reminder_log_scheduled_day` ON `reminder_log` (`scheduled_day`)")
+    }
+}
+
+/**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
@@ -173,6 +192,7 @@ val MIGRATION_6_7: Migration = object : Migration(6, 7) {
  *    cycle data and every other row survive.
  * 7. M4: `check_ins` with the wellness names `discomfort` and `flow_level`, rebuilt by [MIGRATION_6_7]. Every row and
  *    value survive.
+ * 8. Personal reminders: `reminders` and `reminder_log`, added by [MIGRATION_7_8]. Every existing row is kept.
  */
 @Database(
     entities = [
@@ -181,6 +201,8 @@ val MIGRATION_6_7: Migration = object : Migration(6, 7) {
         ConsentEntity::class,
         NutritionPlanEntity::class,
         InstallTokenEntity::class,
+        ReminderEntity::class,
+        ReminderLogEntity::class,
     ],
     version = AppDatabase.VERSION,
     exportSchema = true,
@@ -198,11 +220,15 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun installTokenDao(): InstallTokenDao
 
+    abstract fun personalReminderDao(): PersonalReminderDao
+
+    abstract fun reminderLogDao(): ReminderLogDao
+
     companion object {
         const val NAME: String = "marea.db"
 
         /** The schema version; every bump adds a migration and its exported schema (see the version history above). */
-        const val VERSION: Int = 7
+        const val VERSION: Int = 8
 
         /**
          * [name] `null` builds an in-memory database. [openHelperFactory] is SQLCipher's factory in
@@ -214,7 +240,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

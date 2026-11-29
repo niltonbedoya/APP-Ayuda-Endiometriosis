@@ -50,7 +50,29 @@ import com.ayudaendo.app.ui.screens.nutrition.PlanProposal
 import com.ayudaendo.app.ui.screens.onboarding.ConsentTags
 import com.ayudaendo.shared.consent.ConsentDocument
 import com.ayudaendo.app.ui.screens.onboarding.ProfileTags
+import com.ayudaendo.app.ui.screens.reminders.NoReminderEditorActions
+import com.ayudaendo.app.ui.screens.reminders.NoRemindersActions
+import com.ayudaendo.app.ui.screens.reminders.NotificationNote
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorScreen
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorTags
+import com.ayudaendo.app.ui.screens.reminders.ReminderEditorUiState
+import com.ayudaendo.app.ui.screens.reminders.NoReminderExportActions
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportScreen
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportTags
+import com.ayudaendo.app.ui.screens.reminders.ReminderExportUiState
+import com.ayudaendo.app.ui.screens.reminders.ReminderLabels
+import com.ayudaendo.app.ui.screens.reminders.RemindersScreen
+import com.ayudaendo.app.ui.screens.reminders.RemindersTags
+import com.ayudaendo.app.ui.screens.reminders.RemindersUiState
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
+import com.ayudaendo.shared.reminder.AlertOffset
+import com.ayudaendo.shared.reminder.DayItem
+import com.ayudaendo.shared.reminder.Reminder
+import com.ayudaendo.shared.reminder.ReminderError
+import com.ayudaendo.shared.reminder.ReminderLog
+import com.ayudaendo.shared.reminder.ReminderLogEntry
+import com.ayudaendo.shared.reminder.ReminderSchedule
+import androidx.test.core.app.ApplicationProvider
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.export.ExportDay
 import com.ayudaendo.shared.model.FlowLevel
@@ -194,6 +216,8 @@ class UiFitTest {
         rule.onNodeWithTag(NavTags.SETTINGS).performClick()
         rule.awaitTag(SettingsTags.ERASE)
         assertActionFits(SettingsTags.REMINDER)
+        assertActionFits(SettingsTags.REMINDERS)
+        assertButtonLabelFits("Abrir recordatorios")
         assertActionFits(SettingsTags.ERASE)
         assertButtonLabelFits("Borrar todos mis datos")
         assertButtonLabelFits("Leer el consentimiento")
@@ -343,6 +367,7 @@ private fun setNutrition(state: NutritionUiState) {
             listOf(MovementTags.exerciseName(id), MovementTags.exerciseDose(id)).forEach { tag ->
                 rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
             }
+            rule.onNode(hasTestTag(MovementTags.exerciseIllustration(id)), useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
             assertTargetFits(MovementTags.start(id))
             rule.onNode(hasText("Empezar") and hasAnyAncestor(hasTestTag(MovementTags.start(id))), useUnmergedTree = true).assertTextFits()
         }
@@ -417,6 +442,7 @@ private fun setNutrition(state: NutritionUiState) {
         }
 
         rule.onNodeWithText("Bicho muerto", useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.TIMER_ILLUSTRATION, useUnmergedTree = true).assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.TIMER_SET, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.TIMER_PHASE, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
         listOf(MovementTags.TIMER_SET_DONE, MovementTags.TIMER_PAUSE, MovementTags.TIMER_FINISH).forEach(::assertTargetFits)
@@ -466,5 +492,125 @@ private fun setNutrition(state: NutritionUiState) {
 
         shown = shown.copy(from = TODAY.minusDays(1), to = TODAY, failed = true)
         assertMessageFits(ExportTags.UNAVAILABLE)
+    }
+
+    private fun setReminders(state: RemindersUiState) {
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { RemindersScreen(state, NotificationNote.OFF, NoRemindersActions, PaddingValues()) } } }
+    }
+
+    /** S2, S3: "Recordatorios" at 320 dp and 200 %: both notes, "Hecho", "Deshacer", a long name and every action fit. */
+    @Test
+    fun remindersFitWithLargeText() {
+        val reminder = Reminder("r-1", LONG_REMINDER_NAME, listOf(510, 1_200), listOf(1, 3, 6), AlertOffset.MIN_60)
+        val day = Math.toIntExact(TODAY.toEpochDay())
+        val (morning, evening) = ReminderSchedule.dayOccurrences(listOf(reminder), day)
+        val items = listOf(DayItem(morning, ReminderLog.entry(morning, day, 515)), DayItem(evening, null))
+        setReminders(RemindersUiState(TODAY, loading = false, todayItems = items, reminders = listOf(reminder), exactAlarmsAllowed = false))
+
+        listOf(
+            RemindersTags.EXACT_OPEN,
+            RemindersTags.undo(morning.key),
+            RemindersTags.done(evening.key),
+            RemindersTags.reminder("r-1"),
+            RemindersTags.ADD,
+            RemindersTags.EXPORT,
+        ).forEach(::assertTargetFits)
+        listOf("Hecho", "Deshacer", "Añadir recordatorio", "Exportar recordatorios", "Permitir avisos a la hora exacta")
+            .forEach(::assertButtonLabelFits)
+        assertMessageFits(RemindersTags.marked(morning.key))
+        rule.onAllNodesWithText(LONG_REMINDER_NAME, useUnmergedTree = true).fetchSemanticsNodes().indices.forEach { index ->
+            rule.onAllNodesWithText(LONG_REMINDER_NAME, useUnmergedTree = true)[index].performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        }
+    }
+
+    @Test
+    fun remindersMessagesFitWithLargeText() {
+        var shown by mutableStateOf(RemindersUiState(TODAY, loading = false))
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { RemindersScreen(shown, NotificationNote.OFF, NoRemindersActions, PaddingValues()) } } }
+        assertMessageFits(RemindersTags.TODAY_EMPTY)
+        assertMessageFits(RemindersTags.LIST_EMPTY)
+        rule.onNodeWithText(
+            "Las notificaciones de Marea están desactivadas. Puedes activarlas en los ajustes del teléfono; mientras tanto, tus recordatorios siguen aquí.",
+            useUnmergedTree = true,
+        )
+            .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+
+        shown = shown.copy(failed = true)
+        assertMessageFits(RemindersTags.UNAVAILABLE)
+    }
+
+    /** S2: the editor at 320 dp and 200 %: the name, its counter, the times, the seven days, the alerts, every error and every action fit. */
+    @Test
+    fun reminderEditorFitsWithLargeText() {
+        val state = ReminderEditorUiState(
+            isNew = false,
+            name = LONG_REMINDER_NAME,
+            times = listOf(510, 1_200),
+            days = listOf(1, 3),
+            alertOffset = AlertOffset.MIN_10,
+            errors = ReminderError.entries,
+            saveFailed = true,
+        )
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { ReminderEditorScreen(state, NoReminderEditorActions, PaddingValues()) } } }
+
+        (
+            listOf(ReminderEditorTags.NAME, ReminderEditorTags.time(510), ReminderEditorTags.removeTime(510), ReminderEditorTags.ADD_TIME) +
+                (1..7).map(ReminderEditorTags::day) +
+                listOf(ReminderEditorTags.SAVE, ReminderEditorTags.DELETE, ReminderEditorTags.CANCEL)
+            ).forEach(::assertTargetFits)
+        (1..7).forEach { rule.onNodeWithTag(ReminderEditorTags.day(it)).assertWidthIsAtLeast(48.dp) }
+        listOf("Guardar", "Eliminar recordatorio", "Cancelar", "Añadir otra hora", "08:30", "A la hora", "5 min antes", "30 min antes", "1 h antes")
+            .forEach(::assertButtonLabelFits)
+        listOf(ReminderEditorTags.COUNTER, ReminderEditorTags.SAVE_FAILED).forEach(::assertMessageFits)
+        rule.onNodeWithTag(ReminderEditorTags.ERRORS).performScrollTo().assertHorizontallyInside(rule)
+        ReminderError.entries.forEach { error ->
+            rule.onNodeWithText(ApplicationProvider.getApplicationContext<android.content.Context>().let { ReminderLabels.errorText(it.resources, error) }, useUnmergedTree = true)
+                .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        }
+    }
+
+    /** S4: "Exportar recordatorios" at 320 dp and 200 %: both ranges, the action and every message fit. */
+    @Test
+    fun reminderExportFitsWithLargeText() {
+        val day = Math.toIntExact(TODAY.toEpochDay())
+        val row = ReminderLogEntry("r-1", LONG_REMINDER_NAME, day, 510, day, 515)
+        rule.setContent {
+            WithFontScale(LARGE_FONT_SCALE) {
+                MareaTheme {
+                    ReminderExportScreen(
+                        ReminderExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false, rows = listOf(row), exportFailed = true),
+                        NoReminderExportActions,
+                        PaddingValues(),
+                    )
+                }
+            }
+        }
+
+        listOf(ReminderExportTags.FROM, ReminderExportTags.TO, ReminderExportTags.PDF).forEach(::assertTargetFits)
+        assertButtonLabelFits("Exportar PDF")
+        assertMessageFits(ReminderExportTags.EXPORT_FAILED)
+        assertMessageFits(ReminderExportTags.SHARE_NOTE)
+        rule.onNodeWithText("Crea un PDF con lo que marcaste como hecho entre las fechas que elijas. Solo sale del teléfono si tú lo compartes.", useUnmergedTree = true)
+            .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+    }
+
+    @Test
+    fun reminderExportMessagesFitWithLargeText() {
+        var shown by mutableStateOf(ReminderExportUiState(today = TODAY, from = TODAY.minusDays(89), to = TODAY, loading = false))
+        rule.setContent { WithFontScale(LARGE_FONT_SCALE) { MareaTheme { ReminderExportScreen(shown, NoReminderExportActions, PaddingValues()) } } }
+        assertMessageFits(ReminderExportTags.EMPTY)
+
+        shown = shown.copy(from = TODAY, to = TODAY.minusDays(1))
+        assertMessageFits(ReminderExportTags.RANGE_INVALID)
+
+        shown = shown.copy(from = TODAY.minusDays(1), to = TODAY, failed = true)
+        assertMessageFits(ReminderExportTags.UNAVAILABLE)
+
+        shown = shown.copy(failed = false, rows = listOf(ReminderLogEntry("r-1", "Paseo", 1, 510, 1, 515)), exporting = true)
+        assertMessageFits(ReminderExportTags.EXPORTING)
+    }
+
+    private companion object {
+        const val LONG_REMINDER_NAME = "Paseo largo por el parque antes de cenar, con calma y sin prisa"
     }
 }

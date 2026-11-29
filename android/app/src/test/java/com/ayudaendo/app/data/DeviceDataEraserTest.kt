@@ -32,14 +32,27 @@ class DeviceDataEraserTest {
     private val scheduler = FakeReminderScheduler()
     private var databaseDeletions = 0
     private var cacheDeletions = 0
+    private val steps = mutableListOf<String>()
 
     private suspend fun eraser(
         clearDatabase: () -> Unit,
         deleteDatabaseFiles: () -> Unit = { databaseDeletions++ },
+        cancelReminderAlarms: suspend () -> Unit = { steps += "alarms" },
     ): DeviceDataEraser {
         settings.setEnabled(true)
         scheduler.schedule()
-        return DeviceDataEraser(clearDatabase, passphrases, settings, scheduler, deleteDatabaseFiles, deleteCachedFiles = { cacheDeletions++ })
+        return DeviceDataEraser(
+            clearDatabase = {
+                steps += "database"
+                clearDatabase()
+            },
+            passphrases = passphrases,
+            reminderSettings = settings,
+            reminderScheduler = scheduler,
+            cancelReminderAlarms = cancelReminderAlarms,
+            deleteDatabaseFiles = deleteDatabaseFiles,
+            deleteCachedFiles = { cacheDeletions++ },
+        )
     }
 
     private suspend fun assertEverythingElseWasRemoved() {
@@ -49,6 +62,24 @@ class DeviceDataEraserTest {
         assertEquals(1, wrapper.deletions)
         assertFalse(settings.enabled.first())
         assertFalse(scheduler.scheduled)
+    }
+
+    /** S6: every personal reminder alarm is cancelled while its reminders can still be read, before the rows go. */
+    @Test
+    fun personalReminderAlarmsAreCancelledBeforeTheDatabaseIsCleared() = runTest {
+        eraser(clearDatabase = {}).eraseAll()
+
+        assertEquals(listOf("alarms", "database"), steps)
+        assertEverythingElseWasRemoved()
+    }
+
+    /** A stray alarm finds no reminder when it fires and cancels itself, so a failure here is not reported. */
+    @Test
+    fun aFailureToCancelTheReminderAlarmsDoesNotStopOrFailTheErase() = runTest {
+        eraser(clearDatabase = {}, cancelReminderAlarms = { throw IllegalStateException("database locked") }).eraseAll()
+
+        assertEquals(listOf("database"), steps)
+        assertEverythingElseWasRemoved()
     }
 
     @Test

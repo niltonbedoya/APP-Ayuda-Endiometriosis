@@ -1,5 +1,6 @@
 package com.ayudaendo.app.data
 
+import android.app.AlarmManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,12 +8,20 @@ import app.cash.turbine.test
 import com.ayudaendo.app.data.crypto.KeyWrapper
 import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.db.AppDatabase
+import org.robolectric.Shadows.shadowOf
+import com.ayudaendo.app.fakes.MutableClock
+import com.ayudaendo.app.data.reminder.AlarmManagerReminderAlarms
 import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
+import com.ayudaendo.app.data.db.RoomReminderLogRepository
+import com.ayudaendo.shared.reminder.AlertOffset
+import com.ayudaendo.shared.reminder.Reminder
+import com.ayudaendo.shared.reminder.ReminderLogEntry
 import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.fakes.FakeReminderScheduler
@@ -121,6 +130,12 @@ class RoomRepositoriesTest {
         RoomConsentRepository(fileDb.consentDao()).save(ConsentRecord(1, Instant.EPOCH))
         RoomNutritionPlanRepository(fileDb.nutritionPlanDao()).saveActive(samplePlan())
         RoomInstallTokenStore(fileDb.installTokenDao()).save("tok-1")
+        RoomPersonalReminderRepository(fileDb.personalReminderDao()).save(Reminder("r-1", "Paseo", listOf(510), listOf(1), AlertOffset.AT_TIME))
+        RoomReminderLogRepository(fileDb.reminderLogDao()).add(ReminderLogEntry("r-1", "Paseo", 20_000, 510, 20_000, 512))
+        val alarms = AlarmManagerReminderAlarms(context, RoomPersonalReminderRepository(fileDb.personalReminderDao()), MutableClock())
+        alarms.rescheduleAll()
+        val alarmManager = shadowOf(context.getSystemService(AlarmManager::class.java))
+        assertEquals(1, alarmManager.scheduledAlarms.size)
         val passphraseFile = tmp.root.resolve("db_passphrase.bin")
         val passphrases = PassphraseManager(passphraseFile, IdentityKeyWrapper(), { ByteArray(it) })
         passphrases.getOrCreate()
@@ -128,9 +143,18 @@ class RoomRepositoriesTest {
         val scheduler = FakeReminderScheduler().apply { schedule() }
         var deleteRequested = false
 
-        DeviceDataEraser({ fileDb.clearAndClose() }, passphrases, settings, scheduler, deleteDatabaseFiles = { deleteRequested = true }, deleteCachedFiles = {}).eraseAll()
+        DeviceDataEraser(
+            clearDatabase = { fileDb.clearAndClose() },
+            passphrases = passphrases,
+            reminderSettings = settings,
+            reminderScheduler = scheduler,
+            cancelReminderAlarms = { alarms.cancelAll() },
+            deleteDatabaseFiles = { deleteRequested = true },
+            deleteCachedFiles = {},
+        ).eraseAll()
 
         assertFalse(fileDb.isOpen)
+        assertEquals(0, alarmManager.scheduledAlarms.size)
         assertTrue(deleteRequested)
         assertFalse(passphraseFile.exists())
         assertFalse(settings.enabled.first())
@@ -142,6 +166,8 @@ class RoomRepositoriesTest {
             assertEquals(emptyList<DailyCheckIn>(), RoomCheckInRepository(reopened.checkInDao()).observeRange(TODAY.minusYears(1), TODAY).first())
             assertNull(RoomNutritionPlanRepository(reopened.nutritionPlanDao()).getActive())
             assertNull(RoomInstallTokenStore(reopened.installTokenDao()).get())
+            assertEquals(emptyList<Reminder>(), RoomPersonalReminderRepository(reopened.personalReminderDao()).getAll())
+            assertEquals(emptyList<ReminderLogEntry>(), RoomReminderLogRepository(reopened.reminderLogDao()).observeRange(0, Int.MAX_VALUE).first())
         } finally {
             reopened.close()
             context.deleteDatabase("erase-test.db")
@@ -165,6 +191,7 @@ class RoomRepositoriesTest {
             passphrases = passphrases,
             reminderSettings = settings,
             reminderScheduler = scheduler,
+            cancelReminderAlarms = {},
             deleteDatabaseFiles = { deleteRequested = true },
             deleteCachedFiles = {},
         ).eraseAll()
