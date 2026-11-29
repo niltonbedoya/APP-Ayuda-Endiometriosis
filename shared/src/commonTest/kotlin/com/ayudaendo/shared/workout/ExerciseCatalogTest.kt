@@ -52,7 +52,7 @@ class ExerciseCatalogTest {
                 exerciseId = "childs_pose",
                 name = "childs_pose",
                 loadTags = emptyList(),
-                biomechanicalTarget = "lumbopelvic decompression",
+                biomechanicalTarget = "gentle back and hip mobility",
                 sets = 2,
                 videoRef = "catalog/childs_pose",
             ),

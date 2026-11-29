@@ -96,7 +96,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Día tranquilo"
+            "value": "Buen día"
           }
         }
       }
@@ -107,7 +107,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Día de cuidado"
+            "value": "Día moderado"
           }
         }
       }
@@ -118,7 +118,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Día de crisis"
+            "value": "Día de descanso"
           }
         }
       }
@@ -212,24 +212,24 @@
         }
       }
     },
-    "consent_section_emergency_title": {
+    "consent_section_help_title": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si es una urgencia"
+            "value": "Cuándo consultar"
           }
         }
       }
     },
-    "consent_section_emergency_body": {
+    "consent_section_help_body": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias."
+            "value": "Marea no valora lo que registras. Si algo te preocupa, habla con un profesional sanitario. En la pantalla Hoy y en Ajustes tienes una página con orientación general, que funciona sin conexión."
           }
         }
       }
@@ -482,7 +482,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuántos días sueles sangrar. Si no lo sabes, deja 5."
+            "value": "Cuántos días suele durar tu regla. Si no lo sabes, deja 5."
           }
         }
       }
@@ -682,7 +682,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tranquilos: %1$lld. De cuidado: %2$lld. De crisis: %3$lld."
+            "value": "Días buenos: %1$lld. Moderados: %2$lld. De descanso: %3$lld."
           }
         }
       }
@@ -825,23 +825,23 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el sangrado en tu registro y la estimación se ajustará."
+            "value": "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el flujo menstrual en tu registro y la estimación se ajustará."
           }
         }
       }
     },
-    "home_risk_window_range": {
+    "home_low_energy_range": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Días con más riesgo: dentro de %1$lld a %2$lld días"
+            "value": "Días de menor energía: dentro de %1$lld a %2$lld días"
           }
         }
       }
     },
-    "home_risk_window_single": {
+    "home_low_energy_single": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -850,13 +850,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Día con más riesgo: dentro de %lld día"
+                  "value": "Día de menor energía: dentro de %lld día"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Día con más riesgo: dentro de %lld días"
+                  "value": "Día de menor energía: dentro de %lld días"
                 }
               }
             }
@@ -864,13 +864,13 @@
         }
       }
     },
-    "home_risk_window_note": {
+    "home_low_energy_note": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es una estimación a partir de tus registros, no un diagnóstico."
+            "value": "Es una estimación hecha con tus propios registros."
           }
         }
       }
@@ -886,13 +886,13 @@
         }
       }
     },
-    "home_risk_window_none": {
+    "home_low_energy_none": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se prevén días de más riesgo en las próximas dos semanas."
+            "value": "No se prevén días de menor energía en las próximas dos semanas."
           }
         }
       }
@@ -930,35 +930,35 @@
         }
       }
     },
-    "checkin_pain_question": {
+    "checkin_discomfort_question": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Cómo está tu dolor ahora?"
+            "value": "¿Cuánta molestia física notas ahora?"
           }
         }
       }
     },
-    "checkin_pain_hint": {
+    "checkin_discomfort_hint": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "0 es nada de dolor y 10, el peor dolor que puedas imaginar."
+            "value": "0 es ninguna molestia y 10, la más intensa que puedas imaginar."
           }
         }
       }
     },
-    "checkin_pain_option": {
+    "checkin_discomfort_option": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dolor %1$lld de 10"
+            "value": "Molestia %1$lld de 10"
           }
         }
       }
@@ -1084,29 +1084,29 @@
         }
       }
     },
-    "checkin_bleeding_question": {
+    "checkin_flow_question": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Cómo es tu sangrado?"
+            "value": "¿Cómo es tu flujo menstrual?"
           }
         }
       }
     },
-    "bleeding_none": {
+    "flow_none": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin sangrado"
+            "value": "Sin flujo"
           }
         }
       }
     },
-    "bleeding_none_desc": {
+    "flow_none_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1117,7 +1117,7 @@
         }
       }
     },
-    "bleeding_spotting": {
+    "flow_spotting": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1128,7 +1128,7 @@
         }
       }
     },
-    "bleeding_spotting_desc": {
+    "flow_spotting_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1139,7 +1139,7 @@
         }
       }
     },
-    "bleeding_light": {
+    "flow_light": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1150,7 +1150,7 @@
         }
       }
     },
-    "bleeding_light_desc": {
+    "flow_light_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1161,7 +1161,7 @@
         }
       }
     },
-    "bleeding_moderate": {
+    "flow_moderate": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1172,7 +1172,7 @@
         }
       }
     },
-    "bleeding_moderate_desc": {
+    "flow_moderate_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1183,7 +1183,7 @@
         }
       }
     },
-    "bleeding_heavy": {
+    "flow_heavy": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1194,7 +1194,7 @@
         }
       }
     },
-    "bleeding_heavy_desc": {
+    "flow_heavy_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1205,7 +1205,7 @@
         }
       }
     },
-    "bleeding_very_heavy": {
+    "flow_very_heavy": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1216,7 +1216,7 @@
         }
       }
     },
-    "bleeding_very_heavy_desc": {
+    "flow_very_heavy_desc": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -1266,7 +1266,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Responde dolor, energía, hinchazón y sangrado para guardar."
+            "value": "Responde molestia física, energía, hinchazón y flujo menstrual para guardar."
           }
         }
       }
@@ -1469,13 +1469,13 @@
         }
       }
     },
-    "detail_pain": {
+    "detail_discomfort": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dolor: %1$lld de 10"
+            "value": "Molestia física: %1$lld de 10"
           }
         }
       }
@@ -1502,13 +1502,13 @@
         }
       }
     },
-    "detail_bleeding": {
+    "detail_flow": {
       "extractionState": "manual",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sangrado: %1$@"
+            "value": "Flujo menstrual: %1$@"
           }
         }
       }
@@ -1926,7 +1926,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra."
+            "value": "Preparamos un menú de cocina antiinflamatoria, con alimentos reales, para cada día según la fase prevista de tu ciclo, con su lista de la compra."
           }
         }
       }
@@ -2905,7 +2905,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta."
+            "value": "Para si notas más molestia, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta."
           }
         }
       }
@@ -2938,7 +2938,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mientras tanto, te proponemos una sesión suave de recuperación. Si registras cómo estás, la sesión se ajusta a tu día."
+            "value": "Mientras tanto, te proponemos una sesión suave. Si registras cómo estás, la sesión se ajusta a tu día."
           }
         }
       }
@@ -2960,7 +2960,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperación suave"
+            "value": "Movimiento suave"
           }
         }
       }
@@ -2982,7 +2982,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa."
+            "value": "Hoy es un día para ir con calma: respiración, movilidad suave, estiramientos y relajación. Sin peso, sin saltos y sin esfuerzos que aprieten la tripa."
           }
         }
       }
@@ -3777,7 +3777,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presiona despacio: nunca debe doler."
+            "value": "Presiona despacio, siempre con una presión cómoda."
           }
         }
       }
@@ -4459,7 +4459,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registro personal de bienestar. No es un informe médico."
+            "value": "Registro personal de bienestar, tal como lo anotaste, sin interpretación."
           }
         }
       }

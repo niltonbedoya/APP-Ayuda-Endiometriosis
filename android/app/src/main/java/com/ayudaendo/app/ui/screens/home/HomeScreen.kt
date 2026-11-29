@@ -114,7 +114,7 @@ fun HomeScreen(
             if (state.lowConfidence) {
                 SupportingText(stringResource(R.string.home_low_confidence), modifier = Modifier.testTag(HomeTags.LOW_CONFIDENCE))
             }
-            SupportingText(stringResource(R.string.home_risk_window_note))
+            SupportingText(stringResource(R.string.home_low_energy_note))
         }
         PrimaryButton(
             text = stringResource(R.string.home_cta),
@@ -158,11 +158,11 @@ private fun phaseLabel(phase: CyclePhase): Int = when (phase) {
 private fun lowEnergyWindowText(window: LowEnergyWindow): String =
     if (window.intensity == Intensity.LOW) {
         // A LOW window is only the calmest stretch ahead, not days of higher risk.
-        stringResource(R.string.home_risk_window_none)
+        stringResource(R.string.home_low_energy_none)
     } else if (window.startDay == window.endDay) {
-        pluralStringResource(R.plurals.home_risk_window_single, window.startDay, window.startDay)
+        pluralStringResource(R.plurals.home_low_energy_single, window.startDay, window.startDay)
     } else {
-        stringResource(R.string.home_risk_window_range, window.startDay, window.endDay)
+        stringResource(R.string.home_low_energy_range, window.startDay, window.endDay)
     }
 
 @Composable

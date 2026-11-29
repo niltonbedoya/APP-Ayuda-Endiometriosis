@@ -118,3 +118,10 @@ No supplement, drug or dose is named or recommended, in any form. The `auditor` 
 - `DOSE_LANGUAGE:<rule>:<json path>` when it reads as a dose.
 
 The term lists live in `edge/src/agents/safety-patterns.ts` and are matched as whole words. Real food stays allowed: grams, kilograms and millilitres are food quantities, a spice alone is a spice, and an anti-inflammatory style of cooking is a style, never an effect on the body.
+
+Since M5 the same pass applies WEL-6: no disease is named and no diagnostic language is used. It adds:
+
+- `CONDITION_TERM:<json path>` when a string names a disease or a condition;
+- `DIAGNOSTIC_TERM:<json path>` when it uses diagnostic or clinical words (pain, bleeding, symptoms, flares, risk, triage, prescriptions, therapeutic techniques).
+
+Sprouts (`brotes de soja`) stay a food. The glossary of `openspec/changes/wellness-repositioning/spec-delta.md` is the source of the words, and a test proves the auditor rejects each of them.

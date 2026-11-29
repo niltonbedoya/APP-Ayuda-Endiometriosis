@@ -16,7 +16,7 @@ GET  /health
 | `src/core/safety/` | Deterministic rules (rules-v2, workout catalog gate), mirrored by the Kotlin shared domain |
 | `src/core/workout/` | The exercise catalog bundled from `shared/contracts/catalog/exercises.json`, validated at load |
 | `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
-| `src/agents/` | Orchestrator, auditor (WEL-2..7, catalog gate, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode; receives the three risk-profile flags), workout trainer (picks catalog ids and sets; the edge composes the plan), user-facing notices |
+| `src/agents/` | Orchestrator, auditor (WEL-2..6, catalog gate, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode), workout trainer (picks catalog ids and sets; the edge composes the plan), wellness-language patterns (`safety-patterns.ts`: WEL-4 and WEL-6), user-facing notices |
 | `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
 
 Security design and threat model: `docs/architecture/adr-0005-edge-gateway-security.md`. Providers: ADR-0002.
@@ -54,6 +54,8 @@ INSTALL_SIGNING_SECRET=...   # e.g. the output of: node -e "console.log(crypto.r
 Then run `agent.cmd dev` (Windows) or `./agent.sh dev`, which starts `wrangler dev --env-file ../.env`.
 
 ### Production
+
+The Worker answers on `marea.services-nba.com`, the host the release apps use by default ([ADR-0010](../docs/architecture/adr-0010-application-id-and-domain.md)). `endometriosis.services-nba.com` stays as a second custom-domain route in `wrangler.jsonc` until every installed build uses the new host. `workers.dev` is off. A deploy (`wrangler deploy`) creates the DNS record and certificate of a new route; it is a manual step, never run by CI.
 
 ```sh
 npx wrangler secret put INSTALL_SIGNING_SECRET

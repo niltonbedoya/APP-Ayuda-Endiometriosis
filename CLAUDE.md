@@ -4,16 +4,16 @@ Instructions for any AI coding agent working in this repository. `AGENTS.md` poi
 
 ## 1. Product
 
-A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. The profile holds only cycle data: nothing about pregnancy, breastfeeding or medication (M3). It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
+A cycle-aware wellness assistant: energy across the cycle, real-food cooking and gentle, mindful movement. It tracks the user's own energy, physical discomfort and menstrual flow, shows their own patterns across the cycle, and adapts menus and movement to the day. The profile holds only cycle data. It is a lifestyle tool, not a medical device: it does not evaluate symptoms, name or predict any condition, read medical documents or talk about supplements or drugs, and its copy, prompts and store listing follow the WEL-6 glossary.
 
-> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage or disease-specific copy, or bring back the report scanner (removed in M2), the supplement sheets, the guide or the risk profile (removed in M3).
+> **Repositioning (ADR-0009):** M1–M5 have landed; M6 (privacy policy, terms, consent v5) is pending, see `openspec/changes/wellness-repositioning/tasks.md`. No new work may bring back triage, the report scanner, the supplement sheets, the guide, the risk profile or disease-specific copy.
 
-Core features as they stand today (original spec: `docs/architecture/bootstrap-spec.md`; target: `spec-delta.md`):
+Core features (original spec: `docs/architecture/bootstrap-spec.md`; wellness spec: `spec-delta.md`):
 
-1. **Daily check-in (< 30 s)** — physical discomfort 0–10 (`discomfort`), energy 1–5, bloating 0–3, menstrual flow (`flow_level`). The field names changed in M4; the es-ES copy changes in M5.
-2. **Traffic-light calendar (pattern heatmap)** — RED crisis / YELLOW moderate / GREEN asymptomatic.
+1. **Daily check-in (< 30 s)** — physical discomfort 0–10 (`discomfort`, "molestia física"), energy 1–5, bloating 0–3, menstrual flow (`flow_level`, "flujo menstrual").
+2. **Traffic-light calendar (pattern heatmap)** — the user's own day (R2): GREEN "Buen día", YELLOW "Día moderado", RED "Día de descanso", always an icon and a word.
 3. **Cycle patterns** — `WellnessState` from the on-device `CycleEngine`: phase, cycle day, `estimate_confidence` and the user's own lower-energy days 7–14 days ahead (`projected_low_energy_window`, M4).
-4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
+4. **Weekly menu (HITL)** — real food in an anti-inflammatory style of cooking, a 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
 5. **Bimodal movement** — `WorkoutPlan` (M4). RED: `GENTLE` (breathing, gentle mobility, stretching, relaxation). GREEN/YELLOW: `STRENGTH`, progressive. Guided video, posture cues, set timer.
 6. **Exportar mis registros** (M2) — a PDF ("Mis registros", a plain table) or a CSV of the user's own check-ins for a chosen range (the last 90 days by default), with no summary, average or interpretation. The CSV rules and columns live in `shared/export/ExportRules` (golden vector `shared/contracts/vectors/export_columns.json`). The file is written to one temporary folder, shared only through the system share sheet, and deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase. There is no camera, OCR or saved medical document.
 7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (WEL-2).
@@ -28,7 +28,8 @@ These rules outrank every feature request. Each one MUST be pinned by a determin
 | WEL-2 | On a RED day, only `GENTLE` work: no heavy load, no abdominal hyperpressure, no high intensity, no impact. The workout gate and the `auditor` accept a GENTLE plan on RED and reject any load tag on RED. | `*/invariants/workout_safety` (`edge/tests/invariants/workout_safety`, `shared/.../invariants/WorkoutSafetyTest`), `MovementViewModelTest` (Android), `MovementFlowTests` (iOS) |
 | WEL-3 | Every menu mutation recomputes the grocery list atomically: every ingredient appears in it, and nothing else does. | `*/invariants/grocery_parity` (`edge/tests/invariants/grocery_parity`, `shared/.../invariants/GroceryParityTest`) |
 | WEL-4 | No supplement, drug or dose is named or recommended, in any form. The `auditor` rejects any plan or workout whose user-visible strings name one (retry or fallback, WEL-5). | `edge/tests/invariants/no_supplements`, `edge/tests/agents/auditor` |
-| WEL-5 | Every LLM artifact passes the `auditor` (schema, WEL-2, WEL-3, WEL-4; wellness language arrives with WEL-6 in M5). Rejected output is retried or replaced by a safe fallback, never shown raw. | `edge/tests/agents/auditor`, `edge/tests/agents/orchestrator` |
+| WEL-5 | Every LLM artifact passes the `auditor` (schema, wellness language WEL-6, WEL-2, WEL-3, WEL-4). Rejected output is retried or replaced by a safe fallback, never shown raw. | `edge/tests/agents/auditor`, `edge/tests/agents/orchestrator` |
+| WEL-6 | No user-facing text, prompt, schema, store listing or public domain names a disease or uses diagnostic language. The glossary in `spec-delta.md` is the test's data; the only exception is the "Cuándo consultar" sentence "Si crees que se trata de una urgencia, llama al 112." (key `help_emergency`). The `auditor` rejects any plan or workout whose user-visible strings use a glossary term (`CONDITION_TERM`, `DIAGNOSTIC_TERM`). | `edge/tests/invariants/wellness_language` (strings.xml, Localizable.xcstrings, prompts, notices, exercise catalog, `docs/store/`), `edge/tests/invariants/condition_language` |
 | PRIV-1 | Wellness records live only on the device, encrypted at rest. Nothing about the user is stored centrally. | data layer tests (`AppDatabaseMigrationTest`, `RoomRepositoriesTest`, `EncryptedDatabaseTests`) |
 | PRIV-2 | API keys never ship in the apps. All LLM calls go through the edge gateway, which receives the minimum, de-identified payload. | edge tests |
 
@@ -65,6 +66,7 @@ docs/architecture/  ADRs and the original bootstrap spec
 docs/contracts/     Human-readable contract docs
 docs/wellness/      Deterministic rules v2 (traffic light, WEL-2 workout gate, WEL-3 grocery, WEL-4 language)
 docs/design/        Design system (tokens, components, voice & tone)
+docs/store/         Store listing drafts (es-ES), checked by the WEL-6 test
 openspec/           Living specs (specs/) and change proposals (changes/)
 .engram/            Versioned Engram memory sync (do not ignore)
 ```
@@ -90,7 +92,7 @@ openspec/           Living specs (specs/) and change proposals (changes/)
 
 ## 7. Design direction
 
-Audience: women living with chronic pelvic pain, often checking in while tired or in pain. The interface must be calm, warm and fast, never clinical-cold nor childish-pink. See `docs/design/` for tokens and components. Key rules:
+Audience: women who want to follow their energy across the menstrual cycle, often checking in while tired or on a low-energy day. The interface must be calm, warm and fast, never clinical-cold nor childish-pink. See `docs/design/` for tokens and components. Key rules:
 
 - One-thumb check-in, completable in < 30 s, large targets, no typing required.
 - Traffic-light states use a soft, accessible palette plus icons and words.
@@ -99,10 +101,11 @@ Audience: women living with chronic pelvic pain, often checking in while tired o
 
 ## 8. Decisions (ADRs in `docs/architecture/`)
 
-1. ADR-0001: Kotlin Multiplatform shared domain (`jvm` + iOS targets), XcodeGen for iOS. Gradle 9.9, AGP 9.5, Kotlin 2.4, compileSdk 37.2, minSdk 26, iOS 17. Bundle/application ID `com.ayudaendo.app`.
+1. ADR-0001: Kotlin Multiplatform shared domain (`jvm` + iOS targets), XcodeGen for iOS. Gradle 9.9, AGP 9.5, Kotlin 2.4, compileSdk 37.2, minSdk 26, iOS 17.
 2. ADR-0002: LLM provider port. Gemini by default; Anthropic, OpenAI and OpenRouter adapters selectable by config. No Ollama.
 3. ADR-0003: `edge/wrangler.jsonc` committed without secrets; keys only in root `.env` (local) or Worker secrets.
 4. Encrypted storage: Room + SQLCipher (Android), GRDB + SQLCipher (iOS) — ADR in Phase 2.
+5. ADR-0010: bundle/application ID `com.servicesnba.marea` (permanent after the first store upload; the Kotlin namespace and packages `com.ayudaendo.*` and the Swift module `AyudaEndo` stay). Edge host `marea.services-nba.com`; `endometriosis.services-nba.com` stays as a second route until every installed build uses the new one.
 
 ## 9. Commands
 

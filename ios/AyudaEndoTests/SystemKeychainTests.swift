@@ -9,7 +9,7 @@ final class SystemKeychainTests: XCTestCase {
     private var available = false
 
     override func setUpWithError() throws {
-        keychain = SystemKeychain(service: "com.ayudaendo.tests.\(UUID().uuidString)")
+        keychain = SystemKeychain(service: "com.servicesnba.marea.tests.\(UUID().uuidString)")
         // Hosted tests of an unsigned simulator build may have no keychain access group at all.
         do {
             try keychain.add(Data([1]), account: "probe")

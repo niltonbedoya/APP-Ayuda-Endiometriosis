@@ -1,5 +1,12 @@
 export { ARTIFACT_SCHEMAS, type ArtifactKind, REQUEST_ARTIFACTS } from './artifacts.ts';
-export { type AuditContext, auditArtifact, auditedEcho, pickRejection, supplementDrugDoseViolations } from './auditor.ts';
+export {
+  type AuditContext,
+  auditArtifact,
+  auditedEcho,
+  conditionLanguageViolations,
+  pickRejection,
+  supplementDrugDoseViolations,
+} from './auditor.ts';
 export { type MenuReplacement, menuConsensusViolations, withRecomputedGroceries } from './menu-consensus.ts';
 export { NOTICE_MESSAGES } from './messages.ts';
 export { planStructureViolations } from './plan-structure.ts';
@@ -29,7 +36,7 @@ export {
   type SpecialistContext,
   type SpecialistRegistry,
 } from './registry.ts';
-export { DOSE_PATTERNS, DRUG_TERMS, SUPPLEMENT_TERMS } from './safety-patterns.ts';
+export { CONDITION_TERMS, DIAGNOSTIC_TERMS, DOSE_PATTERNS, DRUG_TERMS, SUPPLEMENT_TERMS } from './safety-patterns.ts';
 export {
   allowedExercises,
   composePlan,

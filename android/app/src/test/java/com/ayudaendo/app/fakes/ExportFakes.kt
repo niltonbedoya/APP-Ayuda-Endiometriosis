@@ -13,7 +13,7 @@ class FakeRecordExporter : RecordExporter {
     override suspend fun export(document: RecordsDocument, format: ExportFormat): String {
         failure?.let { throw it }
         exported += document to format
-        return "content://com.ayudaendo.app.fileprovider/exports/mis-registros.${format.extension}"
+        return "content://com.servicesnba.marea.fileprovider/exports/mis-registros.${format.extension}"
     }
 
     override fun discard() {

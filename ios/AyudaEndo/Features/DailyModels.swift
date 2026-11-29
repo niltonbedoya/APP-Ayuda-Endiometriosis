@@ -213,9 +213,9 @@ final class HomeModel {
     /// Window days are offsets from today, so "dentro de 4 a 8 días" needs no date formatting. A LOW window is only
     /// the calmest stretch ahead, not days of higher risk.
     static func lowEnergyWindowText(_ state: HomeState) -> String {
-        if state.intensity == .low { return L10n.string(.home_risk_window_none) }
-        if state.riskStart == state.riskEnd { return L10n.plural(.home_risk_window_single, state.riskStart) }
-        return L10n.format(.home_risk_window_range, state.riskStart, state.riskEnd)
+        if state.intensity == .low { return L10n.string(.home_low_energy_none) }
+        if state.riskStart == state.riskEnd { return L10n.plural(.home_low_energy_single, state.riskStart) }
+        return L10n.format(.home_low_energy_range, state.riskStart, state.riskEnd)
     }
 
     static func ringDescription(_ state: HomeState) -> String {
@@ -327,10 +327,10 @@ final class CalendarModel {
     /// The summary lines of a stored day (Android `DayDetail`).
     static func detailLines(_ record: DailyCheckIn) -> [String] {
         let checkIn = record.checkIn
-        var lines = [L10n.format(.detail_pain, checkIn.discomfort)]
+        var lines = [L10n.format(.detail_discomfort, checkIn.discomfort)]
         lines.append(L10n.format(.detail_energy, Labels.energy(checkIn.energy)))
         lines.append(L10n.format(.detail_bloating, Labels.bloating(checkIn.bloating)))
-        lines.append(L10n.format(.detail_bleeding, Labels.flow(checkIn.flowLevel)))
+        lines.append(L10n.format(.detail_flow, Labels.flow(checkIn.flowLevel)))
         if let note = record.note { lines.append(L10n.format(.detail_note, note)) }
         return lines
     }

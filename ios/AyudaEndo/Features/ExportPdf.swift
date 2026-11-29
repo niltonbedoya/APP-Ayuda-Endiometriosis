@@ -22,7 +22,7 @@ enum ExportPdf {
     /// The document's words, in reading order.
     struct Content: Equatable {
         let title: String
-        /// The range and the wellness sentence: "Del … al …. Registro personal de bienestar. No es un informe médico."
+        /// The range and the wellness sentence: "Del … al …. Registro personal de bienestar, tal como lo anotaste, sin interpretación."
         let intro: String
         let header: [String]
         let rows: [[String]]

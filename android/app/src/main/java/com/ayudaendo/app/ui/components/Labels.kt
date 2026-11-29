@@ -16,22 +16,22 @@ object Labels {
 
     @StringRes
     fun flow(level: FlowLevel): Int = when (level) {
-        FlowLevel.NONE -> R.string.bleeding_none
-        FlowLevel.SPOTTING -> R.string.bleeding_spotting
-        FlowLevel.LIGHT -> R.string.bleeding_light
-        FlowLevel.MODERATE -> R.string.bleeding_moderate
-        FlowLevel.HEAVY -> R.string.bleeding_heavy
-        FlowLevel.VERY_HEAVY -> R.string.bleeding_very_heavy
+        FlowLevel.NONE -> R.string.flow_none
+        FlowLevel.SPOTTING -> R.string.flow_spotting
+        FlowLevel.LIGHT -> R.string.flow_light
+        FlowLevel.MODERATE -> R.string.flow_moderate
+        FlowLevel.HEAVY -> R.string.flow_heavy
+        FlowLevel.VERY_HEAVY -> R.string.flow_very_heavy
     }
 
     @StringRes
     fun flowDescription(level: FlowLevel): Int = when (level) {
-        FlowLevel.NONE -> R.string.bleeding_none_desc
-        FlowLevel.SPOTTING -> R.string.bleeding_spotting_desc
-        FlowLevel.LIGHT -> R.string.bleeding_light_desc
-        FlowLevel.MODERATE -> R.string.bleeding_moderate_desc
-        FlowLevel.HEAVY -> R.string.bleeding_heavy_desc
-        FlowLevel.VERY_HEAVY -> R.string.bleeding_very_heavy_desc
+        FlowLevel.NONE -> R.string.flow_none_desc
+        FlowLevel.SPOTTING -> R.string.flow_spotting_desc
+        FlowLevel.LIGHT -> R.string.flow_light_desc
+        FlowLevel.MODERATE -> R.string.flow_moderate_desc
+        FlowLevel.HEAVY -> R.string.flow_heavy_desc
+        FlowLevel.VERY_HEAVY -> R.string.flow_very_heavy_desc
     }
 
     /** Energy 1..5. */

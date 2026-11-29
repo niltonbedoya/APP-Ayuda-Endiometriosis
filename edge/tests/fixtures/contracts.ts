@@ -76,7 +76,7 @@ export const workoutPlan: WorkoutPlan = {
       sets: 3,
       reps_or_duration: '60 s',
       video_ref: 'catalog/diaphragmatic_breathing',
-      movement_notes: 'Detente si aumenta el dolor.',
+      movement_notes: 'Detente si notas más molestia.',
       load_tags: [],
     },
   ],

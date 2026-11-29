@@ -187,7 +187,7 @@ class UiFitTest {
         rule.onNodeWithTag(CalendarTags.GRID).assertHorizontallyInside(rule)
         rule.onNodeWithTag(CalendarTags.PREVIOUS).assertIsDisplayed().assertHorizontallyInside(rule)
         rule.onNodeWithTag(CalendarTags.NEXT).assertIsDisplayed().assertHorizontallyInside(rule)
-        rule.onNodeWithText("Día de crisis", useUnmergedTree = true).performScrollTo().assertTextFits()
+        rule.onNodeWithText("Día de descanso", useUnmergedTree = true).performScrollTo().assertTextFits()
         assertNavigationFits()
 
         rule.onNodeWithTag(NavTags.SETTINGS).performClick()
@@ -367,7 +367,7 @@ private fun setNutrition(state: NutritionUiState) {
         )
 
         rule.onNodeWithTag(MovementTags.DAY).performScrollTo().assertHorizontallyInside(rule)
-        rule.onNodeWithText("Día tranquilo", useUnmergedTree = true).performScrollTo().assertTextFits()
+        rule.onNodeWithText("Buen día", useUnmergedTree = true).performScrollTo().assertTextFits()
         rule.onNodeWithText("Está tardando más de lo normal. Seguimos con la sesión de hoy.", useUnmergedTree = true).performScrollTo().assertTextFits()
         assertActionFits(MovementTags.DISMISS)
         assertButtonLabelFits("Entendido")

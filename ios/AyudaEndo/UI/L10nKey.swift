@@ -23,8 +23,8 @@ enum L10nKey: String, CaseIterable, Sendable {
     case consent_updated_notice
     case consent_section_medical_title
     case consent_section_medical_body
-    case consent_section_emergency_title
-    case consent_section_emergency_body
+    case consent_section_help_title
+    case consent_section_help_body
     case consent_section_data_title
     case consent_section_data_body
     case consent_section_data_menu_body
@@ -77,17 +77,17 @@ enum L10nKey: String, CaseIterable, Sendable {
     case home_phase_ovulatory
     case home_phase_luteal
     case home_overdue
-    case home_risk_window_range
-    case home_risk_window_single
-    case home_risk_window_note
+    case home_low_energy_range
+    case home_low_energy_single
+    case home_low_energy_note
     case home_long_overdue
-    case home_risk_window_none
+    case home_low_energy_none
     case home_low_confidence
     case home_cta
     case checkin_title
-    case checkin_pain_question
-    case checkin_pain_hint
-    case checkin_pain_option
+    case checkin_discomfort_question
+    case checkin_discomfort_hint
+    case checkin_discomfort_option
     case checkin_energy_question
     case energy_1
     case energy_2
@@ -99,19 +99,19 @@ enum L10nKey: String, CaseIterable, Sendable {
     case bloating_1
     case bloating_2
     case bloating_3
-    case checkin_bleeding_question
-    case bleeding_none
-    case bleeding_none_desc
-    case bleeding_spotting
-    case bleeding_spotting_desc
-    case bleeding_light
-    case bleeding_light_desc
-    case bleeding_moderate
-    case bleeding_moderate_desc
-    case bleeding_heavy
-    case bleeding_heavy_desc
-    case bleeding_very_heavy
-    case bleeding_very_heavy_desc
+    case checkin_flow_question
+    case flow_none
+    case flow_none_desc
+    case flow_spotting
+    case flow_spotting_desc
+    case flow_light
+    case flow_light_desc
+    case flow_moderate
+    case flow_moderate_desc
+    case flow_heavy
+    case flow_heavy_desc
+    case flow_very_heavy
+    case flow_very_heavy_desc
     case checkin_note_label
     case checkin_note_placeholder
     case checkin_save
@@ -134,10 +134,10 @@ enum L10nKey: String, CaseIterable, Sendable {
     case calendar_hint
     case calendar_empty_month
     case calendar_detail_unlogged
-    case detail_pain
+    case detail_discomfort
     case detail_energy
     case detail_bloating
-    case detail_bleeding
+    case detail_flow
     case detail_note
     case settings_profile_title
     case settings_profile_body

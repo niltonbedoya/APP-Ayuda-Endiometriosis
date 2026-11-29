@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.BuildConfig
+import com.ayudaendo.app.data.export.ExportFiles
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +30,15 @@ class PlatformConfigTest {
         assertTrue(Manifest.permission.INTERNET in permissions)
         assertFalse(Manifest.permission.CALL_PHONE in permissions)
         assertTrue(Manifest.permission.POST_NOTIFICATIONS in permissions)
+    }
+
+    @Test
+    fun theApplicationIdIsTheStoreIdAndKeysTheFileProvider() {
+        // ADR-0010: the store ID is permanent after the first upload and names no condition. The Kotlin namespace stays.
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals("com.servicesnba.marea", BuildConfig.APPLICATION_ID)
+        assertEquals("com.servicesnba.marea", context.packageName)
+        assertEquals("com.servicesnba.marea.fileprovider", ExportFiles.authority(context))
     }
 
     @Test

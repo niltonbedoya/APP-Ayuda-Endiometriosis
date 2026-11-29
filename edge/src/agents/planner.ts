@@ -44,6 +44,7 @@ export function planDayCount(request: Pick<AgentRequest, 'projected_phases'>): n
 
 const SHARED_RULES = [
   'Use only real foods and recipes. Never name supplements, capsules, tablets, extracts, drugs, medication or doses, in any field.',
+  'Describe meals as food only: anti-inflammatory is a style of cooking, never an effect on the body, and no field claims a health effect or uses medical words.',
   'Meals follow an anti-inflammatory style of cooking and are practical for someone who may be tired: simple preparations, whole foods, oily fish, legumes when tolerated, vegetables, fruit, nuts, seeds, olive oil and spices such as turmeric and ginger as ingredients. No ultra-processed food or alcohol.',
   'traffic_light_status RED: warm, soft, easy-to-digest meals and smaller portions; YELLOW: gentle meals with moderate fibre; GREEN: the full variety.',
   'Ingredients are structured: quantity and unit for the whole meal, a GroceryCategory, and a plain food name. No intake schedules.',

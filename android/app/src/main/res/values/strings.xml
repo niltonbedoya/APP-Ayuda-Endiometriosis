@@ -13,9 +13,9 @@
     <string name="action_back">Volver</string>
 
     <!-- Traffic-light status: always shown with an icon -->
-    <string name="status_green">Día tranquilo</string>
-    <string name="status_yellow">Día de cuidado</string>
-    <string name="status_red">Día de crisis</string>
+    <string name="status_green">Buen día</string>
+    <string name="status_yellow">Día moderado</string>
+    <string name="status_red">Día de descanso</string>
 
     <plurals name="days_count">
         <item quantity="one">%d día</item>
@@ -30,8 +30,8 @@
     <string name="consent_updated_notice">Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea.</string>
     <string name="consent_section_medical_title">Marea no es un dispositivo médico</string>
     <string name="consent_section_medical_body">No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario.</string>
-    <string name="consent_section_emergency_title">Si es una urgencia</string>
-    <string name="consent_section_emergency_body">Ante un dolor muy intenso que empieza de golpe, un sangrado muy abundante, fiebre, un desmayo o el abdomen duro, llama al 112 o ve a urgencias.</string>
+    <string name="consent_section_help_title">Cuándo consultar</string>
+    <string name="consent_section_help_body">Marea no valora lo que registras. Si algo te preocupa, habla con un profesional sanitario. En la pantalla Hoy y en Ajustes tienes una página con orientación general, que funciona sin conexión.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
     <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
@@ -56,7 +56,7 @@
     <string name="profile_cycle_length_label">Duración media de tu ciclo</string>
     <string name="profile_cycle_length_help">Desde el primer día de una regla hasta el día antes de la siguiente. Si no lo sabes, deja 28.</string>
     <string name="profile_period_length_label">Duración media de tu regla</string>
-    <string name="profile_period_length_help">Cuántos días sueles sangrar. Si no lo sabes, deja 5.</string>
+    <string name="profile_period_length_help">Cuántos días suele durar tu regla. Si no lo sabes, deja 5.</string>
     <string name="stepper_decrease">Restar un día a %1$s</string>
     <string name="stepper_increase">Sumar un día a %1$s</string>
     <string name="profile_save_onboarding">Empezar</string>
@@ -82,7 +82,7 @@
         <item quantity="many">%d días registrados en este ciclo.</item>
         <item quantity="other">%d días registrados en este ciclo.</item>
     </plurals>
-    <string name="ring_cd_breakdown">Tranquilos: %1$d. De cuidado: %2$d. De crisis: %3$d.</string>
+    <string name="ring_cd_breakdown">Días buenos: %1$d. Moderados: %2$d. De descanso: %3$d.</string>
     <string name="ring_cd_today_logged">Hoy: %1$s.</string>
     <string name="ring_cd_today_unlogged">Hoy aún no hay registro.</string>
     <string name="home_status_unlogged_title">Aún no has registrado cómo estás hoy</string>
@@ -95,24 +95,24 @@
     <string name="home_phase_follicular">Fase folicular: después de la regla</string>
     <string name="home_phase_ovulatory">Fase ovulatoria: mitad del ciclo</string>
     <string name="home_phase_luteal">Fase lútea: antes de la regla</string>
-    <string name="home_overdue">Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el sangrado en tu registro y la estimación se ajustará.</string>
-    <string name="home_risk_window_range" tools:ignore="PluralsCandidate">Días con más riesgo: dentro de %1$d a %2$d días</string>
-    <plurals name="home_risk_window_single">
-        <item quantity="one">Día con más riesgo: dentro de %d día</item>
-        <item quantity="many">Día con más riesgo: dentro de %d días</item>
-        <item quantity="other">Día con más riesgo: dentro de %d días</item>
+    <string name="home_overdue">Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, marca el flujo menstrual en tu registro y la estimación se ajustará.</string>
+    <string name="home_low_energy_range" tools:ignore="PluralsCandidate">Días de menor energía: dentro de %1$d a %2$d días</string>
+    <plurals name="home_low_energy_single">
+        <item quantity="one">Día de menor energía: dentro de %d día</item>
+        <item quantity="many">Día de menor energía: dentro de %d días</item>
+        <item quantity="other">Día de menor energía: dentro de %d días</item>
     </plurals>
-    <string name="home_risk_window_note">Es una estimación a partir de tus registros, no un diagnóstico.</string>
+    <string name="home_low_energy_note">Es una estimación hecha con tus propios registros.</string>
     <string name="home_long_overdue">Han pasado más de 45 días desde la última regla registrada. Si ya empezó otra, actualiza la fecha en Ajustes, en Editar perfil, y la estimación se ajustará.</string>
-    <string name="home_risk_window_none">No se prevén días de más riesgo en las próximas dos semanas.</string>
+    <string name="home_low_energy_none">No se prevén días de menor energía en las próximas dos semanas.</string>
     <string name="home_low_confidence">Estimación inicial: mejorará a medida que registres más días.</string>
     <string name="home_cta">Registrar cómo estoy</string>
 
     <!-- Check-in -->
     <string name="checkin_title">¿Cómo estás ahora?</string>
-    <string name="checkin_pain_question">¿Cómo está tu dolor ahora?</string>
-    <string name="checkin_pain_hint">0 es nada de dolor y 10, el peor dolor que puedas imaginar.</string>
-    <string name="checkin_pain_option">Dolor %1$d de 10</string>
+    <string name="checkin_discomfort_question">¿Cuánta molestia física notas ahora?</string>
+    <string name="checkin_discomfort_hint">0 es ninguna molestia y 10, la más intensa que puedas imaginar.</string>
+    <string name="checkin_discomfort_option">Molestia %1$d de 10</string>
     <string name="checkin_energy_question">¿Cuánta energía tienes?</string>
     <string name="energy_1">Sin energía</string>
     <string name="energy_2">Muy poca</string>
@@ -124,23 +124,23 @@
     <string name="bloating_1">Un poco</string>
     <string name="bloating_2">Bastante</string>
     <string name="bloating_3">Mucho</string>
-    <string name="checkin_bleeding_question">¿Cómo es tu sangrado?</string>
-    <string name="bleeding_none">Sin sangrado</string>
-    <string name="bleeding_none_desc">Nada hoy</string>
-    <string name="bleeding_spotting">Manchado</string>
-    <string name="bleeding_spotting_desc">Unas gotas o manchas sueltas</string>
-    <string name="bleeding_light">Leve</string>
-    <string name="bleeding_light_desc">Me basta un salvaslip o una compresa fina</string>
-    <string name="bleeding_moderate">Moderado</string>
-    <string name="bleeding_moderate_desc">Cambio la compresa o el tampón cada pocas horas</string>
-    <string name="bleeding_heavy">Abundante</string>
-    <string name="bleeding_heavy_desc">Tengo que cambiarme cada dos horas o menos</string>
-    <string name="bleeding_very_heavy">Muy abundante</string>
-    <string name="bleeding_very_heavy_desc">Empapo una compresa o tampón en una hora</string>
+    <string name="checkin_flow_question">¿Cómo es tu flujo menstrual?</string>
+    <string name="flow_none">Sin flujo</string>
+    <string name="flow_none_desc">Nada hoy</string>
+    <string name="flow_spotting">Manchado</string>
+    <string name="flow_spotting_desc">Unas gotas o manchas sueltas</string>
+    <string name="flow_light">Leve</string>
+    <string name="flow_light_desc">Me basta un salvaslip o una compresa fina</string>
+    <string name="flow_moderate">Moderado</string>
+    <string name="flow_moderate_desc">Cambio la compresa o el tampón cada pocas horas</string>
+    <string name="flow_heavy">Abundante</string>
+    <string name="flow_heavy_desc">Tengo que cambiarme cada dos horas o menos</string>
+    <string name="flow_very_heavy">Muy abundante</string>
+    <string name="flow_very_heavy_desc">Empapo una compresa o tampón en una hora</string>
     <string name="checkin_note_label">Nota (opcional)</string>
     <string name="checkin_note_placeholder">Algo que quieras recordar de hoy</string>
     <string name="checkin_save">Guardar</string>
-    <string name="checkin_incomplete">Responde dolor, energía, hinchazón y sangrado para guardar.</string>
+    <string name="checkin_incomplete">Responde molestia física, energía, hinchazón y flujo menstrual para guardar.</string>
     <string name="checkin_save_failed">No hemos podido guardar el registro. Inténtalo de nuevo.</string>
 
     <!-- Wellness (WEL-1): a static, offline page and a calm note; nothing here reads the records -->
@@ -163,10 +163,10 @@
     <string name="calendar_hint">Toca un día para ver su registro.</string>
     <string name="calendar_empty_month">Aún no hay registros este mes.</string>
     <string name="calendar_detail_unlogged">No hay registro de este día.</string>
-    <string name="detail_pain">Dolor: %1$d de 10</string>
+    <string name="detail_discomfort">Molestia física: %1$d de 10</string>
     <string name="detail_energy">Energía: %1$s</string>
     <string name="detail_bloating">Hinchazón: %1$s</string>
-    <string name="detail_bleeding">Sangrado: %1$s</string>
+    <string name="detail_flow">Flujo menstrual: %1$s</string>
     <string name="detail_note">Nota: %1$s</string>
 
     <!-- Settings -->
@@ -212,7 +212,7 @@
     <!-- Nutrition (Phase 5): informational menu ideas, never medical advice. Plain and calm, no "deberías". -->
     <string name="nutrition_title">Comida</string>
     <string name="nutrition_intro_title">Un menú de 7 días para ti</string>
-    <string name="nutrition_intro_body">Preparamos un menú antiinflamatorio para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
+    <string name="nutrition_intro_body">Preparamos un menú de cocina antiinflamatoria, con alimentos reales, para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
     <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.</string>
     <string name="nutrition_batch">Cocinar por lotes</string>
     <string name="nutrition_batch_hint">Platos que puedes preparar de una vez para varios días.</string>
@@ -315,14 +315,14 @@
 
     <!-- Movement (Phase 6) -->
     <string name="movement_title">Movimiento</string>
-    <string name="movement_stop">Para si el dolor aumenta, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.</string>
+    <string name="movement_stop">Para si notas más molestia, si te mareas o si algo no te sienta bien. Ir más despacio también cuenta.</string>
     <string name="movement_logged">Registrado hoy</string>
     <string name="movement_no_checkin_title">Aún no has registrado cómo estás hoy</string>
-    <string name="movement_no_checkin_body">Mientras tanto, te proponemos una sesión suave de recuperación. Si registras cómo estás, la sesión se ajusta a tu día.</string>
+    <string name="movement_no_checkin_body">Mientras tanto, te proponemos una sesión suave. Si registras cómo estás, la sesión se ajusta a tu día.</string>
     <string name="movement_checkin">Registrar cómo estoy</string>
-    <string name="movement_modality_gentle">Recuperación suave</string>
+    <string name="movement_modality_gentle">Movimiento suave</string>
     <string name="movement_modality_strength">Fuerza progresiva</string>
-    <string name="movement_gentle_guidance">Hoy toca cuidarte: solo respiración, relajación y descarga suave. Nada de fuerza, peso ni esfuerzos que aprieten la tripa.</string>
+    <string name="movement_gentle_guidance">Hoy es un día para ir con calma: respiración, movilidad suave, estiramientos y relajación. Sin peso, sin saltos y sin esfuerzos que aprieten la tripa.</string>
     <string name="movement_strength_guidance">Fuerza a tu ritmo. Si hoy cuesta más, haz menos series o descansa más: también cuenta.</string>
     <string name="movement_session_default">Tu sesión de hoy</string>
     <string name="movement_session_personalized">Tu sesión personalizada</string>
@@ -424,7 +424,7 @@
     <string name="exercise_glute_ball_release_name">Masaje de glúteo con pelota</string>
     <string-array name="exercise_glute_ball_release_cues">
         <item>Coloca una pelota blanda bajo un glúteo, tumbada o contra una pared.</item>
-        <item>Presiona despacio: nunca debe doler.</item>
+        <item>Presiona despacio, siempre con una presión cómoda.</item>
         <item>Respira con calma mientras la zona se suelta.</item>
     </string-array>
     <string name="exercise_supine_piriformis_stretch_name">Estiramiento del piriforme</string>
@@ -511,7 +511,7 @@
     <!-- The export PDF: a title, the range, the wellness sentence and one plain row per day -->
     <string name="export_pdf_title">Mis registros</string>
     <string name="export_pdf_range">Del %1$s al %2$s.</string>
-    <string name="export_pdf_disclaimer">Registro personal de bienestar. No es un informe médico.</string>
+    <string name="export_pdf_disclaimer">Registro personal de bienestar, tal como lo anotaste, sin interpretación.</string>
     <string name="export_column_date">Fecha</string>
     <string name="export_column_discomfort">Molestia física (0–10)</string>
     <string name="export_column_energy">Energía (1–5)</string>

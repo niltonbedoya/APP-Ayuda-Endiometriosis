@@ -12,23 +12,23 @@ enum Labels {
 
     static func flow(_ level: FlowLevelValue) -> String {
         switch level {
-        case .none: return L10n.string(.bleeding_none)
-        case .spotting: return L10n.string(.bleeding_spotting)
-        case .light: return L10n.string(.bleeding_light)
-        case .moderate: return L10n.string(.bleeding_moderate)
-        case .heavy: return L10n.string(.bleeding_heavy)
-        case .veryHeavy: return L10n.string(.bleeding_very_heavy)
+        case .none: return L10n.string(.flow_none)
+        case .spotting: return L10n.string(.flow_spotting)
+        case .light: return L10n.string(.flow_light)
+        case .moderate: return L10n.string(.flow_moderate)
+        case .heavy: return L10n.string(.flow_heavy)
+        case .veryHeavy: return L10n.string(.flow_very_heavy)
         }
     }
 
     static func flowDescription(_ level: FlowLevelValue) -> String {
         switch level {
-        case .none: return L10n.string(.bleeding_none_desc)
-        case .spotting: return L10n.string(.bleeding_spotting_desc)
-        case .light: return L10n.string(.bleeding_light_desc)
-        case .moderate: return L10n.string(.bleeding_moderate_desc)
-        case .heavy: return L10n.string(.bleeding_heavy_desc)
-        case .veryHeavy: return L10n.string(.bleeding_very_heavy_desc)
+        case .none: return L10n.string(.flow_none_desc)
+        case .spotting: return L10n.string(.flow_spotting_desc)
+        case .light: return L10n.string(.flow_light_desc)
+        case .moderate: return L10n.string(.flow_moderate_desc)
+        case .heavy: return L10n.string(.flow_heavy_desc)
+        case .veryHeavy: return L10n.string(.flow_very_heavy_desc)
         }
     }
 

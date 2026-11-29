@@ -79,3 +79,58 @@ export const DOSE_PATTERNS: ReadonlyArray<readonly [id: string, pattern: RegExp]
     ),
   ],
 ];
+
+/**
+ * Kitchen uses of `brote` (sprouts: `brotes de soja`, `ensalada de brotes`, `brotes tiernos`), which stay allowed;
+ * any other `brote` reads as a flare.
+ */
+const SPROUTS_AFTER = String.raw`(?! (?:de (?:soja|alfalfa|bambu|brocoli|guisantes?|espinacas?|rabanitos?|rabanos?|lentejas?|judias?|mungo|girasol|cebolla|puerro|trigo|mostaza|remolacha|kale|col)|tiernos?|verdes?|frescos?)\b)`;
+const SPROUTS_BEFORE = String.raw`(?<!(?:ensalada|mezcla|punado|tosta|salteado|wok|bol) (?:de |con )?)`;
+
+/**
+ * WEL-6: a disease or condition (`CONDITION_TERM:<path>`). The app names none; the glossary of
+ * `openspec/changes/wellness-repositioning/spec-delta.md` lists the words, and its test proves each one is caught.
+ */
+export const CONDITION_TERMS: readonly RegExp[] = words(
+  'endometriosis',
+  'adenomiosis',
+  'enfermedad(?:es)?',
+  'patologi[ao]s?',
+  'condicion(?:es)? asociad[ao]s?',
+  'sindromes? de ovario poliquistico',
+  'diseases?',
+  'patholog(?:y|ies)',
+);
+
+/**
+ * WEL-6: diagnostic or clinical language (`DIAGNOSTIC_TERM:<path>`): pain scales, bleeding, symptoms, flares, risk,
+ * triage, prescriptions and therapeutic techniques. `molestia física`, `flujo menstrual`, `registro`, `día de descanso`
+ * and `días de menor energía` are the words to use instead. `fitoterapia`, `dosis` and `fármaco` are WEL-4 terms.
+ */
+export const DIAGNOSTIC_TERMS: readonly RegExp[] = words(
+  'dolor(?:es)?',
+  'eva',
+  'sangrados?',
+  'sintomas?',
+  'asintomatic[ao]s?',
+  'crisis',
+  String.raw`${SPROUTS_BEFORE}brotes?\b${SPROUTS_AFTER}`,
+  'riesgos?',
+  'triaje',
+  'urgencias?',
+  'senal(?:es)? de alarma',
+  'prescripcion(?:es)?',
+  'prescrit[ao]s?',
+  'contraindicad[ao]s?',
+  'contraindicacion(?:es)?',
+  'suelo pelvico terapeutico',
+  'descompresion(?:es)? lumbopelvicas?',
+  'miofascial(?:es)?',
+  'informes? medicos?',
+  'ginecolog(?:[ao]s?|ias?)',
+  'diagnostic(?:[ao]s?|ar|ad[ao]s?)',
+  'diagnos(?:is|es|e|ed)',
+  'symptoms?',
+  'triage',
+  'flare(?: ups?)?',
+);

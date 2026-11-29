@@ -80,7 +80,7 @@ export function defaultPlan(status: TrafficLightStatus, catalog: ExerciseCatalog
 
 const TRAINER_PROMPT = [
   'You are entrenador_personal, the movement trainer. Pick one session for today from allowed_exercises and answer as JSON: {"exercises":[{"exercise_id":"...","sets":N}]}.',
-  'The server already chose modality from traffic_light_status: RED is gentle only (breathing, pelvic floor down-training, decompression, gentle mobility); YELLOW and GREEN allow progressive strength. allowed_exercises holds only the exercises allowed today.',
+  'The server already chose modality from traffic_light_status: RED is gentle only (breathing, gentle mobility, stretching and relaxation); YELLOW and GREEN allow progressive strength. allowed_exercises holds only the exercises allowed today.',
   `Pick ${TRAINER_MIN_PICKS} to ${TRAINER_MAX_PICKS} different exercises, each id exactly as written in allowed_exercises and each at most once, in the order they should be done, starting with the gentlest.`,
   'sets is an integer from 1 to that exercise\'s max_sets; default_sets is the usual choice. On YELLOW prefer fewer sets than on GREEN.',
   'current_phase, when present, may guide the choice: MENSTRUAL favours the gentlest options and fewer sets; FOLLICULAR and OVULATORY can use the full allowed range; LUTEAL favours steady, moderate work.',

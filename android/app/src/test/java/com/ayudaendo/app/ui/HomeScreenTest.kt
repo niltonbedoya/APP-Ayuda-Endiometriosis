@@ -55,7 +55,7 @@ class HomeScreenTest {
     fun observedStatusIsShownAsRecordedToday() {
         show(base)
         assertShown("Registrado hoy")
-        rule.onNodeWithContentDescription("Día de cuidado").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Día moderado").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Previsto para hoy").assertDoesNotExist()
     }
 
@@ -64,20 +64,20 @@ class HomeScreenTest {
         show(base.copy(todayProjected = true, today = TrafficLight.GREEN))
         assertShown("Aún no has registrado cómo estás hoy")
         assertShown("Previsto para hoy")
-        rule.onNodeWithContentDescription("Previsto para hoy: Día tranquilo").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Previsto para hoy: Buen día").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Registrado hoy").assertDoesNotExist()
     }
 
     @Test
     fun lowEnergyWindowIsPlainCopyCountedFromToday() {
         show(base)
-        assertShown("Días con más riesgo: dentro de 4 a 8 días")
+        assertShown("Días de menor energía: dentro de 4 a 8 días")
     }
 
     @Test
     fun aOneDayLowEnergyWindowReadsAsASingleDay() {
         show(base.copy(lowEnergyWindow = LowEnergyWindow(startDay = 1, endDay = 1, intensity = Intensity.HIGH)))
-        assertShown("Día con más riesgo: dentro de 1 día")
+        assertShown("Día de menor energía: dentro de 1 día")
     }
 
     @Test
@@ -102,8 +102,8 @@ class HomeScreenTest {
     @Test
     fun aLowIntensityWindowSaysNoHigherRiskDaysAreExpected() {
         show(base.copy(lowEnergyWindow = LowEnergyWindow(startDay = 1, endDay = 14, intensity = Intensity.LOW)))
-        assertShown("No se prevén días de más riesgo en las próximas dos semanas.")
-        rule.onNodeWithText("Días con más riesgo", substring = true).assertDoesNotExist()
+        assertShown("No se prevén días de menor energía en las próximas dos semanas.")
+        rule.onNodeWithText("Días de menor energía", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -125,6 +125,6 @@ class HomeScreenTest {
                 "Ajustes, en Editar perfil, y la estimación se ajustará."
         const val OVERDUE_COPY =
             "Este ciclo está durando más de lo estimado, algo que pasa a menudo. Cuando empiece la regla, " +
-                "marca el sangrado en tu registro y la estimación se ajustará."
+                "marca el flujo menstrual en tu registro y la estimación se ajustará."
     }
 }

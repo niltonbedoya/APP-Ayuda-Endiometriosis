@@ -21,9 +21,16 @@ Steps that need accounts, people or devices, in order. Nothing here is done yet.
 - [ ] A feedback channel that does not collect health data.
 - [ ] A crash reporter only if it is configured to send no health data, and with the DPIA updated. None is included today.
 
+## Application ID and domain (M5, ADR-0010)
+
+- The application ID is `com.servicesnba.marea` on both stores. It is permanent once the first build is uploaded, so check it in the console before that upload.
+- The release apps call `https://marea.services-nba.com`. Deploy the Worker (`wrangler deploy`, manual) so the new custom domain exists before a build that uses it ships. Remove a `marea.edgeBaseUrlRelease` override from `~/.gradle/gradle.properties`, or point it at the new host.
+- Keep the `endometriosis.services-nba.com` route until no installed build uses it; then remove it from `edge/wrangler.jsonc` and its test.
+- On the test phone, export the records ("Exportar mis registros") before uninstalling the old `com.ayudaendo.app` build: the new ID installs as a separate app with empty data.
+
 ## Store listings
 
-- [ ] Write the listing copy from the intended purpose in the MDR note. Avoid the claims it lists.
+- [ ] Write the listing copy from the intended purpose in the MDR note. Avoid the claims it lists. Draft: [`docs/store/listing-es.md`](../store/listing-es.md) (M5), checked by the WEL-6 test.
 - [ ] Fill in the Play data safety form and the App Store privacy labels from the DPIA data inventory, including ML Kit telemetry if it is accepted.
 - [ ] Health app policies: Google Play's health apps declaration, and App Store guideline 5.1.3 on health data.
 - [ ] Screenshots taken from the fit-tested screens.
