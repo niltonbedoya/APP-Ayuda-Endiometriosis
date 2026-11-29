@@ -105,9 +105,10 @@ fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: 
 
         DayCard(day, onCheckIn)
         StopNote()
+        SessionSection(state, actions)
+        // Next to the Personalizar button at the end of the screen, so the answer shows where the user tapped.
         state.notice?.let { NoticeCard(it, onDismiss = actions::dismissNotice) }
         if (state.working) WorkingCard()
-        SessionSection(state, actions)
         PersonalizeCard(day, state.working, actions)
     }
 }

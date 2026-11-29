@@ -361,6 +361,8 @@ struct MovementScreen: View {
                 } else {
                     dayCard(day)
                     BodyText(text: L10n.string(.movement_stop))
+                    sessionSection
+                    // Next to the Personalizar button at the end of the screen, so the answer shows where the user tapped.
                     if let notice = model.notice {
                         SectionCard {
                             BodyText(text: ExerciseCopy.notice(notice))
@@ -376,7 +378,6 @@ struct MovementScreen: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
-                    sessionSection
                     personalizeCard(day)
                 }
             }
