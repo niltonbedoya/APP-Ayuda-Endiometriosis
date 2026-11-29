@@ -59,10 +59,6 @@ private fun UserProfile.toEntity() = ProfileEntity(
     lastPeriodStart = lastPeriodStart,
     cycleLength = cycleLength,
     periodLength = periodLength,
-    // Retired columns (M3): dropped by the next migration; until then they only ever hold false.
-    pregnant = false,
-    breastfeeding = false,
-    anticoagulants = false,
 )
 
 private fun ProfileEntity.toDomain() = UserProfile(

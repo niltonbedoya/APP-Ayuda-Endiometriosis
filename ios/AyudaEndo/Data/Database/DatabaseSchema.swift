@@ -1,13 +1,13 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 5 (`android/app/schemas/.../5.json`): same tables,
+/// The schema, identical to Android's Room schema version 6 (`android/app/schemas/.../6.json`): same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 5
+    static let currentVersion = 6
 
     /// Every table, in creation order. Erase clears all of them.
     static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token"]
@@ -55,6 +55,17 @@ enum DatabaseSchema {
         // `MIGRATION_4_5`. Every saved scan goes with the table; no other table is touched.
         [
             "DROP TABLE IF EXISTS `medical_report`",
+        ],
+        // 6. M3 (WEL-4): `profile` without the retired `pregnant`, `breastfeeding` and `anticoagulants` columns, the
+        // same statements as Android's `MIGRATION_5_6`. No such data is collected any more, so none stays on the
+        // device. The table is rebuilt in this step's transaction and the singleton row keeps its cycle data.
+        [
+            "CREATE TABLE IF NOT EXISTS `profile_new` (`id` INTEGER NOT NULL, `last_period_start` TEXT NOT NULL, "
+                + "`cycle_length` INTEGER NOT NULL, `period_length` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            "INSERT INTO `profile_new` (`id`, `last_period_start`, `cycle_length`, `period_length`) "
+                + "SELECT `id`, `last_period_start`, `cycle_length`, `period_length` FROM `profile`",
+            "DROP TABLE `profile`",
+            "ALTER TABLE `profile_new` RENAME TO `profile`",
         ],
     ]
 

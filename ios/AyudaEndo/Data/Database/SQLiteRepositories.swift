@@ -115,15 +115,10 @@ struct SQLiteProfileRepository: ProfileRepository {
             .text(profile.lastPeriodStart.iso),
             .integer(Int64(profile.cycleLength)),
             .integer(Int64(profile.periodLength)),
-            // Retired columns (M3): dropped by the next migration; until then they only ever hold 0.
-            .integer(0),
-            .integer(0),
-            .integer(0),
         ]
         try await database.write(tables: [Self.table]) { connection in
             try connection.run(
-                "INSERT OR REPLACE INTO profile (id, last_period_start, cycle_length, period_length, pregnant, "
-                    + "breastfeeding, anticoagulants) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO profile (id, last_period_start, cycle_length, period_length) VALUES (?, ?, ?, ?)",
                 bindings
             )
         }
