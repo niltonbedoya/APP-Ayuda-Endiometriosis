@@ -172,6 +172,19 @@ class MovementFlowTest {
     }
 
     @Test
+    fun theNoticeShowsNextToThePersonalizeButtonWithoutScrolling() {
+        checkInToday(TrafficLight.RED)
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge"))))
+        rule.setMareaApp(container)
+        openMovement()
+
+        rule.onNodeWithTag(MovementTags.PERSONALIZE).performScrollTo().performClick()
+        rule.awaitTag(MovementTags.NOTICE)
+        // The button sits at the end of the screen: the answer must show where the user tapped, not above the fold.
+        rule.onNodeWithTag(MovementTags.NOTICE).assertIsDisplayed()
+    }
+
+    @Test
     fun theTimerShowsTheSetThePhaseInWordsAndTheRemainingSeconds() {
         checkInToday(TrafficLight.GREEN)
         rule.setMareaApp(container)
