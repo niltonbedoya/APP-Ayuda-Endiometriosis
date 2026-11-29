@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Requested at runtime only when the reminder is turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Personal reminders (S3): exact alerts when the user allows them; without it they still fire, a little later. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Personal reminders (S3): pending alarms do not survive a reboot, so they are scheduled again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".MareaApplication"
@@ -25,6 +29,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Personal reminders (S3). None is exported: only the system and this app's own pending intents reach them. -->
+        <receiver
+            android:name=".data.reminder.ReminderAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".data.reminder.ReminderDoneReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".data.reminder.ReminderRescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- R4: shares only the temporary export in the cache (res/xml/file_paths.xml). -->
         <provider

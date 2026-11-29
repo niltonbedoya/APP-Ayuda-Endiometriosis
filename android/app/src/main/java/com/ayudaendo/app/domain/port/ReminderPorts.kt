@@ -39,3 +39,31 @@ interface ReminderLogRepository {
 
     suspend fun delete(key: String)
 }
+
+/**
+ * The alerts of the personal reminders (S3): one pending system alarm per reminder, for its next alert. Alerts are
+ * local wall-clock moments, turned into instants with the device's current time zone each time they are scheduled,
+ * so every reschedule (after a save, a delete, a reboot, a time zone or clock change) follows the device.
+ */
+interface ReminderAlarms {
+    /** True when alerts fire at their exact minute; otherwise they still fire, possibly a few minutes late. */
+    fun exactAlarmsAllowed(): Boolean
+
+    /** Replaces the pending alarm of [reminder] with its next alert after the current minute. */
+    fun schedule(reminder: Reminder)
+
+    /**
+     * Replaces the pending alarm of [reminder] with its next alert strictly after the local moment [epochDay]
+     * [minuteOfDay]; cancels it when the reminder has no alert left.
+     */
+    fun scheduleAfter(reminder: Reminder, epochDay: Int, minuteOfDay: Int)
+
+    /** Cancels the pending alarm of the reminder [reminderId]. */
+    fun cancel(reminderId: String)
+
+    /** Schedules the next alert of every stored reminder. */
+    suspend fun rescheduleAll()
+
+    /** Cancels the alarm of every stored reminder and removes every reminder notification on screen. */
+    suspend fun cancelAll()
+}

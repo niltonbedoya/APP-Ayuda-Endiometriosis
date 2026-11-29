@@ -10,11 +10,14 @@ import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
+import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.db.RoomReminderLogRepository
 import com.ayudaendo.app.data.db.clearAndClose
 import com.ayudaendo.app.data.export.CacheRecordExporter
 import com.ayudaendo.app.data.export.ExportFiles
 import com.ayudaendo.app.data.network.HttpAgentGateway
+import com.ayudaendo.app.data.reminder.AlarmManagerReminderAlarms
 import com.ayudaendo.app.data.reminder.WorkManagerReminderScheduler
 import com.ayudaendo.app.data.settings.DataStoreReminderSettings
 import com.ayudaendo.app.domain.port.AgentGateway
@@ -22,8 +25,11 @@ import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
+import com.ayudaendo.app.domain.port.PersonalReminderRepository
 import com.ayudaendo.app.domain.port.ProfileRepository
 import com.ayudaendo.app.domain.port.RecordExporter
+import com.ayudaendo.app.domain.port.ReminderAlarms
+import com.ayudaendo.app.domain.port.ReminderLogRepository
 import com.ayudaendo.app.domain.port.ReminderScheduler
 import com.ayudaendo.app.domain.port.ReminderSettings
 import kotlinx.coroutines.sync.Mutex
@@ -48,6 +54,18 @@ interface AppContainer {
 
     /** Writes "Exportar mis registros" (R4) to a temporary cache file for the share sheet. */
     val recordExporter: RecordExporter
+
+    /** The personal reminders (S2) and what was marked "Hecho" (S3), in the encrypted database only (S6). */
+    val reminders: PersonalReminderRepository
+    val reminderLog: ReminderLogRepository
+
+    /** One pending system alarm per personal reminder, for its next alert (S3). */
+    val reminderAlarms: ReminderAlarms
+}
+
+/** The application that holds the [AppContainer]; broadcast receivers reach their collaborators through it. */
+interface AppContainerOwner {
+    val container: AppContainer
 }
 
 private val Context.settingsStore by preferencesDataStore(name = "marea_settings")
@@ -92,6 +110,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val recordExporter: RecordExporter by lazy { CacheRecordExporter(context) }
+
+    override val reminders: PersonalReminderRepository by lazy { RoomPersonalReminderRepository(database.personalReminderDao()) }
+    override val reminderLog: ReminderLogRepository by lazy { RoomReminderLogRepository(database.reminderLogDao()) }
+
+    /** Turns local moments into instants with the device's zone at the time of scheduling, never a cached one. */
+    override val reminderAlarms: ReminderAlarms by lazy { AlarmManagerReminderAlarms(context, reminders, clock) }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(

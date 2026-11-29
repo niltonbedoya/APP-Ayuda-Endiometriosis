@@ -198,6 +198,12 @@
     <string name="reminder_channel_description">Un aviso al día para registrar cómo estás.</string>
     <string name="reminder_title">¿Cómo estás hoy?</string>
     <string name="reminder_text">Registrarlo te lleva menos de 30 segundos.</string>
+    <!-- Personal reminders (S2, S3, S5): always "Recordatorio(s)". The name the user types is shown as she wrote it. -->
+    <string name="reminders_channel_name">Recordatorios</string>
+    <string name="reminders_channel_description">Los avisos de los recordatorios que creas en Marea.</string>
+    <string name="reminders_notification_text">A las %1$s</string>
+    <string name="reminders_notification_public">Recordatorio de Marea</string>
+    <string name="reminders_done">Hecho</string>
 
     <!-- Storage recovery: the key protecting local data is gone (no medical content). -->
     <string name="recovery_title">No podemos abrir tus datos</string>
