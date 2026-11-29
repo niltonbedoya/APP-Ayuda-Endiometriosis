@@ -16,13 +16,13 @@ All dates are **epoch days**: whole days since 1970-01-01 in the user's local ca
 | `profile.average_cycle_length` | int 21–45 | Onboarding default, used until the user has a complete plausible cycle |
 | `profile.period_length` | int 2–10 | Days of menstruation; drives the `MENSTRUAL` phase |
 | `period_starts` | int[] | Period starts the user marked explicitly (onboarding or calendar) |
-| `checkins` | `{ day, checkin }[]` | Dated `CheckIn` (rules-v1 §1); at most one per day |
+| `checkins` | `{ day, checkin }[]` | Dated `CheckIn` (rules-v2 §1); at most one per day |
 
-Entries dated after `today` are ignored. Duplicate check-in days are rejected at construction. The traffic light of every check-in is derived with the rules-v1 §3 classifier, so stored history can never disagree with the current rules.
+Entries dated after `today` are ignored. Duplicate check-in days are rejected at construction. The traffic light of every check-in is derived with the rules-v2 §3 classifier, so stored history can never disagree with the current rules.
 
 ## 2. Period starts
 
-- A **bleeding day** is a check-in with `bleeding_level` `LIGHT`, `MODERATE`, `HEAVY` or `VERY_HEAVY`. `SPOTTING` and `NONE` are not bleeding: spotting never starts a period, and a period preceded by spotting starts on its first `LIGHT`-or-heavier day.
+- A **bleeding day** is a check-in with `flow_level` `LIGHT`, `MODERATE`, `HEAVY` or `VERY_HEAVY`. `SPOTTING` and `NONE` are not bleeding: spotting never starts a period, and a period preceded by spotting starts on its first `LIGHT`-or-heavier day.
 - A bleeding day `d` is a **detected start** when no bleeding day exists in `d − 5 … d − 1`. Days without a check-in count as not bleeding. Five dry days is the minimum plausible cycle (15) minus the longest period (10).
 - **Resolved starts** = every explicit start, plus each detected start (in ascending order) that is at least `15` days away from every explicit start and every detected start already kept. Explicit starts always win: they are the user's own statement. Detection therefore never splits a plausible cycle with mid-cycle bleeding.
 
@@ -54,7 +54,7 @@ Offset `k` means `today + k`. Offset 0 is today; offsets 1–14 are the projecti
 
 **Personal history.** Each check-in dated `D` with a resolved start `S ≤ D` (the latest one) has history cycle day `D − S + 1`; check-ins before the first start are unused. For a predicted cycle day `c`, the samples are the check-ins whose history cycle day is `c − 1`, `c` or `c + 1`:
 
-- `m` = number of samples, `pain_sum` = sum of their `pain_score`, `red` = how many classify `RED`;
+- `m` = number of samples, `pain_sum` = sum of their `discomfort`, `red` = how many classify `RED`;
 - `k_cycles` = number of distinct cycles (resolved starts) the samples come from.
 
 **Prior** (per-mille) for cycle day `c`: `600` if `c ≤ P` (menstrual), else `500` if `c ≥ L − 2` (the last three days before the expected period, and every overdue day), else `200`.
@@ -72,17 +72,17 @@ Personal history halves pain and red share equally; the prior always keeps at le
 
 **Intensity**: `HIGH` if `score ≥ 550`, `MEDIUM` if `score ≥ 350`, else `LOW`. With no history the prior alone gives `HIGH` on menstrual days, `MEDIUM` on the last three luteal days and `LOW` elsewhere.
 
-## 6. `BiologicalState`
+## 6. `WellnessState`
 
 | Field | Rule |
 |---|---|
 | `current_phase` | Phase of `cycle_day` (§4) |
 | `cycle_day` | §4 |
-| `traffic_light_status` | Today's check-in classified by rules-v1 §3 when present; otherwise the projected status for offset 0: `HIGH → RED`, `MEDIUM → YELLOW`, `LOW → GREEN` |
-| `projected_risk_window` | §7 |
-| `confidence_score` | §8 |
+| `traffic_light_status` | Today's check-in classified by rules-v2 §3 when present; otherwise the projected status for offset 0: `HIGH → RED`, `MEDIUM → YELLOW`, `LOW → GREEN` |
+| `projected_low_energy_window` | §7 (`intensity` is the window's level; was `projected_risk_window` with `risk_intensity`) |
+| `estimate_confidence` | §8 (was `confidence_score`) |
 
-A projected `RED` is deliberately conservative: it keeps training restorative (SAF-3) until the user checks in.
+A projected `RED` is deliberately conservative: it keeps movement GENTLE (WEL-2) until the user checks in.
 
 ## 7. Risk window
 
@@ -99,7 +99,7 @@ Over offsets 1–14, let `max` be the highest intensity.
 base      = 0.2 + 0.1 × n                                  // n = complete cycles (0–6): 0.2 … 0.8
 regular   = n ≥ 2 ? max(0.5, 1 − 2 × cv) : 1               // cv = population std-dev / mean of the n lengths
 overdue   = max(0.5, 1 − 0.05 × overdue_days)              // 1 when not overdue
-confidence_score = floor(base × regular × overdue × 100 + 0.5) / 100
+estimate_confidence = floor(base × regular × overdue × 100 + 0.5) / 100
 ```
 
 Evaluated in IEEE-754 double in this order. Cold start (`n ≤ 1`) is at most `0.3`; the score never exceeds `0.8`. It grows with each complete cycle, falls with irregularity and with every overdue day.
@@ -113,5 +113,5 @@ Evaluated in IEEE-754 double in this order. Cold start (`n ≤ 1`) is at most `0
 
 ## 9. Outputs
 
-- `BiologicalState`: exactly the wire contract (`shared/contracts/schemas/BiologicalState.schema.json`).
+- `WellnessState`: exactly the wire contract (`shared/contracts/schemas/WellnessState.schema.json`).
 - `CycleForecast` (on-device only, for Home and Calendar): the state, whether the traffic light was observed or projected, `L`, `n`, `cycle_start`, overdue flag, resolved period starts, and a `DayProjection` (offset, epoch day, cycle day, phase, risk score, intensity) for today and each of the 14 offsets.

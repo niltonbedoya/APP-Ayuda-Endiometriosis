@@ -31,7 +31,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | M1 | S2, S5 | inline | done | `63eb986` (contracts and apps), `a117f45` (migration, native review approved), docs commit on `feat/m1-remove-triage` |
 | M2 | S3 | inline | done | `d2bdd8d` (shared export rules and vectors), `4c365cb` (export screens, scanner and ML Kit removed), `9c07c08` (migration alone), docs commit on `feat/m2-export` |
 | M3 | S4 | inline | done | `e174e83` (contracts, auditor WEL-4, prompts), `cdb5c73` (guide, risk questions and SAF-5 disclaimers removed), `81d834f` (migration alone), docs commit on `feat/m3-remove-supplements` |
-| M4 | S6 | inline | pending | — |
+| M4 | S6 | inline | done | `df4fe53` (contracts on every side, WEL-2), `0bdcdb8` (migration alone), docs commit on `feat/m4-wellness-contracts` |
 | M5 | S1, S6 | inline | pending | — |
 | M6 | S7 | inline | pending | — |
 | M7 | all | judges + inline | pending | — |
@@ -105,3 +105,21 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - `docs/launch/clinical-review-checklist.md` is deleted, as its own note planned.
   - Left for later: the prompting preamble still names endometriosis (M5); the DPIA is redone in M6.
   - Next: M4.
+- **L8 (2026-11-29, M4 done on `feat/m4-wellness-contracts`, based on `feat/m3-remove-supplements`):**
+  - Commits:
+    - `df4fe53` (contract, risk item 3): `BiologicalState` → `WellnessState` (`estimate_confidence`, `projected_low_energy_window` with `intensity`), `WorkoutPrescription` → `WorkoutPlan` (modality `GENTLE` | `STRENGTH`, `movement_notes`, `intensity_guidelines`), `CheckIn` with `discomfort` and `flow_level` (`FlowLevel`), on the edge, in Kotlin, in Swift and in the catalog. The schemas are regenerated; the artifact kind is `WORKOUT_PLAN`. No compatibility shim. New golden vectors `wellness_contracts.json` (rules_version "2"), read by Vitest, the Kotlin JVM tests and XCTest through the strict `SwiftInterop.canonicalContractJson`.
+    - `0bdcdb8` (stored data, risk item 1): Room schema 7 with `MIGRATION_6_7` and the iOS step 7 rebuild `check_ins` with `discomfort` and `flow_level`, copying every row and value.
+    - Docs commit: `docs/wellness/rules-v2.md` replaces `docs/safety/rules-v1.md`; CLAUDE.md §2 SAF-3/SAF-4/SAF-7 become WEL-2/WEL-3/WEL-5.
+  - RED evidence:
+    - Edge: `wellness_contracts.test.ts` and `workout_safety.test.ts` before the change: 29 failures, for example "expected 'RESTORATIVE' to be 'GENTLE'" and "expected [ 'pain_score:invalid_type' ] to deeply equal [ 'discomfort:invalid_type', … ]".
+    - Kotlin `GoldenVectorTest` and `WorkoutSafetyTest` did not compile: "Unresolved reference 'GENTLE'", "'WorkoutPlan'", "'canonicalContractJson'".
+    - `AppDatabaseMigrationTest` before the migration: `version6To7…` and the current-schema test failed (version 6, expected 7).
+    - The iOS vector and version 6 → 7 tests are written but could not run here; they run on CI.
+  - Verification: `:shared:jvmTest` 272 tests, Android unit tests 271, lint clean, `assembleDebug` OK; edge typecheck and 740 Vitest tests in 29 files. iOS could not be compiled here.
+  - Decisions:
+    - The wellness rules vectors move to rules_version "2" (`SharedInfo.WELLNESS_RULES_VERSION`); `cycle.json` and `export_columns.json` keep "1". `CONTRACTS_VERSION` stays "0.1.0".
+    - `prescription` becomes `plan` everywhere, vector keys included. `RiskIntensity` → `Intensity`, `RiskWindow` → `LowEnergyWindow`.
+    - Internal names that hold no removed concept stay for M5 copy work: `RiskModel`, `riskScore`, `riskStart`/`riskEnd`, `setPain`/`setBleeding` and the `home_risk_window_*`, `checkin_pain_*`, `bleeding_*` and `detail_*` string keys. The restorative string keys become `movement_modality_gentle` and `movement_gentle_guidance`; every user-facing value is unchanged.
+    - No other table or stored JSON holds the renamed fields, and no `RESTORATIVE` value is stored, so the migration only rebuilds `check_ins`.
+  - Left for later: the user-facing copy still says "dolor", "sangrado" and "Días con más riesgo" (M5).
+  - Next: M5.

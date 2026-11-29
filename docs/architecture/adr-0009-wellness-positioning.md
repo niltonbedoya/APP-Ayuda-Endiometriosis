@@ -1,6 +1,6 @@
 # ADR-0009: Wellness positioning, no clinical features
 
-- **Status:** Accepted (2026-11-28). It is applied milestone by milestone; see [`tasks.md`](../../openspec/changes/wellness-repositioning/tasks.md).
+- **Status:** Accepted (2026-11-28). It is applied milestone by milestone; see [`tasks.md`](../../openspec/changes/wellness-repositioning/tasks.md). M1 to M4 have landed: the contracts below are the ones in force since M4 (2026-11-29).
 - **Supersedes in part:** the clinical scope of [`bootstrap-spec.md`](bootstrap-spec.md), [ADR-0006](adr-0006-curated-knowledge-and-local-search.md) (supplement catalog) and [ADR-0008](adr-0008-on-device-scan-and-report.md) (report scan).
 
 ## Decision
@@ -18,15 +18,15 @@ shared/src/commonMain/kotlin/com/ayudaendo/shared/
   scan/              removed (M2, done)
   report/            became export/: records export rules, CSV columns (M2, done)
   knowledge/         removed (M3)
-  cycle/             CycleEngine → produces WellnessState (M4)
+  cycle/             CycleEngine → produces WellnessState (M4, done)
   wellness/          new: notice + "Cuándo consultar" content keys (M1)
 shared/contracts/
   vectors/triage.json                         removed (M1)
   vectors/scan_legibility, report_title,
           report_summary                      removed; vectors/export_columns.json added (M2, done)
   catalog/knowledge/                          removed (M3)
-  catalog/exercises.json                      modality GENTLE | STRENGTH (M4)
-  schemas/                                    regenerated from Zod (M4)
+  catalog/exercises.json                      modality GENTLE | STRENGTH (M4, done)
+  schemas/                                    regenerated from Zod (M4, done)
 android/app/src/main/java/com/ayudaendo/app/
   ui/screens/emergency/     removed (M1)
   ui/screens/help/          new: "Cuándo consultar" (M1)
@@ -41,7 +41,7 @@ edge/src/
   core/safety/              triage removed; wellness-language rules (M1, M5)
   core/contracts/           see below
   agents/                   orchestrator, planner, trainer, auditor
-docs/safety/rules-v1.md     replaced by docs/wellness/rules-v2.md (M4)
+docs/safety/rules-v1.md     replaced by docs/wellness/rules-v2.md (M4, done)
 ```
 
 ## Agents
@@ -58,7 +58,7 @@ docs/safety/rules-v1.md     replaced by docs/wellness/rules-v2.md (M4)
 
 ## Contracts (Zod, source of truth)
 
-Proposed shapes. The final field docs land with each milestone's tests.
+In force since M4. The field docs are in [`docs/contracts/README.md`](../contracts/README.md) and [`rules-v2.md`](../wellness/rules-v2.md) §6; `wellness_contracts.json` pins them on every side.
 
 ```ts
 // check-in.ts (M1 removes pain_onset and symptoms; M4 renames the fields)
