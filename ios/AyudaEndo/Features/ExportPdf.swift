@@ -60,7 +60,13 @@ enum ExportPdf {
     }
 
     static func render(from: LocalDate, to: LocalDate, rows: [ExportDay]) -> Data {
-        let content = content(from: from, to: to, rows: rows)
+        render(content(from: from, to: to, rows: rows), columnWeights: columnWeights)
+    }
+
+    /// Draws [content] as the plain A4 table: title, intro, then the header and one row per entry, the header repeated
+    /// on every page. [columnWeights] are the column widths as parts of the content width ("Mis recordatorios" uses it
+    /// with its own four columns).
+    static func render(_ content: Content, columnWeights: [CGFloat]) -> Data {
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [
             kCGPDFContextTitle as String: content.title,
@@ -72,7 +78,7 @@ enum ExportPdf {
             var y: CGFloat = 0
             let width = pageSize.width - 2 * margin
             let footerTop = pageSize.height - margin
-            let widths = columnWidths(content.header.count, total: width)
+            let widths = columnWidths(columnWeights, count: content.header.count, total: width)
 
             func newPage() {
                 context.beginPage()
@@ -147,7 +153,7 @@ enum ExportPdf {
         ceil(string.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude), options: drawing, context: nil).height)
     }
 
-    nonisolated private static func columnWidths(_ count: Int, total: CGFloat) -> [CGFloat] {
+    nonisolated private static func columnWidths(_ columnWeights: [CGFloat], count: Int, total: CGFloat) -> [CGFloat] {
         let weights = count == columnWeights.count ? columnWeights : Array(repeating: 1, count: count)
         let available = total - cellGap * CGFloat(max(count - 1, 0))
         let sum = weights.reduce(0, +)

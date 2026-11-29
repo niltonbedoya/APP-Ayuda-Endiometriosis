@@ -1,0 +1,57 @@
+{
+  "rules_version": "1",
+  "notes": "S2-S5 personal reminders (openspec/changes/personal-reminders). Local wall-clock time: days are epoch days (2026-11-30, a Monday, = 20787), times are minutes of the day (08:00 = 480), weekdays are ISO (1 = Monday .. 7 = Sunday). The name is trimmed and at most 60 Unicode code points, and is never checked for words. Times and days are deduplicated and sorted. The alert is the time minus the offset and moves to the previous day when it crosses midnight. next_alerts are strictly after from_day/from_minute, by alert moment, then scheduled moment, then reminder id; expected rows read \"id|scheduled|alert\" as \"yyyy-MM-dd HH:mm\". The occurrence key is \"<id>:<epoch day>:<minute>\". An entry can be undone only on its scheduled day; marking an occurrence twice keeps the first entry. Export rows: scheduled inside from..to, by date, time, name, id, first entry per occurrence; the marked time carries its date when marked on another day. Language: whole words, case and accents folded, Spanish inflections.",
+  "name_max_length": 60,
+  "ios_pending_limit": 64,
+  "export_default_days": 90,
+  "alert_offsets": {"AT_TIME":0,"MIN_5":5,"MIN_10":10,"MIN_15":15,"MIN_30":30,"MIN_60":60},
+  "export_columns": ["date","scheduled_time","name","marked_time"],
+  "forbidden_terms": ["medicación","medicamento","pastilla","dosis","fármaco","comprimido","cápsula"],
+  "validation_cases": [
+    {"name":"a valid reminder is trimmed, sorted and deduplicated","input":{"name":"  Agua con limón ","times":[1260,480,480],"days":[7,1,3,1],"alert_offset":"MIN_10"},"expected_errors":[],"expected":{"id":"r1","name":"Agua con limón","times":[480,1260],"days":[1,3,7],"alert_offset":"MIN_10"}},
+    {"name":"a blank name is required","input":{"name":"   ","times":[480],"days":[1],"alert_offset":"AT_TIME"},"expected_errors":["NAME_REQUIRED"],"expected":null},
+    {"name":"sixty characters are allowed","input":{"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","times":[480],"days":[1],"alert_offset":"AT_TIME"},"expected_errors":[],"expected":{"id":"r1","name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","times":[480],"days":[1],"alert_offset":"AT_TIME"}},
+    {"name":"sixty-one characters are too long","input":{"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","times":[480],"days":[1],"alert_offset":"AT_TIME"},"expected_errors":["NAME_TOO_LONG"],"expected":null},
+    {"name":"an emoji counts as one character","input":{"name":"🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿","times":[480],"days":[1],"alert_offset":"AT_TIME"},"expected_errors":[],"expected":{"id":"r1","name":"🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿","times":[480],"days":[1],"alert_offset":"AT_TIME"}},
+    {"name":"a time and a day are required","input":{"name":"Paseo","times":[],"days":[],"alert_offset":"AT_TIME"},"expected_errors":["NO_TIMES","NO_DAYS"],"expected":null},
+    {"name":"a time past 23:59 and weekday 8 are out of range","input":{"name":"Paseo","times":[1440],"days":[8],"alert_offset":"AT_TIME"},"expected_errors":["TIME_OUT_OF_RANGE","DAY_OUT_OF_RANGE"],"expected":null},
+    {"name":"the typed name is user content and is never checked","input":{"name":"Pastilla 9:00","times":[540],"days":[1],"alert_offset":"AT_TIME"},"expected_errors":[],"expected":{"id":"r1","name":"Pastilla 9:00","times":[540],"days":[1],"alert_offset":"AT_TIME"}}
+  ],
+  "occurrence_cases": [
+    {"name":"a Monday 08:00 reminder alerts 15 minutes before","reminder":{"id":"r1","name":"r1","times":[480],"days":[1],"alert_offset":"MIN_15"},"day":20787,"expected":[{"key":"r1:20787:480","scheduled":"2026-11-30 08:00","alert":"2026-11-30 07:45"}]},
+    {"name":"a 00:20 reminder with a 60-minute alert fires the evening before","reminder":{"id":"r1","name":"r1","times":[20],"days":[1],"alert_offset":"MIN_60"},"day":20787,"expected":[{"key":"r1:20787:20","scheduled":"2026-11-30 00:20","alert":"2026-11-29 23:20"}]},
+    {"name":"a 00:30 reminder with a 30-minute alert fires at midnight the same day","reminder":{"id":"r1","name":"r1","times":[30],"days":[1],"alert_offset":"MIN_30"},"day":20787,"expected":[{"key":"r1:20787:30","scheduled":"2026-11-30 00:30","alert":"2026-11-30 00:00"}]},
+    {"name":"no occurrence on another weekday","reminder":{"id":"r1","name":"r1","times":[480],"days":[2],"alert_offset":"AT_TIME"},"day":20787,"expected":[]},
+    {"name":"two times come in order","reminder":{"id":"r1","name":"r1","times":[1320,540],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"},"day":20787,"expected":[{"key":"r1:20787:540","scheduled":"2026-11-30 09:00","alert":"2026-11-30 09:00"},{"key":"r1:20787:1320","scheduled":"2026-11-30 22:00","alert":"2026-11-30 22:00"}]}
+  ],
+  "next_alerts_cases": [
+    {"name":"strictly after the given minute, in order, limited","reminders":[{"id":"a","name":"a","times":[480,1200],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"},{"id":"b","name":"b","times":[540],"days":[1,2,3,4,5,6,7],"alert_offset":"MIN_60"}],"from_day":20787,"from_minute":480,"limit":4,"expected":["a|2026-11-30 20:00|2026-11-30 20:00","a|2026-12-01 08:00|2026-12-01 08:00","b|2026-12-01 09:00|2026-12-01 08:00","a|2026-12-01 20:00|2026-12-01 20:00"]},
+    {"name":"a tie on the alert moment orders by the scheduled moment","reminders":[{"id":"b","name":"b","times":[540],"days":[1,2,3,4,5,6,7],"alert_offset":"MIN_60"},{"id":"a","name":"a","times":[480,1200],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"}],"from_day":20787,"from_minute":479,"limit":2,"expected":["a|2026-11-30 08:00|2026-11-30 08:00","b|2026-11-30 09:00|2026-11-30 08:00"]},
+    {"name":"an alert before midnight belongs to the next day","reminders":[{"id":"late","name":"late","times":[1430],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"},{"id":"early","name":"early","times":[10],"days":[1,2,3,4,5,6,7],"alert_offset":"MIN_30"}],"from_day":20787,"from_minute":1380,"limit":3,"expected":["early|2026-12-01 00:10|2026-11-30 23:40","late|2026-11-30 23:50|2026-11-30 23:50","early|2026-12-02 00:10|2026-12-01 23:40"]},
+    {"name":"a Sunday reminder waits for the next weeks","reminders":[{"id":"s","name":"s","times":[600],"days":[7],"alert_offset":"AT_TIME"}],"from_day":20787,"from_minute":0,"limit":2,"expected":["s|2026-12-06 10:00|2026-12-06 10:00","s|2026-12-13 10:00|2026-12-13 10:00"]},
+    {"name":"a limit of zero schedules nothing","reminders":[{"id":"a","name":"a","times":[480],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"}],"from_day":20787,"from_minute":0,"limit":0,"expected":[]}
+  ],
+  "undo_cases": [
+    {"name":"undo on the scheduled day","scheduled_day":20787,"today":20787,"expected":true},
+    {"name":"no undo the next day","scheduled_day":20787,"today":20788,"expected":false}
+  ],
+  "mark_cases": [
+    {"name":"marking the same occurrence twice keeps the first entry","reminder":{"id":"a","name":"Agua","times":[480],"days":[1,2,3,4,5,6,7],"alert_offset":"AT_TIME"},"day":20787,"marks":[[20787,481],[20787,500]],"expected":[{"reminder_id":"a","name":"Agua","scheduled_day":20787,"scheduled_minute":480,"marked_day":20787,"marked_minute":481}]}
+  ],
+  "export_cases": [
+    {"name":"rows inside the range by date, time and name; the first entry per occurrence wins; a mark on another day is dated","today":20788,"expected_default_from":20699,"from":20787,"to":20788,"entries":[{"reminder_id":"b","name":"Zumo","scheduled_day":20788,"scheduled_minute":480,"marked_day":20788,"marked_minute":485},{"reminder_id":"a","name":"Agua","scheduled_day":20787,"scheduled_minute":1200,"marked_day":20787,"marked_minute":1210},{"reminder_id":"z","name":"Fuera","scheduled_day":20786,"scheduled_minute":480,"marked_day":20786,"marked_minute":480},{"reminder_id":"b","name":"Zumo","scheduled_day":20787,"scheduled_minute":480,"marked_day":20787,"marked_minute":490},{"reminder_id":"a","name":"Agua","scheduled_day":20787,"scheduled_minute":480,"marked_day":20787,"marked_minute":482},{"reminder_id":"a","name":"Agua otra","scheduled_day":20787,"scheduled_minute":1200,"marked_day":20787,"marked_minute":1300},{"reminder_id":"c","name":"Tarde","scheduled_day":20787,"scheduled_minute":1430,"marked_day":20788,"marked_minute":15}],"expected_rows":[["2026-11-30","08:00","Agua","08:02"],["2026-11-30","08:00","Zumo","08:10"],["2026-11-30","20:00","Agua","20:10"],["2026-11-30","23:50","Tarde","2026-12-01 00:15"],["2026-12-01","08:00","Zumo","08:05"]]},
+    {"name":"a range whose start is after its end is empty","today":20787,"expected_default_from":20698,"from":20788,"to":20787,"entries":[{"reminder_id":"a","name":"Agua","scheduled_day":20787,"scheduled_minute":480,"marked_day":20787,"marked_minute":482}],"expected_rows":[]}
+  ],
+  "language_cases": [
+    {"text":"Tu MEDICACIÓN de hoy","expected":["medicación"]},
+    {"text":"medicaciones","expected":["medicación"]},
+    {"text":"Medicamentos","expected":["medicamento"]},
+    {"text":"dos pastillas","expected":["pastilla"]},
+    {"text":"Dósis","expected":["dosis"]},
+    {"text":"Fármacos","expected":["fármaco"]},
+    {"text":"comprimidos y cápsulas","expected":["comprimido","cápsula"]},
+    {"text":"Recordatorios de hoy","expected":[]},
+    {"text":"pastillero","expected":[]},
+    {"text":"medicar","expected":[]}
+  ]
+}

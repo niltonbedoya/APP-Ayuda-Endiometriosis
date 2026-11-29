@@ -33,10 +33,12 @@ final class EncryptedDatabaseTests: XCTestCase {
             "consent": ["id", "version", "accepted_at_epoch_ms"],
             "nutrition_plan": ["id", "schema_version", "plan_json"],
             "install_token": ["id", "token"],
+            "reminders": ["id", "name", "times", "days", "alert_offset", "position"],
+            "reminder_log": ["occurrence_key", "reminder_id", "name", "scheduled_day", "scheduled_minute", "marked_day", "marked_minute"],
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 7)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 8)
         XCTAssertFalse(DatabaseSchema.tables.contains("medical_report"), "erase never names the dropped table")
     }
 
@@ -248,7 +250,7 @@ final class EncryptedDatabaseTests: XCTestCase {
         defer { connection.close() }
         try DatabaseSchema.migrate(connection)
 
-        XCTAssertEqual(try connection.userVersion(), 7)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         let columns = try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info('check_ins') ORDER BY cid") { row -> String in
             "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"
         }

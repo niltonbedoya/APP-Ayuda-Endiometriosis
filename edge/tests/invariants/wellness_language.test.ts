@@ -195,3 +195,44 @@ describe('WEL-6: no glossary term in user-facing copy', () => {
     }
   });
 });
+
+/**
+ * Personal reminders, RM4 (S5): the feature says "Recordatorios", never a drug word. The words are data from the
+ * shared golden vector `reminder_rules.json` (the same list `ReminderLanguage.FORBIDDEN_TERMS` pins in Kotlin), matched
+ * with the WEL-6 rules: whole words, case and accents folded, Spanish inflections. No string is allowlisted.
+ */
+const REMINDER_VECTOR = join(REPO, 'shared/contracts/vectors/reminder_rules.json');
+
+interface ReminderVector {
+  forbidden_terms: string[];
+  language_cases: { text: string; expected: string[] }[];
+}
+
+const reminderVector = (): ReminderVector => JSON.parse(readFileSync(REMINDER_VECTOR, 'utf8')) as ReminderVector;
+
+function reminderWordViolations(entries: Iterable<Entry>): string[] {
+  const matcher = glossaryMatcher(reminderVector().forbidden_terms);
+  return [...entries].flatMap(([source, text]) => matcher.matches(text).map((term) => `${source}: ${term}`));
+}
+
+describe('RM4: no drug word in user-facing copy (personal reminders)', () => {
+  it('the list holds the words the owner ruled out', () => {
+    expect(reminderVector().forbidden_terms).toEqual(expect.arrayContaining(['medicación', 'medicamento', 'pastilla', 'dosis']));
+  });
+
+  it.each(reminderVector().language_cases)('matches $text like the shared rule', ({ text, expected }) => {
+    expect(glossaryMatcher(reminderVector().forbidden_terms).matches(text)).toEqual(expected);
+  });
+
+  it('the Android string resources, notification channels included, use none', () => {
+    expect(reminderWordViolations(androidStrings())).toEqual([]);
+  });
+
+  it('the iOS string catalog uses none', () => {
+    expect(reminderWordViolations(iosStrings())).toEqual([]);
+  });
+
+  it('the store listing drafts and the public legal texts use none', () => {
+    expect(reminderWordViolations([...storeListings(), ...legalTextEntries()])).toEqual([]);
+  });
+});

@@ -1,16 +1,17 @@
 import Foundation
 
-/// The schema, identical to Android's Room schema version 7 (`android/app/schemas/.../7.json`): same tables,
+/// The schema, identical to Android's Room schema version 7 (`android/app/schemas/.../7.json`) plus the personal
+/// reminder tables of version 8 (`reminders`, `reminder_log`), which Android's version 8 mirrors: same tables,
 /// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 7
+    static let currentVersion = 8
 
     /// Every table, in creation order. Erase clears all of them.
-    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token"]
+    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log"]
 
     /// `steps[n - 1]` migrates version `n - 1` to `n`.
     static let steps: [[String]] = [
@@ -78,6 +79,19 @@ enum DatabaseSchema {
                 + "SELECT `date`, `pain_score`, `energy`, `bloating`, `bleeding_level`, `note`, `traffic_light` FROM `check_ins`",
             "DROP TABLE `check_ins`",
             "ALTER TABLE `check_ins_new` RENAME TO `check_ins`",
+        ],
+        // 8. Personal reminders (S2, S3): the reminders and the log "Hecho" writes. Only new tables: every row is kept.
+        // Times and days are comma-separated ascending integers (minutes of the day, ISO weekdays), the alert is the
+        // `AlertOffset` entry name, and `position` keeps the list in creation order. A log entry keeps its own name
+        // snapshot and has no foreign key, so deleting a reminder keeps its entries; its occurrence key is the primary
+        // key, so an occurrence has at most one entry.
+        [
+            "CREATE TABLE IF NOT EXISTS `reminders` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `times` TEXT NOT NULL, "
+                + "`days` TEXT NOT NULL, `alert_offset` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `reminder_log` (`occurrence_key` TEXT NOT NULL, `reminder_id` TEXT NOT NULL, "
+                + "`name` TEXT NOT NULL, `scheduled_day` INTEGER NOT NULL, `scheduled_minute` INTEGER NOT NULL, "
+                + "`marked_day` INTEGER NOT NULL, `marked_minute` INTEGER NOT NULL, PRIMARY KEY(`occurrence_key`))",
+            "CREATE INDEX IF NOT EXISTS `index_reminder_log_scheduled_day` ON `reminder_log` (`scheduled_day`)",
         ],
     ]
 

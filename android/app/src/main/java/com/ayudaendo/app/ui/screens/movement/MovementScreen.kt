@@ -1,11 +1,16 @@
 package com.ayudaendo.app.ui.screens.movement
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -22,6 +29,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.ayudaendo.app.R
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.ui.components.MareaPreviews
@@ -71,13 +80,15 @@ object MovementTags {
     const val TIMER_SKIP_REST = "movement_timer_skip_rest"
     const val TIMER_FINISH = "movement_timer_finish"
     const val TIMER_CLOSE = "movement_timer_close"
-
+    const val TIMER_ILLUSTRATION = "movement_timer_illustration"
 
     fun exercise(id: String): String = "movement_exercise_$id"
 
     fun exerciseName(id: String): String = "movement_exercise_name_$id"
 
     fun exerciseDose(id: String): String = "movement_exercise_dose_$id"
+
+    fun exerciseIllustration(id: String): String = "movement_exercise_illustration_$id"
 
     fun start(id: String): String = "movement_start_$id"
 }
@@ -195,6 +206,7 @@ private fun ExerciseCard(item: SessionExercise, onStart: () -> Unit) {
     val name = exerciseName(item.exerciseId)
     SectionCard(Modifier.testTag(MovementTags.exercise(item.exerciseId))) {
         Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(MovementTags.exerciseName(item.exerciseId)))
+        ExerciseIllustration(item.exerciseId, maxHeight = 160.dp, tag = MovementTags.exerciseIllustration(item.exerciseId))
         Text(
             text = stringResource(R.string.movement_dose_line, pluralStringResource(R.plurals.movement_sets, item.sets, item.sets), doseText(item.dose)),
             style = MaterialTheme.typography.bodyLarge,
@@ -217,6 +229,28 @@ private fun ExerciseCard(item: SessionExercise, onStart: () -> Unit) {
             modifier = Modifier
                 .testTag(MovementTags.start(item.exerciseId))
                 .semantics { contentDescription = startDescription },
+        )
+    }
+}
+
+/**
+ * S1: a simple drawing of how to position yourself, tinted with the theme so it reads in light and dark mode. It is
+ * decorative (no content description): the name and the cues already say everything, and they always stay. Full
+ * card width at 3:2, capped at [maxHeight] and centered on wide screens. An id without a drawing shows nothing.
+ */
+@Composable
+private fun ExerciseIllustration(exerciseId: String, maxHeight: Dp, tag: String) {
+    val drawable = ExerciseCopy.illustration(exerciseId) ?: return
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(drawable),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .heightIn(max = maxHeight)
+                .aspectRatio(3f / 2f)
+                .testTag(tag),
         )
     }
 }
@@ -266,6 +300,7 @@ private fun TimerCard(timer: SetTimerState, actions: MovementActions) {
     val plan = timer.plan
     SectionCard(Modifier.testTag(MovementTags.TIMER)) {
         Text(exerciseName(plan.exerciseId), style = MaterialTheme.typography.titleLarge)
+        ExerciseIllustration(plan.exerciseId, maxHeight = 200.dp, tag = MovementTags.TIMER_ILLUSTRATION)
         Column(
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             verticalArrangement = Arrangement.spacedBy(Marea.spacing.xs),

@@ -12,6 +12,9 @@ final class DataContainer: Sendable {
     let consent: any ConsentRepository
     let nutritionPlan: any NutritionPlanRepository
     let installTokens: any InstallTokenStore
+    /// The personal reminders and their log (S2, S3): local only, never given to the gateway (S6).
+    let reminders: any PersonalReminderRepository
+    let reminderLog: any ReminderLogRepository
     let gateway: any AgentGateway
     let reminderSettings: any ReminderSettings
 
@@ -33,20 +36,27 @@ final class DataContainer: Sendable {
         nutritionPlan = SQLiteNutritionPlanRepository(database: database)
         let tokens = SQLiteInstallTokenStore(database: database)
         installTokens = tokens
+        reminders = SQLiteReminderRepository(database: database)
+        reminderLog = SQLiteReminderLogRepository(database: database)
         // The gateway re-reads the consent before every exchange: without the current version nothing is sent.
         gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens, consents: consents)
         self.reminderSettings = reminderSettings
     }
 
-    /// The eraser for "Borrar todos mis datos" and "Empezar de nuevo". [reminders] is the notification
-    /// scheduler, which the UI layer owns.
-    func makeEraser(reminders: any ReminderScheduler) -> DeviceDataEraser {
+    /// The eraser for "Borrar todos mis datos" and "Empezar de nuevo". [checkInReminder] is the daily check-in
+    /// notification scheduler and [cancelReminderAlerts] removes every personal reminder notification; the UI layer
+    /// owns both.
+    func makeEraser(
+        checkInReminder: any ReminderScheduler,
+        cancelReminderAlerts: @escaping @Sendable () async -> Void
+    ) -> DeviceDataEraser {
         let database = self.database
         let location = self.location
         let passphrases = self.passphrases
         let settings = self.reminderSettings
         return DeviceDataEraser(
-            cancelReminder: { try await reminders.cancel() },
+            cancelReminder: { try await checkInReminder.cancel() },
+            cancelReminderAlerts: cancelReminderAlerts,
             clearDatabase: { try await database.clearAndClose() },
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },

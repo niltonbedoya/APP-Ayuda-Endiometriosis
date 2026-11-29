@@ -51,6 +51,7 @@ import java.time.format.FormatStyle
 
 object SettingsTags {
     const val REMINDER = "settings_reminder"
+    const val REMINDERS = "settings_reminders"
     const val ERASE = "settings_erase"
     const val ERASE_CONFIRM = "settings_erase_confirm"
     const val ERASE_CANCEL = "settings_erase_cancel"
@@ -68,6 +69,7 @@ fun SettingsRoute(
     onReadConsent: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenReminders: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -93,6 +95,7 @@ fun SettingsRoute(
         onReadConsent = onReadConsent,
         onOpenExport = onOpenExport,
         onOpenHelp = onOpenHelp,
+        onOpenReminders = onOpenReminders,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
     )
@@ -108,6 +111,7 @@ fun SettingsScreen(
     onReadConsent: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenReminders: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -145,6 +149,12 @@ fun SettingsScreen(
             QuestionTitle(stringResource(R.string.help_title))
             SupportingText(stringResource(R.string.settings_help_body))
             SecondaryButton(stringResource(R.string.settings_help_open), onOpenHelp, modifier = Modifier.testTag(SettingsTags.HELP))
+        }
+
+        SectionCard {
+            QuestionTitle(stringResource(R.string.reminders_title))
+            SupportingText(stringResource(R.string.reminders_settings_body))
+            SecondaryButton(stringResource(R.string.reminders_settings_open), onOpenReminders, modifier = Modifier.testTag(SettingsTags.REMINDERS))
         }
 
         SectionCard {
@@ -223,6 +233,7 @@ private fun SettingsScreenPreview() {
             onReadConsent = {},
             onOpenExport = {},
             onOpenHelp = {},
+            onOpenReminders = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),
         )

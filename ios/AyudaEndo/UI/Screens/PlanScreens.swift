@@ -445,6 +445,7 @@ private struct ExerciseCard: View {
                 .foregroundStyle(Color.mOnSurface)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            ExerciseIllustration(exerciseId: item.exerciseId, maxHeight: 160)
             BodyText(text: L10n.format(.movement_dose_line, L10n.plural(.movement_sets, item.sets), ExerciseCopy.dose(item)))
             if item.sets > 1, item.restSeconds > 0 {
                 SupportingText(text: L10n.format(.movement_rest, item.restSeconds))
@@ -457,6 +458,26 @@ private struct ExerciseCard: View {
             }
             SecondaryButton(text: L10n.string(.movement_start), action: onStart)
                 .accessibilityLabel(L10n.format(.movement_start_cd, name))
+        }
+    }
+}
+
+/// S1 (Android `ExerciseIllustration`): a simple drawing of how to position yourself, tinted with the theme so it
+/// reads in light and dark mode. Decorative for VoiceOver: the name and the cues already say everything, and they
+/// always stay. Full card width at 3:2, capped at [maxHeight]; an id without a drawing shows nothing.
+private struct ExerciseIllustration: View {
+    let exerciseId: String
+    let maxHeight: CGFloat
+
+    var body: some View {
+        if let name = ExerciseCopy.illustration(exerciseId) {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(1.5, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: maxHeight)
+                .foregroundStyle(Color.mPrimary)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -476,6 +497,7 @@ private struct TimerCard: View {
                 .foregroundStyle(Color.mOnSurface)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            ExerciseIllustration(exerciseId: timer.exerciseId, maxHeight: 200)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(setText).font(.headline)
                 Text(phaseText).font(.body)

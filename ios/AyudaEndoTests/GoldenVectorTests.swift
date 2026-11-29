@@ -236,6 +236,106 @@ final class GoldenVectorTests: XCTestCase {
         }
     }
 
+    /// S2-S5: the personal reminder rules, the same file as `ReminderVectorTest.kt`.
+    func testReminderRulesVectors() throws {
+        let file = try load("reminder_rules.json")
+        let version = ReminderRules.shared.RULES_VERSION
+        let offsets = [AlertOffset.atTime, AlertOffset.min5, AlertOffset.min10, AlertOffset.min15, AlertOffset.min30, AlertOffset.min60]
+        XCTAssertEqual(try K.int(file["name_max_length"]), ReminderRules.shared.NAME_MAX_LENGTH)
+        XCTAssertEqual(try K.int(file["ios_pending_limit"]), ReminderSchedule.shared.IOS_PENDING_LIMIT)
+        XCTAssertEqual(try K.int(file["export_default_days"]), ReminderExportRules.shared.DEFAULT_DAYS)
+        XCTAssertEqual(
+            try K.object(file["alert_offsets"]).mapValues { Int(try K.int($0)) },
+            Dictionary(uniqueKeysWithValues: offsets.map { ($0.name, Int($0.minutesBefore)) })
+        )
+        XCTAssertEqual(try K.strings(file["export_columns"]), ReminderExportRules.shared.COLUMNS)
+        XCTAssertEqual(try K.strings(file["forbidden_terms"]), ReminderLanguage.shared.FORBIDDEN_TERMS)
+
+        func moment(_ day: Int32, _ minute: Int32) -> String {
+            "\(CivilDate.shared.isoDate(epochDay: day)) \(ReminderRules.shared.timeLabel(minuteOfDay: minute))"
+        }
+        func section(_ name: String, _ check: (Any) throws -> String?) {
+            runAll("reminder_rules.json#\(name)", rulesVersion: file["rules_version"], expectedVersion: version, cases: file[name], name: Self.caseName, check: check)
+        }
+
+        section("validation_cases") { item in
+            let entry = try K.object(item)
+            let input = try K.object(entry["input"])
+            let result = ReminderRules.shared.validate(
+                id: "r1",
+                name: try K.string(input["name"]),
+                times: try K.kotlinInts(input["times"]),
+                days: try K.kotlinInts(input["days"]),
+                alertOffset: try K.alertOffset(input["alert_offset"])
+            )
+            if let problem = Self.mismatch(try K.strings(entry["expected_errors"]), result.errors.map(\.name)) { return "errors \(problem)" }
+            let expected = try K.ifPresent(entry["expected"], K.reminder)
+            return expected == result.reminder ? nil : "expected \(String(describing: expected)) but was \(String(describing: result.reminder))"
+        }
+        section("occurrence_cases") { item in
+            let entry = try K.object(item)
+            let occurrences = ReminderSchedule.shared.occurrences(reminder: try K.reminder(entry["reminder"]), epochDay: try K.int(entry["day"]))
+            let actual = occurrences.map { "\($0.key)|\(moment($0.epochDay, $0.minuteOfDay))|\(moment($0.alertEpochDay, $0.alertMinuteOfDay))" }
+            let expected = try K.array(entry["expected"]).map { value -> String in
+                let row = try K.object(value)
+                return "\(try K.string(row["key"]))|\(try K.string(row["scheduled"]))|\(try K.string(row["alert"]))"
+            }
+            return Self.mismatch(expected, actual)
+        }
+        section("next_alerts_cases") { item in
+            let entry = try K.object(item)
+            let next = ReminderSchedule.shared.nextAlerts(
+                reminders: try K.list(entry["reminders"], K.reminder),
+                fromEpochDay: try K.int(entry["from_day"]),
+                fromMinute: try K.int(entry["from_minute"]),
+                limit: try K.int(entry["limit"])
+            )
+            let actual = next.map { "\($0.reminderId)|\(moment($0.epochDay, $0.minuteOfDay))|\(moment($0.alertEpochDay, $0.alertMinuteOfDay))" }
+            return Self.mismatch(try K.strings(entry["expected"]), actual)
+        }
+        section("undo_cases") { item in
+            let entry = try K.object(item)
+            let day = try K.int(entry["scheduled_day"])
+            let logged = ReminderLogEntry(reminderId: "a", name: "Agua", scheduledEpochDay: day, scheduledMinute: 480, markedEpochDay: day, markedMinute: 480)
+            return Self.mismatch(try K.bool(entry["expected"]), ReminderLog.shared.canUndo(entry: logged, todayEpochDay: try K.int(entry["today"])))
+        }
+        section("mark_cases") { item in
+            let entry = try K.object(item)
+            let reminder = try K.reminder(entry["reminder"])
+            guard let occurrence = ReminderSchedule.shared.occurrences(reminder: reminder, epochDay: try K.int(entry["day"])).first else {
+                return "no occurrence"
+            }
+            var log: [ReminderLogEntry] = []
+            for mark in try K.array(entry["marks"]) {
+                let marked = try K.array(mark)
+                log = ReminderLog.shared.mark(log: log, occurrence: occurrence, markedEpochDay: try K.int(marked[0]), markedMinute: try K.int(marked[1]))
+            }
+            return Self.mismatch(try K.list(entry["expected"], K.reminderLogEntry), log)
+        }
+        section("export_cases") { item in
+            let entry = try K.object(item)
+            let defaultFrom = ReminderExportRules.shared.defaultFrom(today: try K.int(entry["today"]))
+            if let problem = Self.mismatch(try K.int(entry["expected_default_from"]), defaultFrom) { return "default from \(problem)" }
+            let rows = ReminderExportRules.shared.rows(
+                from: try K.int(entry["from"]),
+                to: try K.int(entry["to"]),
+                entries: try K.list(entry["entries"], K.reminderLogEntry)
+            )
+            let expected = try K.array(entry["expected_rows"]).map { try K.strings($0) }
+            return Self.mismatch(expected, rows.map { ReminderExportRules.shared.cells(entry: $0) })
+        }
+        runAll(
+            "reminder_rules.json#language_cases",
+            rulesVersion: file["rules_version"],
+            expectedVersion: version,
+            cases: file["language_cases"],
+            name: { (($0 as? [String: Any])?["text"] as? String) ?? "?" }
+        ) { item in
+            let entry = try K.object(item)
+            return Self.mismatch(try K.strings(entry["expected"]), ReminderLanguage.shared.forbiddenTermsIn(text: try K.string(entry["text"])))
+        }
+    }
+
     /// `ExpectedForecast.of` in Kotlin: the forecast flattened, positions 0–13 are offsets 1–14.
     private static func compare(_ forecast: CycleForecast, _ expected: [String: Any]) throws -> String? {
         let days = forecast.projection

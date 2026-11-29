@@ -317,6 +317,7 @@ struct SettingsScreen: View {
     let onEditProfile: () -> Void
     let onReadConsent: () -> Void
     let onOpenExport: () -> Void
+    let onOpenReminders: () -> Void
     let onOpenHelp: () -> Void
     @State private var confirmErase = false
 
@@ -343,6 +344,11 @@ struct SettingsScreen: View {
                 QuestionTitle(text: L10n.string(.settings_export_title))
                 SupportingText(text: L10n.string(.settings_export_body))
                 SecondaryButton(text: L10n.string(.settings_export_open), action: onOpenExport)
+            }
+            SectionCard {
+                QuestionTitle(text: L10n.string(.reminders_title))
+                SupportingText(text: L10n.string(.reminders_settings_body))
+                SecondaryButton(text: L10n.string(.reminders_settings_open), action: onOpenReminders)
             }
             SectionCard {
                 QuestionTitle(text: L10n.string(.help_title))

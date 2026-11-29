@@ -6,7 +6,7 @@ import UIKit
 // is cleared once the share sheet ends. Fit rules as everywhere (P8-S7): text wraps, the screen scrolls, and every
 // control is at least 44 pt.
 
-private enum RangeEnd: String, Identifiable {
+enum RangeEnd: String, Identifiable {
     case from, to
 
     var id: String { rawValue }
@@ -71,7 +71,7 @@ struct ExportScreen: View {
 }
 
 /// The system share sheet on the temporary file. [onFinish] runs once sharing ended, sent or cancelled, and deletes it.
-private struct ActivitySheet: UIViewControllerRepresentable {
+struct ActivitySheet: UIViewControllerRepresentable {
     let url: URL
     let onFinish: @MainActor @Sendable () -> Void
 
@@ -89,7 +89,7 @@ private struct ActivitySheet: UIViewControllerRepresentable {
 }
 
 /// A date picker limited to today and earlier, in a sheet whose content scrolls at the largest text sizes.
-private struct ExportDayPicker: View {
+struct ExportDayPicker: View {
     let label: String
     let today: LocalDate
     let onPicked: (LocalDate) -> Void
@@ -135,7 +135,7 @@ private struct ExportDayPicker: View {
 }
 
 /// A calm status line, announced when it appears (Android: polite live region).
-private struct AnnouncedText: View {
+struct AnnouncedText: View {
     let text: String
 
     var body: some View {

@@ -12,7 +12,9 @@ import kotlinx.coroutines.withContext
  * "Borrar todos mis datos" and "Empezar de nuevo". Fail-safe: every step runs even if an earlier
  * one failed.
  *
- * 1. Reminders are cancelled.
+ * 1. The daily reminder and every personal reminder alarm are cancelled. The personal ones are read from the
+ *    database, so this runs first; it is best effort and never reported, because an alarm left behind finds no
+ *    reminder when it fires and cancels itself.
  * 2. [clearDatabase] opens the database, deletes every row and closes it, so no row survives even
  *    if deleting the file fails. This is best effort: a database that cannot be opened or cleared
  *    (locked, corrupt) holds only unreadable ciphertext once its key is gone, so it never stops
@@ -28,12 +30,14 @@ class DeviceDataEraser(
     private val passphrases: PassphraseManager,
     private val reminderSettings: ReminderSettings,
     private val reminderScheduler: ReminderScheduler,
+    private val cancelReminderAlarms: suspend () -> Unit,
     private val deleteDatabaseFiles: () -> Unit,
     private val deleteCachedFiles: () -> Unit,
 ) : LocalDataEraser {
     override suspend fun eraseAll() {
         val failures = mutableListOf<Exception>()
         attempt(failures) { reminderScheduler.cancel() }
+        attempt(mutableListOf()) { cancelReminderAlarms() }
         withContext(Dispatchers.IO) {
             attempt(mutableListOf()) { clearDatabase() }
             attempt(failures) { deleteDatabaseFiles() }

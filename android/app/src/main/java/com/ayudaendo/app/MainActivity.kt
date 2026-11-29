@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.ayudaendo.app.data.reminder.ReminderIntents
 import com.ayudaendo.app.ui.navigation.MareaApp
 import com.ayudaendo.app.ui.theme.MareaTheme
 
@@ -18,9 +19,11 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         val app = application as MareaApplication
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        // A tapped reminder notification opens "Recordatorios"; a recreated activity keeps its own navigation.
+        val openReminders = savedInstanceState == null && intent.getBooleanExtra(ReminderIntents.EXTRA_OPEN_REMINDERS, false)
         setContent {
             MareaTheme {
-                MareaApp(container = app.container, versionName = versionName, onDataErased = ::restartAfterErase)
+                MareaApp(container = app.container, versionName = versionName, onDataErased = ::restartAfterErase, openReminders = openReminders)
             }
         }
     }

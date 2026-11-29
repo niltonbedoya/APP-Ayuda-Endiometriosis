@@ -142,6 +142,7 @@ final class AppFlowTests: XCTestCase {
             },
             reminderScheduler: FakeReminderScheduler(),
             reminderPermission: FakeReminderPermission(),
+            reminderCenter: FakeReminderCenter(),
             exportFiles: ExportFiles(directory: directory.url.appendingPathComponent("exports", isDirectory: true)),
             clock: FixedClock(),
             versionName: "test"

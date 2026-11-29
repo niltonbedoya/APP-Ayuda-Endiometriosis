@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -38,6 +41,7 @@ import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.workout.DoseKind
+import com.ayudaendo.shared.workout.ExerciseCatalog
 import com.ayudaendo.shared.workout.ExerciseDose
 import com.ayudaendo.shared.workout.SessionExercise
 import com.ayudaendo.shared.workout.SetTimerState
@@ -84,10 +88,37 @@ class MovementFlowTest {
 
         rule.onNodeWithTag(MovementTags.exerciseName("unknown_exercise"), useUnmergedTree = true).performScrollTo().assertTextEquals("Ejercicio")
         rule.onNodeWithTag(MovementTags.start("unknown_exercise")).performScrollTo().assertContentDescriptionEquals("Empezar Ejercicio")
+        rule.onNodeWithTag(MovementTags.exerciseIllustration("unknown_exercise"), useUnmergedTree = true).assertDoesNotExist()
 
         state = state.copy(timer = SetTimerState.start(unknown.timerPlan))
         rule.awaitTag(MovementTags.TIMER)
         rule.onNodeWithText("Ejercicio", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(MovementTags.TIMER_ILLUSTRATION, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** S1: every card and the timer show the posture drawing next to the cues, and TalkBack hears nothing new. */
+    @Test
+    fun everyExerciseCardAndTheTimerShowADecorativeIllustrationAboveTheCues() {
+        val all = ExerciseCatalog.DEFAULT.exercises.map {
+            SessionExercise(it.id, it.defaultSets, it.dose, it.restSeconds, it.modality, it.loadTags)
+        }
+        var state by mutableStateOf(
+            MovementUiState(loading = false, day = MovementDay(TODAY, TrafficLight.GREEN, aiConsent = true), session = all),
+        )
+        rule.setContent { MareaTheme { MovementScreen(state, NoMovementActions, onCheckIn = {}, contentPadding = PaddingValues()) } }
+        val decorative = SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription)
+
+        all.forEach { item ->
+            rule.onNodeWithTag(MovementTags.exerciseIllustration(item.exerciseId), useUnmergedTree = true)
+                .performScrollTo().assertIsDisplayed().assert(decorative)
+        }
+        // The drawing never replaces the cues.
+        rule.onNodeWithText("Sube la cadera al soltar el aire.", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+
+        state = state.copy(timer = SetTimerState.start(all.first { it.exerciseId == "glute_bridge" }.timerPlan))
+        rule.awaitTag(MovementTags.TIMER)
+        rule.onNodeWithText("Puente de glúteos", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(MovementTags.TIMER_ILLUSTRATION, useUnmergedTree = true).performScrollTo().assertIsDisplayed().assert(decorative)
     }
 
     @Test
