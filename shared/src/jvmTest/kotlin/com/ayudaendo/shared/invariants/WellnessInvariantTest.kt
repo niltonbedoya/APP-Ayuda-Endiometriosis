@@ -4,7 +4,7 @@ import com.ayudaendo.shared.checkin.TrafficLightClassifier
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentOutcome
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.NoticeCode
 import com.ayudaendo.shared.model.TrafficLight
@@ -37,11 +37,11 @@ class WellnessInvariantTest {
 
     @Test
     fun discomfortTenWithHeavyFlowIsRedAndNothingElseHappens() {
-        val day = CheckIn(painScore = 10, energy = 4, bloating = 0, bleedingLevel = BleedingLevel.HEAVY)
+        val day = CheckIn(discomfort = 10, energy = 4, bloating = 0, flowLevel = FlowLevel.HEAVY)
         assertEquals(TrafficLight.RED, TrafficLightClassifier.classify(day))
         // The check-in carries only the four entries: nothing else is derived from it.
         assertEquals(
-            """{"pain_score":10,"energy":4,"bloating":0,"bleeding_level":"HEAVY"}""",
+            """{"discomfort":10,"energy":4,"bloating":0,"flow_level":"HEAVY"}""",
             AgentJson.json.encodeToString(CheckIn.serializer(), day),
         )
     }

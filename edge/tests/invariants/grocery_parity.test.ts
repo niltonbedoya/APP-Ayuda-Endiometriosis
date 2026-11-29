@@ -8,7 +8,7 @@ import {
 import { issues } from '../fixtures/contracts.ts';
 import { groceryCases } from '../fixtures/vectors.ts';
 
-describe('SAF-4 grocery consolidation golden vectors', () => {
+describe('WEL-3 grocery consolidation golden vectors', () => {
   it('loads the shared vectors', () => {
     expect(groceryCases.length).toBeGreaterThan(0);
   });
@@ -28,7 +28,7 @@ describe('SAF-4 grocery consolidation golden vectors', () => {
   });
 });
 
-describe('SAF-4 groceryParityViolations', () => {
+describe('WEL-3 groceryParityViolations', () => {
   const firstCase = groceryCases[0]!;
   const days = firstCase.input.days;
   const list = consolidateGroceries(days);

@@ -7,7 +7,7 @@ export const BaseUnitSchema = z.enum(['g', 'ml', 'unit', 'tbsp', 'tsp', 'clove',
 export type BaseUnit = z.infer<typeof BaseUnitSchema>;
 
 /**
- * One consolidated grocery line (rules-v1 §4). `item` (normalized name) plus `unit` is the line key.
+ * One consolidated grocery line (rules-v2 §4). `item` (normalized name) plus `unit` is the line key.
  * `quantity` may be 0 because a tiny total rounds to 0 at 2 decimals.
  */
 export const GroceryItemSchema = z.strictObject({

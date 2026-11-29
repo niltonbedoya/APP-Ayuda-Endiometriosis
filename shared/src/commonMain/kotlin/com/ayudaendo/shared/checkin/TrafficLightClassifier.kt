@@ -1,10 +1,10 @@
 package com.ayudaendo.shared.checkin
 
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 
-/** Day status from the user's own check-in entries (rules-v1 §3); the first matching rule wins. */
+/** Day status from the user's own check-in entries (rules-v2 §3); the first matching rule wins. */
 object TrafficLightClassifier {
     private const val RED_PAIN = 7
     private const val YELLOW_PAIN = 4
@@ -19,14 +19,14 @@ object TrafficLightClassifier {
     }
 
     private fun isRed(checkIn: CheckIn): Boolean =
-        checkIn.painScore >= RED_PAIN ||
-            checkIn.bleedingLevel == BleedingLevel.HEAVY ||
-            checkIn.bleedingLevel == BleedingLevel.VERY_HEAVY ||
+        checkIn.discomfort >= RED_PAIN ||
+            checkIn.flowLevel == FlowLevel.HEAVY ||
+            checkIn.flowLevel == FlowLevel.VERY_HEAVY ||
             checkIn.energy == EXHAUSTED_ENERGY
 
     private fun isYellow(checkIn: CheckIn): Boolean =
-        checkIn.painScore >= YELLOW_PAIN ||
+        checkIn.discomfort >= YELLOW_PAIN ||
             checkIn.energy <= YELLOW_MAX_ENERGY ||
             checkIn.bloating >= YELLOW_BLOATING ||
-            checkIn.bleedingLevel == BleedingLevel.MODERATE
+            checkIn.flowLevel == FlowLevel.MODERATE
 }

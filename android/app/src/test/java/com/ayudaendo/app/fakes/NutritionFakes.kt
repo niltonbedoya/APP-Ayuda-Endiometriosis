@@ -61,7 +61,7 @@ fun samplePlan(days: Int = 7): WeeklyNutritionPlan = WeeklyNutritionPlan(
             batchCookingFlag = if (day == 1) true else null,
         )
     },
-    // What a server might send: never trusted, never shown (SAF-4).
+    // What a server might send: never trusted, never shown (WEL-3).
     groceryList = listOf(GroceryItem("chocolate", "Chocolate", 1000.0, MeasureUnit.G, GroceryCategory.OTHER, checked = true, sources = listOf("Nada"))),
     seasonalityNotes = listOf("La calabaza y la pera están en temporada en otoño."),
 )

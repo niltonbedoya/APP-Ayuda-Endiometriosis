@@ -41,7 +41,7 @@ data class Notice(
 @Serializable
 enum class AuditStatus { APPROVED, REJECTED_WITH_RETRY }
 
-/** The auditor verdict without its payload (SAF-7): the approved artifact travels once, in the result. */
+/** The auditor verdict without its payload (WEL-5): the approved artifact travels once, in the result. */
 @Serializable
 data class AuditSummary(
     @SerialName("status") val status: AuditStatus,
@@ -56,7 +56,7 @@ sealed interface AgentArtifact {
     data class NutritionPlan(val plan: WeeklyNutritionPlan) : AgentArtifact
 
     /** `WORKOUT_PLAN`. */
-    data class Workout(val prescription: WorkoutPrescription) : AgentArtifact
+    data class Workout(val plan: WorkoutPlan) : AgentArtifact
 }
 
 /**
@@ -195,33 +195,33 @@ internal object AgentResponseSerializer : KSerializer<AgentResponse> {
     private fun decodeArtifact(json: Json, type: AgentRequestType, result: JsonElement): AgentArtifact = when (type) {
         AgentRequestType.NUTRITION_PLAN, AgentRequestType.NUTRITION_REPLACE ->
             AgentArtifact.NutritionPlan(json.decodeFromJsonElement(WeeklyNutritionPlan.serializer(), result))
-        AgentRequestType.WORKOUT_PLAN -> AgentArtifact.Workout(json.decodeFromJsonElement(WorkoutPrescriptionWire.serializer(), result).toDomain())
+        AgentRequestType.WORKOUT_PLAN -> AgentArtifact.Workout(json.decodeFromJsonElement(WorkoutPlanWire.serializer(), result).toDomain())
     }
 
     private fun encodeArtifact(json: Json, artifact: AgentArtifact): JsonElement = when (artifact) {
         is AgentArtifact.NutritionPlan -> json.encodeToJsonElement(WeeklyNutritionPlan.serializer(), artifact.plan)
-        is AgentArtifact.Workout -> json.encodeToJsonElement(WorkoutPrescriptionWire.serializer(), WorkoutPrescriptionWire.of(artifact.prescription))
+        is AgentArtifact.Workout -> json.encodeToJsonElement(WorkoutPlanWire.serializer(), WorkoutPlanWire.of(artifact.plan))
     }
 }
 
 /**
- * Strict wire shape of the edge's `WorkoutPrescription` artifact: every field the edge schema requires must be
- * present (only `sets` is optional), unlike the lenient domain [WorkoutPrescription] that the workout gate vectors
+ * Strict wire shape of the edge's `WorkoutPlan` artifact: every field the edge schema requires must be
+ * present (only `sets` is optional), unlike the lenient domain [WorkoutPlan] that the workout gate vectors
  * build from name and load tags alone. Encoding through it always writes the required fields, even when empty.
  */
 @Serializable
-internal data class WorkoutPrescriptionWire(
+internal data class WorkoutPlanWire(
     @SerialName("modality") val modality: Modality,
     @SerialName("exercises") val exercises: List<ExerciseWire>,
-    @SerialName("contraindicated_movements") val contraindicatedMovements: List<String>,
+    @SerialName("intensity_guidelines") val intensityGuidelines: List<String>,
 ) {
-    fun toDomain(): WorkoutPrescription = WorkoutPrescription(modality, exercises.map { it.toDomain() }, contraindicatedMovements)
+    fun toDomain(): WorkoutPlan = WorkoutPlan(modality, exercises.map { it.toDomain() }, intensityGuidelines)
 
     companion object {
-        fun of(prescription: WorkoutPrescription): WorkoutPrescriptionWire = WorkoutPrescriptionWire(
-            prescription.modality,
-            prescription.exercises.map { ExerciseWire.of(it) },
-            prescription.contraindicatedMovements,
+        fun of(plan: WorkoutPlan): WorkoutPlanWire = WorkoutPlanWire(
+            plan.modality,
+            plan.exercises.map { ExerciseWire.of(it) },
+            plan.intensityGuidelines,
         )
     }
 }
@@ -234,7 +234,7 @@ internal data class ExerciseWire(
     @SerialName("sets") val sets: Int? = null,
     @SerialName("reps_or_duration") val repsOrDuration: String,
     @SerialName("video_ref") val videoRef: String,
-    @SerialName("safety_notes") val safetyNotes: String,
+    @SerialName("movement_notes") val movementNotes: String,
     @SerialName("load_tags") val loadTags: List<LoadTag>,
 ) {
     init {
@@ -242,12 +242,12 @@ internal data class ExerciseWire(
         require(name.isNonBlankForEdge()) { "exercise name must not be blank" }
     }
 
-    fun toDomain(): Exercise = Exercise(exerciseId, name, loadTags, biomechanicalTarget, sets, repsOrDuration, videoRef, safetyNotes)
+    fun toDomain(): Exercise = Exercise(exerciseId, name, loadTags, biomechanicalTarget, sets, repsOrDuration, videoRef, movementNotes)
 
     companion object {
         fun of(exercise: Exercise): ExerciseWire = ExerciseWire(
             exercise.exerciseId, exercise.name, exercise.biomechanicalTarget, exercise.sets, exercise.repsOrDuration,
-            exercise.videoRef, exercise.safetyNotes, exercise.loadTags,
+            exercise.videoRef, exercise.movementNotes, exercise.loadTags,
         )
     }
 }

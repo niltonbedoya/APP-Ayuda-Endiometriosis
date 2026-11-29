@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.TrafficLight
 import java.time.LocalDate
 
@@ -12,10 +12,10 @@ import java.time.LocalDate
 @Entity(tableName = "check_ins")
 data class CheckInEntity(
     @PrimaryKey val date: LocalDate,
-    @ColumnInfo(name = "pain_score") val painScore: Int,
+    @ColumnInfo(name = "pain_score") val discomfort: Int,
     val energy: Int,
     val bloating: Int,
-    @ColumnInfo(name = "bleeding_level") val bleedingLevel: BleedingLevel,
+    @ColumnInfo(name = "bleeding_level") val flowLevel: FlowLevel,
     val note: String?,
     @ColumnInfo(name = "traffic_light") val trafficLight: TrafficLight,
 )

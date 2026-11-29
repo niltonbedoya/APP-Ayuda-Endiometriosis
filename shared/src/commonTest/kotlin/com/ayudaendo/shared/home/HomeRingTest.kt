@@ -31,7 +31,7 @@ class HomeRingTest {
         assertEquals(TrafficLight.GREEN, state.dayStatus(2))
         assertNull(state.dayStatus(999), "an index outside the ring has no status")
         assertEquals(forecast.state.currentPhase, state.phase)
-        assertEquals(forecast.state.projectedRiskWindow, state.riskWindow)
+        assertEquals(forecast.state.projectedLowEnergyWindow, state.lowEnergyWindow)
         assertEquals(forecast.isOverdue, state.overdue)
         assertFalse(state.longOverdue)
     }
@@ -66,7 +66,7 @@ class HomeRingTest {
     fun aConfidenceBelowOneHalfIsLabelledAnInitialEstimate() {
         assertEquals(0.5, HomeRing.LOW_CONFIDENCE)
         val forecast = forecast(cycleDay = 10)
-        assertEquals(forecast.state.confidenceScore < 0.5, HomeRing.state(forecast, today, emptyMap()).lowConfidence)
+        assertEquals(forecast.state.estimateConfidence < 0.5, HomeRing.state(forecast, today, emptyMap()).lowConfidence)
         assertTrue(HomeRing.isLowConfidence(0.49))
         assertFalse(HomeRing.isLowConfidence(0.5))
     }

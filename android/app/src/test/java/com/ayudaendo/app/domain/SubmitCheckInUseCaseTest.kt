@@ -8,7 +8,7 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.shared.checkin.CheckInDraft
 import com.ayudaendo.shared.checkin.TrafficLightClassifier
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,10 +21,10 @@ class SubmitCheckInUseCaseTest {
     private val submit = SubmitCheckInUseCase(checkIns, fixedClock())
 
     private val calmDraft = CheckInDraft(
-        painScore = 2,
+        discomfort = 2,
         energy = 4,
         bloating = 1,
-        bleedingLevel = BleedingLevel.NONE,
+        flowLevel = FlowLevel.NONE,
         note = "  un día normal  ",
     )
 
@@ -43,9 +43,9 @@ class SubmitCheckInUseCaseTest {
     fun storedTrafficLightMatchesTheSharedClassifier() = runTest {
         val drafts = listOf(
             calmDraft,
-            calmDraft.copy(painScore = 5),
+            calmDraft.copy(discomfort = 5),
             calmDraft.copy(energy = 1),
-            calmDraft.copy(bleedingLevel = BleedingLevel.HEAVY),
+            calmDraft.copy(flowLevel = FlowLevel.HEAVY),
         )
         val expected = listOf(TrafficLight.GREEN, TrafficLight.YELLOW, TrafficLight.RED, TrafficLight.RED)
 
@@ -60,7 +60,7 @@ class SubmitCheckInUseCaseTest {
     /** WEL-1: nothing is derived from the entries but the traffic light; a worrying note changes nothing. */
     @Test
     fun aHardDayOrAWorryingNoteIsJustSavedWithItsTrafficLight() = runTest {
-        submit(calmDraft.copy(painScore = 10, bleedingLevel = BleedingLevel.VERY_HEAVY))
+        submit(calmDraft.copy(discomfort = 10, flowLevel = FlowLevel.VERY_HEAVY))
         assertEquals(TrafficLight.RED, checkIns.records.value.getValue(TODAY).trafficLight)
 
         val noted = calmDraft.copy(note = "Me he desmayado en el baño")
@@ -85,9 +85,9 @@ class SubmitCheckInUseCaseTest {
     @Test
     fun savingTwiceOnTheSameDayReplacesTheRecord() = runTest {
         submit(calmDraft)
-        submit(calmDraft.copy(painScore = 6))
+        submit(calmDraft.copy(discomfort = 6))
 
         assertEquals(1, checkIns.records.value.size)
-        assertEquals(6, checkIns.records.value.getValue(TODAY).checkIn.painScore)
+        assertEquals(6, checkIns.records.value.getValue(TODAY).checkIn.discomfort)
     }
 }

@@ -13,7 +13,7 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.nutritionPlanRequest
 import com.ayudaendo.shared.model.nutritionReplaceRequest
@@ -64,7 +64,7 @@ class ScriptedTransport(vararg replies: Any) : HttpTransport {
 
 private const val BASE = "http://10.0.2.2:8787"
 private val INSTALLED = HttpReply(201, """{"install_token":"tok-1"}""")
-private val CHECK_IN = CheckIn(3, 4, 1, BleedingLevel.LIGHT)
+private val CHECK_IN = CheckIn(3, 4, 1, FlowLevel.LIGHT)
 
 private fun okBody(type: AgentRequestType = AgentRequestType.NUTRITION_PLAN): String =
     AgentJson.json.encodeToString(AgentResponse.serializer(), completed(type, samplePlan()))

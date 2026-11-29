@@ -5,7 +5,7 @@ import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.text.sortedUniqueBy
 
 /**
- * Checks the parity invariant of rules-v1 §4 (SAF-4): the list holds exactly one line per
+ * Checks the parity invariant of rules-v2 §4 (WEL-3): the list holds exactly one line per
  * `(normalize(name), base unit)` of the enabled days, each with the rounded sum of its quantities.
  */
 object GroceryParity {

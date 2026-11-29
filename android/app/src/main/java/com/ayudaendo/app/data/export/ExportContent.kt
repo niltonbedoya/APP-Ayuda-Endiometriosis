@@ -49,10 +49,10 @@ object ExportContent {
                 rows = document.rows.map { day ->
                     listOf(
                         LocalDate.ofEpochDay(day.epochDay.toLong()).format(shortDate),
-                        day.checkIn.painScore.toString(),
+                        day.checkIn.discomfort.toString(),
                         day.checkIn.energy.toString(),
                         day.checkIn.bloating.toString(),
-                        resources.getString(Labels.bleeding(day.checkIn.bleedingLevel)),
+                        resources.getString(Labels.flow(day.checkIn.flowLevel)),
                         resources.getString(Labels.status(day.trafficLight)),
                         day.note.orEmpty(),
                     )

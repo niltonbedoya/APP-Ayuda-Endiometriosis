@@ -14,7 +14,7 @@ import com.ayudaendo.shared.model.WeeklyNutritionPlan
 import com.ayudaendo.shared.model.nutritionReplaceRequest
 
 /**
- * SAF-4: the grocery list is always rebuilt on the device from the enabled days. `checked` is carried over from
+ * WEL-3: the grocery list is always rebuilt on the device from the enabled days. `checked` is carried over from
  * [previous] by item + unit; whatever list the plan carried (e.g. the server's) is discarded.
  */
 fun WeeklyNutritionPlan.withDeviceGroceryList(previous: List<GroceryItem> = emptyList()): WeeklyNutritionPlan =

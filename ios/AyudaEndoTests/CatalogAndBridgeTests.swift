@@ -33,10 +33,10 @@ final class CatalogAndBridgeTests: XCTestCase {
     // MARK: Bridge
 
     func testSwiftCheckInRangesEqualTheSharedRanges() {
-        let pain = CheckIn.Companion.shared.PAIN_RANGE
+        let pain = CheckIn.Companion.shared.DISCOMFORT_RANGE
         let energy = CheckIn.Companion.shared.ENERGY_RANGE
         let bloating = CheckIn.Companion.shared.BLOATING_RANGE
-        XCTAssertEqual([Int(pain.first), Int(pain.last)], [CheckInValues.painRange.lowerBound, CheckInValues.painRange.upperBound])
+        XCTAssertEqual([Int(pain.first), Int(pain.last)], [CheckInValues.discomfortRange.lowerBound, CheckInValues.discomfortRange.upperBound])
         XCTAssertEqual([Int(energy.first), Int(energy.last)], [CheckInValues.energyRange.lowerBound, CheckInValues.energyRange.upperBound])
         XCTAssertEqual([Int(bloating.first), Int(bloating.last)], [CheckInValues.bloatingRange.lowerBound, CheckInValues.bloatingRange.upperBound])
     }
@@ -45,18 +45,18 @@ final class CatalogAndBridgeTests: XCTestCase {
         let values = Fixtures.checkIn().checkIn
         let shared = try XCTUnwrap(values.toShared())
         XCTAssertEqual(CheckInValues(shared), values)
-        XCTAssertEqual(shared.bleedingLevel.name, "VERY_HEAVY")
+        XCTAssertEqual(shared.flowLevel.name, "VERY_HEAVY")
 
         var outOfRange = values
-        outOfRange.painScore = 11
+        outOfRange.discomfort = 11
         XCTAssertNil(outOfRange.toShared(), "an out-of-range value must never reach a Kotlin require")
-        outOfRange.painScore = 3
+        outOfRange.discomfort = 3
         outOfRange.energy = 0
         XCTAssertNil(outOfRange.toShared())
     }
 
     func testEveryEnumMapsToTheSharedEntryWithTheSameWireName() {
-        for value in BleedingLevelValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
+        for value in FlowLevelValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
         for value in TrafficLightValue.allCases { XCTAssertEqual(value.asShared.name, value.rawValue) }
     }
 
@@ -72,7 +72,7 @@ final class CatalogAndBridgeTests: XCTestCase {
     /// The traffic light is the only thing computed from a check-in, with the shared classifier.
     func testTheSharedTrafficLightRunsOnBridgedValues() throws {
         var values = Fixtures.checkIn().checkIn
-        values.painScore = 10
+        values.discomfort = 10
         let light = TrafficLightClassifier.shared.classify(checkIn: try XCTUnwrap(values.toShared()))
         XCTAssertEqual(TrafficLightValue(light), .red)
     }

@@ -1,6 +1,6 @@
 package com.ayudaendo.shared.export
 
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlin.test.Test
@@ -12,7 +12,7 @@ class ExportRulesTest {
     private val from = CivilDate.epochDay(2026, 1, 1)!!
 
     private fun day(offset: Int, pain: Int = 2, note: String? = null, light: TrafficLight = TrafficLight.GREEN) =
-        ExportDay(from + offset, CheckIn(pain, 3, 1, BleedingLevel.LIGHT), light, note)
+        ExportDay(from + offset, CheckIn(pain, 3, 1, FlowLevel.LIGHT), light, note)
 
     @Test
     fun theHeaderIsFixedAndTheFileStartsWithABomAndEndsEveryLineWithCrLf() {
@@ -28,7 +28,7 @@ class ExportRulesTest {
         val rows = ExportRules.rows(from, from + 9, listOf(day(5, pain = 7), day(-1), day(2), day(5, pain = 1), day(10)))
 
         assertEquals(listOf(from + 2, from + 5), rows.map { it.epochDay })
-        assertEquals(7, rows.last().checkIn.painScore)
+        assertEquals(7, rows.last().checkIn.discomfort)
     }
 
     @Test
@@ -38,7 +38,7 @@ class ExportRulesTest {
 
     @Test
     fun enumsAreWireNamesAndTheDateIsIso() {
-        val row = ExportDay(CivilDate.epochDay(2024, 2, 29)!!, CheckIn(10, 1, 3, BleedingLevel.VERY_HEAVY), TrafficLight.RED, "Día suave")
+        val row = ExportDay(CivilDate.epochDay(2024, 2, 29)!!, CheckIn(10, 1, 3, FlowLevel.VERY_HEAVY), TrafficLight.RED, "Día suave")
 
         assertEquals(listOf("2024-02-29", "10", "1", "3", "VERY_HEAVY", "RED", "Día suave"), ExportRules.cells(row))
     }

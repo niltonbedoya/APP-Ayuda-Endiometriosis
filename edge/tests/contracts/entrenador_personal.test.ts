@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { WorkoutPrescriptionSchema } from '../../src/core/contracts/index.ts';
-import { issues, workoutPrescription } from '../fixtures/contracts.ts';
+import { WorkoutPlanSchema } from '../../src/core/contracts/index.ts';
+import { issues, workoutPlan } from '../fixtures/contracts.ts';
 
-const exercise = workoutPrescription.exercises[0]!;
+const exercise = workoutPlan.exercises[0]!;
 
 function withExercise(override: Record<string, unknown>): unknown {
-  return { ...workoutPrescription, exercises: [{ ...exercise, ...override }] };
+  return { ...workoutPlan, exercises: [{ ...exercise, ...override }] };
 }
 
-describe('WorkoutPrescription contract', () => {
-  it('accepts a valid prescription', () => {
-    expect(issues(WorkoutPrescriptionSchema, workoutPrescription)).toEqual([]);
+describe('WorkoutPlan contract', () => {
+  it('accepts a valid plan', () => {
+    expect(issues(WorkoutPlanSchema, workoutPlan)).toEqual([]);
   });
 
   it('accepts an exercise without sets', () => {
     const { sets: _omitted, ...withoutSets } = exercise;
-    expect(issues(WorkoutPrescriptionSchema, { ...workoutPrescription, exercises: [withoutSets] })).toEqual([]);
+    expect(issues(WorkoutPlanSchema, { ...workoutPlan, exercises: [withoutSets] })).toEqual([]);
   });
 
   it.each(['ab', 'glute_bridge', `a${'b'.repeat(63)}`])('accepts the exercise id %s', (exercise_id) => {
-    expect(issues(WorkoutPrescriptionSchema, withExercise({ exercise_id }))).toEqual([]);
+    expect(issues(WorkoutPlanSchema, withExercise({ exercise_id }))).toEqual([]);
   });
 
   it.each([
@@ -33,11 +33,11 @@ describe('WorkoutPrescription contract', () => {
     ['a one-character exercise id', { exercise_id: 'a' }, 'exercises.0.exercise_id:invalid_format'],
     ['an exercise id over 64 characters', { exercise_id: `a${'b'.repeat(64)}` }, 'exercises.0.exercise_id:invalid_format'],
   ])('rejects %s', (_label, override, expected) => {
-    expect(issues(WorkoutPrescriptionSchema, withExercise(override))).toEqual([expected]);
+    expect(issues(WorkoutPlanSchema, withExercise(override))).toEqual([expected]);
   });
 
   it('rejects an unknown modality', () => {
-    expect(issues(WorkoutPrescriptionSchema, { ...workoutPrescription, modality: 'CARDIO' })).toEqual([
+    expect(issues(WorkoutPlanSchema, { ...workoutPlan, modality: 'CARDIO' })).toEqual([
       'modality:invalid_value',
     ]);
   });

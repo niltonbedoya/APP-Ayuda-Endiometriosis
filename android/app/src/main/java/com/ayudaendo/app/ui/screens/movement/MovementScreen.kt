@@ -84,7 +84,7 @@ object MovementTags {
 
 /**
  * "Movimiento" (P6-S5): the day's session, built on the device from the catalog for the modality the shared rule
- * picks (SAF-3), an optional personalization the client gate checks, and a set timer. Names, cues and doses come
+ * picks (WEL-2), an optional personalization the client gate checks, and a set timer. Names, cues and doses come
  * from string resources and the catalog; model text is never shown. There are no real videos yet, so no video
  * button either.
  */
@@ -125,7 +125,7 @@ private fun DayCard(day: MovementDay, onCheckIn: () -> Unit) {
         }
         Text(stringResource(modalityText(day.modality)), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = stringResource(if (day.modality == Modality.RESTORATIVE) R.string.movement_restorative_guidance else R.string.movement_strength_guidance),
+            text = stringResource(if (day.modality == Modality.GENTLE) R.string.movement_gentle_guidance else R.string.movement_strength_guidance),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.testTag(MovementTags.GUIDANCE),
         )
@@ -137,7 +137,7 @@ private fun DayCard(day: MovementDay, onCheckIn: () -> Unit) {
 
 @StringRes
 private fun modalityText(modality: Modality): Int = when (modality) {
-    Modality.RESTORATIVE -> R.string.movement_modality_restorative
+    Modality.GENTLE -> R.string.movement_modality_gentle
     Modality.STRENGTH -> R.string.movement_modality_strength
 }
 

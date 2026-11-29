@@ -4,4 +4,4 @@ export { roundHalfAwayFromZero } from './rounding.ts';
 export { normalizeText } from './text.ts';
 export { classifyTrafficLight } from './traffic-light.ts';
 export { catalogGate, modalityFor, workoutViolations } from './workout.ts';
-export type { CatalogGatedExercise, CatalogGateResult, GatedPrescription } from './workout.ts';
+export type { CatalogGatedExercise, CatalogGateResult, GatedPlan } from './workout.ts';

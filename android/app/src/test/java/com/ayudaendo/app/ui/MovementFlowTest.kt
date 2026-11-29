@@ -22,7 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.domain.workout.MovementDay
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.pick
-import com.ayudaendo.app.fakes.prescription
+import com.ayudaendo.app.fakes.plan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
@@ -111,7 +111,7 @@ class MovementFlowTest {
     }
 
     @Test
-    fun withoutACheckInTheOfflineRestorativeSessionShowsWithACalmPromptToCheckIn() {
+    fun withoutACheckInTheOfflineGentleSessionShowsWithACalmPromptToCheckIn() {
         rule.setMareaApp(container)
         openMovement()
 
@@ -136,7 +136,7 @@ class MovementFlowTest {
     @Test
     fun personalizeShowsOnlyCatalogCopyForTheAcceptedAnswer() {
         checkInToday(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("wall_push_up", sets = 2), pick("band_row"), pick("bird_dog"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("wall_push_up", sets = 2), pick("band_row"), pick("bird_dog"))))
         rule.setMareaApp(container)
         openMovement()
 
@@ -159,7 +159,7 @@ class MovementFlowTest {
     @Test
     fun aRejectedAnswerKeepsTheSessionWithACalmNotice() {
         checkInToday(TrafficLight.RED)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge"))))
         rule.setMareaApp(container)
         openMovement()
 

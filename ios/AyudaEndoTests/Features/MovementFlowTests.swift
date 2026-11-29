@@ -1,19 +1,19 @@
 @testable import AyudaEndo
 import XCTest
 
-/// SAF-3 on "Movimiento" (Android `MovementViewModelTest`) and the set timer transitions (shared `SetTimerState`).
+/// WEL-2 on "Movimiento" (Android `MovementViewModelTest`) and the set timer transitions (shared `SetTimerState`).
 @MainActor
 final class MovementFlowTests: XCTestCase {
     private static let audit = #"{"status":"APPROVED","contract_violations":[],"safety_violations":[],"atomic_parity_verified":true}"#
 
-    /// A forged answer for a RED day: a restorative label around a heavy strength exercise.
+    /// A forged answer for a RED day: a gentle label around a heavy strength exercise.
     private static let heavyOnRed = #"{"outcome":"COMPLETED","request_type":"WORKOUT_PLAN","wellness_notice":"WELLNESS_V1","#
-        + #""result":{"modality":"RESTORATIVE","exercises":["#
-        + #"{"exercise_id":"childs_pose","name":"Postura del niño","biomechanical_target":"Descompresión lumbopélvica","sets":2,"reps_or_duration":"60 s","video_ref":"childs-pose","safety_notes":"Para si notas dolor.","load_tags":[]},"#
-        + #"{"exercise_id":"dumbbell_romanian_deadlift","name":"Peso muerto rumano","biomechanical_target":"Isquiotibiales","sets":3,"reps_or_duration":"8","video_ref":"rdl","safety_notes":"Espalda larga.","load_tags":["HEAVY_LOAD","HIGH_INTRA_ABDOMINAL_PRESSURE"]}"#
-        + #"],"contraindicated_movements":[]},"audit":"# + audit + #","provider":"gemini","model":"gemini-3-flash"}"#
+        + #""result":{"modality":"GENTLE","exercises":["#
+        + #"{"exercise_id":"childs_pose","name":"Postura del niño","biomechanical_target":"Descompresión lumbopélvica","sets":2,"reps_or_duration":"60 s","video_ref":"childs-pose","movement_notes":"Para si notas dolor.","load_tags":[]},"#
+        + #"{"exercise_id":"dumbbell_romanian_deadlift","name":"Peso muerto rumano","biomechanical_target":"Isquiotibiales","sets":3,"reps_or_duration":"8","video_ref":"rdl","movement_notes":"Espalda larga.","load_tags":["HEAVY_LOAD","HIGH_INTRA_ABDOMINAL_PRESSURE"]}"#
+        + #"],"intensity_guidelines":[]},"audit":"# + audit + #","provider":"gemini","model":"gemini-3-flash"}"#
 
-    func testOnARedDayAHeavyAnswerIsNeverShownAndTheSessionStaysRestorative() async {
+    func testOnARedDayAHeavyAnswerIsNeverShownAndTheSessionStaysGentle() async {
         XCTAssertNotNil(AgentResponsePayload(kind: .workoutPlan, json: Self.heavyOnRed).decode(), "the forged answer is a valid envelope")
         let app = FakeApp()
         app.onboard()
@@ -24,7 +24,7 @@ final class MovementFlowTests: XCTestCase {
         defer { observing.cancel() }
         await waitUntil("today's day") { model.day != nil }
 
-        XCTAssertEqual(model.day?.modality, .restorative)
+        XCTAssertEqual(model.day?.modality, .gentle)
         XCTAssertEqual(model.day?.canPersonalize, true)
         await model.personalize()
 
@@ -32,7 +32,7 @@ final class MovementFlowTests: XCTestCase {
         XCTAssertFalse(model.personalized)
         XCTAssertEqual(model.notice, .keptDefault)
         XCTAssertFalse(model.session.isEmpty)
-        XCTAssertTrue(model.session.allSatisfy { $0.modality == .restorative && !$0.hasLoadTags }, "\(model.session)")
+        XCTAssertTrue(model.session.allSatisfy { $0.modality == .gentle && !$0.hasLoadTags }, "\(model.session)")
         XCTAssertFalse(model.session.contains { $0.exerciseId == "dumbbell_romanian_deadlift" })
     }
 
@@ -45,22 +45,22 @@ final class MovementFlowTests: XCTestCase {
         await waitUntil("today's day") { model.day != nil }
 
         XCTAssertEqual(model.day?.status, .red)
-        XCTAssertEqual(model.day?.modality, .restorative)
+        XCTAssertEqual(model.day?.modality, .gentle)
         XCTAssertEqual(model.day?.canPersonalize, false)
         await model.personalize()
         XCTAssertTrue(app.gateway.requests.current.isEmpty)
-        XCTAssertTrue(model.session.allSatisfy { $0.modality == .restorative && !$0.hasLoadTags })
+        XCTAssertTrue(model.session.allSatisfy { $0.modality == .gentle && !$0.hasLoadTags })
     }
 
     func testTheDefaultRedSessionHasNoLoadedWork() {
         let session = SharedRules.defaultSession(.red)
         XCTAssertFalse(session.isEmpty)
-        XCTAssertTrue(session.allSatisfy { $0.modality == .restorative && !$0.hasLoadTags })
+        XCTAssertTrue(session.allSatisfy { $0.modality == .gentle && !$0.hasLoadTags })
     }
 
     // MARK: Set timer
 
-    private let timed = SessionItem(exerciseId: "childs_pose", sets: 2, doseKind: .time, amount: 3, restSeconds: 2, modality: .restorative, hasLoadTags: false)
+    private let timed = SessionItem(exerciseId: "childs_pose", sets: 2, doseKind: .time, amount: 3, restSeconds: 2, modality: .gentle, hasLoadTags: false)
 
     func testTimedSetsCountDownRestAndFinish() throws {
         let timer = SetTimerController(sleep: nil)
@@ -124,7 +124,7 @@ final class MovementFlowTests: XCTestCase {
 
     func testImpossibleValuesNeverStartATimer() {
         let timer = SetTimerController(sleep: nil)
-        let broken = SessionItem(exerciseId: "childs_pose", sets: 0, doseKind: .time, amount: 30, restSeconds: 0, modality: .restorative, hasLoadTags: false)
+        let broken = SessionItem(exerciseId: "childs_pose", sets: 0, doseKind: .time, amount: 30, restSeconds: 0, modality: .gentle, hasLoadTags: false)
         XCTAssertFalse(timer.start(broken))
         XCTAssertNil(timer.snapshot)
     }

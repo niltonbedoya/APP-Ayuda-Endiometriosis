@@ -80,9 +80,9 @@ class AgentResponseTest {
     @Test
     fun decodesACompletedWorkoutWithoutDroppingFields() {
         val response = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_WORKOUT))
-        val workout = assertIs<AgentArtifact.Workout>(response.result).prescription
-        assertEquals(Modality.RESTORATIVE, workout.modality)
-        assertEquals(listOf("Abdominales tipo crunch"), workout.contraindicatedMovements)
+        val workout = assertIs<AgentArtifact.Workout>(response.result).plan
+        assertEquals(Modality.GENTLE, workout.modality)
+        assertEquals(listOf("Abdominales tipo crunch"), workout.intensityGuidelines)
         assertEquals(
             Exercise(
                 exerciseId = "diaphragmatic_breathing",
@@ -92,7 +92,7 @@ class AgentResponseTest {
                 sets = 2,
                 repsOrDuration = "5 min",
                 videoRef = "diaphragmatic-breathing",
-                safetyNotes = "Para si notas dolor.",
+                movementNotes = "Para si notas dolor.",
             ),
             workout.exercises.single(),
         )
@@ -165,17 +165,17 @@ class AgentResponseTest {
         val envelope = json.parseToJsonElement(AgentSamples.COMPLETED_WORKOUT).jsonObject
         val result = envelope.getValue("result").jsonObject
         val exercise = result.getValue("exercises").jsonArray.single().jsonObject
-        for (field in listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "name")) {
+        for (field in listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "movement_notes", "load_tags", "name")) {
             val trimmed = JsonObject(result + ("exercises" to JsonArray(listOf(JsonObject(exercise - field)))))
             val missing = JsonObject(envelope + ("result" to trimmed)).toString()
             assertTrue(field in rejected(missing), "missing $field")
         }
-        val noContraindications = AgentSamples.COMPLETED_WORKOUT.replace(""","contraindicated_movements":["Abdominales tipo crunch"]""", "")
-        assertTrue("contraindicated_movements" in rejected(noContraindications))
+        val noContraindications = AgentSamples.COMPLETED_WORKOUT.replace(""","intensity_guidelines":["Abdominales tipo crunch"]""", "")
+        assertTrue("intensity_guidelines" in rejected(noContraindications))
         assertTrue("name" in rejected(AgentSamples.COMPLETED_WORKOUT.replace("\"Respiración diafragmática\"", "\" \"")))
 
         val noSets = assertIs<AgentResponse.Completed>(decode(AgentSamples.COMPLETED_WORKOUT.replace("\"sets\":2,", "")))
-        assertNull(assertIs<AgentArtifact.Workout>(noSets.result).prescription.exercises.single().sets)
+        assertNull(assertIs<AgentArtifact.Workout>(noSets.result).plan.exercises.single().sets)
     }
 
     @Test
@@ -184,7 +184,7 @@ class AgentResponseTest {
             .replace("\"Diafragma y suelo pélvico\"", "\"\"")
             .replace("""["Abdominales tipo crunch"]""", "[]")
         val encoded = json.encodeToString(AgentResponse.serializer(), decode(sparse))
-        listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "safety_notes", "load_tags", "contraindicated_movements")
+        listOf("exercise_id", "biomechanical_target", "reps_or_duration", "video_ref", "movement_notes", "load_tags", "intensity_guidelines")
             .forEach { assertTrue(""""$it":""" in encoded, "$it missing from $encoded") }
         assertEquals(decode(sparse), decode(encoded))
     }
@@ -193,9 +193,9 @@ class AgentResponseTest {
     fun theGateShapedWorkoutStillDecodesOutsideTheEnvelope() {
         // Gate inputs carry only id, name and load tags; the lenient domain type keeps reading them.
         val gate = """{"modality":"STRENGTH","exercises":[{"exercise_id":"burpees","name":"Burpees","load_tags":["IMPACT"]}]}"""
-        val workout = json.decodeFromString(WorkoutPrescription.serializer(), gate)
+        val workout = json.decodeFromString(WorkoutPlan.serializer(), gate)
         assertEquals(Exercise("burpees", "Burpees", listOf(LoadTag.IMPACT)), workout.exercises.single())
-        assertEquals(emptyList(), workout.contraindicatedMovements)
+        assertEquals(emptyList(), workout.intensityGuidelines)
     }
 
     @Test

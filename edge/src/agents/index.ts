@@ -32,8 +32,8 @@ export {
 export { DOSE_PATTERNS, DRUG_TERMS, SUPPLEMENT_TERMS } from './safety-patterns.ts';
 export {
   allowedExercises,
-  composePrescription,
-  defaultPrescription,
+  composePlan,
+  defaultPlan,
   doseText,
   TRAINER_MAX_PICKS,
   TRAINER_MIN_PICKS,

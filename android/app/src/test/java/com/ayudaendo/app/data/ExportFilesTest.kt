@@ -12,7 +12,7 @@ import com.ayudaendo.app.domain.export.RecordsDocument
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.shared.export.ExportDay
 import com.ayudaendo.shared.export.ExportRules
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.test.runTest
@@ -43,7 +43,7 @@ class ExportFilesTest {
     private val document = RecordsDocument(
         from = TODAY.minusDays(6),
         to = TODAY,
-        rows = listOf(ExportDay(Math.toIntExact(TODAY.toEpochDay()), CheckIn(4, 3, 1, BleedingLevel.MODERATE), TrafficLight.YELLOW, "=cena, \"ligera\"")),
+        rows = listOf(ExportDay(Math.toIntExact(TODAY.toEpochDay()), CheckIn(4, 3, 1, FlowLevel.MODERATE), TrafficLight.YELLOW, "=cena, \"ligera\"")),
     )
 
     @After

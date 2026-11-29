@@ -22,7 +22,7 @@ import com.ayudaendo.app.ui.screens.help.HelpTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
 import com.ayudaendo.shared.checkin.TrafficLightClassifier
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -68,7 +68,7 @@ class WellnessFlowTest {
     }
 
     private fun save(pain: Int) = runBlocking {
-        val checkIn = CheckIn(painScore = pain, energy = 3, bloating = 0, bleedingLevel = BleedingLevel.NONE)
+        val checkIn = CheckIn(discomfort = pain, energy = 3, bloating = 0, flowLevel = FlowLevel.NONE)
         container.checkIns.save(DailyCheckIn(TODAY, checkIn, note = "nota $pain", trafficLight = TrafficLightClassifier.classify(checkIn)))
     }
 

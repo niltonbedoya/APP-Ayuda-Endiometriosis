@@ -1,9 +1,9 @@
 package com.ayudaendo.shared.cycle
 
-import com.ayudaendo.shared.model.BiologicalState
+import com.ayudaendo.shared.model.WellnessState
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
+import com.ayudaendo.shared.model.Intensity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -52,7 +52,7 @@ data class DayProjection(
     val cycleDay: Int,
     val phase: CyclePhase,
     val riskScore: Int,
-    val riskIntensity: RiskIntensity,
+    val intensity: Intensity,
 )
 
 /**
@@ -60,7 +60,7 @@ data class DayProjection(
  * [trafficLightObserved] is false when the status was projected because there is no check-in today.
  */
 data class CycleForecast(
-    val state: BiologicalState,
+    val state: WellnessState,
     val trafficLightObserved: Boolean,
     val estimatedCycleLength: Int,
     val completeCycles: Int,

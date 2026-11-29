@@ -5,27 +5,27 @@ import kotlinx.serialization.Serializable
 
 /** `VERY_HEAVY` = soaking a pad or tampon in about an hour. */
 @Serializable
-enum class BleedingLevel { NONE, SPOTTING, LIGHT, MODERATE, HEAVY, VERY_HEAVY }
+enum class FlowLevel { NONE, SPOTTING, LIGHT, MODERATE, HEAVY, VERY_HEAVY }
 
 /**
- * Daily check-in (rules-v1 §1): the user's own entries, only ever classified into a traffic light. Out-of-range
+ * Daily check-in (rules-v2 §1): the user's own entries, only ever classified into a traffic light. Out-of-range
  * values are rejected at construction, including on decode.
  */
 @Serializable
 data class CheckIn(
-    @SerialName("pain_score") val painScore: Int,
+    @SerialName("discomfort") val discomfort: Int,
     @SerialName("energy") val energy: Int,
     @SerialName("bloating") val bloating: Int,
-    @SerialName("bleeding_level") val bleedingLevel: BleedingLevel,
+    @SerialName("flow_level") val flowLevel: FlowLevel,
 ) {
     init {
-        require(painScore in PAIN_RANGE) { "pain_score must be in $PAIN_RANGE, was $painScore" }
+        require(discomfort in DISCOMFORT_RANGE) { "discomfort must be in $DISCOMFORT_RANGE, was $discomfort" }
         require(energy in ENERGY_RANGE) { "energy must be in $ENERGY_RANGE, was $energy" }
         require(bloating in BLOATING_RANGE) { "bloating must be in $BLOATING_RANGE, was $bloating" }
     }
 
     companion object {
-        val PAIN_RANGE: IntRange = 0..10
+        val DISCOMFORT_RANGE: IntRange = 0..10
         val ENERGY_RANGE: IntRange = 1..5
         val BLOATING_RANGE: IntRange = 0..3
     }

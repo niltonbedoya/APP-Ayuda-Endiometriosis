@@ -26,10 +26,10 @@ object AgentSamples {
             """],"seasonality_notes":["La calabaza está en temporada en otoño."]}"""
 
     const val WORKOUT: String =
-        """{"modality":"RESTORATIVE","exercises":[{"exercise_id":"diaphragmatic_breathing","name":"Respiración diafragmática",""" +
+        """{"modality":"GENTLE","exercises":[{"exercise_id":"diaphragmatic_breathing","name":"Respiración diafragmática",""" +
             """"biomechanical_target":"Diafragma y suelo pélvico","sets":2,"reps_or_duration":"5 min",""" +
-            """"video_ref":"diaphragmatic-breathing","safety_notes":"Para si notas dolor.","load_tags":[]}],""" +
-            """"contraindicated_movements":["Abdominales tipo crunch"]}"""
+            """"video_ref":"diaphragmatic-breathing","movement_notes":"Para si notas dolor.","load_tags":[]}],""" +
+            """"intensity_guidelines":["Abdominales tipo crunch"]}"""
 
     /** WEL-1: every edge response carries this notice code. */
     const val WELLNESS: String = """"wellness_notice":"WELLNESS_V1""""

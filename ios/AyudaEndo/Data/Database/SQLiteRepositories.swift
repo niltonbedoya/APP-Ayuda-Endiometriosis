@@ -56,10 +56,10 @@ struct SQLiteCheckInRepository: CheckInRepository {
         let values = record.checkIn
         return [
             .text(record.date.iso),
-            .integer(Int64(values.painScore)),
+            .integer(Int64(values.discomfort)),
             .integer(Int64(values.energy)),
             .integer(Int64(values.bloating)),
-            .text(values.bleedingLevel.rawValue),
+            .text(values.flowLevel.rawValue),
             record.note.map { .text($0) } ?? .null,
             .text(record.trafficLight.rawValue),
         ]
@@ -68,15 +68,15 @@ struct SQLiteCheckInRepository: CheckInRepository {
     private static func decode(_ row: SQLiteRow) throws -> DailyCheckIn {
         func corrupt() -> CorruptRowError { CorruptRowError(table: table) }
         guard let date = row.text(0).flatMap(LocalDate.init(iso:)),
-              let bleeding = row.text(4).flatMap(BleedingLevelValue.init(rawValue:)),
+              let bleeding = row.text(4).flatMap(FlowLevelValue.init(rawValue:)),
               let light = row.text(6).flatMap(TrafficLightValue.init(rawValue:)) else { throw corrupt() }
         return DailyCheckIn(
             date: date,
             checkIn: CheckInValues(
-                painScore: Int(row.int(1)),
+                discomfort: Int(row.int(1)),
                 energy: Int(row.int(2)),
                 bloating: Int(row.int(3)),
-                bleedingLevel: bleeding
+                flowLevel: bleeding
             ),
             note: row.text(5),
             trafficLight: light

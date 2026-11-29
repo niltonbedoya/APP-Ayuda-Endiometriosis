@@ -1,6 +1,6 @@
 package com.ayudaendo.shared
 
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.Ingredient
@@ -13,7 +13,7 @@ fun checkIn(
     pain: Int = 0,
     energy: Int = 5,
     bloating: Int = 0,
-    bleeding: BleedingLevel = BleedingLevel.NONE,
+    bleeding: FlowLevel = FlowLevel.NONE,
 ): CheckIn = CheckIn(pain, energy, bloating, bleeding)
 
 fun ingredient(

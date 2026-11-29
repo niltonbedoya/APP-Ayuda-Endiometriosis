@@ -11,7 +11,7 @@ import com.ayudaendo.shared.nutrition.GroceryParity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** SAF-4: the grocery list mirrors the enabled menu exactly (rules-v1 §4, parity invariant). */
+/** WEL-3: the grocery list mirrors the enabled menu exactly (rules-v2 §4, parity invariant). */
 class GroceryParityTest {
     private val menu = listOf(
         day(

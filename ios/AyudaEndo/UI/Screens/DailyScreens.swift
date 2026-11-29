@@ -65,7 +65,7 @@ struct HomeScreen: View {
                     }
                 }
                 SectionCard {
-                    Text(HomeModel.riskWindowText(state))
+                    Text(HomeModel.lowEnergyWindowText(state))
                         .font(.headline)
                         .foregroundStyle(Color.mOnSurface)
                         .fixedSize(horizontal: false, vertical: true)
@@ -122,8 +122,8 @@ struct CheckInScreen: View {
                 QuestionTitle(text: L10n.string(.checkin_pain_question))
                 SupportingText(text: L10n.string(.checkin_pain_hint))
                 ChoiceChips(
-                    options: CheckInValues.painRange.map { ChoiceOption(value: $0, label: String($0), description: L10n.format(.checkin_pain_option, $0)) },
-                    selected: form.painScore
+                    options: CheckInValues.discomfortRange.map { ChoiceOption(value: $0, label: String($0), description: L10n.format(.checkin_pain_option, $0)) },
+                    selected: form.discomfort
                 ) { model.setPain($0) }
             }
             SectionCard {
@@ -143,10 +143,10 @@ struct CheckInScreen: View {
             SectionCard {
                 QuestionTitle(text: L10n.string(.checkin_bleeding_question))
                 DescribedChoiceList(
-                    options: BleedingLevelValue.allCases.map {
-                        ChoiceOption(value: $0, label: Labels.bleeding($0), description: Labels.bleedingDescription($0))
+                    options: FlowLevelValue.allCases.map {
+                        ChoiceOption(value: $0, label: Labels.flow($0), description: Labels.flowDescription($0))
                     },
-                    selected: form.bleedingLevel
+                    selected: form.flowLevel
                 ) { model.setBleeding($0) }
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {

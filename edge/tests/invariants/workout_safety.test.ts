@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createSpecialistRegistry, PRODUCTION_SPECIALISTS, runAgentPipeline } from '../../src/agents/index.ts';
+import { auditArtifact, createSpecialistRegistry, PRODUCTION_SPECIALISTS, runAgentPipeline } from '../../src/agents/index.ts';
 import {
   type AgentRequest,
   AgentResponseSchema,
   type LoadTag,
   LoadTagSchema,
   ModalitySchema,
-  WorkoutPrescriptionSchema,
+  WorkoutPlanSchema,
 } from '../../src/core/contracts/index.ts';
 import { catalogGate, modalityFor, workoutViolations } from '../../src/core/safety/index.ts';
 import { EXERCISE_CATALOG } from '../../src/core/workout/index.ts';
@@ -22,7 +22,7 @@ function loadTagSubsets(): LoadTag[][] {
   );
 }
 
-describe('SAF-3 workout gate golden vectors', () => {
+describe('WEL-2 workout gate golden vectors', () => {
   it('loads the shared vectors', () => {
     expect(modalityCases.length).toBeGreaterThan(0);
     expect(workoutViolationCases.length).toBeGreaterThan(0);
@@ -32,8 +32,8 @@ describe('SAF-3 workout gate golden vectors', () => {
     expect(modalityFor(status)).toBe(expected);
   });
 
-  it.each(workoutViolationCases)('$name', ({ status, prescription, expected }) => {
-    expect(workoutViolations(prescription, status)).toStrictEqual(expected);
+  it.each(workoutViolationCases)('$name', ({ status, plan, expected }) => {
+    expect(workoutViolations(plan, status)).toStrictEqual(expected);
   });
 });
 
@@ -42,8 +42,8 @@ describe('P6-S3 catalog gate golden vectors', () => {
     expect(catalogGateCases.length).toBeGreaterThan(0);
   });
 
-  it.each(catalogGateCases)('$name', ({ status, prescription, expected_violations, expected_normalized }) => {
-    const gated = catalogGate(prescription, status, EXERCISE_CATALOG);
+  it.each(catalogGateCases)('$name', ({ status, plan, expected_violations, expected_normalized }) => {
+    const gated = catalogGate(plan, status, EXERCISE_CATALOG);
     expect(gated.violations).toStrictEqual(expected_violations);
     expect(
       gated.exercises.map(({ exercise_id, load_tags, video_ref }) => ({ exercise_id, load_tags, video_ref })),
@@ -72,7 +72,7 @@ describe('P6-S3 catalog gate golden vectors', () => {
   });
 });
 
-describe('SAF-3 no RED prescription with loaded exercises passes', () => {
+describe('WEL-2 no RED plan with loaded exercises passes', () => {
   it.each(ModalitySchema.options)('%s plans with any load tag are rejected on RED', (modality) => {
     for (const load_tags of loadTagSubsets()) {
       const violations = workoutViolations({ modality, exercises: [{ name: 'Ejercicio', load_tags }] }, 'RED');
@@ -90,7 +90,7 @@ describe('SAF-3 no RED prescription with loaded exercises passes', () => {
       { name: '\u{1F600}', load_tags: ['IMPACT' as const] },
       { name: '～', load_tags: ['IMPACT' as const] },
     ];
-    expect(workoutViolations({ modality: 'RESTORATIVE', exercises }, 'RED')).toStrictEqual([
+    expect(workoutViolations({ modality: 'GENTLE', exercises }, 'RED')).toStrictEqual([
       'FORBIDDEN_LOAD_ON_RED:～',
       'FORBIDDEN_LOAD_ON_RED:\u{1F600}',
     ]);
@@ -100,13 +100,13 @@ describe('SAF-3 no RED prescription with loaded exercises passes', () => {
     const exercises = [{ name: 'Sentadilla', load_tags: LoadTagSchema.options }];
     for (const status of ['YELLOW', 'GREEN'] as const) {
       expect(workoutViolations({ modality: 'STRENGTH', exercises }, status)).toStrictEqual([]);
-      expect(workoutViolations({ modality: 'RESTORATIVE', exercises }, status)).toStrictEqual([]);
+      expect(workoutViolations({ modality: 'GENTLE', exercises }, status)).toStrictEqual([]);
     }
   });
 
   it('reports each loaded exercise once', () => {
     const exercise = { name: 'Burpees', load_tags: ['IMPACT' as const] };
-    const violations = workoutViolations({ modality: 'RESTORATIVE', exercises: [exercise, exercise] }, 'RED');
+    const violations = workoutViolations({ modality: 'GENTLE', exercises: [exercise, exercise] }, 'RED');
     expect(violations).toStrictEqual(['FORBIDDEN_LOAD_ON_RED:Burpees']);
   });
 });
@@ -129,26 +129,88 @@ describe('P6-S6 exit: RED never yields strength or hyperpressure exercises', () 
     new ProviderError('gemini', 'server_error', 503),
   ];
 
-  it('every emitted RED prescription is restorative and unloaded', async () => {
+  it('every emitted RED plan is gentle and unloaded', async () => {
     for (const answer of answers) {
       const request: AgentRequest = {
         type: 'WORKOUT_PLAN',
-        checkin: { pain_score: 7, energy: 3, bloating: 1, bleeding_level: 'LIGHT' },
+        checkin: { discomfort: 7, energy: 3, bloating: 1, flow_level: 'LIGHT' },
       };
       const outcome = await runAgentPipeline(request, { registry, provider: () => fakeProvider(answer, answer) });
       if (outcome.kind !== 'response') throw new Error(`unexpected ${outcome.kind}`);
       const response = AgentResponseSchema.parse(outcome.response);
       const label = JSON.stringify(answer);
       expect(response.result, label).toBeDefined();
-      const result = WorkoutPrescriptionSchema.parse(response.result);
-      expect(result.modality, label).toBe('RESTORATIVE');
+      const result = WorkoutPlanSchema.parse(response.result);
+      expect(result.modality, label).toBe('GENTLE');
       expect(result.exercises.length, label).toBeGreaterThan(0);
       for (const exercise of result.exercises) {
         const entry = EXERCISE_CATALOG.byId.get(exercise.exercise_id);
-        expect(entry?.modality, label).toBe('RESTORATIVE');
+        expect(entry?.modality, label).toBe('GENTLE');
         expect(entry?.load_tags, label).toStrictEqual([]);
         expect(exercise.load_tags, label).toStrictEqual([]);
       }
     }
   });
+});
+
+describe('WEL-2: on RED, only gentle work', () => {
+  const red = { traffic_light_status: 'RED' } as const;
+  const gentle = EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE');
+  const gentlePlan = {
+    modality: 'GENTLE' as const,
+    exercises: gentle.slice(0, 3).map((entry) => ({
+      exercise_id: entry.id,
+      name: entry.id,
+      biomechanical_target: 'movilidad',
+      sets: 1,
+      reps_or_duration: '60 s',
+      video_ref: entry.video_ref,
+      movement_notes: 'Despacio.',
+      load_tags: [],
+    })),
+    intensity_guidelines: ['Ritmo suave.'],
+  };
+
+  it('RED selects GENTLE, and every GENTLE catalog exercise is unloaded', () => {
+    expect(modalityFor('RED')).toBe('GENTLE');
+    expect(gentle.length).toBeGreaterThan(0);
+    for (const entry of gentle) expect(entry.load_tags, entry.id).toStrictEqual([]);
+  });
+
+  it('a GENTLE plan on RED passes the gate and the auditor', () => {
+    expect(workoutViolations(gentlePlan, 'RED')).toStrictEqual([]);
+    expect(catalogGate(gentlePlan, 'RED', EXERCISE_CATALOG).violations).toStrictEqual([]);
+    const report = auditArtifact('WORKOUT_PLAN', gentlePlan, red);
+    expect(report.status).toBe('APPROVED');
+    expect(report.safety_violations).toStrictEqual([]);
+    expect(WorkoutPlanSchema.parse(report.payload)).toStrictEqual(gentlePlan);
+  });
+
+  it.each(LoadTagSchema.options)('any load tag on RED fails at the gate: %s', (tag) => {
+    for (const modality of ModalitySchema.options) {
+      const plan = { modality, exercises: [{ name: 'Ejercicio', load_tags: [tag] }] };
+      expect(workoutViolations(plan, 'RED'), modality).toContain('FORBIDDEN_LOAD_ON_RED:Ejercicio');
+    }
+  });
+
+  // The auditor overwrites model load tags from the catalog, so the loaded exercises are the catalog's own.
+  const loaded = EXERCISE_CATALOG.exercises.filter((entry) => entry.load_tags.length > 0);
+
+  it('the catalog has loaded exercises to try', () => {
+    expect(loaded.length).toBeGreaterThan(0);
+  });
+
+  it.each(loaded.map((entry) => [entry.id, entry.load_tags.join(',')]))(
+    'any load tag on RED fails at the auditor: %s (%s) in a GENTLE plan',
+    (id) => {
+      const plan = {
+        ...gentlePlan,
+        exercises: [{ ...gentlePlan.exercises[0]!, exercise_id: id!, name: 'Cargado', load_tags: [] }],
+      };
+      const report = auditArtifact('WORKOUT_PLAN', plan, red);
+      expect(report.status).toBe('REJECTED_WITH_RETRY');
+      expect(report.safety_violations).toContain('FORBIDDEN_LOAD_ON_RED:Cargado');
+      expect(report.payload).toBeNull();
+    },
+  );
 });

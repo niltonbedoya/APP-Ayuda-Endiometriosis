@@ -1,15 +1,15 @@
 {
-  "rules_version": "1",
+  "rules_version": "2",
   "modality_cases": [
-    { "status": "RED", "expected": "RESTORATIVE" },
+    { "status": "RED", "expected": "GENTLE" },
     { "status": "YELLOW", "expected": "STRENGTH" },
     { "status": "GREEN", "expected": "STRENGTH" }
   ],
   "violation_cases": [
     {
-      "name": "restorative plan on red is allowed",
+      "name": "gentle plan on red is allowed",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "name": "Respiración diafragmática", "load_tags": [] },
         { "name": "Postura del niño", "load_tags": [] }
       ] },
@@ -18,7 +18,7 @@
     {
       "name": "strength plan on red is rejected with every loaded exercise",
       "status": "RED",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "name": "Sentadilla con barra", "load_tags": ["HEAVY_LOAD", "HIGH_INTRA_ABDOMINAL_PRESSURE"] },
         { "name": "Burpees", "load_tags": ["IMPACT", "HIGH_INTENSITY"] },
         { "name": "Puente de glúteo", "load_tags": [] }
@@ -26,9 +26,9 @@
       "expected": ["FORBIDDEN_LOAD_ON_RED:Burpees", "FORBIDDEN_LOAD_ON_RED:Sentadilla con barra", "STRENGTH_ON_RED"]
     },
     {
-      "name": "restorative label cannot smuggle a loaded exercise on red",
+      "name": "gentle label cannot smuggle a loaded exercise on red",
       "status": "RED",
-      "prescription": { "modality": "RESTORATIVE", "exercises": [
+      "plan": { "modality": "GENTLE", "exercises": [
         { "name": "Plancha abdominal", "load_tags": ["HIGH_INTRA_ABDOMINAL_PRESSURE"] }
       ] },
       "expected": ["FORBIDDEN_LOAD_ON_RED:Plancha abdominal"]
@@ -36,7 +36,7 @@
     {
       "name": "loaded strength plan on green is allowed",
       "status": "GREEN",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "name": "Peso muerto rumano", "load_tags": ["HEAVY_LOAD"] }
       ] },
       "expected": []
@@ -44,7 +44,7 @@
     {
       "name": "loaded strength plan on yellow is allowed",
       "status": "YELLOW",
-      "prescription": { "modality": "STRENGTH", "exercises": [
+      "plan": { "modality": "STRENGTH", "exercises": [
         { "name": "Remo con mancuerna", "load_tags": ["HEAVY_LOAD"] }
       ] },
       "expected": []

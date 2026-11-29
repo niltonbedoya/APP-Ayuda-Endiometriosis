@@ -1,5 +1,5 @@
 {
-  "rules_version": "1",
+  "rules_version": "2",
   "cases": [
     {
       "name": "merges units, normalizes names, skips disabled days, keeps checked state",

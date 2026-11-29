@@ -17,7 +17,7 @@ enum CyclePhaseValue: String, Sendable, CaseIterable {
     case luteal = "LUTEAL"
 }
 
-enum RiskIntensityValue: String, Sendable {
+enum IntensityValue: String, Sendable {
     case low = "LOW"
     case medium = "MEDIUM"
     case high = "HIGH"
@@ -41,7 +41,7 @@ enum AppGateValue: String, Sendable {
 
 enum ModalityValue: String, Sendable {
     case strength = "STRENGTH"
-    case restorative = "RESTORATIVE"
+    case gentle = "GENTLE"
 }
 
 enum DoseKindValue: String, Sendable {
@@ -112,7 +112,7 @@ struct HomeState: Equatable, Sendable {
     var phase: CyclePhaseValue
     var riskStart: Int
     var riskEnd: Int
-    var riskIntensity: RiskIntensityValue
+    var intensity: IntensityValue
     var lowConfidence: Bool
     var overdue: Bool
     var longOverdue: Bool
@@ -156,7 +156,7 @@ struct GroceryLineView: Equatable, Sendable, Identifiable {
     var id: String { "\(item):\(unit.rawValue)" }
 }
 
-/// A weekly menu as the screen shows it; its grocery list is the one derived on the device (SAF-4).
+/// A weekly menu as the screen shows it; its grocery list is the one derived on the device (WEL-3).
 struct MenuPlanView: Equatable, Sendable {
     var days: [MenuDayView]
     var grocery: [GroceryLineView]
@@ -257,10 +257,10 @@ enum SharedRules {
 
     static func draft(_ form: CheckInForm) -> CheckInDraft {
         CheckInDraft(
-            painScore: kotlinInt(form.painScore),
+            discomfort: kotlinInt(form.discomfort),
             energy: kotlinInt(form.energy),
             bloating: kotlinInt(form.bloating),
-            bleedingLevel: form.bleedingLevel?.asShared,
+            flowLevel: form.flowLevel?.asShared,
             note: form.note
         )
     }
@@ -285,7 +285,7 @@ enum SharedRules {
 
     /// Sent when there is no check-in today: no discomfort, middle energy, no bloating, no bleeding (Android
     /// `LoadNutritionContextUseCase.NEUTRAL_CHECK_IN`).
-    static let neutralCheckIn = CheckInValues(painScore: 0, energy: 3, bloating: 0, bleedingLevel: .none)
+    static let neutralCheckIn = CheckInValues(discomfort: 0, energy: 3, bloating: 0, flowLevel: .none)
 
     // MARK: Cycle and Home
 
@@ -323,9 +323,9 @@ enum SharedRules {
             today: TrafficLightValue(ring.today) ?? .yellow,
             todayProjected: ring.todayProjected,
             phase: CyclePhaseValue(rawValue: ring.phase.name) ?? .follicular,
-            riskStart: Int(ring.riskWindow.startDay),
-            riskEnd: Int(ring.riskWindow.endDay),
-            riskIntensity: RiskIntensityValue(rawValue: ring.riskWindow.riskIntensity.name) ?? .low,
+            riskStart: Int(ring.lowEnergyWindow.startDay),
+            riskEnd: Int(ring.lowEnergyWindow.endDay),
+            intensity: IntensityValue(rawValue: ring.lowEnergyWindow.intensity.name) ?? .low,
             lowConfidence: ring.lowConfidence,
             overdue: ring.overdue,
             longOverdue: ring.longOverdue
@@ -399,7 +399,7 @@ enum SharedRules {
         return .failed(.malformed)
     }
 
-    /// SAF-4: the grocery list rebuilt on the device from the enabled days; ticks carried over from [previous].
+    /// WEL-3: the grocery list rebuilt on the device from the enabled days; ticks carried over from [previous].
     static func withDeviceGroceryList(_ plan: WeeklyNutritionPlan, previous: [GroceryItem]) -> WeeklyNutritionPlan {
         plan.withDeviceGroceryList(previous: previous)
     }
@@ -470,18 +470,18 @@ enum SharedRules {
         )
     }
 
-    // MARK: Movement (SAF-3)
+    // MARK: Movement (WEL-2)
 
     static var catalog: ExerciseCatalog { ExerciseCatalog.Companion.shared.DEFAULT }
 
-    /// Without a check-in today the day counts as RED (the conservative restorative session).
+    /// Without a check-in today the day counts as RED (the conservative gentle session).
     static func movementStatus(_ checkIn: TrafficLightValue?) -> TrafficLightValue {
         TrafficLightValue(MovementRules.shared.status(checkIn: checkIn?.asShared)) ?? .red
     }
 
-    /// SAF-3: always the shared gate rule, never chosen by a screen.
+    /// WEL-2: always the shared gate rule, never chosen by a screen.
     static func modality(_ checkIn: TrafficLightValue?) -> ModalityValue {
-        ModalityValue(rawValue: MovementRules.shared.modality(checkIn: checkIn?.asShared).name) ?? .restorative
+        ModalityValue(rawValue: MovementRules.shared.modality(checkIn: checkIn?.asShared).name) ?? .gentle
     }
 
     static func canPersonalize(_ checkIn: TrafficLightValue?, aiConsent: Bool) -> Bool {
@@ -531,7 +531,7 @@ enum SharedRules {
                 doseKind: DoseKindValue(rawValue: exercise.dose.kind.name) ?? .time,
                 amount: Int(exercise.dose.amount),
                 restSeconds: Int(exercise.restSeconds),
-                modality: ModalityValue(rawValue: exercise.modality.name) ?? .restorative,
+                modality: ModalityValue(rawValue: exercise.modality.name) ?? .gentle,
                 hasLoadTags: !exercise.loadTags.isEmpty
             )
         }

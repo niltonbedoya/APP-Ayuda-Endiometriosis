@@ -34,7 +34,7 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.ReplaceTarget
@@ -57,7 +57,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** SAF-4 for every mutation: every ingredient of the enabled days is on the list and nothing else is. */
+/** WEL-3 for every mutation: every ingredient of the enabled days is on the list and nothing else is. */
 fun assertGroceryParity(plan: WeeklyNutritionPlan) {
     assertEquals(emptyList<String>(), GroceryParity.violations(plan.days, plan.groceryList))
     assertFalse("a server list was trusted", plan.groceryList.any { it.item == "chocolate" })
@@ -76,7 +76,7 @@ class NutritionUseCasesTest {
     private val accept = AcceptPlanUseCase(plans, planLock)
     private val toggle = ToggleGroceryItemUseCase(plans, planLock)
 
-    private val calm = CheckIn(3, 4, 1, BleedingLevel.LIGHT)
+    private val calm = CheckIn(3, 4, 1, FlowLevel.LIGHT)
 
     private fun storeToday(checkIn: CheckIn, note: String? = null, light: TrafficLight = TrafficLight.GREEN) {
         checkIns.records.value = mapOf(TODAY to DailyCheckIn(TODAY, checkIn, note, light))
@@ -127,7 +127,7 @@ class NutritionUseCasesTest {
     /** WEL-1: a hard day with a worrying note is never evaluated; the plan is asked for and the note stays here. */
     @Test
     fun aHardDayAndItsNoteAreNeverEvaluated() = runTest {
-        val hardDay = CheckIn(10, 2, 2, BleedingLevel.VERY_HEAVY)
+        val hardDay = CheckIn(10, 2, 2, FlowLevel.VERY_HEAVY)
         storeToday(hardDay, note = "Esta mañana me he desmayado", light = TrafficLight.RED)
         gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
 

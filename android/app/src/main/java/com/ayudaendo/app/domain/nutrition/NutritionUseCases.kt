@@ -8,7 +8,7 @@ import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.MeasureUnit
@@ -72,7 +72,7 @@ class LoadNutritionContextUseCase(
         const val PLAN_DAYS: Int = NutritionRules.PLAN_DAYS
 
         /** Sent when there is no check-in today: no discomfort, middle energy, no bloating, no bleeding. */
-        val NEUTRAL_CHECK_IN: CheckIn = CheckIn(painScore = 0, energy = 3, bloating = 0, bleedingLevel = BleedingLevel.NONE)
+        val NEUTRAL_CHECK_IN: CheckIn = CheckIn(discomfort = 0, energy = 3, bloating = 0, flowLevel = FlowLevel.NONE)
     }
 }
 
@@ -153,7 +153,7 @@ class ToggleGroceryItemUseCase(private val plans: NutritionPlanRepository, priva
     }
 }
 
-/** The active plan as stored, with its grocery list re-derived from the menu (SAF-4 on every read too). */
+/** The active plan as stored, with its grocery list re-derived from the menu (WEL-3 on every read too). */
 class ObserveActivePlanUseCase(private val plans: NutritionPlanRepository) {
     operator fun invoke(): Flow<WeeklyNutritionPlan?> = plans.observeActive().map { plan -> plan?.withDeviceGroceryList(plan.groceryList) }
 }

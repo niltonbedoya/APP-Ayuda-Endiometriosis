@@ -10,7 +10,7 @@ enum Labels {
         }
     }
 
-    static func bleeding(_ level: BleedingLevelValue) -> String {
+    static func flow(_ level: FlowLevelValue) -> String {
         switch level {
         case .none: return L10n.string(.bleeding_none)
         case .spotting: return L10n.string(.bleeding_spotting)
@@ -21,7 +21,7 @@ enum Labels {
         }
     }
 
-    static func bleedingDescription(_ level: BleedingLevelValue) -> String {
+    static func flowDescription(_ level: FlowLevelValue) -> String {
         switch level {
         case .none: return L10n.string(.bleeding_none_desc)
         case .spotting: return L10n.string(.bleeding_spotting_desc)

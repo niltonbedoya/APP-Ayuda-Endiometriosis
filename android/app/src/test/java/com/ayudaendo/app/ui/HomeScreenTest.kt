@@ -13,8 +13,8 @@ import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.home.HomeUiState
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
-import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.Intensity
+import com.ayudaendo.shared.model.LowEnergyWindow
 import com.ayudaendo.shared.model.TrafficLight
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +32,7 @@ class HomeScreenTest {
         today = TrafficLight.YELLOW,
         todayProjected = false,
         phase = CyclePhase.LUTEAL,
-        riskWindow = RiskWindow(startDay = 4, endDay = 8, riskIntensity = RiskIntensity.MEDIUM),
+        lowEnergyWindow = LowEnergyWindow(startDay = 4, endDay = 8, intensity = Intensity.MEDIUM),
         lowConfidence = false,
         overdue = false,
     )
@@ -69,14 +69,14 @@ class HomeScreenTest {
     }
 
     @Test
-    fun riskWindowIsPlainCopyCountedFromToday() {
+    fun lowEnergyWindowIsPlainCopyCountedFromToday() {
         show(base)
         assertShown("Días con más riesgo: dentro de 4 a 8 días")
     }
 
     @Test
-    fun aOneDayRiskWindowReadsAsASingleDay() {
-        show(base.copy(riskWindow = RiskWindow(startDay = 1, endDay = 1, riskIntensity = RiskIntensity.HIGH)))
+    fun aOneDayLowEnergyWindowReadsAsASingleDay() {
+        show(base.copy(lowEnergyWindow = LowEnergyWindow(startDay = 1, endDay = 1, intensity = Intensity.HIGH)))
         assertShown("Día con más riesgo: dentro de 1 día")
     }
 
@@ -101,7 +101,7 @@ class HomeScreenTest {
 
     @Test
     fun aLowIntensityWindowSaysNoHigherRiskDaysAreExpected() {
-        show(base.copy(riskWindow = RiskWindow(startDay = 1, endDay = 14, riskIntensity = RiskIntensity.LOW)))
+        show(base.copy(lowEnergyWindow = LowEnergyWindow(startDay = 1, endDay = 14, intensity = Intensity.LOW)))
         assertShown("No se prevén días de más riesgo en las próximas dos semanas.")
         rule.onNodeWithText("Días con más riesgo", substring = true).assertDoesNotExist()
     }

@@ -32,10 +32,10 @@ data class MovementDay(
     val checkIn: TrafficLight?,
     val aiConsent: Boolean,
 ) {
-    /** Without a check-in today the day counts as RED: the conservative restorative session (P6-S5). */
+    /** Without a check-in today the day counts as RED: the conservative gentle session (P6-S5). */
     val status: TrafficLight get() = MovementRules.status(checkIn)
 
-    /** SAF-3: always the shared rule, never chosen here. */
+    /** WEL-2: always the shared rule, never chosen here. */
     val modality: Modality get() = MovementRules.modality(checkIn)
 
     /** "Personalizar" sends today's check-in, so it needs one and the current AI-data consent. */
@@ -44,7 +44,7 @@ data class MovementDay(
 
 /**
  * Today's traffic light and the AI-data consent. A failed read never blocks the screen and always errs on the safe
- * side: it counts as no check-in (restorative) and no consent. A failed read ends that upstream, so its safe value
+ * side: it counts as no check-in (gentle) and no consent. A failed read ends that upstream, so its safe value
  * stays until the flow is collected again.
  */
 class ObserveMovementDayUseCase(

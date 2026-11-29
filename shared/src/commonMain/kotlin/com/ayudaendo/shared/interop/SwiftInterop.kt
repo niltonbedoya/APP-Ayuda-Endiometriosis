@@ -6,11 +6,15 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentRequest
 import com.ayudaendo.shared.model.AgentRequestType
 import com.ayudaendo.shared.model.AgentResponse
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.CheckIn
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CyclePhase
 import com.ayudaendo.shared.model.TrafficLight
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
+import com.ayudaendo.shared.model.WellnessState
+import com.ayudaendo.shared.model.WorkoutPlanWire
 import com.ayudaendo.shared.profile.ProfileError
+import kotlinx.serialization.json.Json
 
 /**
  * The small Swift-facing surface of the shared module. An uncaught Kotlin exception crashes an iOS app, and
@@ -44,8 +48,33 @@ object SwiftInterop {
         null
     }
 
+    /**
+     * Strict wire check of one contract, the one the golden vectors in `wellness_contracts.json` pin on every side:
+     * [contract] is `CheckIn`, `WellnessState` or `WorkoutPlan`. Unknown keys are rejected, like the Zod strict
+     * objects, and every field the edge schema requires must be present. Returns the document re-encoded, or `null`
+     * when it is malformed, breaks the contract or names another contract.
+     */
+    fun canonicalContractJson(contract: String, json: String): String? = try {
+        when (contract) {
+            "CheckIn" -> strictJson.encodeToString(CheckIn.serializer(), strictJson.decodeFromString(CheckIn.serializer(), json))
+            "WellnessState" ->
+                strictJson.encodeToString(WellnessState.serializer(), strictJson.decodeFromString(WellnessState.serializer(), json))
+            "WorkoutPlan" ->
+                strictJson.encodeToString(WorkoutPlanWire.serializer(), strictJson.decodeFromString(WorkoutPlanWire.serializer(), json))
+            else -> null
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private val strictJson: Json = Json {
+        ignoreUnknownKeys = false
+        encodeDefaults = false
+        explicitNulls = true
+    }
+
     // Enum entries in declaration order, for Swift forms and lists that iterate them.
-    val bleedingLevels: List<BleedingLevel> = BleedingLevel.entries
+    val flowLevels: List<FlowLevel> = FlowLevel.entries
     val trafficLights: List<TrafficLight> = TrafficLight.entries
     val cyclePhases: List<CyclePhase> = CyclePhase.entries
     val profileErrors: List<ProfileError> = ProfileError.entries

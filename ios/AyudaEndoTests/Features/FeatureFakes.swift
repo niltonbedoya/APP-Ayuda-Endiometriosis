@@ -253,7 +253,7 @@ final class FakeApp {
 func safeCheckIn(_ light: TrafficLightValue, on date: LocalDate = Fixtures.day) -> DailyCheckIn {
     DailyCheckIn(
         date: date,
-        checkIn: CheckInValues(painScore: light == .red ? 8 : 2, energy: 3, bloating: 1, bleedingLevel: .light),
+        checkIn: CheckInValues(discomfort: light == .red ? 8 : 2, energy: 3, bloating: 1, flowLevel: .light),
         note: nil,
         trafficLight: light
     )

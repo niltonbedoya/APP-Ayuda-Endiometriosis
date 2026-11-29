@@ -9,7 +9,7 @@ import com.ayudaendo.shared.model.Exercise
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
-import com.ayudaendo.shared.model.WorkoutPrescription
+import com.ayudaendo.shared.model.WorkoutPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,15 +23,15 @@ class MovementRulesTest {
     private val completed = response(AgentSamples.COMPLETED_WORKOUT) as AgentResponse.Completed
 
     private fun pick(id: String, sets: Int? = null, loadTags: List<LoadTag> = catalog.byId(id)?.loadTags.orEmpty()) =
-        Exercise(exerciseId = id, name = "Modelo $id", loadTags = loadTags, sets = sets, safetyNotes = "texto libre")
+        Exercise(exerciseId = id, name = "Modelo $id", loadTags = loadTags, sets = sets, movementNotes = "texto libre")
 
     private fun answer(modality: Modality, vararg exercises: Exercise) =
-        completed.copy(result = AgentArtifact.Workout(WorkoutPrescription(modality, exercises.toList())))
+        completed.copy(result = AgentArtifact.Workout(WorkoutPlan(modality, exercises.toList())))
 
     @Test
-    fun withoutACheckInTheDayIsRedRestorativeAndCannotBePersonalized() {
+    fun withoutACheckInTheDayIsRedGentleAndCannotBePersonalized() {
         assertEquals(TrafficLight.RED, MovementRules.status(null))
-        assertEquals(Modality.RESTORATIVE, MovementRules.modality(null))
+        assertEquals(Modality.GENTLE, MovementRules.modality(null))
         assertFalse(MovementRules.canPersonalize(checkIn = null, aiConsent = true))
     }
 
@@ -67,7 +67,7 @@ class MovementRulesTest {
 
     @Test
     fun theDefaultSessionComesFromTheCatalog() {
-        assertEquals(catalog.defaultSession(Modality.RESTORATIVE).toSession(catalog), MovementRules.defaultSession(null, catalog))
+        assertEquals(catalog.defaultSession(Modality.GENTLE).toSession(catalog), MovementRules.defaultSession(null, catalog))
         val strength = MovementRules.defaultSession(TrafficLight.GREEN, catalog)
         assertEquals(catalog.defaultSession(Modality.STRENGTH).toSession(catalog), strength)
         assertTrue(strength.all { it.modality == Modality.STRENGTH })
@@ -92,7 +92,7 @@ class MovementRulesTest {
 
     @Test
     fun anAnswerTheGateAcceptsIsPersonalizedWithCatalogValues() {
-        val outcome = WorkoutRules.outcome(answer(Modality.RESTORATIVE, pick("childs_pose", sets = 2)), TrafficLight.RED, catalog)
+        val outcome = WorkoutRules.outcome(answer(Modality.GENTLE, pick("childs_pose", sets = 2)), TrafficLight.RED, catalog)
 
         assertEquals(WorkoutOutcome.Personalized(TrafficLight.RED, listOf(pick("childs_pose", sets = 2)).toSession(catalog)), outcome)
     }
@@ -101,12 +101,12 @@ class MovementRulesTest {
     fun anAnswerTheGateRejectsKeepsTheDefaultSession() {
         val forged = listOf(
             answer(Modality.STRENGTH, pick("glute_bridge")) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE, pick("forearm_plank", loadTags = emptyList())) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE, pick("burpee_jump")) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE, pick("childs_pose"), pick("childs_pose")) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE, pick("childs_pose", sets = 99)) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE) to TrafficLight.RED,
-            answer(Modality.RESTORATIVE, pick("childs_pose")) to TrafficLight.GREEN,
+            answer(Modality.GENTLE, pick("forearm_plank", loadTags = emptyList())) to TrafficLight.RED,
+            answer(Modality.GENTLE, pick("burpee_jump")) to TrafficLight.RED,
+            answer(Modality.GENTLE, pick("childs_pose"), pick("childs_pose")) to TrafficLight.RED,
+            answer(Modality.GENTLE, pick("childs_pose", sets = 99)) to TrafficLight.RED,
+            answer(Modality.GENTLE) to TrafficLight.RED,
+            answer(Modality.GENTLE, pick("childs_pose")) to TrafficLight.GREEN,
         )
         forged.forEach { (response, status) ->
             assertEquals(WorkoutOutcome.Kept(PersonalizeNotice.KEPT_DEFAULT), WorkoutRules.outcome(response, status, catalog), response.toString())

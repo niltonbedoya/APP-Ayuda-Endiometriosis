@@ -46,7 +46,7 @@ data class CatalogExercise(
 }
 
 /**
- * The curated exercise library (Phase 6, SAF-3). [DEFAULT] mirrors `shared/contracts/catalog/exercises.json` exactly;
+ * The curated exercise library (Phase 6, WEL-2). [DEFAULT] mirrors `shared/contracts/catalog/exercises.json` exactly;
  * a jvmTest parity check compares them entry by entry. Every default session lists only ids of its own modality.
  */
 class ExerciseCatalog(
@@ -79,8 +79,8 @@ class ExerciseCatalog(
             .map { Exercise(exerciseId = it.id, name = it.id, loadTags = it.loadTags, biomechanicalTarget = it.target, sets = it.defaultSets, videoRef = it.videoRef) }
 
     companion object {
-        private fun restorative(id: String, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int) =
-            CatalogExercise(id, Modality.RESTORATIVE, emptyList(), target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
+        private fun gentle(id: String, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int) =
+            CatalogExercise(id, Modality.GENTLE, emptyList(), target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
 
         private fun strength(
             id: String, loadTags: List<LoadTag>, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int,
@@ -93,47 +93,47 @@ class ExerciseCatalog(
         val DEFAULT: ExerciseCatalog = ExerciseCatalog(
             version = "1",
             exercises = listOf(
-                restorative(
+                gentle(
                     "diaphragmatic_breathing", "diaphragm and pelvic floor coordination",
                     "Lying on the back, knees bent, slow belly breathing that lets the pelvic floor drop on the inhale.",
                     time(60), 3, 5, 20,
                 ),
-                restorative(
+                gentle(
                     "pelvic_floor_relaxation", "pelvic floor down-training",
                     "Lying with the knees supported, gentle release of the pelvic floor timed with the exhale, no squeezing.",
                     time(45), 3, 5, 20,
                 ),
-                restorative(
+                gentle(
                     "childs_pose", "lumbopelvic decompression",
                     "Kneeling, hips back towards the heels, arms forward, a cushion under the chest if needed.",
                     time(60), 2, 4, 20,
                 ),
-                restorative(
+                gentle(
                     "supine_knee_rock", "lumbopelvic decompression",
                     "Lying on the back, knees bent and together, slow small rocks from side to side within comfort.",
                     time(45), 3, 5, 15,
                 ),
-                restorative(
+                gentle(
                     "cat_cow", "spinal mobility",
                     "On hands and knees, slow rounding and gentle arching of the back with the breath, small range.",
                     reps(8), 2, 4, 20,
                 ),
-                restorative(
+                gentle(
                     "supported_butterfly", "hip and pelvic floor release",
                     "Lying on the back, soles of the feet together, knees resting on cushions, slow breathing.",
                     time(90), 2, 3, 20,
                 ),
-                restorative(
+                gentle(
                     "legs_up_the_wall", "relaxation and lower back release",
                     "Lying on the back with the legs resting up a wall, a folded towel under the hips if comfortable.",
                     time(120), 1, 2, 20,
                 ),
-                restorative(
+                gentle(
                     "glute_ball_release", "myofascial release of the glutes",
                     "Lying or standing against a wall with a soft ball under one buttock, slow pressure that never hurts.",
                     time(60), 2, 4, 15,
                 ),
-                restorative(
+                gentle(
                     "supine_piriformis_stretch", "deep hip rotator stretch",
                     "Lying on the back, ankle crossed over the opposite knee, gentle pull of the lower leg towards the chest.",
                     time(45), 2, 4, 15,
@@ -185,7 +185,7 @@ class ExerciseCatalog(
                 ),
             ),
             defaultSessions = mapOf(
-                Modality.RESTORATIVE to listOf(
+                Modality.GENTLE to listOf(
                     "diaphragmatic_breathing", "pelvic_floor_relaxation", "supine_knee_rock", "childs_pose", "supported_butterfly",
                 ),
                 Modality.STRENGTH to listOf("glute_bridge", "bird_dog", "side_lying_clam", "dead_bug", "bodyweight_squat", "band_row"),

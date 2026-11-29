@@ -7,12 +7,12 @@ export const MAX_SEASONALITY_NOTES = 10;
 export const MAX_PLAN_DAYS = 7;
 /**
  * Grocery lines: one per ingredient of the largest plan the other bounds allow, so a list recomputed
- * from any valid plan always fits (SAF-4 never turns a valid plan into a rejection).
+ * from any valid plan always fits (WEL-3 never turns a valid plan into a rejection).
  */
 export const MAX_GROCERY_ITEMS = MAX_PLAN_DAYS * MAX_MEALS_PER_DAY * MAX_INGREDIENTS_PER_MEAL;
 
 /**
- * Output of the `planificador` agent. The grocery list is always recomputed from `days` (SAF-4);
+ * Output of the `planificador` agent. The grocery list is always recomputed from `days` (WEL-3);
  * an LLM-provided list is only checked for parity, never trusted.
  */
 export const WeeklyNutritionPlanSchema = z.strictObject({

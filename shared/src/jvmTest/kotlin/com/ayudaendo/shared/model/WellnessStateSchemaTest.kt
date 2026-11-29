@@ -19,18 +19,18 @@ import kotlin.test.fail
 
 /**
  * Checks the Kotlin mirror against the JSON Schema exported from the Zod source of truth
- * (`shared/contracts/schemas/BiologicalState.schema.json`, path from the `schemasDir` system property).
+ * (`shared/contracts/schemas/WellnessState.schema.json`, path from the `schemasDir` system property).
  */
-class BiologicalStateSchemaTest {
+class WellnessStateSchemaTest {
     private val schema: JsonObject by lazy {
         val dir = System.getProperty("schemasDir") ?: fail("System property 'schemasDir' is not set")
-        val file = File(dir, "BiologicalState.schema.json")
+        val file = File(dir, "WellnessState.schema.json")
         assertTrue(file.isFile, "Missing schema ${file.absolutePath}")
         Json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject
     }
 
     private val properties get() = schema.getValue("properties").jsonObject
-    private val windowSchema get() = properties.getValue("projected_risk_window").jsonObject
+    private val windowSchema get() = properties.getValue("projected_low_energy_window").jsonObject
 
     private fun JsonObject.keySetOf(name: String): Set<String> = getValue(name).jsonObject.keys
     private fun JsonObject.required(): Set<String> = getValue("required").jsonArray.map { it.jsonPrimitive.content }.toSet()
@@ -39,18 +39,18 @@ class BiologicalStateSchemaTest {
     private fun JsonObject.keyOf(field: String): JsonObject = getValue("properties").jsonObject.getValue(field).jsonObject
     private fun KSerializer<*>.serialNames(): List<String> = List(descriptor.elementsCount) { descriptor.getElementName(it) }
 
-    private val sample = BiologicalState(
-        CyclePhase.LUTEAL, TrafficLight.YELLOW, 20, 0.5, RiskWindow(3, 5, RiskIntensity.MEDIUM),
+    private val sample = WellnessState(
+        CyclePhase.LUTEAL, TrafficLight.YELLOW, 20, 0.5, LowEnergyWindow(3, 5, Intensity.MEDIUM),
     )
 
     @Test
     fun serializedFieldsAreExactlyTheSchemaFields() {
-        val encoded = Json.encodeToJsonElement(BiologicalState.serializer(), sample).jsonObject
+        val encoded = Json.encodeToJsonElement(WellnessState.serializer(), sample).jsonObject
         assertEquals(schema.keySetOf("properties"), encoded.keys)
         assertEquals(schema.required(), encoded.keys)
         assertFalse(schema.getValue("additionalProperties").jsonPrimitive.boolean)
 
-        val window = encoded.getValue("projected_risk_window").jsonObject
+        val window = encoded.getValue("projected_low_energy_window").jsonObject
         assertEquals(windowSchema.keySetOf("properties"), window.keys)
         assertEquals(windowSchema.required(), window.keys)
         assertFalse(windowSchema.getValue("additionalProperties").jsonPrimitive.boolean)
@@ -60,7 +60,7 @@ class BiologicalStateSchemaTest {
     fun enumsAreExactlyTheSchemaEnums() {
         assertEquals(schema.enumOf("current_phase"), CyclePhase.serializer().serialNames())
         assertEquals(schema.enumOf("traffic_light_status"), TrafficLight.serializer().serialNames())
-        assertEquals(windowSchema.enumOf("risk_intensity"), RiskIntensity.serializer().serialNames())
+        assertEquals(windowSchema.enumOf("intensity"), Intensity.serializer().serialNames())
     }
 
     @Test
@@ -69,17 +69,17 @@ class BiologicalStateSchemaTest {
         sample.copy(cycleDay = minCycleDay)
         assertFailsWith<IllegalArgumentException> { sample.copy(cycleDay = minCycleDay - 1) }
 
-        val confidence = schema.keyOf("confidence_score")
+        val confidence = schema.keyOf("estimate_confidence")
         val min = confidence.getValue("minimum").jsonPrimitive.double
         val max = confidence.getValue("maximum").jsonPrimitive.double
-        sample.copy(confidenceScore = min)
-        sample.copy(confidenceScore = max)
-        assertFailsWith<IllegalArgumentException> { sample.copy(confidenceScore = min - 0.001) }
-        assertFailsWith<IllegalArgumentException> { sample.copy(confidenceScore = max + 0.001) }
+        sample.copy(estimateConfidence = min)
+        sample.copy(estimateConfidence = max)
+        assertFailsWith<IllegalArgumentException> { sample.copy(estimateConfidence = min - 0.001) }
+        assertFailsWith<IllegalArgumentException> { sample.copy(estimateConfidence = max + 0.001) }
 
         val minDay = windowSchema.keyOf("start_day").getValue("minimum").jsonPrimitive.int
         assertEquals(minDay, windowSchema.keyOf("end_day").getValue("minimum").jsonPrimitive.int)
-        RiskWindow(minDay, minDay, RiskIntensity.LOW)
-        assertFailsWith<IllegalArgumentException> { RiskWindow(minDay - 1, minDay, RiskIntensity.LOW) }
+        LowEnergyWindow(minDay, minDay, Intensity.LOW)
+        assertFailsWith<IllegalArgumentException> { LowEnergyWindow(minDay - 1, minDay, Intensity.LOW) }
     }
 }

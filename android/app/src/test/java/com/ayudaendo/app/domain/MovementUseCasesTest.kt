@@ -15,7 +15,7 @@ import com.ayudaendo.app.fakes.FakeProfileRepository
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.fixedClock
 import com.ayudaendo.app.fakes.pick
-import com.ayudaendo.app.fakes.prescription
+import com.ayudaendo.app.fakes.plan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.fakes.storedCheckIn
 import com.ayudaendo.app.fakes.workoutCompleted
@@ -55,7 +55,7 @@ class MovementUseCasesTest {
     private suspend fun save(light: TrafficLight) = checkIns.save(storedCheckIn(light))
 
     @Test
-    fun withoutACheckInTodayTheDayIsConservativeRestorative() = runTest {
+    fun withoutACheckInTodayTheDayIsConservativeGentle() = runTest {
         // A check-in from yesterday does not count for today.
         checkIns.save(storedCheckIn(TrafficLight.GREEN, date = TODAY.minusDays(1)))
         val day = day()
@@ -63,7 +63,7 @@ class MovementUseCasesTest {
         assertNull(day.checkIn)
         assertEquals(TrafficLight.RED, day.status)
         assertEquals(WorkoutGate.modalityFor(TrafficLight.RED), day.modality)
-        assertEquals(Modality.RESTORATIVE, day.modality)
+        assertEquals(Modality.GENTLE, day.modality)
         assertFalse(day.canPersonalize)
     }
 
@@ -92,7 +92,7 @@ class MovementUseCasesTest {
     @Test
     fun theDefaultSessionComesFromTheCatalogForTheDayModality() = runTest {
         val session = DefaultSessionUseCase(catalog)
-        assertEquals(catalog.defaultSessions.getValue(Modality.RESTORATIVE), session(day()).map { it.exerciseId })
+        assertEquals(catalog.defaultSessions.getValue(Modality.GENTLE), session(day()).map { it.exerciseId })
 
         save(TrafficLight.GREEN)
         val strength = session(day())
@@ -115,7 +115,7 @@ class MovementUseCasesTest {
     @Test
     fun personalizeSendsOnlyTodaysCheckInAndPhase() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge", sets = 2), pick("bird_dog"), pick("wall_push_up", sets = 4))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge", sets = 2), pick("bird_dog"), pick("wall_push_up", sets = 4))))
 
         val outcome = request() as WorkoutOutcome.Personalized
 
@@ -142,17 +142,17 @@ class MovementUseCasesTest {
         save(TrafficLight.RED)
         val forged = listOf(
             // Strength on a RED day.
-            prescription(Modality.STRENGTH, pick("glute_bridge")),
-            // Restorative label with a strength id.
-            prescription(Modality.RESTORATIVE, pick("childs_pose"), pick("dumbbell_romanian_deadlift")),
+            plan(Modality.STRENGTH, pick("glute_bridge")),
+            // Gentle label with a strength id.
+            plan(Modality.GENTLE, pick("childs_pose"), pick("dumbbell_romanian_deadlift")),
             // A loaded id whose tags the model "forgot": the gate uses the catalog tags.
-            prescription(Modality.RESTORATIVE, pick("forearm_plank", loadTags = emptyList())),
+            plan(Modality.GENTLE, pick("forearm_plank", loadTags = emptyList())),
             // Unknown id, duplicates, too many sets.
-            prescription(Modality.RESTORATIVE, pick("burpee_jump")),
-            prescription(Modality.RESTORATIVE, pick("childs_pose"), pick("childs_pose")),
-            prescription(Modality.RESTORATIVE, pick("childs_pose", sets = 99)),
+            plan(Modality.GENTLE, pick("burpee_jump")),
+            plan(Modality.GENTLE, pick("childs_pose"), pick("childs_pose")),
+            plan(Modality.GENTLE, pick("childs_pose", sets = 99)),
             // Nothing to show.
-            prescription(Modality.RESTORATIVE),
+            plan(Modality.GENTLE),
         )
         forged.forEach { answer ->
             gateway.answer(workoutCompleted(answer))
@@ -163,7 +163,7 @@ class MovementUseCasesTest {
     @Test
     fun aLoadedStrengthAnswerOnGreenPassesTheClientGate() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))))
         assertTrue(request() is WorkoutOutcome.Personalized)
     }
 
@@ -195,7 +195,7 @@ class MovementUseCasesTest {
     @Test
     fun checkInAndConsentReadFailuresSendNothing() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge"))))
 
         checkIns.failOnRead = true
         assertEquals(WorkoutOutcome.Unavailable, request())
@@ -210,7 +210,7 @@ class MovementUseCasesTest {
     fun aProfileReadFailureOnlyLeavesThePhaseOut() = runTest {
         // Since M3 the profile holds no pregnancy flag, so the client gate no longer needs it: the request still goes.
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge"))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge"))))
         profiles.failOnRead = true
 
         assertTrue(request() is WorkoutOutcome.Personalized)
@@ -242,7 +242,7 @@ class MovementUseCasesTest {
     @Test
     fun aCatalogPickKeepsOnlyCatalogLoadTags() = runTest {
         save(TrafficLight.GREEN)
-        gateway.answer(workoutCompleted(prescription(Modality.STRENGTH, pick("glute_bridge", loadTags = listOf(LoadTag.IMPACT)))))
+        gateway.answer(workoutCompleted(plan(Modality.STRENGTH, pick("glute_bridge", loadTags = listOf(LoadTag.IMPACT)))))
         val outcome = request() as WorkoutOutcome.Personalized
         assertEquals(catalog.byId("glute_bridge")!!.loadTags, outcome.session.single().loadTags)
     }

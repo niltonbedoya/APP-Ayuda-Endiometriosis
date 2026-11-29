@@ -19,7 +19,7 @@ const FOLDS: Readonly<Record<string, string>> = Object.fromEntries(
 const FOLDABLE = new RegExp(`[${Object.keys(FOLDS).join('')}]`, 'g');
 
 /**
- * rules-v1 §2.3 step 1, byte-for-byte with the Kotlin shared domain: strip combining marks
+ * rules-v2 §2 step 1, byte-for-byte with the Kotlin shared domain: strip combining marks
  * U+0300–U+036F, fold the listed accented letters, lowercase ASCII only, turn every other character
  * outside [a-z0-9] into a space, collapse runs and trim. `ß` and `ā` therefore become spaces.
  */

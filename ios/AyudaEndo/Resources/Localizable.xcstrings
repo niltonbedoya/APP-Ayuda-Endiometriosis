@@ -2954,7 +2954,7 @@
         }
       }
     },
-    "movement_modality_restorative": {
+    "movement_modality_gentle": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -2976,7 +2976,7 @@
         }
       }
     },
-    "movement_restorative_guidance": {
+    "movement_gentle_guidance": {
       "extractionState": "manual",
       "localizations": {
         "es": {

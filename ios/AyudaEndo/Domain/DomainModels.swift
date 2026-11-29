@@ -82,7 +82,7 @@ struct LocalDate: Sendable, Hashable, Comparable, CustomStringConvertible {
 
 // Stable wire names: the raw values equal the Kotlin enum entry names stored by Android (ADR-0004).
 
-enum BleedingLevelValue: String, Sendable, CaseIterable {
+enum FlowLevelValue: String, Sendable, CaseIterable {
     case none = "NONE"
     case spotting = "SPOTTING"
     case light = "LIGHT"
@@ -97,21 +97,21 @@ enum TrafficLightValue: String, Sendable, CaseIterable {
     case green = "GREEN"
 }
 
-/// The answers of one daily check-in, as the shared `CheckIn` (rules-v1 §1).
+/// The answers of one daily check-in, as the shared `CheckIn` (rules-v2 §1).
 struct CheckInValues: Sendable, Equatable {
-    var painScore: Int
+    var discomfort: Int
     var energy: Int
     var bloating: Int
-    var bleedingLevel: BleedingLevelValue
+    var flowLevel: FlowLevelValue
 
-    /// Mirrors `CheckIn.PAIN_RANGE`, `ENERGY_RANGE` and `BLOATING_RANGE`. A Kotlin `require` failure would
+    /// Mirrors `CheckIn.DISCOMFORT_RANGE`, `ENERGY_RANGE` and `BLOATING_RANGE`. A Kotlin `require` failure would
     /// terminate the app, so `SharedModelBridge` checks these before it builds a Kotlin `CheckIn`.
-    static let painRange: ClosedRange<Int> = 0...10
+    static let discomfortRange: ClosedRange<Int> = 0...10
     static let energyRange: ClosedRange<Int> = 1...5
     static let bloatingRange: ClosedRange<Int> = 0...3
 
     var isWithinRanges: Bool {
-        Self.painRange.contains(painScore) && Self.energyRange.contains(energy) && Self.bloatingRange.contains(bloating)
+        Self.discomfortRange.contains(discomfort) && Self.energyRange.contains(energy) && Self.bloatingRange.contains(bloating)
     }
 }
 

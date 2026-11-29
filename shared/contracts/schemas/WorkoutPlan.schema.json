@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "WorkoutPrescription",
+  "title": "WorkoutPlan",
   "type": "object",
   "properties": {
     "modality": {
       "type": "string",
       "enum": [
-        "RESTORATIVE",
+        "GENTLE",
         "STRENGTH"
       ]
     },
@@ -37,7 +37,7 @@
           "video_ref": {
             "type": "string"
           },
-          "safety_notes": {
+          "movement_notes": {
             "type": "string"
           },
           "load_tags": {
@@ -59,13 +59,13 @@
           "biomechanical_target",
           "reps_or_duration",
           "video_ref",
-          "safety_notes",
+          "movement_notes",
           "load_tags"
         ],
         "additionalProperties": false
       }
     },
-    "contraindicated_movements": {
+    "intensity_guidelines": {
       "type": "array",
       "items": {
         "type": "string"
@@ -75,7 +75,7 @@
   "required": [
     "modality",
     "exercises",
-    "contraindicated_movements"
+    "intensity_guidelines"
   ],
   "additionalProperties": false
 }

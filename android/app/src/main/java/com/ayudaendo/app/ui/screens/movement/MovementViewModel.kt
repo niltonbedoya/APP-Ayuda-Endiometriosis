@@ -115,10 +115,10 @@ class MovementViewModel(
         local,
         timer.state,
     ) { day, s, timerState ->
-        // SAF-3: a personalized session is shown only for the exact day and status the client gate checked.
+        // WEL-2: a personalized session is shown only for the exact day and status the client gate checked.
         val personal = s.personal?.takeIf { it.date == day.date && it.status == day.checkIn }
         val session = personal?.session ?: defaultSession(day)
-        // SAF-3: a timer never outlives the session it was started from (e.g. strength after the day turns RED).
+        // WEL-2: a timer never outlives the session it was started from (e.g. strength after the day turns RED).
         // It is closed, not just hidden, so it cannot come back; closing re-runs this block with no timer.
         val shownTimer = timerState?.takeIf { it.belongsTo(day, session) }
         if (timerState != null && shownTimer == null) timer.close()

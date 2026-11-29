@@ -12,8 +12,8 @@ import {
   type AgentRequest,
   type AgentResponse,
   AgentResponseSchema,
-  type WorkoutPrescription,
-  WorkoutPrescriptionSchema,
+  type WorkoutPlan,
+  WorkoutPlanSchema,
 } from '../../src/core/contracts/index.ts';
 import { catalogGate, classifyTrafficLight, workoutViolations } from '../../src/core/safety/index.ts';
 import { EXERCISE_CATALOG } from '../../src/core/workout/index.ts';
@@ -23,7 +23,7 @@ import { checkIn, issues } from '../fixtures/contracts.ts';
 import {
   greenWorkoutRequest,
   redWorkoutRequest,
-  restorativePicks,
+  gentlePicks,
   strengthPicks,
   yellowCheckIn,
 } from '../fixtures/workout.ts';
@@ -46,8 +46,8 @@ function sentInput(provider: FakeProvider): Record<string, unknown> {
   return JSON.parse(content.replace(/^<request>\n/, '').replace(/\n<\/request>$/, '')) as Record<string, unknown>;
 }
 
-function ids(prescription: unknown): string[] {
-  return (prescription as WorkoutPrescription).exercises.map((exercise) => exercise.exercise_id);
+function ids(plan: unknown): string[] {
+  return (plan as WorkoutPlan).exercises.map((exercise) => exercise.exercise_id);
 }
 
 describe('P6-S4 trainer registration', () => {
@@ -62,8 +62,8 @@ describe('P6-S4 trainer registration', () => {
 });
 
 describe('P6-S4 trainer input', () => {
-  it('sends the status, modality, allowed restorative entries, phase, flags and sanitized message on RED', async () => {
-    const provider = fakeProvider(restorativePicks);
+  it('sends the status, modality, allowed gentle entries, phase, flags and sanitized message on RED', async () => {
+    const provider = fakeProvider(gentlePicks);
     await respond({ ...redWorkoutRequest, message: 'Solo tengo\u0007 diez minutos‮' }, provider);
 
     const input = sentInput(provider);
@@ -72,13 +72,13 @@ describe('P6-S4 trainer input', () => {
     );
     expect(input).toMatchObject({
       traffic_light_status: classifyTrafficLight(redWorkoutRequest.checkin),
-      modality: 'RESTORATIVE',
+      modality: 'GENTLE',
       current_phase: 'MENSTRUAL',
       message: 'Solo tengo diez minutos',
     });
     const allowed = input.allowed_exercises as Array<Record<string, unknown>>;
     expect(allowed.map((entry) => entry.id)).toStrictEqual(
-      EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'RESTORATIVE').map((entry) => entry.id),
+      EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE').map((entry) => entry.id),
     );
     const first = EXERCISE_CATALOG.exercises[0]!;
     expect(allowed[0]).toStrictEqual({
@@ -102,7 +102,7 @@ describe('P6-S4 trainer input', () => {
     expect(allowed).toStrictEqual(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'STRENGTH').map((entry) => entry.id));
   });
 
-  it('asks the provider for the picks schema, never the full prescription', async () => {
+  it('asks the provider for the picks schema, never the full plan', async () => {
     const provider = fakeProvider(strengthPicks);
     await respond(greenWorkoutRequest, provider);
     expect(provider.requests[0]).toMatchObject({ tier: 'base', schemaName: 'workout_picks', schema: TrainerPicksSchema });
@@ -132,7 +132,7 @@ describe('P6-S4 trainer picks contract', () => {
 });
 
 describe('P6-S4 deterministic composition', () => {
-  it('composes the full prescription from the catalog, in the order picked', async () => {
+  it('composes the full plan from the catalog, in the order picked', async () => {
     const response = await respond(greenWorkoutRequest, fakeProvider(strengthPicks));
 
     expect(response).toMatchObject({ outcome: 'COMPLETED', audit: { status: 'APPROVED' } });
@@ -146,7 +146,7 @@ describe('P6-S4 deterministic composition', () => {
           sets: 3,
           reps_or_duration: '12 reps',
           video_ref: 'catalog/glute_bridge',
-          safety_notes: '',
+          movement_notes: '',
           load_tags: [],
         },
         {
@@ -156,7 +156,7 @@ describe('P6-S4 deterministic composition', () => {
           sets: 2,
           reps_or_duration: '20 s',
           video_ref: 'catalog/forearm_plank',
-          safety_notes: '',
+          movement_notes: '',
           load_tags: ['HIGH_INTRA_ABDOMINAL_PRESSURE'],
         },
         {
@@ -166,11 +166,11 @@ describe('P6-S4 deterministic composition', () => {
           sets: 4,
           reps_or_duration: '12 reps',
           video_ref: 'catalog/band_row',
-          safety_notes: '',
+          movement_notes: '',
           load_tags: [],
         },
       ],
-      contraindicated_movements: [],
+      intensity_guidelines: [],
     });
   });
 
@@ -178,30 +178,30 @@ describe('P6-S4 deterministic composition', () => {
     const response = await respond({ ...greenWorkoutRequest, checkin: yellowCheckIn }, fakeProvider(strengthPicks));
     expect(classifyTrafficLight(yellowCheckIn)).toBe('YELLOW');
     expect(response.outcome).toBe('COMPLETED');
-    expect((response.result as WorkoutPrescription).modality).toBe('STRENGTH');
+    expect((response.result as WorkoutPlan).modality).toBe('STRENGTH');
   });
 
   it('lets no model text reach the response: every string comes from the catalog', async () => {
-    const response = await respond(redWorkoutRequest, fakeProvider(restorativePicks));
+    const response = await respond(redWorkoutRequest, fakeProvider(gentlePicks));
     const catalogText = new Set(
       EXERCISE_CATALOG.exercises.flatMap((entry) => [entry.id, entry.target, entry.video_ref]),
     );
-    for (const exercise of (response.result as WorkoutPrescription).exercises) {
+    for (const exercise of (response.result as WorkoutPlan).exercises) {
       for (const text of [exercise.name, exercise.biomechanical_target, exercise.video_ref]) {
         expect(catalogText.has(text), text).toBe(true);
       }
-      expect(exercise.safety_notes).toBe('');
+      expect(exercise.movement_notes).toBe('');
       expect(exercise.reps_or_duration).toMatch(/^\d+ (s|reps)$/);
     }
   });
 });
 
-describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', () => {
+describe('P6-S4 auditor: rejected picks end in the catalog fallback (WEL-5)', () => {
   const unknownPicks = { exercises: [{ exercise_id: 'burpees', sets: 3 }, ...strengthPicks.exercises.slice(1)] };
-  const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
-  function expectDefaultSession(response: AgentResponse, modality: 'RESTORATIVE' | 'STRENGTH') {
+  const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...gentlePicks.exercises.slice(1)] };
+  function expectDefaultSession(response: AgentResponse, modality: 'GENTLE' | 'STRENGTH') {
     expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' } });
-    const result = WorkoutPrescriptionSchema.parse(response.result);
+    const result = WorkoutPlanSchema.parse(response.result);
     expect(result.modality).toBe(modality);
     expect(ids(result)).toStrictEqual(EXERCISE_CATALOG.default_sessions[modality]);
     for (const exercise of result.exercises) {
@@ -219,24 +219,24 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
     expect(JSON.stringify(response.result)).not.toContain('burpees');
   });
 
-  it('a strength pick on RED is rejected and replaced by the restorative default session', async () => {
+  it('a strength pick on RED is rejected and replaced by the gentle default session', async () => {
     const response = await respond(redWorkoutRequest, fakeProvider(strengthOnRed, strengthOnRed));
     expect(response.audit?.safety_violations).toStrictEqual(['CATALOG_MODALITY:glute_bridge']);
-    expectDefaultSession(response, 'RESTORATIVE');
+    expectDefaultSession(response, 'GENTLE');
   });
 
   it('sets above the catalog maximum are rejected', async () => {
-    const tooMany = { exercises: [{ exercise_id: 'legs_up_the_wall', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
+    const tooMany = { exercises: [{ exercise_id: 'legs_up_the_wall', sets: 3 }, ...gentlePicks.exercises.slice(1)] };
     const response = await respond(redWorkoutRequest, fakeProvider(tooMany, tooMany));
     expect(response.audit?.safety_violations).toStrictEqual(['SETS_ABOVE_CATALOG:legs_up_the_wall']);
-    expectDefaultSession(response, 'RESTORATIVE');
+    expectDefaultSession(response, 'GENTLE');
   });
 
   it('a repeated id is rejected', async () => {
-    const repeated = { exercises: [restorativePicks.exercises[0]!, ...restorativePicks.exercises] };
+    const repeated = { exercises: [gentlePicks.exercises[0]!, ...gentlePicks.exercises] };
     const response = await respond(redWorkoutRequest, fakeProvider(repeated, repeated));
     expect(response.audit?.safety_violations).toStrictEqual(['DUPLICATE_EXERCISE:diaphragmatic_breathing']);
-    expectDefaultSession(response, 'RESTORATIVE');
+    expectDefaultSession(response, 'GENTLE');
   });
 
   it('a malformed answer is a contract violation, fed back, then the fallback', async () => {
@@ -250,21 +250,21 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
       atomic_parity_verified: false,
     });
     expect(provider.requests[1]?.messages[1]?.content).toContain('exercises:too_small');
-    expectDefaultSession(response, 'RESTORATIVE');
+    expectDefaultSession(response, 'GENTLE');
     expect(JSON.stringify(response)).not.toContain('abdominales');
   });
 
   it('completes on the retry when the second answer passes the gate', async () => {
-    const response = await respond(redWorkoutRequest, fakeProvider(strengthOnRed, restorativePicks));
+    const response = await respond(redWorkoutRequest, fakeProvider(strengthOnRed, gentlePicks));
     expect(response.outcome).toBe('COMPLETED');
-    expect(ids(response.result)).toStrictEqual(restorativePicks.exercises.map((pick) => pick.exercise_id));
+    expect(ids(response.result)).toStrictEqual(gentlePicks.exercises.map((pick) => pick.exercise_id));
   });
 
   it('carries the default session when the provider is unavailable', async () => {
     const response = await respond(redWorkoutRequest, fakeProvider(new ProviderError('gemini', 'server_error', 503)));
     expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'PROVIDER_UNAVAILABLE' } });
     expect(response).not.toHaveProperty('audit');
-    expect(ids(response.result)).toStrictEqual(EXERCISE_CATALOG.default_sessions.RESTORATIVE);
+    expect(ids(response.result)).toStrictEqual(EXERCISE_CATALOG.default_sessions.GENTLE);
   });
 
   it('the fallback passes the catalog gate for every status', async () => {
@@ -272,7 +272,7 @@ describe('P6-S4 auditor: rejected picks end in the catalog fallback (SAF-7)', ()
       const request: AgentRequest = { ...greenWorkoutRequest, checkin };
       const bad = { exercises: [{ exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }, { exercise_id: 'burpees', sets: 1 }] };
       const response = await respond(request, fakeProvider(bad, bad));
-      const result = WorkoutPrescriptionSchema.parse(response.result);
+      const result = WorkoutPlanSchema.parse(response.result);
       const status = classifyTrafficLight(checkin);
       expect(catalogGate(result, status, EXERCISE_CATALOG).violations, status).toStrictEqual([]);
       expect(workoutViolations(result, status)).toStrictEqual([]);
@@ -288,13 +288,13 @@ describe('a fallback that fails its own audit is dropped and logged', () => {
       composer: {
         ...composer,
         fallback: (context: Parameters<typeof composer.fallback>[0]) => ({
-          ...(composer.fallback(context) as WorkoutPrescription),
+          ...(composer.fallback(context) as WorkoutPlan),
           modality: 'STRENGTH',
         }),
       },
     };
     const events: PipelineEvent[] = [];
-    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
+    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...gentlePicks.exercises.slice(1)] };
     const provider = fakeProvider(strengthOnRed, strengthOnRed);
     const outcome = await runAgentPipeline(redWorkoutRequest, {
       registry: createSpecialistRegistry([broken]),
@@ -310,7 +310,7 @@ describe('a fallback that fails its own audit is dropped and logged', () => {
 
   it('does not mark a fallback whose default session passes', async () => {
     const events: PipelineEvent[] = [];
-    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...restorativePicks.exercises.slice(1)] };
+    const strengthOnRed = { exercises: [{ exercise_id: 'glute_bridge', sets: 3 }, ...gentlePicks.exercises.slice(1)] };
     const provider = fakeProvider(strengthOnRed, strengthOnRed);
     await runAgentPipeline(redWorkoutRequest, { ...deps(provider), onEvent: (event) => events.push(event) });
     expect(events).toHaveLength(1);

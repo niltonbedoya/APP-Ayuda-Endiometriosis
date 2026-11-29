@@ -1,10 +1,10 @@
 package com.ayudaendo.shared.cycle
 
 import com.ayudaendo.shared.checkIn
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CyclePhase
-import com.ayudaendo.shared.model.RiskIntensity
-import com.ayudaendo.shared.model.RiskWindow
+import com.ayudaendo.shared.model.Intensity
+import com.ayudaendo.shared.model.LowEnergyWindow
 import com.ayudaendo.shared.model.TrafficLight
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,13 +33,13 @@ class CycleEngineTest {
         val result = forecast(today = b + 9, starts = listOf(b))
         assertEquals(10, result.state.cycleDay)
         assertEquals(CyclePhase.FOLLICULAR, result.state.currentPhase)
-        assertEquals(0.2, result.state.confidenceScore)
+        assertEquals(0.2, result.state.estimateConfidence)
         assertEquals(28, result.estimatedCycleLength)
         assertEquals(0, result.completeCycles)
         assertEquals(TrafficLight.GREEN, result.state.trafficLightStatus)
         assertFalse(result.trafficLightObserved)
         assertEquals((11..24).toList(), result.projection.map { it.cycleDay })
-        assertEquals(RiskWindow(1, 14, RiskIntensity.LOW), result.state.projectedRiskWindow)
+        assertEquals(LowEnergyWindow(1, 14, Intensity.LOW), result.state.projectedLowEnergyWindow)
     }
 
     @Test
@@ -48,8 +48,8 @@ class CycleEngineTest {
         assertEquals(listOf(26, 27, 28) + (1..11).toList(), result.projection.map { it.cycleDay })
         assertEquals((1..14).toList(), result.projection.map { it.offset })
         assertEquals((b + 25..b + 38).toList(), result.projection.map { it.epochDay })
-        assertEquals(RiskWindow(4, 8, RiskIntensity.HIGH), result.state.projectedRiskWindow)
-        assertEquals(RiskIntensity.MEDIUM, result.projection.first().riskIntensity)
+        assertEquals(LowEnergyWindow(4, 8, Intensity.HIGH), result.state.projectedLowEnergyWindow)
+        assertEquals(Intensity.MEDIUM, result.projection.first().intensity)
     }
 
     @Test
@@ -74,10 +74,10 @@ class CycleEngineTest {
         assertEquals(33, result.state.cycleDay)
         assertTrue(result.isOverdue)
         assertEquals(CyclePhase.LUTEAL, result.state.currentPhase)
-        assertEquals(0.38, result.state.confidenceScore)
+        assertEquals(0.38, result.state.estimateConfidence)
         assertEquals((34..47).toList(), result.projection.map { it.cycleDay })
         assertTrue(result.projection.all { it.phase == CyclePhase.LUTEAL })
-        assertEquals(RiskWindow(1, 14, RiskIntensity.MEDIUM), result.state.projectedRiskWindow)
+        assertEquals(LowEnergyWindow(1, 14, Intensity.MEDIUM), result.state.projectedLowEnergyWindow)
         assertEquals(TrafficLight.YELLOW, result.state.trafficLightStatus)
     }
 
@@ -100,7 +100,7 @@ class CycleEngineTest {
 
     @Test
     fun periodStartIsDetectedFromCheckIns() {
-        val history = listOf(DatedCheckIn(b + 3, checkIn(bleeding = BleedingLevel.MODERATE)))
+        val history = listOf(DatedCheckIn(b + 3, checkIn(bleeding = FlowLevel.MODERATE)))
         val result = forecast(today = b + 5, starts = emptyList(), checkIns = history)
         assertEquals(b + 3, result.cycleStart)
         assertEquals(3, result.state.cycleDay)
@@ -109,7 +109,7 @@ class CycleEngineTest {
 
     @Test
     fun entriesAfterTodayAreIgnored() {
-        val future = listOf(DatedCheckIn(b + 12, checkIn(pain = 9, bleeding = BleedingLevel.HEAVY)))
+        val future = listOf(DatedCheckIn(b + 12, checkIn(pain = 9, bleeding = FlowLevel.HEAVY)))
         val result = forecast(today = b + 9, starts = listOf(b, b + 11), checkIns = future)
         assertEquals(listOf(b), result.periodStarts)
         assertEquals(10, result.state.cycleDay)

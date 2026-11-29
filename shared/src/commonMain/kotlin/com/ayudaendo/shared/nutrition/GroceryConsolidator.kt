@@ -5,7 +5,7 @@ import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.text.CodePointOrder
 
 /**
- * Builds the grocery list from the menu on the device (rules-v1 §4, SAF-4). An LLM-provided list is never
+ * Builds the grocery list from the menu on the device (rules-v2 §4, WEL-3). An LLM-provided list is never
  * used: callers always recompute from the menu with this function.
  */
 object GroceryConsolidator {

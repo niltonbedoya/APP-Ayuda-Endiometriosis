@@ -17,7 +17,7 @@ import com.ayudaendo.app.domain.model.DailyCheckIn
 import com.ayudaendo.app.domain.model.UserProfile
 import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.samplePlan
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.flow.first
@@ -93,11 +93,11 @@ class AppDatabaseMigrationTest {
                 listOf(
                     DailyCheckIn(
                         date = TODAY.minusDays(1),
-                        checkIn = CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY),
+                        checkIn = CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY),
                         note = "nota sintética",
                         trafficLight = TrafficLight.RED,
                     ),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.GREEN),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.GREEN),
                 ),
                 checkIns,
             )
@@ -179,8 +179,8 @@ class AppDatabaseMigrationTest {
         try {
             assertEquals(
                 listOf(
-                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.YELLOW),
                 ),
                 RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
             )
@@ -223,8 +223,8 @@ class AppDatabaseMigrationTest {
             assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf(
-                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, BleedingLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
-                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, BleedingLevel.NONE), null, TrafficLight.YELLOW),
+                    DailyCheckIn(TODAY.minusDays(1), CheckIn(10, 2, 1, FlowLevel.VERY_HEAVY), "nota sintética", TrafficLight.RED),
+                    DailyCheckIn(TODAY, CheckIn(2, 4, 0, FlowLevel.NONE), null, TrafficLight.YELLOW),
                 ),
                 RoomCheckInRepository(db.checkInDao()).observeRange(TODAY.minusDays(1), TODAY).first(),
             )

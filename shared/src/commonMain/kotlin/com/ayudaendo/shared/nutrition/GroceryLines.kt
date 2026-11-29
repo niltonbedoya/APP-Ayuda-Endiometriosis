@@ -8,7 +8,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.sign
 
-/** Identity of a grocery line: normalized name + base unit (rules-v1 §4). */
+/** Identity of a grocery line: normalized name + base unit (rules-v2 §4). */
 internal data class LineKey(val item: String, val unit: MeasureUnit) {
     /** `item:unit` as used in parity violation codes. */
     override fun toString(): String = "$item:${unit.wire}"

@@ -9,17 +9,17 @@
 // the ranges first) and never decodes JSON with `AgentJson.json` directly: it uses the shared `SwiftInterop`
 // facade, whose decoders return `null` instead of throwing.
 
-extension BleedingLevelValue {
-    init?(_ shared: BleedingLevel) { self.init(rawValue: shared.name) }
+extension FlowLevelValue {
+    init?(_ shared: FlowLevel) { self.init(rawValue: shared.name) }
 
-    var asShared: BleedingLevel {
+    var asShared: FlowLevel {
         switch self {
-        case .none: return BleedingLevel.none
-        case .spotting: return BleedingLevel.spotting
-        case .light: return BleedingLevel.light
-        case .moderate: return BleedingLevel.moderate
-        case .heavy: return BleedingLevel.heavy
-        case .veryHeavy: return BleedingLevel.veryHeavy
+        case .none: return FlowLevel.none
+        case .spotting: return FlowLevel.spotting
+        case .light: return FlowLevel.light
+        case .moderate: return FlowLevel.moderate
+        case .heavy: return FlowLevel.heavy
+        case .veryHeavy: return FlowLevel.veryHeavy
         }
     }
 }
@@ -67,20 +67,20 @@ extension CheckInValues {
     func toShared() -> CheckIn? {
         guard isWithinRanges else { return nil }
         return CheckIn(
-            painScore: Int32(painScore),
+            discomfort: Int32(discomfort),
             energy: Int32(energy),
             bloating: Int32(bloating),
-            bleedingLevel: bleedingLevel.asShared
+            flowLevel: flowLevel.asShared
         )
     }
 
     init?(_ shared: CheckIn) {
-        guard let bleeding = BleedingLevelValue(shared.bleedingLevel) else { return nil }
+        guard let bleeding = FlowLevelValue(shared.flowLevel) else { return nil }
         self.init(
-            painScore: Int(shared.painScore),
+            discomfort: Int(shared.discomfort),
             energy: Int(shared.energy),
             bloating: Int(shared.bloating),
-            bleedingLevel: bleeding
+            flowLevel: bleeding
         )
     }
 }

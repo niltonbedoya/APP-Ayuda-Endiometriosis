@@ -17,7 +17,7 @@ import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.export.ExportTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
 import com.ayudaendo.app.ui.screens.settings.SettingsTags
-import com.ayudaendo.shared.model.BleedingLevel
+import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.TrafficLight
 import kotlinx.coroutines.runBlocking
@@ -92,7 +92,7 @@ class ExportFlowTest {
 
     @Test
     fun bothActionsExportTheStoredDays() {
-        val day = DailyCheckIn(TODAY.minusDays(3), CheckIn(4, 3, 1, BleedingLevel.LIGHT), note = "Paseo", trafficLight = TrafficLight.YELLOW)
+        val day = DailyCheckIn(TODAY.minusDays(3), CheckIn(4, 3, 1, FlowLevel.LIGHT), note = "Paseo", trafficLight = TrafficLight.YELLOW)
         runBlocking { container.checkIns.save(day) }
         openFromHome()
         rule.awaitTag(ExportTags.CSV)

@@ -4,9 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class Modality { STRENGTH, RESTORATIVE }
+enum class Modality { STRENGTH, GENTLE }
 
-/** Load characteristics forbidden on a RED day (rules-v1 §5). */
+/** Load characteristics forbidden on a RED day (rules-v2 §5). */
 @Serializable
 enum class LoadTag { HEAVY_LOAD, HIGH_INTRA_ABDOMINAL_PRESSURE, HIGH_INTENSITY, IMPACT }
 
@@ -22,7 +22,7 @@ object ExerciseId {
 }
 
 /**
- * One exercise (`edge/src/core/contracts/workout-prescription.ts`). [exerciseId] is a catalog id and always
+ * One exercise (`edge/src/core/contracts/workout-plan.ts`). [exerciseId] is a catalog id and always
  * required. The descriptive fields default to empty so the workout gate can be fed id, name and load tags alone;
  * values equal to the default are not encoded.
  */
@@ -35,7 +35,7 @@ data class Exercise(
     @SerialName("sets") val sets: Int? = null,
     @SerialName("reps_or_duration") val repsOrDuration: String = "",
     @SerialName("video_ref") val videoRef: String = "",
-    @SerialName("safety_notes") val safetyNotes: String = "",
+    @SerialName("movement_notes") val movementNotes: String = "",
 ) {
     init {
         require(ExerciseId.isValid(exerciseId)) { "exercise_id must match ${ExerciseId.PATTERN}, was \"$exerciseId\"" }
@@ -44,8 +44,8 @@ data class Exercise(
 }
 
 @Serializable
-data class WorkoutPrescription(
+data class WorkoutPlan(
     @SerialName("modality") val modality: Modality,
     @SerialName("exercises") val exercises: List<Exercise>,
-    @SerialName("contraindicated_movements") val contraindicatedMovements: List<String> = emptyList(),
+    @SerialName("intensity_guidelines") val intensityGuidelines: List<String> = emptyList(),
 )
