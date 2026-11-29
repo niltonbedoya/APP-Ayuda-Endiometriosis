@@ -34,7 +34,7 @@ Steps that need accounts, people or devices, in order. Nothing here is done yet.
 - [ ] Write the listing copy from the intended purpose in the MDR note. Avoid the claims it lists. Draft: [`docs/store/listing-es.md`](../store/listing-es.md) (M5), checked by the WEL-6 test.
 - [ ] Fill in the Play data safety form and the App Store privacy labels from the drafted answers ([`google-play-data-safety.md`](../store/google-play-data-safety.md), [`app-store-privacy-labels.md`](../store/app-store-privacy-labels.md)).
 - [ ] Health app policies: Google Play's health apps declaration ([`google-play-health-declaration.md`](../store/google-play-health-declaration.md)), and App Store guideline 5.1.3 on health data.
-- [ ] Add the iOS privacy manifest (`PrivacyInfo.xcprivacy`, `UserDefaults` reason `CA92.1`) before the first TestFlight upload.
+- [x] Add the iOS privacy manifest (`PrivacyInfo.xcprivacy`, `UserDefaults` reason `CA92.1`) before the first TestFlight upload (M7).
 - [ ] Screenshots taken from the fit-tested screens.
 
 ## Freemium (RevenueCat), deferred

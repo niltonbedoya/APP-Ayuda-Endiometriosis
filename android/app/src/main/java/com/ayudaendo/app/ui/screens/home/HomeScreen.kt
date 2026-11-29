@@ -51,9 +51,9 @@ object HomeTags {
 
 /**
  * "Hoy": cycle day and phase, the cycle ring, today's status (recorded, or "previsto" from the
- * on-device forecast), the next risk window and the single primary action. The forecast is an
- * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to "Informes"
- * (P9) and one to "Cuándo consultar" (WEL-1) sit below the primary action, so they never compete with it.
+ * on-device forecast), the next lower-energy window and the single primary action. The forecast is an
+ * estimate from the user's own records: the copy says so and never sounds alarming. A quiet text entry to "Exportar mis registros"
+ * (M2) and one to "Cuándo consultar" (WEL-1) sit below the primary action, so they never compete with it.
  */
 @Composable
 fun HomeScreen(

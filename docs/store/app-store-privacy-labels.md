@@ -35,6 +35,6 @@ Fitness is not declared. Movement sessions are suggestions; Marea does not recor
 - Health data is not stored in iCloud: the database is excluded from backups.
 - The privacy policy URL in App Store Connect is `https://marea.services-nba.com/legal/privacidad`. It must answer 200 first (DPIA action A4).
 
-## Open item: privacy manifest
+## Privacy manifest
 
-The iOS app has no `PrivacyInfo.xcprivacy` yet. It uses `UserDefaults` (the reminder time), which is a required-reason API, so App Store Connect asks for a manifest that declares it (reason `CA92.1`, the app's own defaults). Add the manifest, with `NSPrivacyTracking` false and the collected data types above, before the first TestFlight upload. It needs a macOS build to check, so M6 does not add it.
+`ios/AyudaEndo/Resources/PrivacyInfo.xcprivacy` (M7) declares the same answers: `NSPrivacyTracking` false, no tracking domains, the three collected data types above (not linked, not used for tracking, app functionality only), and the `UserDefaults` required-reason API with reason `CA92.1` (the reminder time, read and written only by the app). `PrivacyManifestTests` checks that it ships in the bundle with these values. Keep it in step with this page.
