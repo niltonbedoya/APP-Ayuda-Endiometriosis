@@ -104,7 +104,7 @@ Audience: women who want to follow their energy across the menstrual cycle, ofte
 2. ADR-0002: LLM provider port. Gemini by default; Anthropic, OpenAI and OpenRouter adapters selectable by config. No Ollama.
 3. ADR-0003: `edge/wrangler.jsonc` committed without secrets; keys only in root `.env` (local) or Worker secrets.
 4. Encrypted storage: Room + SQLCipher (Android), GRDB + SQLCipher (iOS) — ADR in Phase 2.
-5. ADR-0010: bundle/application ID `com.servicesnba.marea` (permanent after the first store upload; the Kotlin namespace and packages `com.ayudaendo.*` and the Swift module `AyudaEndo` stay). Edge host `marea.services-nba.com`; `endometriosis.services-nba.com` stays as a second route until every installed build uses the new one.
+5. ADR-0010: bundle/application ID `com.servicesnba.marea` (permanent after the first store upload; the Kotlin namespace and packages `com.ayudaendo.*` and the Swift module `AyudaEndo` stay). Edge host `marea.services-nba.com`; the old `endometriosis.services-nba.com` route was retired on 2026-11-29.
 
 ## 9. Commands
 

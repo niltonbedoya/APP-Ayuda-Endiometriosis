@@ -61,7 +61,7 @@ Then run `agent.cmd dev` (Windows) or `./agent.sh dev`, which starts `wrangler d
 
 ### Production
 
-The Worker answers on `marea.services-nba.com`, the host the release apps use by default ([ADR-0010](../docs/architecture/adr-0010-application-id-and-domain.md)). `endometriosis.services-nba.com` stays as a second custom-domain route in `wrangler.jsonc` until every installed build uses the new host. `workers.dev` is off. A deploy (`wrangler deploy`) creates the DNS record and certificate of a new route; it is a manual step, never run by CI.
+The Worker answers on `marea.services-nba.com`, the host the release apps use by default ([ADR-0010](../docs/architecture/adr-0010-application-id-and-domain.md)). The old `endometriosis.services-nba.com` route was retired on 2026-11-29. `workers.dev` is off. A deploy (`wrangler deploy`) creates the DNS record and certificate of a new route; it is a manual step, never run by CI.
 
 ```sh
 npx wrangler secret put INSTALL_SIGNING_SECRET

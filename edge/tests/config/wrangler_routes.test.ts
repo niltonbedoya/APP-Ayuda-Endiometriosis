@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * ADR-0010: the Worker answers on the new host `marea.services-nba.com`, which names no condition (WEL-6). The old
- * host stays as a second route until every installed build points to the new one; then it is removed here.
+ * ADR-0010: the Worker answers only on `marea.services-nba.com`, which names no condition (WEL-6). The old host
+ * `endometriosis.services-nba.com` was retired on 2026-11-29, once every installed build used the new one.
  */
 const WRANGLER = resolve(import.meta.dirname, '../../wrangler.jsonc');
 
@@ -18,11 +18,10 @@ function wranglerConfig(): { routes: Array<{ pattern: string; custom_domain?: bo
 }
 
 describe('ADR-0010: edge custom domains', () => {
-  it('serves the new host first and keeps the old one as a custom domain, with workers.dev off', () => {
+  it('serves only the new host as a custom domain, with workers.dev off', () => {
     const config = wranglerConfig();
     expect(config.routes).toEqual([
       { pattern: 'marea.services-nba.com', custom_domain: true },
-      { pattern: 'endometriosis.services-nba.com', custom_domain: true },
     ]);
     expect(config.workers_dev).toBe(false);
   });
