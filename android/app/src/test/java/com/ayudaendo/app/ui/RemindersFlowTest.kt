@@ -186,6 +186,9 @@ class RemindersFlowTest {
         rule.setMareaApp(container, openReminders = true)
 
         rule.awaitTag(RemindersTags.ADD)
+        // Loaded and settled: during the navigation transition the previous screen can still be in the tree.
+        rule.awaitTag(RemindersTags.TODAY)
+        rule.waitForIdle()
         rule.onNode(hasText("Recordatorios") and isHeading()).assertIsDisplayed()
         rule.onAllNodesWithTag(RemindersTags.TODAY)[0].performScrollTo().assertIsDisplayed()
     }
