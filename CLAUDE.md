@@ -6,7 +6,7 @@ Instructions for any AI coding agent working in this repository. `AGENTS.md` poi
 
 A cycle-aware wellness assistant: energy, real-food nutrition and mindful movement. It tracks the user's own energy, discomfort and flow, shows their patterns across the cycle, and adapts menus and movement to the day. It is meant to be a lifestyle tool, not a medical device: once the repositioning lands, it will not evaluate symptoms, predict disease states, read medical documents or talk about supplements or drugs.
 
-> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage, the report scanner, supplements or disease-specific copy.
+> **Repositioning in progress (ADR-0009).** The app is moving away from the clinical scope below, milestone by milestone: see `openspec/changes/wellness-repositioning/` (`proposal.md`, `spec-delta.md`, `tasks.md`). Until a milestone lands, the code it removes and its invariants stay enforced and tested. Each milestone updates this file: it removes the retired features and invariants and adds the WEL rules. No new work may extend triage, supplements or disease-specific copy, or bring back the report scanner (removed in M2).
 
 Core features as they stand today (original spec: `docs/architecture/bootstrap-spec.md`; target: `spec-delta.md`):
 
@@ -16,7 +16,8 @@ Core features as they stand today (original spec: `docs/architecture/bootstrap-s
 4. **Anti-inflammatory weekly menu (HITL)** — 7-day plan per projected phase, atomic grocery list, conversational replacements and batch cooking, digestive-tolerance tags (gluten, dairy/casein, histamine, legumes/lectins, FODMAP).
 5. **Bimodal training** — RED: restorative (pelvic floor, lumbopelvic decompression, myofascial, diaphragmatic). GREEN/YELLOW: progressive strength. Guided video, posture cues, set timer.
 6. **Supplements & phytochemicals** — informational fact sheets only. Never closed pharmacological doses.
-7. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
+7. **Exportar mis registros** (M2) — a PDF ("Mis registros", a plain table) or a CSV of the user's own check-ins for a chosen range (the last 90 days by default), with no summary, average or interpretation. The CSV rules and columns live in `shared/export/ExportRules` (golden vector `shared/contracts/vectors/export_columns.json`). The file is written to one temporary folder, shared only through the system share sheet, and deleted before each export, when sharing ends (iOS), when the screen opens, at app start and on erase. There is no camera, OCR or saved medical document.
+8. **Wellness notice and "Cuándo consultar"** (M1) — a calm note on the menu, movement and calendar screens, and a static, offline page of general guidance whose only action opens the dialer with 112. There is no symptom or triage evaluation: the only value derived from a check-in is its traffic light, which still drives the movement gate (SAF-3).
 
 ## 2. Safety invariants (NON-NEGOTIABLE)
 
@@ -40,7 +41,7 @@ The app is **not a medical device** and does not diagnose. Copy must say so wher
 ```
  android/ (Kotlin + Jetpack Compose)      ios/ (Swift + SwiftUI)
         │  on-device: check-in, calendar, traffic light,
-        │  cycle engine, encrypted SQLite, OCR (ML Kit / Vision)
+        │  cycle engine, encrypted SQLite, records export (PDF/CSV)
         └──────────────┬───────────────────────┘
                        ▼  HTTPS, de-identified payload
             edge/ (Cloudflare Worker, TypeScript + Zod)

@@ -8,7 +8,7 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 
 > **Not a medical device.** Marea is a lifestyle and wellbeing tool. It does not evaluate symptoms, diagnose or replace a health professional. If something worries you, talk to your health professional; in an emergency, call 112 (Spain and the EU).
 
-> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner and the supplement sheets are being removed, milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
+> **Repositioning in progress.** Marea is moving from an endometriosis-specific assistant to a non-medical wellness app, so that it can be published without clinical sign-offs. Triage and the report scanner are gone, and the supplement sheets are being removed, milestone by milestone. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
 
 ## What it does
 
@@ -19,11 +19,12 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Cycle patterns | Phase, cycle day and the user's own lower-energy days for the next 7–14 days, marked as an estimate during the first cycles | Available (Android) as risk windows; becomes lower-energy days in M4 |
 | Weekly menu | A 7-day plan of real food per cycle phase, with batch cooking and digestive tags. The user accepts or discards it and swaps any meal with one message. The grocery list is always derived on the device | Available (Android) |
 | Movement | Gentle mobility, stretching and breathing on rest days, progressive strength on good days, from a curated catalog with posture cues and a set timer. Works offline | Available (Android); the gentle modality arrives in M4 |
-| Export my records | A PDF and a CSV of the user's own records, shared only when they choose | Planned (M2) |
+| Exportar mis registros | A PDF and a CSV of the user's own records for the dates they choose, shared only through the system share sheet, with the temporary file deleted afterwards | Available (Android) |
 | "Cuándo consultar" | A static page of general guidance, always reachable and offline, with one button that opens the dialer with 112 | Available (Android) |
 | Wellness notice | A small, calm note on the menu, movement and calendar screens: Marea is a wellness and habits tool | Available (Android) |
 | Red-flag triage | Clinical feature | Removed (M1) |
-| Report scanner, supplement sheets | Clinical features | Being removed (M2–M3) |
+| Report scanner | Clinical feature | Removed (M2) |
+| Supplement sheets | Clinical feature | Being removed (M3) |
 | iOS app | The same features in SwiftUI | In progress |
 
 Phase-by-phase plan: [`docs/roadmap.md`](./docs/roadmap.md).

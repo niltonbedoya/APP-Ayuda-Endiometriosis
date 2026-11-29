@@ -29,7 +29,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 |----|-------|-------|--------|--------|
 | M0 | S8 | inline | done, docs only | this branch (`docs/wellness-repositioning`) |
 | M1 | S2, S5 | inline | done | `63eb986` (contracts and apps), `a117f45` (migration, native review approved), docs commit on `feat/m1-remove-triage` |
-| M2 | S3 | inline | pending | — |
+| M2 | S3 | inline | done | `d2bdd8d` (shared export rules and vectors), `4c365cb` (export screens, scanner and ML Kit removed), `9c07c08` (migration alone), docs commit on `feat/m2-export` |
 | M3 | S4 | inline | pending | — |
 | M4 | S6 | inline | pending | — |
 | M5 | S1, S6 | inline | pending | — |
@@ -66,3 +66,22 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - The urgent-care article in `knowledge/es-ES.json` is removed with the articles in M3.
     - Review advisory (non-blocking): the iOS 3→4 migration test checks migrated rows with raw SQL, not through `SQLiteCheckInRepository`.
   - Next: M2.
+- **L6 (2026-11-29, M2 done on `feat/m2-export`, based on `feat/m1-remove-triage`):**
+  - Commits:
+    - `d2bdd8d` adds `shared/export/ExportRules` and `export_columns.json` (16 field cases, 5 range cases), read by the Kotlin JVM tests and the XCTests.
+    - `4c365cb` replaces the scanner and the gynecologist PDF with "Exportar mis registros" on Android and iOS, and removes ML Kit, CAMERA, the camera feature, `NSCameraUsageDescription`, `ScanRules`, `ReportTitle`, `ReportRules` and their vectors. Risk item 5.
+    - `9c07c08` holds the stored-data change alone: Room schema 5 with `MIGRATION_4_5` and the iOS step 5, both `DROP TABLE IF EXISTS medical_report`. Risk item 1.
+  - RED evidence:
+    - `:shared:jvmTest` with stub rules: 306 tests, 9 failed (8 `ExportRulesTest`, `GoldenVectorTest.exportColumnsVectors`).
+    - `AppDatabaseMigrationTest` before the migration: 5 tests, 4 failed (no `5.json`; the table was still there).
+    - The Android export, file and scanner-removed tests were written before their code and failed to compile first.
+  - Verification: `:shared:jvmTest` 286, Android unit tests 299, lint clean, `assembleDebug` OK; edge typecheck and 697 Vitest tests. iOS could not be compiled here; its XCTests run on CI.
+  - Decisions:
+    - The CSV ends every record with CRLF, the last one included. The formula guard runs before RFC 4180 quoting. The CSV uses the fixed English header and wire names; the PDF uses the screen labels.
+    - The export screen shows no preview or count of the rows, so it holds no statistics. The old "Informes" hub is gone: Home and Settings open the export directly.
+    - Android keeps the shared file until the next export, the next visit to the screen, app start or erase, because the receiving app may read it after the share sheet closes. iOS deletes it in the share-sheet completion handler as well.
+    - The legacy `scans/` and `reports/` cache folders are deleted with the export folder.
+    - `CivilDate` moves to `shared/export`; `list_separator` and every scan and report string are removed. The iOS catalog and key lists are regenerated from `strings.xml`: 30 keys added or changed, 76 removed.
+    - The edge is untouched: it never read the scan or report vectors.
+  - Left for later: the DPIA and launch checklists still describe the scanner and ML Kit; M6 rewrites them.
+  - Next: M3.
