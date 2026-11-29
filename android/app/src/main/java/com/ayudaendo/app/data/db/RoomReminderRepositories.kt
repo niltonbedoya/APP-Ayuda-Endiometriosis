@@ -8,7 +8,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import androidx.room.Upsert
+import androidx.room.Transaction
 import com.ayudaendo.app.domain.port.PersonalReminderRepository
 import com.ayudaendo.app.domain.port.ReminderLogRepository
 import com.ayudaendo.shared.reminder.AlertOffset
@@ -20,8 +20,9 @@ import kotlinx.coroutines.flow.map
 
 /**
  * A personal reminder (S2). [times] are minutes of the day and [days] ISO weekdays, both as comma-separated numbers
- * (`510,1200`, `1,3,5`); [alertMinutesBefore] is one of the [AlertOffset] choices. Local wall-clock values only: no
- * instant or time zone is stored.
+ * (`510,1200`, `1,3,5`); [alertOffset] is the [AlertOffset] entry name and [position] the order of creation, kept
+ * when the reminder is edited. Local wall-clock values only: no instant or time zone is stored. The column names mirror
+ * the iOS table.
  */
 @Entity(tableName = "reminders")
 data class ReminderEntity(
@@ -29,7 +30,8 @@ data class ReminderEntity(
     val name: String,
     val times: String,
     val days: String,
-    @ColumnInfo(name = "alert_minutes_before") val alertMinutesBefore: Int,
+    @ColumnInfo(name = "alert_offset") val alertOffset: String,
+    val position: Int,
 )
 
 /**
@@ -49,13 +51,27 @@ data class ReminderLogEntity(
 
 @Dao
 interface PersonalReminderDao {
-    @Upsert
-    suspend fun upsert(entity: ReminderEntity)
+    @Insert
+    suspend fun insert(entity: ReminderEntity)
 
-    @Query("SELECT * FROM reminders ORDER BY name COLLATE NOCASE, id")
+    @Query("UPDATE reminders SET name = :name, times = :times, days = :days, alert_offset = :alertOffset WHERE id = :id")
+    suspend fun update(id: String, name: String, times: String, days: String, alertOffset: String): Int
+
+    @Query("SELECT COALESCE(MAX(position), 0) FROM reminders")
+    suspend fun lastPosition(): Int
+
+    /** Edits keep their place in the list; a new reminder goes last. */
+    @Transaction
+    suspend fun save(entity: ReminderEntity) {
+        if (update(entity.id, entity.name, entity.times, entity.days, entity.alertOffset) == 0) {
+            insert(entity.copy(position = lastPosition() + 1))
+        }
+    }
+
+    @Query("SELECT * FROM reminders ORDER BY position, id")
     fun observeAll(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminders ORDER BY name COLLATE NOCASE, id")
+    @Query("SELECT * FROM reminders ORDER BY position, id")
     suspend fun getAll(): List<ReminderEntity>
 
     @Query("SELECT * FROM reminders WHERE id = :id")
@@ -88,13 +104,14 @@ class RoomPersonalReminderRepository(private val dao: PersonalReminderDao) : Per
 
     override suspend fun get(id: String): Reminder? = dao.get(id)?.toReminder()
 
-    override suspend fun save(reminder: Reminder) = dao.upsert(
+    override suspend fun save(reminder: Reminder) = dao.save(
         ReminderEntity(
             id = reminder.id,
             name = reminder.name,
             times = reminder.times.joinToString(","),
             days = reminder.days.joinToString(","),
-            alertMinutesBefore = reminder.alertOffset.minutesBefore,
+            alertOffset = reminder.alertOffset.name,
+            position = 0,
         ),
     )
 
@@ -106,7 +123,7 @@ class RoomPersonalReminderRepository(private val dao: PersonalReminderDao) : Per
         name = name,
         times = numbers(times),
         days = numbers(days),
-        alertOffset = AlertOffset.fromMinutes(alertMinutesBefore) ?: AlertOffset.AT_TIME,
+        alertOffset = AlertOffset.entries.firstOrNull { it.name == alertOffset } ?: AlertOffset.AT_TIME,
     )
 
     private fun numbers(text: String): List<Int> = text.split(',').mapNotNull { it.trim().toIntOrNull() }

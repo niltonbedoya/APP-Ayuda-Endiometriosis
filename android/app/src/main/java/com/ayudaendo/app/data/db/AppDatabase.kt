@@ -169,7 +169,7 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `reminders` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `times` TEXT NOT NULL, " +
-                "`days` TEXT NOT NULL, `alert_minutes_before` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                "`days` TEXT NOT NULL, `alert_offset` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         )
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `reminder_log` (`occurrence_key` TEXT NOT NULL, `reminder_id` TEXT NOT NULL, " +

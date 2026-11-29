@@ -422,7 +422,7 @@ class AppDatabaseMigrationTest {
         )
         val reminders = entities.single { it.getValue("tableName").jsonPrimitive.content == "reminders" }
         assertEquals(
-            listOf("id", "name", "times", "days", "alert_minutes_before"),
+            listOf("id", "name", "times", "days", "alert_offset", "position"),
             reminders.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
         )
         val log = entities.single { it.getValue("tableName").jsonPrimitive.content == "reminder_log" }

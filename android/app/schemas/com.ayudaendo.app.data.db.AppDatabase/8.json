@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 8,
-    "identityHash": "5b1c8be58b4c8053c478eba84d6e2ca7",
+    "identityHash": "f9c9453480a3dedc35cd89c3dd5120ea",
     "entities": [
       {
         "tableName": "check_ins",
@@ -179,7 +179,7 @@
       },
       {
         "tableName": "reminders",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `times` TEXT NOT NULL, `days` TEXT NOT NULL, `alert_minutes_before` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `times` TEXT NOT NULL, `days` TEXT NOT NULL, `alert_offset` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -206,8 +206,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "alertMinutesBefore",
-            "columnName": "alert_minutes_before",
+            "fieldPath": "alertOffset",
+            "columnName": "alert_offset",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -287,7 +293,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5b1c8be58b4c8053c478eba84d6e2ca7')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f9c9453480a3dedc35cd89c3dd5120ea')"
     ]
   }
 }

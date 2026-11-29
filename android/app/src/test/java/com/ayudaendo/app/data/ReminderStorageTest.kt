@@ -41,7 +41,7 @@ class ReminderStorageTest {
         ReminderLogEntry(id, name, day, minute, markedDay, markedMinute)
 
     @Test
-    fun aReminderRoundTripsEveryFieldAndTheListIsOrderedByName() = runTest {
+    fun aReminderRoundTripsEveryFieldAndTheListKeepsTheOrderOfCreation() = runTest {
         val walk = Reminder("r-2", "Paseo 🌿", listOf(510, 1200), listOf(1, 3, 5), AlertOffset.MIN_10)
         val water = Reminder("r-1", "agua", listOf(0), listOf(7), AlertOffset.MIN_60)
 
@@ -49,8 +49,22 @@ class ReminderStorageTest {
         reminders.save(water)
 
         assertEquals(walk, reminders.get("r-2"))
-        assertEquals(listOf(water, walk), reminders.observeAll().first())
-        assertEquals(listOf(water, walk), reminders.getAll())
+        assertEquals(listOf(walk, water), reminders.observeAll().first())
+        assertEquals(listOf(walk, water), reminders.getAll())
+    }
+
+    /** As on iOS: `alert_offset` holds the shared entry name and `position` the order of creation, kept on edit. */
+    @Test
+    fun theStoredRowsMirrorTheIosColumns() = runTest {
+        reminders.save(Reminder("r-1", "Paseo", listOf(510), listOf(1), AlertOffset.AT_TIME))
+        reminders.save(Reminder("r-2", "Agua", listOf(600), listOf(2), AlertOffset.MIN_10))
+        reminders.save(Reminder("r-1", "Paseo largo", listOf(480), listOf(6), AlertOffset.MIN_60))
+
+        val rows = db.openHelper.readableDatabase.query("SELECT id, alert_offset, position FROM reminders ORDER BY id").use { c ->
+            buildList { while (c.moveToNext()) add(listOf(c.getString(0), c.getString(1), c.getInt(2).toString())) }
+        }
+        assertEquals(listOf(listOf("r-1", "MIN_60", "1"), listOf("r-2", "MIN_10", "2")), rows)
+        assertEquals(listOf("r-1", "r-2"), reminders.getAll().map { it.id })
     }
 
     @Test
