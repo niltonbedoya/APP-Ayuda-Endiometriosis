@@ -12,4 +12,8 @@ export interface Env extends ProviderEnv {
   readonly RATE_LIMITER?: RateLimit;
   /** Workers Rate Limiting binding per client IP, for `/v1/install` and `/v1/agent`. */
   readonly IP_RATE_LIMITER?: RateLimit;
+  /** Data controller named on the legal pages (`/legal/*`). Without it, or with it blank, they answer 503. */
+  readonly LEGAL_CONTROLLER_NAME?: string;
+  /** Contact address shown on the legal pages. Without it, or with it blank, they answer 503. */
+  readonly LEGAL_CONTACT_EMAIL?: string;
 }
