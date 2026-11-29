@@ -1,6 +1,8 @@
 package com.ayudaendo.app.data.network
 
+import com.ayudaendo.app.domain.consent.ConsentPolicy
 import com.ayudaendo.app.domain.port.AgentGateway
+import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
 import com.ayudaendo.shared.model.AgentJson
@@ -10,6 +12,7 @@ import com.ayudaendo.shared.model.AgentResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -84,10 +87,15 @@ class UrlConnectionTransport(
  * Client of the edge gateway (`edge/README.md`). It calls `/v1/install` once, keeps the token in [tokens] and
  * sends it as a bearer token; a rejected token is replaced once. Every failure becomes a typed
  * [GatewayResult.Failure]: nothing from the server or a model reaches the screen as text.
+ *
+ * [consents] is read before every exchange, the install included: without the current consent (v5), or when it
+ * cannot be read, nothing is sent and the result is [GatewayFailure.UNAVAILABLE]. The use cases check it too; this is
+ * the network layer's own guard.
  */
 class HttpAgentGateway(
     baseUrl: String,
     private val tokens: InstallTokenStore,
+    private val consents: ConsentRepository,
     private val transport: HttpTransport = UrlConnectionTransport(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : AgentGateway {
@@ -95,6 +103,7 @@ class HttpAgentGateway(
     private val installLock = Mutex()
 
     override suspend fun send(request: AgentRequest): GatewayResult {
+        if (!hasCurrentConsent()) return GatewayResult.Failure(GatewayFailure.UNAVAILABLE)
         if (base.isEmpty()) return GatewayResult.Failure(GatewayFailure.UNAVAILABLE)
         return try {
             exchange(request)
@@ -110,6 +119,15 @@ class HttpAgentGateway(
             // E.g. the encrypted token store cannot be opened right now. Not logged: messages may name local files.
             GatewayResult.Failure(GatewayFailure.UNAVAILABLE)
         }
+    }
+
+    /** A failed read counts as no consent: nothing is sent. */
+    private suspend fun hasCurrentConsent(): Boolean = try {
+        ConsentPolicy.isCurrent(consents.observe().first())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
     }
 
     private suspend fun exchange(request: AgentRequest): GatewayResult {

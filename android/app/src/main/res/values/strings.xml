@@ -26,22 +26,26 @@
     <!-- Consent (versioned; bump ConsentPolicy.CURRENT_VERSION when this text changes materially) -->
     <string name="consent_title">Antes de empezar</string>
     <string name="consent_review_title">Consentimiento</string>
-    <string name="consent_intro">Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Es corto: léelo con calma.</string>
-    <string name="consent_updated_notice">Hemos actualizado este texto. Léelo de nuevo para seguir usando Marea.</string>
-    <string name="consent_section_medical_title">Marea no es un dispositivo médico</string>
-    <string name="consent_section_medical_body">No diagnostica ni sustituye a tu equipo médico. Lo que ves en la app es orientativo. Si algo te preocupa, consulta con un profesional sanitario.</string>
-    <string name="consent_section_help_title">Cuándo consultar</string>
-    <string name="consent_section_help_body">Marea no valora lo que registras. Si algo te preocupa, habla con un profesional sanitario. En la pantalla Hoy y en Ajustes tienes una página con orientación general, que funciona sin conexión.</string>
+    <string name="consent_intro">Marea te ayuda a registrar cómo estás y a ver tus patrones a lo largo del ciclo. Para empezar, lee y acepta estos tres textos: aquí tienes un resumen de cada uno, y el texto completo se abre en el navegador.</string>
+    <string name="consent_updated_notice">Hemos actualizado estos textos. Léelos de nuevo para seguir usando Marea.</string>
+    <string name="consent_section_wellness_title">Aviso de bienestar</string>
+    <string name="consent_section_wellness_body">Marea ofrece información educativa sobre bienestar y hábitos, sin finalidad médica ni diagnóstica. No es un dispositivo médico, no valora lo que registras y no sustituye a un profesional sanitario. Si algo te preocupa, habla con uno. En la pantalla Hoy y en Ajustes tienes la página «Cuándo consultar», con orientación general, que funciona sin conexión.</string>
+    <string name="consent_section_terms_title">Términos de uso</string>
+    <string name="consent_section_terms_body">Marea es para uso personal de personas adultas, de 18 años o más. Los menús y las sesiones son sugerencias generales que pueden tener errores: revisa los ingredientes y adapta el movimiento a cómo te sientes. Los términos se rigen por la legislación española.</string>
     <string name="consent_section_data_title">Tus datos de salud se guardan en tu teléfono</string>
     <string name="consent_section_data_body">Tus registros, tu ciclo y tu perfil son datos de salud. Se guardan cifrados y solo en este teléfono, sin cuenta, sin publicidad y sin analítica, y no se incluyen en las copias de seguridad.</string>
     <string name="consent_section_data_menu_body">Solo cuando pides un menú, cambias un plato o personalizas tu sesión de movimiento, Marea envía a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo. Si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini) solo para preparar el menú o elegir ejercicios de nuestro catálogo. Nunca se envían tus notas, tu nombre ni tu historial.</string>
     <string name="consent_section_data_offline_body">Todo lo demás funciona sin conexión.</string>
-    <string name="consent_section_rights_title">Tú decides</string>
     <string name="consent_section_rights_body">Puedes retirar tu consentimiento cuando quieras borrando todos tus datos desde Ajustes. El borrado es inmediato y no se puede deshacer.</string>
-    <string name="consent_check_medical">Entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
-    <string name="consent_check_data">Doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
+    <string name="consent_link_wellness">Leer el aviso completo en el navegador</string>
+    <string name="consent_link_terms">Leer los términos completos en el navegador</string>
+    <string name="consent_link_privacy">Leer la política de privacidad completa en el navegador</string>
+    <string name="consent_link_failed">No hemos podido abrir el navegador. Puedes leer el texto en %1$s</string>
+    <string name="consent_check_wellness">Acepto el aviso de bienestar: entiendo que Marea no es un dispositivo médico y no sustituye a una consulta.</string>
+    <string name="consent_check_terms">He leído y acepto los términos de uso.</string>
+    <string name="consent_check_privacy">He leído la política de privacidad y doy mi consentimiento explícito para que Marea guarde mis datos de salud cifrados en este dispositivo y, solo cuando pida un menú, cambiar un plato o personalizar mi sesión de movimiento, envíe el resumen descrito para prepararlo (artículo 9.2.a del RGPD).</string>
     <string name="consent_accept">Aceptar y continuar</string>
-    <string name="consent_accept_hint">Marca las dos casillas para continuar.</string>
+    <string name="consent_accept_hint">Marca las tres casillas para continuar.</string>
     <string name="consent_accept_failed">No hemos podido guardar tu consentimiento. Inténtalo de nuevo.</string>
     <string name="consent_version" tools:ignore="PluralsCandidate">Versión %1$d del consentimiento</string>
     <string name="consent_accepted_on">Lo aceptaste el %1$s.</string>

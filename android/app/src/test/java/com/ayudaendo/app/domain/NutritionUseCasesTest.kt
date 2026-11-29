@@ -114,6 +114,19 @@ class NutritionUseCasesTest {
         assertEquals("nothing reaches the gateway without the current consent", emptyList<Any>(), gateway.requests)
     }
 
+    /** M6: a stored v4 consent sends no menu request; once v5 is accepted, the request goes out. */
+    @Test
+    fun aVersion4ConsentSendsNoMenuRequestUntilVersion5IsAccepted() = runTest {
+        storeToday(calm)
+        consents.record.value = ConsentRecord(4, Instant.EPOCH)
+        assertEquals(NutritionOutcome.Failed(GatewayFailure.UNAVAILABLE), requestPlan(batchCooking = false))
+        assertEquals(emptyList<Any>(), gateway.requests)
+
+        consents.record.value = ConsentRecord(5, Instant.EPOCH)
+        requestPlan(batchCooking = false)
+        assertEquals(1, gateway.requests.size)
+    }
+
     @Test
     fun withoutACheckInTodayTheRequestUsesTheNeutralCheckIn() = runTest {
         gateway.answer(completed(AgentRequestType.NUTRITION_PLAN, samplePlan()))
@@ -347,7 +360,7 @@ class NutritionUseCasesTest {
             ok(AgentRequestType.NUTRITION_REPLACE),
         )
         // The real HTTP client on a scripted transport: what is asserted is the exact body bytes sent.
-        val http = HttpAgentGateway("http://10.0.2.2:8787", FakeTokenStore(), transport, StandardTestDispatcher(testScheduler))
+        val http = HttpAgentGateway("http://10.0.2.2:8787", FakeTokenStore(), consents, transport, StandardTestDispatcher(testScheduler))
 
         RequestNutritionPlanUseCase(context, http)(batchCooking = false)
         ReplaceMealUseCase(context, http, plans)(ReplaceTarget(2, 1), "sin lácteos")

@@ -33,7 +33,7 @@ Deviations, with evidence, are in [`proposal.md`](../../openspec/changes/wellnes
 | M3 | S4 | inline | done | `e174e83` (contracts, auditor WEL-4, prompts), `cdb5c73` (guide, risk questions and SAF-5 disclaimers removed), `81d834f` (migration alone), docs commit on `feat/m3-remove-supplements` |
 | M4 | S6 | inline | done | `df4fe53` (contracts on every side, WEL-2), `0bdcdb8` (migration alone), docs commit on `feat/m4-wellness-contracts` |
 | M5 | S1, S6 | inline | done | `b444bc6` (WEL-6 glossary test, copy rewrite, iOS strings), `849d2db` (prompts and auditor WEL-6 rules), `f5c540f` (domain and application ID alone, risk item 5), docs commit on `feat/m5-copy-domain` |
-| M6 | S7 | inline | pending | — |
+| M6 | S7 | inline | done | `fda5594` (edge legal pages), `5c8a7c6` (consent v5, risk item 3), docs commit on `feat/m6-legal` |
 | M7 | all | judges + inline | pending | — |
 
 The route is inline because no Writer trigger reason applies: the milestones are sequential, and M4 depends on M1 to M3.
@@ -145,3 +145,20 @@ The route is inline because no Writer trigger reason applies: the milestones are
     - The consent version is unchanged; M6 bumps it with the legal texts.
   - Left for later: remove the `endometriosis.services-nba.com` route once no installed build uses it; deploy the new route (manual `wrangler deploy`); the user's `~/.gradle/gradle.properties` sets `marea.edgeBaseUrlRelease` to the old host and overrides the new default.
   - Next: M6.
+- **L10 (2026-11-29, M6 done on `feat/m6-legal`, based on `feat/m5-copy-domain`):**
+  - Commits:
+    - `fda5594`: `edge/src/legal/` holds the privacy policy and the terms (with the wellness disclaimer at `#aviso-de-bienestar`) as one es-ES source, version v5, effective 2026-11-29. `GET /legal`, `/legal/privacidad` and `/legal/terminos` serve static HTML with `text/html; charset=utf-8`, a CSP of `default-src 'none'` plus one hashed style, no scripts, cookies or external assets, and the other security headers. A browser GET works whatever its Origin; preflights and the API keep the 403 Origin rule. A missing or blank `LEGAL_CONTROLLER_NAME` or `LEGAL_CONTACT_EMAIL` gives 503 `not configured`; a non-GET gives 405. WEL-6 scans the legal texts.
+    - `5c8a7c6` (risk item 3, the consent contract): `ConsentRules.CURRENT_VERSION` = 5, `ConsentDocument` (wellness disclaimer, terms, privacy policy), `canAccept` and `documentUrl` built from the same edge base URL config as the gateway. Android and iOS show three checkboxes with summaries and links; accept is disabled until all three are checked. Both `HttpAgentGateway`s re-read the consent before every exchange, the install included; a failed read counts as none. Only the version integer is stored, so there is no migration.
+    - Docs commit: the light DPIA (Gestiona EIPD sections), the art. 30 records, the three store forms, the launch README and checklist, README, CLAUDE.md §1 and §2.
+  - RED evidence:
+    - Edge: `npx vitest run tests/http/legal.test.ts`: 15 of 18 failed before the gateway wiring, for example "expected 403 to be 200".
+    - Shared: 4 of 7 `ConsentRulesTest` cases failed, for example "expected:<5> but was:<4>" and "expected:<https://marea.services-nba.com/legal/privacidad> but was:<null>".
+    - Android, with the guards stubbed: `HttpAgentGatewayTest.withAVersion4ConsentNothingIsSentUntilVersion5IsAccepted` "expected:<Failure(reason=UNAVAILABLE)> but was:<Success(...)>"; `ConsentViewModelTest.acceptingIsIgnoredUntilAllThreeDocumentsAreChecked` "expected:<0> but was:<1>".
+  - Verification: `:shared:jvmTest` 275 tests, Android unit tests 278, lint and `assembleDebug` OK; edge typecheck and 864 Vitest tests in 33 files. iOS could not be compiled here.
+  - Decisions:
+    - The legal pages ignore the Origin header and serve GET only; `cache-control: no-store` is kept.
+    - The privacy checkbox keeps the explicit health-data consent wording (art. 9.2.a) after "He leído la política de privacidad y ".
+    - The legal vars are documented as Worker secrets, because the controller's name may be personal data; `wrangler.jsonc` holds no value.
+    - The checkbox state lives in the ViewModel and the model, so a v5 accept cannot happen without all three.
+  - Left for later: set the two Worker secrets and deploy (manual); the DPIA action plan (counsel review, a paid LLM tier, Cloudflare DPA and log retention); the iOS privacy manifest.
+  - Next: M7.

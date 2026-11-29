@@ -5,8 +5,11 @@ import com.ayudaendo.app.data.network.HttpReply
 import com.ayudaendo.app.data.network.HttpTransport
 import com.ayudaendo.app.data.network.InstallTokenStore
 import com.ayudaendo.app.data.network.OversizedResponseException
+import com.ayudaendo.app.domain.consent.ConsentPolicy
+import com.ayudaendo.app.domain.model.ConsentRecord
 import com.ayudaendo.app.domain.port.GatewayFailure
 import com.ayudaendo.app.domain.port.GatewayResult
+import com.ayudaendo.app.fakes.FakeConsentRepository
 import com.ayudaendo.app.fakes.completed
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.shared.model.AgentJson
@@ -28,6 +31,7 @@ import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.time.Instant
 
 class FakeTokenStore(var token: String? = null) : InstallTokenStore {
     var saves = 0
@@ -71,10 +75,32 @@ private fun okBody(type: AgentRequestType = AgentRequestType.NUTRITION_PLAN): St
 
 class HttpAgentGatewayTest {
     private val tokens = FakeTokenStore()
+    private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
     private val planRequest: AgentRequest = nutritionPlanRequest(CHECK_IN, batchCooking = true)
 
     private fun gateway(transport: HttpTransport, base: String = BASE, dispatcher: kotlinx.coroutines.CoroutineDispatcher) =
-        HttpAgentGateway(base, tokens, transport, dispatcher)
+        HttpAgentGateway(base, tokens, consents, transport, dispatcher)
+
+    /** M6: with a stored v4 consent (or none, or an unreadable one) nothing reaches the edge, not even `/v1/install`. */
+    @Test
+    fun withAVersion4ConsentNothingIsSentUntilVersion5IsAccepted() = runTest {
+        val transport = ScriptedTransport(INSTALLED, HttpReply(200, okBody()))
+        val gateway = gateway(transport, dispatcher = StandardTestDispatcher(testScheduler))
+
+        consents.record.value = ConsentRecord(4, Instant.EPOCH)
+        assertEquals(GatewayResult.Failure(GatewayFailure.UNAVAILABLE), gateway.send(planRequest))
+        consents.record.value = null
+        assertEquals(GatewayResult.Failure(GatewayFailure.UNAVAILABLE), gateway.send(planRequest))
+        consents.record.value = ConsentRecord(5, Instant.EPOCH)
+        consents.failOnRead = true
+        assertEquals(GatewayResult.Failure(GatewayFailure.UNAVAILABLE), gateway.send(planRequest))
+        assertEquals("nothing reached the edge", emptyList<Exchange>(), transport.exchanges)
+        assertEquals(0, tokens.saves)
+
+        consents.failOnRead = false
+        assertTrue(gateway.send(planRequest) is GatewayResult.Success)
+        assertEquals(listOf("$BASE/v1/install", "$BASE/v1/agent"), transport.exchanges.map { it.url })
+    }
 
     @Test
     fun installsOnceThenSendsTheRequestWithTheBearerTokenAsJson() = runTest {

@@ -8,7 +8,7 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 
 > **Not a medical device.** Marea is a lifestyle and wellbeing tool. It does not evaluate symptoms, diagnose or replace a health professional. If something worries you, talk to your health professional; in an emergency, call 112 (Spain and the EU).
 
-> **Repositioning.** Marea is a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner, the supplement sheets and the risk profile are gone, and since M5 no copy, prompt or store listing names a condition (WEL-6). The legal texts and consent v5 come in M6. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
+> **Repositioning.** Marea is a non-medical wellness app, so that it can be published without clinical sign-offs. Triage, the report scanner, the supplement sheets and the risk profile are gone, and since M5 no copy, prompt or store listing names a condition (WEL-6). Since M6 the privacy policy and the terms are public pages, and onboarding asks for consent v5. See [ADR-0009](./docs/architecture/adr-0009-wellness-positioning.md) and [the milestones](./openspec/changes/wellness-repositioning/tasks.md).
 
 ## What it does
 
@@ -22,6 +22,8 @@ A native Android and iOS wellness assistant that follows the menstrual cycle. It
 | Exportar mis registros | A PDF and a CSV of the user's own records for the dates they choose, shared only through the system share sheet, with the temporary file deleted afterwards | Available (Android) |
 | "Cuándo consultar" | A static page of general guidance, always reachable and offline, with one button that opens the dialer with 112 | Available (Android) |
 | Wellness notice | A small, calm note on the menu, movement and calendar screens: Marea is a wellness and habits tool | Available (Android) |
+| Consent v5 | Three separate checkboxes in onboarding: the wellness disclaimer, the terms and the privacy policy (with the explicit health-data consent), each with a short summary and a link to its public page. Accept stays disabled until all three are checked; a user who accepted an older version is asked again, and nothing is sent until then | Available (Android), since M6 |
+| Privacy policy and terms | Static es-ES pages served by the edge at [`/legal/privacidad`](https://marea.services-nba.com/legal/privacidad) and [`/legal/terminos`](https://marea.services-nba.com/legal/terminos): no scripts, cookies or external assets | Available, since M6; they answer 503 until the controller's name and contact are configured on the Worker |
 | Red-flag triage | Clinical feature | Removed (M1) |
 | Report scanner | Clinical feature | Removed (M2) |
 | Supplement sheets and guide | Clinical feature | Removed (M3) |
@@ -124,6 +126,7 @@ These rules outrank every feature. A deterministic test pins each one.
 | Audited AI output | Every model answer is checked against its schema and the safety rules. Rejected answers are retried or replaced by a safe fallback, never shown raw |
 | Data on the device | Health data is stored only on the phone, encrypted, and is not part of backups |
 | No keys in the apps | All model calls go through the edge, which receives only a minimal summary without the user's name or notes |
+| Current consent first | Nothing leaves the phone until the current consent (v5) is accepted; both network layers check it before every request |
 
 Details: [`docs/wellness/rules-v2.md`](./docs/wellness/rules-v2.md) and [`docs/contracts/`](./docs/contracts).
 

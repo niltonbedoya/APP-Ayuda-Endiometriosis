@@ -118,6 +118,24 @@ final class NutritionFlowTests: XCTestCase {
         XCTAssertNil(model.proposal)
     }
 
+    /// M6: a stored v4 consent sends nothing until v5 is accepted.
+    func testAVersion4ConsentSendsNothingUntilVersion5IsAccepted() async throws {
+        let app = try activeApp()
+        app.consents.store.set(ConsentRecord(version: 4, acceptedAt: app.clock.now()))
+        let model = NutritionModel(dependencies: app.dependencies)
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("active plan") { model.active != nil }
+        await model.generate()
+
+        XCTAssertTrue(app.gateway.requests.current.isEmpty, "nothing leaves the device with a v4 consent")
+        XCTAssertEqual(model.failure, .unavailable)
+
+        app.consents.store.set(ConsentRecord(version: 5, acceptedAt: app.clock.now()))
+        await model.generate()
+        XCTAssertEqual(app.gateway.requests.current.count, 1)
+    }
+
     /// WEL-1: the message is never evaluated on the device; a worrying one is sent like any other.
     func testAWorryingMessageIsSentLikeAnyOther() async throws {
         let app = try activeApp()

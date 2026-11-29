@@ -85,6 +85,17 @@ class ConsentGateTest {
     }
 
     @Test
+    fun aStoredVersion4ConsentRoutesToTheVersion5Screen() = runTest {
+        profiles.profile.value = sampleProfile()
+        consents.record.value = ConsentRecord(4, Instant.EPOCH)
+        gate().test {
+            assertEquals(AppGate.CONSENT_REQUIRED, awaitItem())
+            consents.record.value = ConsentRecord(5, Instant.EPOCH)
+            assertEquals(AppGate.READY, awaitItem())
+        }
+    }
+
+    @Test
     fun everyOutdatedConsentVersionIsAskedAgainEvenWithAProfile() = runTest {
         profiles.profile.value = sampleProfile()
         for (version in 1 until ConsentPolicy.CURRENT_VERSION) {

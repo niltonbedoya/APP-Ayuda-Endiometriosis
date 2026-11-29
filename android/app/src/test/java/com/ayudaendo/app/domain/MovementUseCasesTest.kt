@@ -78,6 +78,19 @@ class MovementUseCasesTest {
         }
     }
 
+    /** M6: a stored v4 consent personalizes nothing; once v5 is accepted, the request goes out. */
+    @Test
+    fun aVersion4ConsentSendsNoWorkoutRequestUntilVersion5IsAccepted() = runTest {
+        save(TrafficLight.GREEN)
+        consents.record.value = ConsentRecord(4, Instant.EPOCH)
+        assertEquals(WorkoutOutcome.Unavailable, request())
+        assertTrue(gateway.requests.isEmpty())
+
+        consents.record.value = ConsentRecord(5, Instant.EPOCH)
+        request()
+        assertEquals(1, gateway.requests.size)
+    }
+
     @Test
     fun personalizingNeedsTheCurrentAiConsent() = runTest {
         save(TrafficLight.GREEN)

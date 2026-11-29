@@ -23,7 +23,9 @@ final class RedirectRefusingDelegate: NSObject, URLSessionTaskDelegate, Sendable
 /// - 429 and 5xx are `.unavailable`, other 4xx `.rejected`, anything else but 200 (a refused redirect included)
 ///   `.malformed`; a 200 body must decode under the shared contract and carry the request's `request_type`;
 /// - planner requests wait 130 s for the 120 s edge deadline, the others 40 s; bodies are capped at 512 KiB;
-/// - an ephemeral session: no cookies, no cache, no credential storage.
+/// - an ephemeral session: no cookies, no cache, no credential storage;
+/// - [consents] is read before every exchange, the install included: without the current consent (v5), or when it
+///   cannot be read, nothing is sent and the result is `.unavailable` (the feature models check it too).
 /// Nothing from the server or a model is ever returned as text.
 ///
 /// URLSession has no connect timeout separate from the request timeout (Android: 15 s connect): the idle
@@ -36,6 +38,7 @@ final class HttpAgentGateway: AgentGateway {
     private let base: String?
     private let session: URLSession
     private let tokens: TokenCoordinator
+    private let consents: any ConsentRepository
     private let maxBodyBytes: Int
 
     /// [baseURL] is the resolved `EdgeConfiguration` value (`nil` means no gateway is configured). [configuration]
@@ -43,6 +46,7 @@ final class HttpAgentGateway: AgentGateway {
     init(
         baseURL: String?,
         tokens: any InstallTokenStore,
+        consents: any ConsentRepository,
         configuration: URLSessionConfiguration = .ephemeral,
         maxBodyBytes: Int = HttpAgentGateway.maxBodyBytes
     ) {
@@ -58,6 +62,7 @@ final class HttpAgentGateway: AgentGateway {
         self.session = URLSession(configuration: configuration, delegate: RedirectRefusingDelegate(), delegateQueue: nil)
         self.maxBodyBytes = maxBodyBytes
         self.tokens = TokenCoordinator(store: tokens)
+        self.consents = consents
     }
 
     deinit {
@@ -65,6 +70,7 @@ final class HttpAgentGateway: AgentGateway {
     }
 
     func send(_ request: AgentRequestPayload) async throws -> GatewayResult {
+        guard await hasCurrentConsent() else { return .failure(.unavailable) }
         guard let base else { return .failure(.unavailable) }
         do {
             return try await exchange(request, base: base)
@@ -79,6 +85,12 @@ final class HttpAgentGateway: AgentGateway {
             // For example the encrypted token store cannot be opened right now. Not logged: messages may name files.
             return .failure(.unavailable)
         }
+    }
+
+    /// A failed read counts as no consent: nothing is sent.
+    private func hasCurrentConsent() async -> Bool {
+        let record: ConsentRecord? = try? await consents.get()
+        return await SharedRules.isCurrentConsent(record)
     }
 
     private func exchange(_ request: AgentRequestPayload, base: String) async throws -> GatewayResult {

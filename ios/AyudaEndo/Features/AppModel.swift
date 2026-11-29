@@ -307,16 +307,37 @@ final class ConsentModel {
     private(set) var record: ConsentRecord?
     private(set) var accepting = false
     private(set) var failed = false
+    /// The documents the user ticked (v5: the wellness disclaimer, the terms and the privacy policy).
+    private(set) var checked: Set<ConsentDocumentValue> = []
 
     @ObservationIgnored private let consents: any ConsentRepository
     @ObservationIgnored private let clock: any AppClock
+    /// The edge base URL the legal pages are served from (`EdgeConfiguration`, the same as the gateway).
+    @ObservationIgnored let legalBaseURL: String?
 
-    init(consents: any ConsentRepository, clock: any AppClock) {
+    init(consents: any ConsentRepository, clock: any AppClock, legalBaseURL: String? = EdgeConfiguration.baseURL()) {
         self.consents = consents
         self.clock = clock
+        self.legalBaseURL = legalBaseURL
     }
 
     var currentVersion: Int { SharedRules.consentVersion }
+
+    /// The shared rule: every one of the three documents is checked.
+    var canAccept: Bool { SharedRules.canAcceptConsent(checked) }
+
+    func setChecked(_ document: ConsentDocumentValue, _ value: Bool) {
+        if value {
+            checked.insert(document)
+        } else {
+            checked.remove(document)
+        }
+    }
+
+    /// The public page of [document], or `nil` when no edge base URL is configured (the screen then shows no link).
+    func documentURL(_ document: ConsentDocumentValue) -> URL? {
+        SharedRules.consentDocumentURL(document, baseURL: legalBaseURL)
+    }
 
     /// True when a previous, older consent is stored (the "updated" notice).
     var showsUpdatedNotice: Bool { record != nil && !SharedRules.isCurrentConsent(record) }
@@ -331,10 +352,10 @@ final class ConsentModel {
         }
     }
 
-    /// Ignored while an accept is in flight; a failure is shown and the user can try again. The gate moves on by
-    /// itself once the stored consent is observed.
+    /// Ignored until every document is checked and while an accept is in flight; a failure is shown and the user can
+    /// try again. The gate moves on by itself once the stored consent is observed.
     func accept() async {
-        guard !accepting else { return }
+        guard !accepting, canAccept else { return }
         accepting = true
         failed = false
         do {

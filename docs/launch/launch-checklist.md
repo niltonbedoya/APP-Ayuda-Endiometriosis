@@ -5,12 +5,13 @@ Steps that need accounts, people or devices, in order. Nothing here is done yet.
 ## Before the closed beta
 
 - [ ] MDR expert opinion ([mdr-positioning.md](mdr-positioning.md)).
-- [ ] DPIA signed and the consent text v4 reviewed ([dpia.md](dpia.md)).
+- [ ] The DPIA action plan done and the DPIA signed, with the records of processing ([dpia.md](dpia.md), [records-of-processing.md](records-of-processing.md)); counsel review of the consent v5 copy and the legal texts advised.
+- [ ] `LEGAL_CONTROLLER_NAME` and `LEGAL_CONTACT_EMAIL` set as Worker secrets, and `/legal/privacidad` and `/legal/terminos` answer 200.
 - [ ] LLM provider on a paid tier with no training on prompts, and its DPA signed.
 - [ ] Production Worker deployed with its secrets (`wrangler secret put`), and the apps built with the production edge URL (HTTPS).
 - [ ] Real-device checks:
   - [ ] sharing the PDF to a mail app and to a messaging app, which tests the share timing (ADR-0008);
-  - [ ] the camera and photo picker scan on both platforms;
+  - [ ] the consent v5 links open the browser on both platforms;
   - [ ] the app-switcher cover;
   - [ ] the date pickers with the largest font and display size.
 - [ ] Choose an open-source licence, or mark the repository as all rights reserved.
@@ -31,14 +32,15 @@ Steps that need accounts, people or devices, in order. Nothing here is done yet.
 ## Store listings
 
 - [ ] Write the listing copy from the intended purpose in the MDR note. Avoid the claims it lists. Draft: [`docs/store/listing-es.md`](../store/listing-es.md) (M5), checked by the WEL-6 test.
-- [ ] Fill in the Play data safety form and the App Store privacy labels from the DPIA data inventory, including ML Kit telemetry if it is accepted.
-- [ ] Health app policies: Google Play's health apps declaration, and App Store guideline 5.1.3 on health data.
+- [ ] Fill in the Play data safety form and the App Store privacy labels from the drafted answers ([`google-play-data-safety.md`](../store/google-play-data-safety.md), [`app-store-privacy-labels.md`](../store/app-store-privacy-labels.md)).
+- [ ] Health app policies: Google Play's health apps declaration ([`google-play-health-declaration.md`](../store/google-play-health-declaration.md)), and App Store guideline 5.1.3 on health data.
+- [ ] Add the iOS privacy manifest (`PrivacyInfo.xcprivacy`, `UserDefaults` reason `CA92.1`) before the first TestFlight upload.
 - [ ] Screenshots taken from the fit-tested screens.
 
 ## Freemium (RevenueCat), deferred
 
 The repository has no paywall yet. RevenueCat needs store accounts, products and an API key, and none exists. When they do:
 
-- [ ] Decide what is free and what is paid. The red-flag triage and the emergency route are always free.
+- [ ] Decide what is free and what is paid. "Cuándo consultar" and "Borrar todos mis datos" are always free.
 - [ ] Put the RevenueCat SDK key only in build config; it is a public SDK key, but it is still not hardcoded.
 - [ ] Check that no health data is sent to RevenueCat as attributes.

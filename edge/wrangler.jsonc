@@ -25,6 +25,10 @@
     // or past 100 s, while flash-lite wrote audited plans in about 2 s. Raise GEMINI_MODEL_PRO when flash is stable.
     "GEMINI_THINKING_LEVEL": "low",
     "GEMINI_MODEL_PRO": "gemini-flash-lite-latest"
+    // The legal pages (/legal, /legal/privacidad, /legal/terminos) need LEGAL_CONTROLLER_NAME and LEGAL_CONTACT_EMAIL,
+    // the data controller's name and contact address. They are never committed here: set them with
+    // `npx wrangler secret put LEGAL_CONTROLLER_NAME` and `npx wrangler secret put LEGAL_CONTACT_EMAIL` (locally, in
+    // the root .env). Until both are set and non-blank, the legal pages answer 503 "not configured".
   },
   // Abuse limits: per install id, and per client IP (sized for shared NAT egress and for every app
   // re-installing after a signing-secret rotation). namespace_id is unique per account.

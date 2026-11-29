@@ -39,6 +39,21 @@ enum AppGateValue: String, Sendable {
     case ready = "READY"
 }
 
+/// The three texts consent v5 accepts (shared `ConsentDocument`), in the order the consent screen shows them.
+enum ConsentDocumentValue: String, Sendable, CaseIterable {
+    case wellnessDisclaimer = "WELLNESS_DISCLAIMER"
+    case termsOfUse = "TERMS_OF_USE"
+    case privacyPolicy = "PRIVACY_POLICY"
+
+    var asShared: ConsentDocument {
+        switch self {
+        case .wellnessDisclaimer: return ConsentDocument.wellnessDisclaimer
+        case .termsOfUse: return ConsentDocument.termsOfUse
+        case .privacyPolicy: return ConsentDocument.privacyPolicy
+        }
+    }
+}
+
 enum ModalityValue: String, Sendable {
     case strength = "STRENGTH"
     case gentle = "GENTLE"
@@ -237,6 +252,16 @@ enum SharedRules {
     static func gate(acceptedVersion: Int?, hasProfile: Bool) -> AppGateValue {
         let gate = ConsentRules.shared.gate(acceptedVersion: kotlinInt(acceptedVersion), hasProfile: hasProfile)
         return AppGateValue(rawValue: gate.name) ?? .consentRequired
+    }
+
+    /// v5: true only once every one of the three documents is checked.
+    static func canAcceptConsent(_ checked: Set<ConsentDocumentValue>) -> Bool {
+        ConsentRules.shared.canAccept(accepted: Set(checked.map(\.asShared)))
+    }
+
+    /// The public page of [document] on the edge host (the same base URL config as the gateway), or `nil` without one.
+    static func consentDocumentURL(_ document: ConsentDocumentValue, baseURL: String?) -> URL? {
+        ConsentRules.shared.documentUrl(baseUrl: baseURL, document: document.asShared).flatMap { URL(string: $0) }
     }
 
     // MARK: Profile

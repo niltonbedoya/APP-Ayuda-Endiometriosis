@@ -56,10 +56,75 @@ final class AppFlowTests: XCTestCase {
 
     func testConsentAcceptStoresTheCurrentVersion() async {
         let app = FakeApp()
-        let consent = ConsentModel(consents: app.consents, clock: app.clock)
+        let consent = ConsentModel(consents: app.consents, clock: app.clock, legalBaseURL: nil)
+        ConsentDocumentValue.allCases.forEach { consent.setChecked($0, true) }
         await consent.accept()
         XCTAssertEqual(app.consents.store.current?.version, SharedRules.consentVersion)
         XCTAssertFalse(consent.failed)
+    }
+
+    /// M6: a user who accepted v4 is routed to the consent v5 screen, even with a profile, and sees the update notice.
+    func testAStoredVersion4ConsentRoutesToTheVersion5Screen() async {
+        let app = FakeApp()
+        app.consents.store.set(ConsentRecord(version: 4, acceptedAt: app.clock.now()))
+        app.profiles.store.set(UserProfile(lastPeriodStart: app.clock.today(), cycleLength: 28, periodLength: 5))
+        XCTAssertEqual(SharedRules.consentVersion, 5)
+        let gate = AppGateModel(consents: app.consents, profiles: app.profiles)
+        let run = Task { await gate.run() }
+        defer { run.cancel() }
+        await waitUntil("consent v5 gate") { gate.gate == .consentRequired }
+
+        let consent = ConsentModel(consents: app.consents, clock: app.clock, legalBaseURL: nil)
+        let observing = Task { await consent.observe() }
+        defer { observing.cancel() }
+        await waitUntil("stored v4 read") { consent.record != nil }
+        XCTAssertTrue(consent.showsUpdatedNotice)
+        XCTAssertEqual(consent.currentVersion, 5)
+
+        app.consents.store.set(ConsentRecord(version: 5, acceptedAt: app.clock.now()))
+        await waitUntil("ready after v5") { gate.gate == .ready }
+    }
+
+    /// v5: the wellness disclaimer, the terms and the privacy policy are each checked before accepting.
+    func testAcceptingIsIgnoredUntilAllThreeDocumentsAreChecked() async {
+        let app = FakeApp()
+        let consent = ConsentModel(consents: app.consents, clock: app.clock, legalBaseURL: nil)
+        XCTAssertEqual(ConsentDocumentValue.allCases.map(\.rawValue), ["WELLNESS_DISCLAIMER", "TERMS_OF_USE", "PRIVACY_POLICY"])
+        XCTAssertFalse(consent.canAccept)
+
+        for document in ConsentDocumentValue.allCases {
+            await consent.accept()
+            XCTAssertNil(app.consents.store.current, "nothing is stored before every box is checked")
+            consent.setChecked(document, true)
+        }
+        XCTAssertTrue(consent.canAccept)
+        consent.setChecked(.termsOfUse, false)
+        XCTAssertFalse(consent.canAccept)
+        await consent.accept()
+        XCTAssertNil(app.consents.store.current)
+
+        consent.setChecked(.termsOfUse, true)
+        await consent.accept()
+        XCTAssertEqual(app.consents.store.current?.version, 5)
+    }
+
+    /// Each document links to its public page, built from the same base URL config as the gateway; no base, no link.
+    func testEachDocumentLinksToItsPublicPageOnTheEdgeHost() {
+        let app = FakeApp()
+        let consent = ConsentModel(consents: app.consents, clock: app.clock, legalBaseURL: "https://marea.services-nba.com")
+        XCTAssertEqual(consent.documentURL(.privacyPolicy)?.absoluteString, "https://marea.services-nba.com/legal/privacidad")
+        XCTAssertEqual(consent.documentURL(.termsOfUse)?.absoluteString, "https://marea.services-nba.com/legal/terminos")
+        XCTAssertEqual(
+            consent.documentURL(.wellnessDisclaimer)?.absoluteString,
+            "https://marea.services-nba.com/legal/terminos#aviso-de-bienestar"
+        )
+        let offline = ConsentModel(consents: app.consents, clock: app.clock, legalBaseURL: nil)
+        XCTAssertNil(offline.documentURL(.privacyPolicy))
+        for document in ConsentDocumentValue.allCases {
+            let copy = ConsentDocumentCopy.of(document)
+            XCTAssertFalse(L10n.string(copy.link).isEmpty)
+            XCTAssertFalse(L10n.string(copy.check).isEmpty)
+        }
     }
 
     /// "Borrar todos mis datos" shuts the database down for good: the app replaces the container with a fresh one,

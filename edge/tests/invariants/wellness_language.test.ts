@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { glossaryMatcher, glossaryTerms, termPattern } from '../fixtures/glossary.ts';
 import { normalizeText } from '../../src/core/safety/text.ts';
 import { NOTICE_MESSAGES, PRODUCTION_SPECIALISTS, SYSTEM_PREAMBLE } from '../../src/agents/index.ts';
+import { legalTextEntries } from '../../src/legal/index.ts';
 
 /**
  * WEL-6: no user-facing text, prompt, schema or store listing names a disease or uses diagnostic language. The
  * glossary of `spec-delta.md` is the data (see `fixtures/glossary.ts`); this test scans every input with it:
  * the Android string resources, the iOS string catalog, the edge system prompts and notice messages, the exercise
- * catalog and the store listing drafts.
+ * catalog, the store listing drafts and the public legal texts (`src/legal/`, M6).
  *
  * ONE exception: the static "Cuándo consultar" page (WEL-1) keeps its mandated sentence, allowlisted by key.
  */
@@ -177,6 +178,12 @@ describe('WEL-6: no glossary term in user-facing copy', () => {
     const listings = storeListings();
     expect(listings.length).toBeGreaterThan(0);
     expect(violations(listings)).toEqual([]);
+  });
+
+  it('the public legal texts (privacy policy, terms and wellness disclaimer) use none', () => {
+    const entries = legalTextEntries();
+    expect(entries.length).toBeGreaterThan(40);
+    expect(violations(entries)).toEqual([]);
   });
 
   it('the allowlisted help page keys keep exactly the mandated sentence, on both platforms', () => {

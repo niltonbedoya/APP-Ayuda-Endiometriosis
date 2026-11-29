@@ -8,6 +8,7 @@ import {
 } from '../agents/index.ts';
 import { AgentRequestSchema } from '../core/contracts/index.ts';
 import type { Env } from '../env.ts';
+import { isLegalPath, legalPage } from '../legal/index.ts';
 import { createProviderFromEnv, type LlmProvider } from '../providers/index.ts';
 import { bodyLimitFor, MAX_REPLACE_BODY_BYTES, readJsonBody } from './body.ts';
 import { INSTALL_SECRET_MIN_LENGTH, issueInstallToken, verifyInstallToken } from './install-token.ts';
@@ -126,8 +127,12 @@ async function agent(request: Request, context: Context, secret: string, limiter
 
 async function route(request: Request, context: Context): Promise<Response> {
   const { pathname } = new URL(request.url);
-  // Native apps send no Origin; any browser request (and every CORS preflight) is refused.
-  if (request.headers.has('origin') || request.method === 'OPTIONS') return errorResponse('origin_not_allowed');
+  // Every CORS preflight is refused. The public legal pages are static HTML for a browser (a top-level GET sends no
+  // Origin, and they carry no CORS header, so another site still cannot read them); every other route is the API.
+  if (request.method === 'OPTIONS') return errorResponse('origin_not_allowed');
+  if (isLegalPath(pathname)) return legalPage(request, context.env);
+  // Native apps send no Origin; any browser request to the API is refused.
+  if (request.headers.has('origin')) return errorResponse('origin_not_allowed');
   const method = ROUTES[pathname];
   if (method === undefined) return errorResponse('not_found');
   if (request.method !== method) return errorResponse('method_not_allowed', { allow: method });

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -182,10 +183,11 @@ fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> U
                 )
             }
             AppGate.CONSENT_REQUIRED -> {
-                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
+                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock), createSavedStateHandle()) }
                 val record by vm.record.collectAsStateWithLifecycle()
                 val acceptState by vm.acceptState.collectAsStateWithLifecycle()
-                ConsentScreen(record, ConsentMode.Gate(onAccept = vm::accept, state = acceptState), insets)
+                val checked by vm.checked.collectAsStateWithLifecycle()
+                ConsentScreen(record, ConsentMode.Gate(checked, vm::setChecked, vm::accept, acceptState), insets)
             }
             AppGate.PROFILE_REQUIRED -> {
                 val vm = profileViewModel(container, key = "onboarding")
@@ -303,7 +305,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 ProfileScreen(state, vm, onBack = { nav.popBackStack() }, contentPadding = padding)
             }
             composable<ConsentReviewDestination> {
-                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock)) }
+                val vm = viewModel { ConsentViewModel(container.consents, AcceptConsentUseCase(container.consents, container.clock), createSavedStateHandle()) }
                 val record by vm.record.collectAsStateWithLifecycle()
                 ConsentScreen(record, ConsentMode.Review(onBack = { nav.popBackStack() }), contentPadding = padding)
             }

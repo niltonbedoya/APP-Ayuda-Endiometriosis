@@ -6,7 +6,10 @@ Cloudflare Worker that holds the LLM keys and runs the agent pipeline. The nativ
 POST /v1/install  →  anonymous install token
 POST /v1/agent    →  specialist → auditor → AgentResponse envelope (wellness_notice WELLNESS_V1) (deadline 30 s; planner 120 s)
 GET  /health
+GET  /legal, /legal/privacidad, /legal/terminos  →  public es-ES HTML: privacy policy, terms and wellness disclaimer (v5)
 ```
+
+Every `/v1/*` and `/health` request that carries an `Origin` header, and every preflight, is refused (403): the API is for the native apps only. The legal pages are the one exception to the Origin rule, because a browser opens them: they are static, set no cookie, run no script, load no external asset and send no CORS header. Their CSP is `default-src 'none'; style-src 'sha256-…'` (the hash of their one inline style), plus `base-uri`, `form-action` and `frame-ancestors` set to `'none'`; the other security headers are the API's. They answer only `GET`.
 
 ## Layout
 
@@ -16,6 +19,7 @@ GET  /health
 | `src/core/safety/` | Deterministic rules (rules-v2, workout catalog gate), mirrored by the Kotlin shared domain |
 | `src/core/workout/` | The exercise catalog bundled from `shared/contracts/catalog/exercises.json`, validated at load |
 | `src/http/` | Routing, install tokens, rate limiting, body limits, security headers |
+| `src/legal/` | The privacy policy and the terms with the wellness disclaimer (`documents.ts`, the single source; scanned by the WEL-6 test), their HTML rendering and routes |
 | `src/agents/` | Orchestrator, auditor (WEL-2..6, catalog gate, plan structure, menu consensus), specialist registry, nutrition planner (plan and replace mode), workout trainer (picks catalog ids and sets; the edge composes the plan), wellness-language patterns (`safety-patterns.ts`: WEL-4 and WEL-6), user-facing notices |
 | `src/providers/` | `LlmProvider` port, Gemini / Anthropic / OpenAI / OpenRouter adapters, fallback chain |
 
@@ -37,6 +41,8 @@ Non-secret vars live in `wrangler.jsonc`. Secrets never go there.
 | `OPENROUTER_API_KEY` | secret | for OpenRouter | `OPENROUTER_MODEL_BASE` and `OPENROUTER_MODEL_PRO` are required |
 | `RATE_LIMITER` | binding | yes | Workers Rate Limiting, 30 requests / 60 s per install id |
 | `IP_RATE_LIMITER` | binding | yes | Workers Rate Limiting, 300 requests / 60 s per client IP (`/v1/install` and `/v1/agent`) |
+| `LEGAL_CONTROLLER_NAME` | secret (or var) | for `/legal/*` | The data controller's name shown on the legal pages. Missing or blank: the legal pages answer 503 `not configured`. Never committed: it may be personal data |
+| `LEGAL_CONTACT_EMAIL` | secret (or var) | for `/legal/*` | The contact address shown on the legal pages (as a `mailto:` link). Missing or blank: 503 `not configured` |
 
 A provider is used only when its key is set; listed providers without a key are skipped. There is no Ollama adapter.
 
@@ -61,7 +67,11 @@ The Worker answers on `marea.services-nba.com`, the host the release apps use by
 npx wrangler secret put INSTALL_SIGNING_SECRET
 npx wrangler secret put GEMINI_API_KEY
 # optional: ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY
+npx wrangler secret put LEGAL_CONTROLLER_NAME   # the legal pages answer 503 until both are set
+npx wrangler secret put LEGAL_CONTACT_EMAIL
 ```
+
+The legal pages are public at `https://marea.services-nba.com/legal/privacidad` and `/legal/terminos`; the apps link to them from the consent screen. They show version `v5` and their effective date. A material change to them goes with a new consent version in `ConsentRules`.
 
 An install token is `base64url(<install id>:<issued at, epoch seconds>).base64url(HMAC-SHA256)`. It expires 30 days after issue; an issue time more than 5 minutes ahead of the gateway clock, or a token without one, is refused. Every refused token gets the same 401, and the apps then call `/v1/install` again, once. Rotating `INSTALL_SIGNING_SECRET` invalidates every install token the same way.
 

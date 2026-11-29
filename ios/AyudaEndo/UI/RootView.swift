@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v4, then
+// The app's navigation, mirroring Android `MareaApp`/`MareaNavHost`: the gate first (storage, then consent v5, then
 // the profile), then five tabs. The export, the check-in, the profile editor and the consent review are pushed
 // screens, and so is "Cuándo consultar" (WEL-1).
 
