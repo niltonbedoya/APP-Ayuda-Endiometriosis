@@ -58,6 +58,14 @@ describe('WEL-4: supplement terms (whole words, any case or accent)', () => {
     'vitamina en suplemento',
     'vitaminas en suplemento',
     'omega-3 en cápsulas',
+    'omega-3 en perlas',
+    'perlas de omega-3',
+    'suplementación con hierro',
+    'Suplementaciones',
+    'complementos alimentarios',
+    'extracto seco de cúrcuma',
+    'melatonina',
+    'creatina',
   ])('flags %j', (text) => {
     expect(codesFor(text)).toContain('SUPPLEMENT_TERM:text');
   });
@@ -82,8 +90,14 @@ describe('WEL-4: drug terms', () => {
     'anticonceptivos',
     'anticoagulante',
     'Anticoagulantes',
-    'hormona',
-    'hormonas',
+    'anticonceptiva',
+    'la píldora anticonceptiva',
+    'toma la píldora',
+    'píldoras',
+    'terapia hormonal',
+    'tratamientos hormonales',
+    'hormonas sintéticas',
+    'hormonas en pastillas',
     'progestágeno',
     'progestagenos',
     'un antiinflamatorio no esteroideo',
@@ -126,6 +140,13 @@ describe('WEL-4: real food stays allowed', () => {
     'Rico en omega-3 y fibra',
     'Yogur natural con probióticos',
     'Nacer, crecer: la temporada de la calabaza',
+    'pollo ecológico sin hormonas añadidas',
+    'Las hormonas cambian en la fase lútea',
+    'unas gotas de extracto de vainilla',
+    'café en cápsulas',
+    'una pastilla de caldo',
+    'dos gotas de limón',
+    'un sobre de levadura química',
   ])('allows %j', (text) => {
     expect(codesFor(text)).toEqual([]);
   });
