@@ -291,7 +291,7 @@ final class ReportFlowTests: XCTestCase {
     func testANewPeriodDropsTheOldSummarySoItCannotBeShared() async throws {
         let app = FakeApp()
         let today = app.clock.today()
-        app.store(record(today, pain: 5, light: .yellow, status: .safe))
+        app.store(record(today, pain: 5, light: .yellow))
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let model = reportModel(app, files: ReportPdfFiles(directory: directory.url))
@@ -310,7 +310,7 @@ final class ReportFlowTests: XCTestCase {
 
     func testSharingWritesATemporaryPdfAndDeletesItAfterwards() async throws {
         let app = FakeApp()
-        app.store(record(app.clock.today(), pain: 5, light: .yellow, status: .safe))
+        app.store(record(app.clock.today(), pain: 5, light: .yellow))
         try await app.reports.save(Fixtures.report(title: "Ecografía de control", text: "MARKER-OCR-TEXT-7731"))
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
@@ -340,8 +340,8 @@ final class ReportFlowTests: XCTestCase {
         let from = today.adding(days: -13)
         // Week 1: pains 4 and 6 (mean 5,0). Week 2: no check-in.
         let records = [
-            record(from, pain: 4, light: .yellow, status: .safe),
-            record(from.adding(days: 1), pain: 6, light: .red, status: .safe),
+            record(from, pain: 4, light: .yellow),
+            record(from.adding(days: 1), pain: 6, light: .red),
         ]
         let summary = try XCTUnwrap(SharedRules.reportSummary(from: from, to: today, lastPeriodStart: nil, records: records))
         let reports = [
