@@ -343,6 +343,7 @@ private fun setNutrition(state: NutritionUiState) {
             listOf(MovementTags.exerciseName(id), MovementTags.exerciseDose(id)).forEach { tag ->
                 rule.onNode(hasTestTag(tag), useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertTextFits().assertHorizontallyInside(rule)
             }
+            rule.onNode(hasTestTag(MovementTags.exerciseIllustration(id)), useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule)
             assertTargetFits(MovementTags.start(id))
             rule.onNode(hasText("Empezar") and hasAnyAncestor(hasTestTag(MovementTags.start(id))), useUnmergedTree = true).assertTextFits()
         }
@@ -417,6 +418,7 @@ private fun setNutrition(state: NutritionUiState) {
         }
 
         rule.onNodeWithText("Bicho muerto", useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
+        rule.onNodeWithTag(MovementTags.TIMER_ILLUSTRATION, useUnmergedTree = true).assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.TIMER_SET, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
         rule.onNodeWithTag(MovementTags.TIMER_PHASE, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
         listOf(MovementTags.TIMER_SET_DONE, MovementTags.TIMER_PAUSE, MovementTags.TIMER_FINISH).forEach(::assertTargetFits)

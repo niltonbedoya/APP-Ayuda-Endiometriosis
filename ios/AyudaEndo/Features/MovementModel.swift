@@ -2,6 +2,7 @@
 @preconcurrency import Shared
 import Foundation
 import Observation
+import UIKit
 
 // "Movimiento" (P6, P8-S1), mirroring Android `MovementUseCases.kt`, `SetTimer.kt` and `MovementViewModel.kt`.
 // WEL-2: the modality and the default session come only from the shared gate; a personalized session is shown only
@@ -305,6 +306,13 @@ enum ExerciseCopy {
     /// The 2–3 posture cues per catalog id (Android string-array items, numbered keys here).
     static func cues(_ exerciseId: String) -> [String] {
         (1...3).compactMap { L10nKey(rawValue: "exercise_\(exerciseId)_cues_\($0)") }.map(L10n.string)
+    }
+
+    /// S1: the asset of the decorative posture drawing for a catalog id (`tools/illustrations/generate.mjs`), or nil
+    /// when the app has none, so an unknown id shows no drawing. It never replaces the cues.
+    static func illustration(_ exerciseId: String) -> String? {
+        let name = "exercise_(exerciseId)"
+        return UIImage(named: name, in: .main, with: nil) == nil ? nil : name
     }
 
     static func dose(_ item: SessionItem) -> String {
