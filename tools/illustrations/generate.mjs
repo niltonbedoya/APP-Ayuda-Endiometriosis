@@ -31,9 +31,9 @@ const VIEW = { width: 240, height: 160 };
 const FLOOR = 140;
 const MAT = FLOOR - 4;
 /** Body proportions shared by every pose. */
-const LEN = { torso: 44, neck: 7, head: 10, upperArm: 24, foreArm: 22, thigh: 32, shin: 31, foot: 9 };
+const LEN = { torso: 44, neck: 7, head: 11, upperArm: 24, foreArm: 22, thigh: 32, shin: 31, foot: 9 };
 /** Line weights in output units: the same in every drawing, whatever its framing. */
-const WIDTH = { body: 7, prop: 4, floor: 3 };
+const WIDTH = { body: 8, torso: 13, prop: 4, floor: 3 };
 /** The near limbs are solid; the far limbs and props are lighter, so overlapping lines still read. */
 const ALPHA = { body: 1, far: 0.5, prop: 0.45, floor: 0.35 };
 /** Space around the drawing, in world units, and the widest world span shown (so small poses are not blown up). */
@@ -78,6 +78,27 @@ const ellipse = ([cx, cy], rx, ry, style = 'prop') => ({
 });
 const rect = ([x, y], width, height, style = 'prop') => line([[x, y], [x + width, y], [x + width, y + height], [x, y + height], [x, y]], style);
 const head = (center) => ({ ...ellipse(center, LEN.head, LEN.head), style: 'head' });
+/** A small solid dot: a rounded hand or foot, so no limb ends in a bare line. */
+const dot = (center, radius = 4, style = 'dot') => ({ ...ellipse(center, radius, radius), style });
+/** The hair: a soft top bun that sits on the head whatever way the figure faces. */
+const hair = (center) => [dot(at(center, -78, LEN.head + 2), 6, 'head')];
+/** A heart, for the kind-words pause; [size] is its half width in world units. */
+const heart = ([x, y], size = 10) => {
+  const k = size / 10;
+  const p = (dx, dy) => [x + dx * k, y + dy * k];
+  const pts = [p(0, 9), p(-14, 1), p(-12, -9), p(-5, -8), p(-2, -8), p(0, -6), p(0, -4), p(0, -6), p(2, -8), p(5, -8), p(12, -9), p(14, 1)];
+  return {
+    style: 'prop',
+    box: [p(-12, -9), p(12, 9)],
+    path: (t) =>
+      `M${t.pt(pts[0])} C${t.pt(pts[1])} ${t.pt(pts[2])} ${t.pt(pts[3])} C${t.pt(pts[4])} ${t.pt(pts[5])} ${t.pt(pts[6])} C${t.pt(pts[7])} ${t.pt(pts[8])} ${t.pt(pts[9])} C${t.pt(pts[10])} ${t.pt(pts[11])} ${t.pt(pts[0])} Z`,
+  };
+};
+/** A straight arrow along [from] to [to], for a slow lift or a slow scan. */
+const arrow = (from, to) => {
+  const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+  return [line([from, to], 'prop'), line([at(to, angle + 150, 6), to, at(to, angle - 150, 6)], 'prop')];
+};
 /** The mat under a figure on the floor: [frame] fits it to the figure. */
 const mat = () => ({ style: 'prop', mat: true });
 
@@ -107,19 +128,24 @@ function figure({ hip, torso, bend = 0, headAngle = torso, arms = {}, legs = {} 
   const control = at(at(hip, torso, LEN.torso / 2), torso - 90, bend * 2);
   const headCenter = at(shoulder, headAngle, LEN.neck + LEN.head);
   const shapes = [];
-  if (arms.far) shapes.push(line(arm(shoulder, arms.far), 'far'));
-  if (legs.far) shapes.push(line(leg(hip, legs.far), 'far'));
-  shapes.push(bend === 0 ? line([hip, shoulder]) : curve(hip, control, shoulder));
+  const limb = (points, style, dotStyle) => [line(points, style), dot(points.at(-1), style === 'far' ? 3.5 : 4, dotStyle)];
+  if (arms.far) shapes.push(...limb(arm(shoulder, arms.far), 'far', 'dotFar'));
+  if (legs.far) shapes.push(...limb(leg(hip, legs.far), 'far', 'dotFar'));
+  shapes.push(bend === 0 ? line([hip, shoulder], 'torso') : curve(hip, control, shoulder, 'torso'));
   shapes.push(line([shoulder, at(shoulder, headAngle, LEN.neck)]));
-  shapes.push(head(headCenter));
-  if (legs.near) shapes.push(line(leg(hip, legs.near)));
-  if (arms.near) shapes.push(line(arm(shoulder, arms.near)));
+  shapes.push(head(headCenter), ...hair(headCenter));
+  if (legs.near) shapes.push(...limb(leg(hip, legs.near), 'body', 'dot'));
+  if (arms.near) shapes.push(...limb(arm(shoulder, arms.near), 'body', 'dot'));
   return { shapes, shoulder, headCenter };
 }
 
 /** Lying on the back on the mat: the torso line rests just above it. */
 const LYING = MAT - 5;
 const lyingOnTheBack = (hipX, { arms = { near: [4, 0] }, legs }) => figure({ hip: [hipX, LYING], torso: 180, headAngle: 202, arms, legs });
+
+/** Sitting tall on the mat with the legs folded in front; far leg lighter. */
+const seated = (hipX, arms) =>
+  figure({ hip: [hipX, MAT - 11], torso: -90, headAngle: -92, arms, legs: { far: [24, 168, 180], near: [8, 172, 180] } });
 
 // ---------------------------------------------------------------------------------------------------------------
 // Poses, keyed by catalog id. Each follows the catalog summary and the posture cues in the string resources.
@@ -236,9 +262,10 @@ const POSES = {
     return [
       mat(),
       line([shoulder, [74, MAT - 4], [50, MAT - 6]], 'far'),
-      line([hip, shoulder]),
+      line([hip, shoulder], 'torso'),
       line([shoulder, [90, MAT - 14]]),
       head([75, MAT - 19]),
+      ...hair([75, MAT - 19]),
       line([[104, MAT - 8], [118, MAT - 2], [134, MAT - 2]]),
       line([hip, [166, MAT - 4], feet]),
       line([hip, [162, MAT - 38], feet]),
@@ -324,6 +351,56 @@ const POSES = {
       rect([hand[0] + 9, hand[1] - 6], 4, 12),
     ];
   },
+
+  // Seated with the legs folded, the back tall, the hands resting on the thighs: the out-breath is the longer line.
+  extended_exhale_breathing: () => {
+    const body = seated(100, { near: [76, 14] });
+    return [mat(), ...body.shapes, curve([124, 38], [136, 32], [150, 38], 'prop'), curve([124, 47], [140, 41], [160, 47], 'prop')];
+  },
+
+  // Seated, the hands resting on the lower ribs; the ribs widen sideways with the breath, shown by two soft arcs.
+  rib_expansion_breathing: () => {
+    const body = seated(100, { near: [96, -34] });
+    const ribs = at(body.shoulder, 90, 14);
+    return [mat(), ...body.shapes, ...motionArc(ribs, 20, -50, 5), ...motionArc(ribs, 20, 185, 130)];
+  },
+
+  // Lying on the back with a cushion under the knees and another under the head, the arms loose beside the body.
+  supported_rest_pose: () => {
+    const body = lyingOnTheBack(128, { arms: { near: [14, 6] }, legs: { near: [-12, 8, 0] } });
+    const knee = at([128, LYING], -12, LEN.thigh);
+    return [mat(), ellipse([knee[0], MAT - 6], 15, 6), ellipse([66, MAT - 5], 13, 5), ...body.shapes];
+  },
+
+  // Lying flat on the back; a slow arrow runs along the body from the head to the feet as the attention travels.
+  body_scan_meditation: () => {
+    const body = lyingOnTheBack(124, { arms: { near: [8, 4] }, legs: { near: [-2, 0, -80] } });
+    return [mat(), ...body.shapes, ...arrow([70, 82], [170, 82])];
+  },
+
+  // Seated and still, the hands on the knees, with a soft ring around the figure for the quiet attention.
+  mindful_sitting: () => {
+    const body = seated(100, { near: [80, 14] });
+    return [mat(), ...body.shapes, ellipse([body.shoulder[0], body.shoulder[1] - 4], 46, 52)];
+  },
+
+  // Seated, both hands at the chest, with a small heart in front for the kind words.
+  loving_kindness_pause: () => {
+    const body = seated(96, { near: [60, -120] });
+    return [mat(), ...body.shapes, heart([body.shoulder[0] + 38, body.shoulder[1] + 4], 9)];
+  },
+
+  // Lying with the knees bent, a soft lift arrow above the pelvis and a breath line on the exhale.
+  gentle_pelvic_floor_activation: () => {
+    const body = lyingOnTheBack(140, { legs: { near: [-56, 62, 0] } });
+    return [mat(), ...body.shapes, ...arrow([138, 120], [138, 98]), curve([100, 118], [108, 110], [118, 118], 'prop')];
+  },
+
+  // Lying with the knees bent, the pelvis rocking slowly: a small arc at the hips for the tilt.
+  pelvic_tilts: () => {
+    const body = lyingOnTheBack(140, { legs: { near: [-56, 62, 0] } });
+    return [mat(), ...body.shapes, ...motionArc([140, 116], 22, 160, 90)];
+  },
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -332,6 +409,9 @@ const POSES = {
 
 const STYLES = {
   body: { width: WIDTH.body, alpha: ALPHA.body, fill: false },
+  torso: { width: WIDTH.torso, alpha: ALPHA.body, fill: false },
+  dot: { width: 0, alpha: ALPHA.body, fill: true },
+  dotFar: { width: 0, alpha: ALPHA.far, fill: true },
   far: { width: WIDTH.body, alpha: ALPHA.far, fill: false },
   head: { width: 0, alpha: ALPHA.body, fill: true },
   prop: { width: WIDTH.prop, alpha: ALPHA.prop, fill: false },
@@ -374,7 +454,7 @@ function frame(id) {
   return out;
 }
 
-function vectorDrawable(id, shapes) {
+function vectorDrawable(id, shapes, view = VIEW) {
   const paths = shapes.map(({ d, style }) => {
     const s = STYLES[style];
     const paint = s.fill
@@ -393,17 +473,17 @@ function vectorDrawable(id, shapes) {
     '<?xml version="1.0" encoding="utf-8"?>',
     `<!-- Generated by tools/illustrations/generate.mjs from the "${id}" pose; do not edit. Tinted with the theme where it is shown. -->`,
     '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
-    `    android:width="${VIEW.width / 2}dp"`,
-    `    android:height="${VIEW.height / 2}dp"`,
-    `    android:viewportWidth="${VIEW.width}"`,
-    `    android:viewportHeight="${VIEW.height}">`,
+    `    android:width="${view.width / 2}dp"`,
+    `    android:height="${view.height / 2}dp"`,
+    `    android:viewportWidth="${view.width}"`,
+    `    android:viewportHeight="${view.height}">`,
     ...paths,
     '</vector>',
     '',
   ].join('\n');
 }
 
-function svg(id, shapes) {
+function svg(id, shapes, view = VIEW) {
   const paths = shapes.map(({ d, style }) => {
     const s = STYLES[style];
     const paint = s.fill
@@ -412,7 +492,7 @@ function svg(id, shapes) {
     return `  <path ${paint} d="${d}"/>`;
   });
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${VIEW.width}" height="${VIEW.height}" viewBox="0 0 ${VIEW.width} ${VIEW.height}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${view.width}" height="${view.height}" viewBox="0 0 ${view.width} ${view.height}">`,
     `  <!-- Generated by tools/illustrations/generate.mjs from the "${id}" pose; do not edit. -->`,
     ...paths,
     '</svg>',
@@ -429,6 +509,18 @@ const imageSetContents = (id) =>
   });
 const groupContents = json({ info: { author: 'xcode', version: 1 } });
 
+/**
+ * The default avatar (S8): the same softer figure as a head-and-shoulders portrait with the hair in a bun, drawn
+ * straight onto a square 96 x 96 canvas. It sits in a circle in the apps and is replaced by the user's own photo.
+ */
+const AVATAR_VIEW = { width: 96, height: 96 };
+const AVATAR = [
+  { style: 'dotFar', d: 'M14,96 C14,74 30,64 48,64 C66,64 82,74 82,96 Z' },
+  { style: 'body', d: 'M48,54 L48,66' },
+  { style: 'dot', d: 'M31,41 A17,17 0 1,0 65,41 A17,17 0 1,0 31,41 Z' },
+  { style: 'dot', d: 'M40,17 A8,8 0 1,0 56,17 A8,8 0 1,0 40,17 Z' },
+];
+
 /** Every file this generator owns, as path → content. */
 function outputs() {
   const ids = JSON.parse(readFileSync(CATALOG, 'utf8')).exercises.map((exercise) => exercise.id);
@@ -441,6 +533,9 @@ function outputs() {
     files.set(join(IOS_DIR, `exercise_${id}.imageset`, `exercise_${id}.svg`), svg(id, shapes));
     files.set(join(IOS_DIR, `exercise_${id}.imageset`, 'Contents.json'), imageSetContents(id));
   }
+  files.set(join(ANDROID_DIR, 'avatar_default.xml'), vectorDrawable('avatar_default', AVATAR, AVATAR_VIEW));
+  files.set(join(IOS_DIR, 'avatar_default.imageset', 'avatar_default.svg'), svg('avatar_default', AVATAR, AVATAR_VIEW));
+  files.set(join(IOS_DIR, 'avatar_default.imageset', 'Contents.json'), imageSetContents('avatar_default').replace('exercise_avatar_default','avatar_default'));
   return { ids, files };
 }
 

@@ -19,12 +19,15 @@ final class DataContainer: Sendable {
     let dayNotes: any DayNoteRepository
     let gateway: any AgentGateway
     let reminderSettings: any ReminderSettings
+    /// The user's own avatar photo (S8): app-private, never sent, never backed up, erased with the rest.
+    let avatar: AvatarFile
 
     init(
         location: DatabaseLocation = .applicationSupport(),
         keychain: any KeychainStore = SystemKeychain(),
         edgeBaseURL: String? = EdgeConfiguration.baseURL(),
-        reminderSettings: any ReminderSettings = UserDefaultsReminderSettings()
+        reminderSettings: any ReminderSettings = UserDefaultsReminderSettings(),
+        avatar: AvatarFile = .applicationSupport()
     ) {
         self.location = location
         let passphrases = PassphraseManager(keychain: keychain, databaseExists: { location.databaseExists })
@@ -44,6 +47,7 @@ final class DataContainer: Sendable {
         // The gateway re-reads the consent before every exchange: without the current version nothing is sent.
         gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens, consents: consents)
         self.reminderSettings = reminderSettings
+        self.avatar = avatar
     }
 
     /// The eraser for "Borrar todos mis datos" and "Empezar de nuevo". [checkInReminder] is the daily check-in
@@ -57,6 +61,7 @@ final class DataContainer: Sendable {
         let location = self.location
         let passphrases = self.passphrases
         let settings = self.reminderSettings
+        let avatar = self.avatar
         return DeviceDataEraser(
             cancelReminder: { try await checkInReminder.cancel() },
             cancelReminderAlerts: cancelReminderAlerts,
@@ -64,6 +69,7 @@ final class DataContainer: Sendable {
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
             deleteCachedFiles: { try ExportFiles.temporary.deleteAll() },
+            deleteAvatar: { try avatar.delete() },
             clearPreferences: { try settings.clear() }
         )
     }

@@ -302,6 +302,34 @@ enum L10nKey: String, CaseIterable, Sendable {
     case movement_notice_kept
     case movement_dismiss
     case movement_use_default
+    case explore_title
+    case explore_note_red
+    case explore_note_yellow
+    case explore_note_green
+    case explore_note_intro
+    case category_relaxation
+    case category_breathing
+    case category_meditation
+    case category_pelvic_floor
+    case category_stretching
+    case category_strength
+    case category_relaxation_about
+    case category_breathing_about
+    case category_meditation_about
+    case category_pelvic_floor_about
+    case category_stretching_about
+    case category_strength_about
+    case category_fit_suggested
+    case category_fit_fine
+    case category_fit_not_today
+    case category_not_today_reason
+    case category_expand_cd
+    case category_collapse_cd
+    case avatar_title
+    case avatar_choose
+    case avatar_remove
+    case avatar_privacy
+    case avatar_failed
     case timer_set
     case timer_phase_work
     case timer_phase_reps
@@ -390,6 +418,38 @@ enum L10nKey: String, CaseIterable, Sendable {
     case exercise_dumbbell_romanian_deadlift_cues_1
     case exercise_dumbbell_romanian_deadlift_cues_2
     case exercise_dumbbell_romanian_deadlift_cues_3
+    case exercise_extended_exhale_breathing_name
+    case exercise_extended_exhale_breathing_cues_1
+    case exercise_extended_exhale_breathing_cues_2
+    case exercise_extended_exhale_breathing_cues_3
+    case exercise_rib_expansion_breathing_name
+    case exercise_rib_expansion_breathing_cues_1
+    case exercise_rib_expansion_breathing_cues_2
+    case exercise_rib_expansion_breathing_cues_3
+    case exercise_supported_rest_pose_name
+    case exercise_supported_rest_pose_cues_1
+    case exercise_supported_rest_pose_cues_2
+    case exercise_supported_rest_pose_cues_3
+    case exercise_body_scan_meditation_name
+    case exercise_body_scan_meditation_cues_1
+    case exercise_body_scan_meditation_cues_2
+    case exercise_body_scan_meditation_cues_3
+    case exercise_mindful_sitting_name
+    case exercise_mindful_sitting_cues_1
+    case exercise_mindful_sitting_cues_2
+    case exercise_mindful_sitting_cues_3
+    case exercise_loving_kindness_pause_name
+    case exercise_loving_kindness_pause_cues_1
+    case exercise_loving_kindness_pause_cues_2
+    case exercise_loving_kindness_pause_cues_3
+    case exercise_gentle_pelvic_floor_activation_name
+    case exercise_gentle_pelvic_floor_activation_cues_1
+    case exercise_gentle_pelvic_floor_activation_cues_2
+    case exercise_gentle_pelvic_floor_activation_cues_3
+    case exercise_pelvic_tilts_name
+    case exercise_pelvic_tilts_cues_1
+    case exercise_pelvic_tilts_cues_2
+    case exercise_pelvic_tilts_cues_3
     case export_entry_home
     case settings_export_title
     case settings_export_body

@@ -6,6 +6,20 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Modality { STRENGTH, GENTLE }
 
+/**
+ * The six kinds of exercise the movement screen groups the catalog by. Five are [Modality.GENTLE] work (no load, no
+ * strain, WEL-2); only [STRENGTH] is [Modality.STRENGTH].
+ */
+@Serializable
+enum class ExerciseCategory(val modality: Modality) {
+    RELAXATION(Modality.GENTLE),
+    BREATHING(Modality.GENTLE),
+    MEDITATION(Modality.GENTLE),
+    PELVIC_FLOOR(Modality.GENTLE),
+    STRETCHING(Modality.GENTLE),
+    STRENGTH(Modality.STRENGTH),
+}
+
 /** Load characteristics forbidden on a RED day (rules-v2 §5). */
 @Serializable
 enum class LoadTag { HEAVY_LOAD, HIGH_INTRA_ABDOMINAL_PRESSURE, HIGH_INTENSITY, IMPACT }

@@ -59,6 +59,25 @@ enum ModalityValue: String, Sendable {
     case gentle = "GENTLE"
 }
 
+/// The six kinds of exercise "Explorar por tipo" groups the catalog by (shared `ExerciseCategory`), in screen order.
+enum ExerciseCategoryValue: String, CaseIterable, Sendable, Identifiable {
+    case relaxation = "RELAXATION"
+    case breathing = "BREATHING"
+    case meditation = "MEDITATION"
+    case pelvicFloor = "PELVIC_FLOOR"
+    case stretching = "STRETCHING"
+    case strength = "STRENGTH"
+
+    var id: String { rawValue }
+}
+
+/// How well a category suits today (shared `CategoryFit`): the note shown next to it.
+enum CategoryFitValue: String, Sendable {
+    case suggested = "SUGGESTED"
+    case fine = "FINE"
+    case notToday = "NOT_TODAY"
+}
+
 enum DoseKindValue: String, Sendable {
     case time = "TIME"
     case reps = "REPS"
@@ -525,6 +544,51 @@ enum SharedRules {
 
     static func defaultSession(_ checkIn: TrafficLightValue?) -> [SessionItem] {
         sessionItems(MovementRules.shared.defaultSession(checkIn: checkIn?.asShared, catalog: catalog))
+    }
+
+    // MARK: Categories (S7, WEL-2)
+
+    /// The Kotlin category behind [category], found through the catalog entries that carry it.
+    private static func sharedCategory(_ category: ExerciseCategoryValue) -> ExerciseCategory? {
+        catalog.exercises.first { $0.category.name == category.rawValue }?.category
+    }
+
+    /// The catalog exercises of [category], in catalog order, with their default sets.
+    static func categoryExercises(_ category: ExerciseCategoryValue) -> [SessionItem] {
+        guard let shared = sharedCategory(category) else { return [] }
+        return catalog.byCategory(category: shared).map { entry in
+            SessionItem(
+                exerciseId: entry.id,
+                sets: Int(entry.defaultSets),
+                doseKind: DoseKindValue(rawValue: entry.dose.kind.name) ?? .time,
+                amount: Int(entry.dose.amount),
+                restSeconds: Int(entry.restSeconds),
+                modality: ModalityValue(rawValue: entry.modality.name) ?? .gentle,
+                hasLoadTags: !entry.loadTags.isEmpty
+            )
+        }
+    }
+
+    /// A catalog exercise by id, with its default sets, or `nil` for an unknown id.
+    static func catalogItem(_ exerciseId: String) -> SessionItem? {
+        for category in ExerciseCategoryValue.allCases {
+            if let item = categoryExercises(category).first(where: { $0.exerciseId == exerciseId }) { return item }
+        }
+        return nil
+    }
+
+    /// The note for [category] on today's day: always the shared rule.
+    static func categoryFit(_ category: ExerciseCategoryValue, checkIn: TrafficLightValue?) -> CategoryFitValue {
+        guard let shared = sharedCategory(category) else { return .notToday }
+        let fit = MovementRules.shared.categoryFit(category: shared, checkIn: checkIn?.asShared)
+        return CategoryFitValue(rawValue: fit.name) ?? .notToday
+    }
+
+    /// WEL-2: whether the exercise may be started today. Strength never on a RED day or without a check-in; an id the
+    /// catalog does not know never.
+    static func canStart(_ exerciseId: String, checkIn: TrafficLightValue?) -> Bool {
+        guard let entry = catalog.byId(id: exerciseId) else { return false }
+        return MovementRules.shared.canStart(exercise: entry, checkIn: checkIn?.asShared)
     }
 
     /// A `WORKOUT_PLAN` request: only today's check-in values and the phase (PRIV-2).

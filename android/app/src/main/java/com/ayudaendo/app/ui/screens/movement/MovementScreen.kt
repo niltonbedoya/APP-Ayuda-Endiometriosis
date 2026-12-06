@@ -16,6 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -81,6 +85,22 @@ object MovementTags {
     const val TIMER_FINISH = "movement_timer_finish"
     const val TIMER_CLOSE = "movement_timer_close"
     const val TIMER_ILLUSTRATION = "movement_timer_illustration"
+    const val AVATAR = "movement_avatar"
+    const val AVATAR_DEFAULT = "movement_avatar_default"
+    const val AVATAR_PHOTO = "movement_avatar_photo"
+    const val AVATAR_CHOOSE = "movement_avatar_choose"
+    const val AVATAR_REMOVE = "movement_avatar_remove"
+    const val AVATAR_FAILED = "movement_avatar_failed"
+    const val EXPLORE = "movement_explore"
+    const val EXPLORE_NOTE = "movement_explore_note"
+
+    fun category(name: String): String = "movement_category_$name"
+
+    fun categoryHeader(name: String): String = "movement_category_header_$name"
+
+    fun categoryFit(name: String): String = "movement_category_fit_$name"
+
+    fun categoryReason(name: String): String = "movement_category_reason_$name"
 
     fun exercise(id: String): String = "movement_exercise_$id"
 
@@ -101,6 +121,8 @@ object MovementTags {
  */
 @Composable
 fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues) {
+    // Kept here, not in the section, so the open category survives a set timer replacing the screen.
+    var openCategory by rememberSaveable { mutableStateOf<String?>(null) }
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.movement_title))
         WellnessNotice()
@@ -114,9 +136,11 @@ fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: 
             return@ScreenColumn
         }
 
+        AvatarCard(state.avatar, state.avatarFailed, actions)
         DayCard(day, onCheckIn)
         StopNote()
         SessionSection(state, actions)
+        ExploreSection(day, openCategory, onToggle = { openCategory = if (openCategory == it) null else it }, actions = actions)
         // Next to the Personalizar button at the end of the screen, so the answer shows where the user tapped.
         state.notice?.let { NoticeCard(it, onDismiss = actions::dismissNotice) }
         if (state.working) WorkingCard()
@@ -202,15 +226,15 @@ private fun SessionSection(state: MovementUiState, actions: MovementActions) {
 }
 
 @Composable
-private fun ExerciseCard(item: SessionExercise, onStart: () -> Unit) {
+internal fun ExerciseCard(item: SessionExercise, onStart: (() -> Unit)?, tagPrefix: String = "") {
     val name = exerciseName(item.exerciseId)
-    SectionCard(Modifier.testTag(MovementTags.exercise(item.exerciseId))) {
-        Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(MovementTags.exerciseName(item.exerciseId)))
-        ExerciseIllustration(item.exerciseId, maxHeight = 160.dp, tag = MovementTags.exerciseIllustration(item.exerciseId))
+    SectionCard(Modifier.testTag(tagPrefix + MovementTags.exercise(item.exerciseId))) {
+        Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(tagPrefix + MovementTags.exerciseName(item.exerciseId)))
+        ExerciseIllustration(item.exerciseId, maxHeight = 160.dp, tag = tagPrefix + MovementTags.exerciseIllustration(item.exerciseId))
         Text(
             text = stringResource(R.string.movement_dose_line, pluralStringResource(R.plurals.movement_sets, item.sets, item.sets), doseText(item.dose)),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.testTag(MovementTags.exerciseDose(item.exerciseId)),
+            modifier = Modifier.testTag(tagPrefix + MovementTags.exerciseDose(item.exerciseId)),
         )
         if (item.sets > 1 && item.restSeconds > 0) SupportingText(stringResource(R.string.movement_rest, item.restSeconds))
         ExerciseCopy.cues(item.exerciseId)?.let { cues ->
@@ -222,14 +246,16 @@ private fun ExerciseCard(item: SessionExercise, onStart: () -> Unit) {
                 }
             }
         }
-        val startDescription = stringResource(R.string.movement_start_cd, name)
-        SecondaryButton(
-            text = stringResource(R.string.movement_start),
-            onClick = onStart,
-            modifier = Modifier
-                .testTag(MovementTags.start(item.exerciseId))
-                .semantics { contentDescription = startDescription },
-        )
+        if (onStart != null) {
+            val startDescription = stringResource(R.string.movement_start_cd, name)
+            SecondaryButton(
+                text = stringResource(R.string.movement_start),
+                onClick = onStart,
+                modifier = Modifier
+                    .testTag(tagPrefix + MovementTags.start(item.exerciseId))
+                    .semantics { contentDescription = startDescription },
+            )
+        }
     }
 }
 

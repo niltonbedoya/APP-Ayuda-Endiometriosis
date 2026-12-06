@@ -9,6 +9,7 @@ import com.ayudaendo.app.domain.workout.DefaultSessionUseCase
 import com.ayudaendo.app.domain.workout.ObserveMovementDayUseCase
 import com.ayudaendo.app.domain.workout.RequestWorkoutUseCase
 import com.ayudaendo.app.fakes.FakeAgentGateway
+import com.ayudaendo.app.fakes.FakeAvatarStore
 import com.ayudaendo.app.fakes.FakeCheckInRepository
 import com.ayudaendo.app.fakes.FakeConsentRepository
 import com.ayudaendo.app.fakes.FakeProfileRepository
@@ -50,12 +51,14 @@ class MovementViewModelTest : MainDispatcherTest() {
     private val consents = FakeConsentRepository(ConsentRecord(ConsentPolicy.CURRENT_VERSION, Instant.EPOCH))
     private val gateway = FakeAgentGateway()
     private val catalog = ExerciseCatalog.DEFAULT
+    private val avatarStore = FakeAvatarStore()
 
     private fun viewModel() = MovementViewModel(
         observeDay = ObserveMovementDayUseCase(checkIns, consents),
         defaultSession = DefaultSessionUseCase(catalog),
         requestWorkout = RequestWorkoutUseCase(checkIns, consents, ObserveCycleForecastUseCase(profiles, checkIns), gateway, clock),
         clock = clock,
+        avatarStore = avatarStore,
     )
 
     private fun TestScope.started(): MovementViewModel = viewModel().also { vm ->
@@ -265,9 +268,88 @@ class MovementViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun aTimerOnlyStartsForAnExerciseOfTheCurrentSession() = runTest {
+    fun aTimerOnlyStartsForAnExerciseOfTheCurrentSessionOrAnAllowedCatalogOne() = runTest {
         val vm = started()
         vm.startTimer("glute_bridge")
         assertNull("a strength exercise cannot be started on a gentle day", vm.state.value.timer)
+        vm.startTimer("not_in_the_catalog")
+        assertNull(vm.state.value.timer)
+    }
+
+    /** S7 + WEL-2: "Explorar por tipo" starts gentle exercises any day, but never strength on RED or without a check-in. */
+    @Test
+    fun anExploredGentleExerciseStartsOnARedDayButAStrengthOneDoesNot() = runTest {
+        save(TrafficLight.RED)
+        val vm = started()
+        runCurrent()
+        assertFalse("mindful_sitting" in vm.state.value.ids())
+
+        vm.startTimer("mindful_sitting")
+        runCurrent()
+        assertEquals("mindful_sitting", vm.state.value.timer!!.plan.exerciseId)
+        vm.closeTimer()
+        runCurrent()
+
+        for (id in catalog.exercises.filter { it.modality == Modality.STRENGTH }.map { it.id }) {
+            vm.startTimer(id)
+            assertNull("WEL-2: $id must not start on RED", vm.state.value.timer)
+        }
+    }
+
+    @Test
+    fun anExploredStrengthExerciseStartsOnGreenAndClosesWhenTheDayTurnsRed() = runTest {
+        save(TrafficLight.GREEN)
+        val vm = started()
+        runCurrent()
+        vm.startTimer("wall_push_up")
+        runCurrent()
+        assertEquals("wall_push_up", vm.state.value.timer!!.plan.exerciseId)
+
+        save(TrafficLight.RED)
+        runCurrent()
+        assertNull("WEL-2: no strength timer on a RED day", vm.state.value.timer)
+    }
+
+    @Test
+    fun withoutACheckInNoStrengthExerciseStarts() = runTest {
+        val vm = started()
+        runCurrent()
+        vm.startTimer("wall_push_up")
+        assertNull(vm.state.value.timer)
+        vm.startTimer("pelvic_tilts")
+        runCurrent()
+        assertEquals("pelvic_tilts", vm.state.value.timer!!.plan.exerciseId)
+    }
+
+    @Test
+    fun theAvatarPhotoFollowsTheStoreAndCanBeRemoved() = runTest {
+        val vm = started()
+        runCurrent()
+        assertNull(vm.state.value.avatar)
+
+        vm.savePhoto { java.io.ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+        runCurrent()
+        assertEquals(listOf<Byte>(1, 2, 3), vm.state.value.avatar!!.toList())
+        assertFalse(vm.state.value.avatarFailed)
+
+        vm.removePhoto()
+        runCurrent()
+        assertNull(vm.state.value.avatar)
+    }
+
+    @Test
+    fun anUnusablePhotoIsReportedAndKeepsThePreviousOne() = runTest {
+        avatarStore.accept = false
+        val vm = started()
+        runCurrent()
+
+        vm.savePhoto { null }
+        runCurrent()
+        assertTrue(vm.state.value.avatarFailed)
+        assertNull(vm.state.value.avatar)
+
+        vm.dismissPhotoFailure()
+        runCurrent()
+        assertFalse(vm.state.value.avatarFailed)
     }
 }

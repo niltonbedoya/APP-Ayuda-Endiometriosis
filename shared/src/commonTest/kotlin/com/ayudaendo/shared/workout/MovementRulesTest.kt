@@ -6,6 +6,7 @@ import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.AgentSamples
 import com.ayudaendo.shared.model.Exercise
+import com.ayudaendo.shared.model.ExerciseCategory
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
@@ -118,5 +119,33 @@ class MovementRulesTest {
     fun aLoadedStrengthAnswerOnGreenIsPersonalized() {
         val loaded = answer(Modality.STRENGTH, pick("glute_bridge"), pick("forearm_plank"))
         assertTrue(WorkoutRules.outcome(loaded, TrafficLight.GREEN, catalog) is WorkoutOutcome.Personalized)
+    }
+
+    @Test
+    fun onARedDayOrWithoutACheckInNoStrengthExerciseCanBeStartedFromACategory() {
+        for (light in listOf<TrafficLight?>(TrafficLight.RED, null)) {
+            catalog.exercises.forEach { assertEquals(it.modality == Modality.GENTLE, MovementRules.canStart(it, light), "$light ${it.id}") }
+            assertFalse(MovementRules.canStart(ExerciseCategory.STRENGTH, light))
+            assertEquals(CategoryFit.NOT_TODAY, MovementRules.categoryFit(ExerciseCategory.STRENGTH, light))
+        }
+    }
+
+    @Test
+    fun onYellowAndGreenEveryCategoryCanBeStarted() {
+        for (light in listOf(TrafficLight.GREEN, TrafficLight.YELLOW)) {
+            catalog.exercises.forEach { assertTrue(MovementRules.canStart(it, light), "$light ${it.id}") }
+            ExerciseCategory.entries.forEach { assertTrue(MovementRules.canStart(it, light), "$light $it") }
+        }
+    }
+
+    @Test
+    fun theCategoryNotesFollowTheTrafficLight() {
+        val relaxing = listOf(ExerciseCategory.RELAXATION, ExerciseCategory.BREATHING, ExerciseCategory.MEDITATION)
+        relaxing.forEach { assertEquals(CategoryFit.SUGGESTED, MovementRules.categoryFit(it, TrafficLight.RED), "$it") }
+        assertEquals(CategoryFit.FINE, MovementRules.categoryFit(ExerciseCategory.STRETCHING, TrafficLight.RED))
+        assertEquals(CategoryFit.SUGGESTED, MovementRules.categoryFit(ExerciseCategory.STRETCHING, TrafficLight.YELLOW))
+        assertEquals(CategoryFit.SUGGESTED, MovementRules.categoryFit(ExerciseCategory.PELVIC_FLOOR, TrafficLight.YELLOW))
+        assertEquals(CategoryFit.SUGGESTED, MovementRules.categoryFit(ExerciseCategory.STRENGTH, TrafficLight.GREEN))
+        assertEquals(CategoryFit.FINE, MovementRules.categoryFit(ExerciseCategory.MEDITATION, TrafficLight.GREEN))
     }
 }

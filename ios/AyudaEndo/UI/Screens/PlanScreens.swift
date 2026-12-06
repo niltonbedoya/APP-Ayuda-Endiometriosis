@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -396,6 +397,9 @@ private struct MealSheet: View {
 struct MovementScreen: View {
     @State var model: MovementModel
     let onCheckIn: () -> Void
+    /// Kept here, not in the section, so the open category survives a set timer replacing the screen.
+    @State private var openCategory: ExerciseCategoryValue?
+    @State private var pickedPhoto: PhotosPickerItem?
 
     var body: some View {
         ScreenScroll {
@@ -406,9 +410,11 @@ struct MovementScreen: View {
                     TimerCard(timer: timer, controller: model.timer)
                     BodyText(text: L10n.string(.movement_stop))
                 } else {
+                    avatarCard
                     dayCard(day)
                     BodyText(text: L10n.string(.movement_stop))
                     sessionSection
+                    exploreSection(day)
                     // Next to the Personalizar button at the end of the screen, so the answer shows where the user tapped.
                     if let notice = model.notice {
                         SectionCard {
@@ -464,6 +470,102 @@ struct MovementScreen: View {
         }
     }
 
+    /// S8: the avatar at the top of "Ejercicios": the illustrated figure by default, or the user's own photo, picked
+    /// with the system photo picker (no permission). The image is decorative for VoiceOver; the buttons have labels.
+    private var avatarCard: some View {
+        SectionCard {
+            QuestionTitle(text: L10n.string(.avatar_title))
+            HStack {
+                Spacer(minLength: 0)
+                AvatarCircle(photo: model.avatar)
+                Spacer(minLength: 0)
+            }
+            SupportingText(text: L10n.string(.avatar_privacy))
+            if model.avatarFailed {
+                BodyText(text: L10n.string(.avatar_failed))
+            }
+            PhotosPicker(selection: $pickedPhoto, matching: .images, photoLibrary: .shared()) {
+                Text(L10n.string(.avatar_choose))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.vertical, Spacing.md)
+                    .frame(maxWidth: .infinity, minHeight: Targets.minimum)
+                    .foregroundStyle(Color.mPrimary)
+                    .overlay(Capsule().strokeBorder(Color.mOutline, lineWidth: 1))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .onChange(of: pickedPhoto) { _, item in
+                guard let item else { return }
+                Task {
+                    model.dismissPhotoFailure()
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        model.savePhoto(data)
+                    } else {
+                        model.photoUnavailable()
+                    }
+                    pickedPhoto = nil
+                }
+            }
+            if model.avatar != nil {
+                SecondaryButton(text: L10n.string(.avatar_remove)) { model.removePhoto() }
+            }
+        }
+    }
+
+    /// S7: "Explorar por tipo". The six categories, each expandable to its exercises, with a note for today's traffic
+    /// light (without a check-in the day counts as RED). WEL-2: strength is "No recomendada hoy" on a RED day and its
+    /// exercises have no start button; the model refuses to start them too.
+    private func exploreSection(_ day: MovementDay) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            QuestionTitle(text: L10n.string(.explore_title))
+            SupportingText(text: L10n.string(.explore_note_intro))
+            BodyText(text: ExerciseCopy.exploreNote(day.status))
+            ForEach(ExerciseCategoryValue.allCases) { category in
+                categoryCard(category, day)
+            }
+        }
+    }
+
+    private func categoryCard(_ category: ExerciseCategoryValue, _ day: MovementDay) -> some View {
+        let fit = SharedRules.categoryFit(category, checkIn: day.checkIn)
+        let name = ExerciseCopy.categoryName(category)
+        let fitText = ExerciseCopy.fit(fit)
+        let expanded = openCategory == category
+        return SectionCard {
+            Button {
+                openCategory = expanded ? nil : category
+            } label: {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(name)
+                        .font(.headline)
+                        .foregroundStyle(Color.mOnSurface)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(fitText)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.mOnSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: Targets.minimum, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.format(expanded ? .category_collapse_cd : .category_expand_cd, name, fitText))
+            if fit == .notToday {
+                BodyText(text: L10n.string(.category_not_today_reason))
+            }
+            if expanded {
+                BodyText(text: ExerciseCopy.categoryAbout(category))
+                ForEach(SharedRules.categoryExercises(category)) { item in
+                    let startable = SharedRules.canStart(item.exerciseId, checkIn: day.checkIn)
+                    ExerciseCard(item: item, onStart: startable ? { model.startTimer(item.exerciseId) } : nil)
+                }
+            }
+        }
+    }
+
     private func personalizeCard(_ day: MovementDay) -> some View {
         SectionCard {
             QuestionTitle(text: L10n.string(.movement_personalize_title))
@@ -482,7 +584,8 @@ struct MovementScreen: View {
 
 private struct ExerciseCard: View {
     let item: SessionItem
-    let onStart: () -> Void
+    /// `nil` when WEL-2 does not let the exercise start today: no button at all.
+    let onStart: (() -> Void)?
 
     var body: some View {
         let name = ExerciseCopy.name(item.exerciseId)
@@ -503,9 +606,41 @@ private struct ExerciseCard: View {
                     BodyText(text: cue)
                 }
             }
-            SecondaryButton(text: L10n.string(.movement_start), action: onStart)
-                .accessibilityLabel(L10n.format(.movement_start_cd, name))
+            if let onStart {
+                SecondaryButton(text: L10n.string(.movement_start), action: onStart)
+                    .accessibilityLabel(L10n.format(.movement_start_cd, name))
+            }
         }
+    }
+}
+
+/// S8: the avatar circle (96 pt, never below 72): the user's own photo, or the illustrated figure tinted with the
+/// theme. Decorative for VoiceOver.
+private struct AvatarCircle: View {
+    let photo: Data?
+    private let size: CGFloat = 96
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.mSecondaryContainer)
+            if let photo, let image = UIImage(data: photo) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                Image("avatar_default")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(Color.mPrimary)
+                    .padding(Spacing.xs)
+            }
+        }
+        .frame(width: size, height: size)
+        .overlay(Circle().strokeBorder(Color.mOutlineVariant, lineWidth: 1))
+        .accessibilityHidden(true)
     }
 }
 

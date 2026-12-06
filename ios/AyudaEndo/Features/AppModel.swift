@@ -69,6 +69,8 @@ struct AppDependencies {
     let reminderLog: any ReminderLogRepository
     /// The quick note of each calendar date (S4): local only, never given to the gateway or the records export.
     let dayNotes: any DayNoteRepository
+    /// The user's own avatar photo (S8): local only, never given to the gateway or the records export.
+    let avatar: AvatarFile
     /// The pending personal reminder notifications of this data stack.
     let reminderAlerts: ReminderAlertScheduler
     let eraser: any LocalDataEraser
@@ -186,6 +188,7 @@ final class AppModel {
             reminders: container.reminders,
             reminderLog: container.reminderLog,
             dayNotes: container.dayNotes,
+            avatar: container.avatar,
             reminderAlerts: alerts,
             eraser: container.makeEraser(checkInReminder: scheduler, cancelReminderAlerts: { await alerts.cancelAll() }),
             clock: clock,

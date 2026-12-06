@@ -472,6 +472,18 @@ private fun setNutrition(state: NutritionUiState) {
         }
     }
 
+    /** S7 + S8 at 320 dp and 200 %: the avatar buttons, the note and every category header fit and keep 48 dp targets. */
+    @Test
+    fun exploreByTypeAndTheAvatarFitWithLargeText() {
+        setMovement(MovementUiState(loading = false, day = MovementDay(TODAY, TrafficLight.RED, aiConsent = true)))
+
+        assertTargetFits(MovementTags.AVATAR_CHOOSE)
+        assertButtonLabelFits("Elegir foto")
+        rule.onNodeWithTag(MovementTags.EXPLORE_NOTE).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        com.ayudaendo.shared.model.ExerciseCategory.entries.forEach { assertTargetFits(MovementTags.categoryHeader(it.name)) }
+        rule.onNodeWithTag(MovementTags.categoryReason("STRENGTH")).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+    }
+
     @Test
     fun movementWithoutACheckInFitsWithLargeText() {
         container.onboarded()

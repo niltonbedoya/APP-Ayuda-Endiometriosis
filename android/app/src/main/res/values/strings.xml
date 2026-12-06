@@ -455,6 +455,36 @@
     <string name="movement_dismiss">Entendido</string>
     <string name="movement_use_default">Volver a la sesión de hoy</string>
 
+    <!-- "Explorar por tipo": the six categories, a note for the day and the avatar -->
+    <string name="explore_title">Explorar por tipo</string>
+    <string name="explore_note_red">Hoy, mejor relajación, respiración o meditación.</string>
+    <string name="explore_note_yellow">Estiramientos suaves y suelo pélvico van bien en un día moderado.</string>
+    <string name="explore_note_green">Buen día para fuerza si te apetece.</string>
+    <string name="explore_note_intro">Elige según cómo te sientas hoy: cada tipo tiene su momento.</string>
+    <string name="category_relaxation">Relajación</string>
+    <string name="category_breathing">Respiración consciente</string>
+    <string name="category_meditation">Meditación</string>
+    <string name="category_pelvic_floor">Suelo pélvico</string>
+    <string name="category_stretching">Estiramientos</string>
+    <string name="category_strength">Fuerza</string>
+    <string name="category_relaxation_about">Sesiones de relajación para soltar el cuerpo.</string>
+    <string name="category_breathing_about">Aprende a respirar con atención, despacio y sin esfuerzo.</string>
+    <string name="category_meditation_about">Momentos de calma para estar presente.</string>
+    <string name="category_pelvic_floor_about">Fortalecimiento suave del suelo pélvico, con la respiración y sin apretar.</string>
+    <string name="category_stretching_about">Estiramientos suaves, hasta donde te resulte cómodo.</string>
+    <string name="category_strength_about">Ejercicios de fuerza, progresivos y a tu ritmo.</string>
+    <string name="category_fit_suggested">Buena opción para hoy</string>
+    <string name="category_fit_fine">También va bien hoy</string>
+    <string name="category_fit_not_today">No recomendada hoy</string>
+    <string name="category_not_today_reason">Hoy toca ir con calma. La fuerza te espera para un día con más energía; mientras tanto, elige otro tipo.</string>
+    <string name="category_expand_cd">%1$s, %2$s. Toca para ver los ejercicios.</string>
+    <string name="category_collapse_cd">%1$s, %2$s. Toca para ocultar los ejercicios.</string>
+    <string name="avatar_title">Tu avatar</string>
+    <string name="avatar_choose">Elegir foto</string>
+    <string name="avatar_remove">Quitar foto</string>
+    <string name="avatar_privacy">Tu foto se guarda solo en este teléfono. Nunca se envía ni se comparte.</string>
+    <string name="avatar_failed">No hemos podido usar esa foto. Prueba con otra.</string>
+
     <!-- Set timer -->
     <string name="timer_set" tools:ignore="PluralsCandidate">Serie %1$d de %2$d</string>
     <string name="timer_phase_work">Ejercicio</string>
@@ -587,6 +617,54 @@
         <item>De pie con las mancuernas, la espalda larga.</item>
         <item>Lleva la cadera hacia atrás y baja hasta media espinilla.</item>
         <item>Sube al soltar el aire.</item>
+    </string-array>
+    <string name="exercise_extended_exhale_breathing_name">Respiración con exhalación larga</string>
+    <string-array name="exercise_extended_exhale_breathing_cues">
+        <item>Siéntate cómoda, con la espalda larga y los hombros sueltos.</item>
+        <item>Toma aire por la nariz y suelta el aire un poco más despacio.</item>
+        <item>Sin forzar: si te mareas, vuelve a respirar con normalidad.</item>
+    </string-array>
+    <string name="exercise_rib_expansion_breathing_name">Respiración hacia las costillas</string>
+    <string-array name="exercise_rib_expansion_breathing_cues">
+        <item>Siéntate y apoya las manos en las costillas de abajo.</item>
+        <item>Al tomar aire, nota cómo se ensanchan hacia los lados.</item>
+        <item>Suelta el aire despacio y deja que se recojan solas.</item>
+    </string-array>
+    <string name="exercise_supported_rest_pose_name">Descanso con apoyos</string>
+    <string-array name="exercise_supported_rest_pose_cues">
+        <item>Túmbate con un cojín bajo las rodillas y otro bajo la cabeza.</item>
+        <item>Deja los brazos sueltos a los lados.</item>
+        <item>Respira con calma y deja que el cuerpo se apoye.</item>
+    </string-array>
+    <string name="exercise_body_scan_meditation_name">Meditación de recorrido corporal</string>
+    <string-array name="exercise_body_scan_meditation_cues">
+        <item>Túmbate cómoda y cierra los ojos si te apetece.</item>
+        <item>Lleva la atención de los pies a la cabeza, zona a zona.</item>
+        <item>Solo observa lo que notas, sin intentar cambiarlo.</item>
+    </string-array>
+    <string name="exercise_mindful_sitting_name">Meditación sentada</string>
+    <string-array name="exercise_mindful_sitting_cues">
+        <item>Siéntate con la espalda cómoda y las manos sobre las rodillas.</item>
+        <item>Sigue la respiración: cómo entra y cómo sale el aire.</item>
+        <item>Cuando la mente se vaya, vuelve a la respiración sin juzgarte.</item>
+    </string-array>
+    <string name="exercise_loving_kindness_pause_name">Pausa de palabras amables</string>
+    <string-array name="exercise_loving_kindness_pause_cues">
+        <item>Siéntate o túmbate y pon una mano en el pecho.</item>
+        <item>Repítete con cada respiración una frase amable, como «voy a mi ritmo».</item>
+        <item>Quédate con lo que notes, sin esperar nada.</item>
+    </string-array>
+    <string name="exercise_gentle_pelvic_floor_activation_name">Activación suave del suelo pélvico</string>
+    <string-array name="exercise_gentle_pelvic_floor_activation_cues">
+        <item>Boca arriba, con las rodillas dobladas y los pies apoyados.</item>
+        <item>Al soltar el aire, sube suavemente el suelo pélvico, sin apretar.</item>
+        <item>Al tomar aire, suéltalo del todo. Sin empujar ni contener la respiración.</item>
+    </string-array>
+    <string name="exercise_pelvic_tilts_name">Balanceo de pelvis</string>
+    <string-array name="exercise_pelvic_tilts_cues">
+        <item>Boca arriba, con las rodillas dobladas.</item>
+        <item>Al soltar el aire, aplana suavemente la espalda baja contra el suelo.</item>
+        <item>Al tomar aire, deja que vuelva a su curva natural. Movimientos pequeños.</item>
     </string-array>
 
     <!-- "Exportar mis registros" (R4): the user's own records as a PDF or a CSV, never interpreted -->

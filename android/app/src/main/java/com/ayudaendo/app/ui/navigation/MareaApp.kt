@@ -444,6 +444,7 @@ private fun movementViewModel(container: AppContainer): MovementViewModel = Move
         container.clock,
     ),
     clock = container.clock,
+    avatarStore = container.avatarStore,
 )
 
 private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {

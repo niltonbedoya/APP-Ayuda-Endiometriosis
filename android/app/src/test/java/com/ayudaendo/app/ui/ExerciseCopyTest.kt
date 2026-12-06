@@ -24,7 +24,7 @@ class ExerciseCopyTest {
     @Test
     fun everyCatalogIdHasANameAndTwoOrThreeCues() {
         val ids = ExerciseCatalog.DEFAULT.exercises.map { it.id }
-        assertEquals(18, ids.size)
+        assertEquals(26, ids.size)
         ids.forEach { id ->
             val name = required("no name resource for $id", ExerciseCopy.name(id)).let(resources::getString)
             assertTrue("blank name for $id", name.isNotBlank())

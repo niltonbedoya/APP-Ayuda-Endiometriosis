@@ -8,7 +8,7 @@ import XCTest
 final class ExerciseIllustrationTests: XCTestCase {
     func testEveryCatalogIdHasItsOwnIllustrationInTheAppBundle() throws {
         let ids = ExerciseCatalog.Companion.shared.DEFAULT.exercises.map { $0.id }
-        XCTAssertEqual(ids.count, 18)
+        XCTAssertEqual(ids.count, 26)
         for id in ids {
             let name = try XCTUnwrap(ExerciseCopy.illustration(id), "no illustration for \(id)")
             XCTAssertEqual(name, "exercise_\(id)")
@@ -16,6 +16,12 @@ final class ExerciseIllustrationTests: XCTestCase {
             XCTAssertEqual(image.renderingMode, .alwaysTemplate, "\(name) must render as a template to take the theme color")
         }
         XCTAssertEqual(Set(ids.compactMap { ExerciseCopy.illustration($0) }).count, ids.count, "illustrations are distinct")
+    }
+
+    /// S8: the default avatar drawing is in the app's asset catalog and renders as a template.
+    func testTheDefaultAvatarDrawingIsInTheAppBundle() throws {
+        let image = try XCTUnwrap(UIImage(named: "avatar_default", in: .main, with: nil), "no avatar_default asset")
+        XCTAssertEqual(image.renderingMode, .alwaysTemplate)
     }
 
     func testAnUnknownIdHasNoIllustration() {

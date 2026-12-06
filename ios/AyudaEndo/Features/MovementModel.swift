@@ -144,9 +144,12 @@ private struct PersonalSession: Equatable {
     let session: [SessionItem]
 }
 
+/// [fromSession]: started from the day's session (it must stay on screen) or from "Explorar por tipo" (only WEL-2
+/// decides).
 private struct TimerOwner: Equatable {
     let status: TrafficLightValue
     let modality: ModalityValue
+    let fromSession: Bool
 }
 
 @MainActor
@@ -160,6 +163,10 @@ final class MovementModel {
     private(set) var personalized = false
     private(set) var working = false
     private(set) var notice: PersonalizeNoticeValue?
+    /// The user's own avatar photo (JPEG data), or `nil` to show the illustrated figure (S8).
+    private(set) var avatar: Data?
+    /// True when the last picked photo could not be used.
+    private(set) var avatarFailed = false
     /// Follows the clock: the screen calls [refreshToday] when it becomes active and when the day changes.
     private(set) var today: LocalDate
     let timer: SetTimerController
@@ -172,8 +179,11 @@ final class MovementModel {
     @ObservationIgnored private let consents: any ConsentRepository
     @ObservationIgnored private let clock: any AppClock
     @ObservationIgnored private let requestWorkout: RequestWorkout
+    @ObservationIgnored private let avatarFile: AvatarFile
 
     init(dependencies: AppDependencies, timer: SetTimerController = SetTimerController()) {
+        avatarFile = dependencies.avatar
+        avatar = dependencies.avatar.load()
         checkIns = dependencies.checkIns
         consents = dependencies.consents
         clock = dependencies.clock
@@ -190,9 +200,14 @@ final class MovementModel {
 
     /// The timer, only while it belongs to the session on screen.
     var shownTimer: TimerSnapshot? {
-        guard let snapshot = timer.snapshot, let day, timerFor == TimerOwner(status: day.status, modality: day.modality),
-              session.contains(where: { $0.exerciseId == snapshot.exerciseId }) else { return nil }
-        return snapshot
+        guard let snapshot = timer.snapshot, let day, let owner = timerFor,
+              owner.status == day.status, owner.modality == day.modality else { return nil }
+        // WEL-2: a session timer stays only while its exercise is on screen; an explored one only while the shared
+        // rule still lets it start today (no strength exercise once the day turns RED).
+        let allowed = owner.fromSession
+            ? session.contains(where: { $0.exerciseId == snapshot.exerciseId })
+            : SharedRules.canStart(snapshot.exerciseId, checkIn: day.checkIn)
+        return allowed ? snapshot : nil
     }
 
     /// Re-reads the date; a no-op unless the day changed.
@@ -286,12 +301,42 @@ final class MovementModel {
 
     func dismissNotice() { notice = nil }
 
-    /// Only an exercise of the session on screen can be started.
+    /// An exercise of the session on screen, or any catalog exercise "Explorar por tipo" lists, as long as WEL-2
+    /// allows it today: no strength exercise on a RED day or without a check-in (`SharedRules.canStart`).
     func startTimer(_ exerciseId: String) {
-        guard let day, let item = session.first(where: { $0.exerciseId == exerciseId }) else { return }
-        timerFor = TimerOwner(status: day.status, modality: day.modality)
+        guard let day else { return }
+        let fromSession = session.first(where: { $0.exerciseId == exerciseId })
+        let explored = SharedRules.canStart(exerciseId, checkIn: day.checkIn) ? SharedRules.catalogItem(exerciseId) : nil
+        guard let item = fromSession ?? explored else { return }
+        timerFor = TimerOwner(status: day.status, modality: day.modality, fromSession: fromSession != nil)
         timer.start(item)
     }
+
+    /// Saves the picked image as the avatar (downscaled, app-private); an unusable image keeps the previous photo.
+    func savePhoto(_ imageData: Data) {
+        avatarFailed = false
+        if avatarFile.save(imageData) {
+            avatar = avatarFile.load()
+        } else {
+            avatarFailed = true
+        }
+    }
+
+    /// "Quitar foto": deletes the saved photo; the illustrated figure comes back.
+    func removePhoto() {
+        avatarFailed = false
+        do {
+            try avatarFile.delete()
+            avatar = nil
+        } catch {
+            // Not logged (PRIV-1); the photo is still shown, so the user can try again.
+        }
+    }
+
+    func dismissPhotoFailure() { avatarFailed = false }
+
+    /// The picker could not hand over the image: the same calm message as an unusable photo.
+    func photoUnavailable() { avatarFailed = true }
 }
 
 // MARK: - Copy (Android `ExerciseCopy`, `MovementScreen`)
@@ -313,6 +358,46 @@ enum ExerciseCopy {
     static func illustration(_ exerciseId: String) -> String? {
         let name = "exercise_\(exerciseId)"
         return UIImage(named: name, in: .main, with: nil) == nil ? nil : name
+    }
+
+    /// S7: the es-ES name of an "Explorar por tipo" category.
+    static func categoryName(_ category: ExerciseCategoryValue) -> String {
+        switch category {
+        case .relaxation: return L10n.string(.category_relaxation)
+        case .breathing: return L10n.string(.category_breathing)
+        case .meditation: return L10n.string(.category_meditation)
+        case .pelvicFloor: return L10n.string(.category_pelvic_floor)
+        case .stretching: return L10n.string(.category_stretching)
+        case .strength: return L10n.string(.category_strength)
+        }
+    }
+
+    static func categoryAbout(_ category: ExerciseCategoryValue) -> String {
+        switch category {
+        case .relaxation: return L10n.string(.category_relaxation_about)
+        case .breathing: return L10n.string(.category_breathing_about)
+        case .meditation: return L10n.string(.category_meditation_about)
+        case .pelvicFloor: return L10n.string(.category_pelvic_floor_about)
+        case .stretching: return L10n.string(.category_stretching_about)
+        case .strength: return L10n.string(.category_strength_about)
+        }
+    }
+
+    static func fit(_ fit: CategoryFitValue) -> String {
+        switch fit {
+        case .suggested: return L10n.string(.category_fit_suggested)
+        case .fine: return L10n.string(.category_fit_fine)
+        case .notToday: return L10n.string(.category_fit_not_today)
+        }
+    }
+
+    /// The short note of the section, tied to today's traffic light (without a check-in the day counts as RED).
+    static func exploreNote(_ status: TrafficLightValue) -> String {
+        switch status {
+        case .red: return L10n.string(.explore_note_red)
+        case .yellow: return L10n.string(.explore_note_yellow)
+        case .green: return L10n.string(.explore_note_green)
+        }
     }
 
     static func dose(_ item: SessionItem) -> String {

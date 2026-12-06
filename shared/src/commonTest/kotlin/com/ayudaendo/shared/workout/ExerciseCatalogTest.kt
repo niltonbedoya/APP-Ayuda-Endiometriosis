@@ -1,6 +1,7 @@
 package com.ayudaendo.shared.workout
 
 import com.ayudaendo.shared.model.Exercise
+import com.ayudaendo.shared.model.ExerciseCategory
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
@@ -22,16 +23,48 @@ class ExerciseCatalogTest {
         defaultSets: Int = 2,
         maxSets: Int = 3,
     ) = CatalogExercise(
-        id = id, modality = modality, loadTags = loadTags, target = "t", summary = "s",
+        id = id, modality = modality,
+        category = if (modality == Modality.STRENGTH) ExerciseCategory.STRENGTH else ExerciseCategory.STRETCHING, loadTags = loadTags, target = "t", summary = "s",
         dose = ExerciseDose(DoseKind.TIME, 30), defaultSets = defaultSets, maxSets = maxSets, restSeconds = 15,
         videoRef = "catalog/$id",
     )
 
     @Test
-    fun holdsNineExercisesPerModality() {
-        assertEquals(9, catalog.exercises.count { it.modality == Modality.GENTLE })
+    fun holdsTheGentleAndTheStrengthExercises() {
+        assertEquals(17, catalog.exercises.count { it.modality == Modality.GENTLE })
         assertEquals(9, catalog.exercises.count { it.modality == Modality.STRENGTH })
         assertEquals(catalog.exercises.size, catalog.exercises.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun everyCategoryHoldsAtLeastThreeExercises() {
+        for (category in ExerciseCategory.entries) {
+            assertTrue(catalog.byCategory(category).size >= 3, "$category has ${catalog.byCategory(category).size}")
+        }
+        assertEquals(catalog.exercises.size, ExerciseCategory.entries.sumOf { catalog.byCategory(it).size })
+    }
+
+    @Test
+    fun theGentleCategoriesAreGentleWorkWithNoLoadTags() {
+        val gentle = ExerciseCategory.entries.filter { it != ExerciseCategory.STRENGTH }
+        assertEquals(5, gentle.size)
+        for (category in gentle) {
+            catalog.byCategory(category).forEach {
+                assertEquals(Modality.GENTLE, it.modality, it.id)
+                assertEquals(emptyList(), it.loadTags, it.id)
+            }
+        }
+        catalog.byCategory(ExerciseCategory.STRENGTH).forEach { assertEquals(Modality.STRENGTH, it.modality, it.id) }
+    }
+
+    @Test
+    fun aCategoryThatDoesNotMatchTheModalityIsRejected() {
+        assertFailsWith<IllegalArgumentException> {
+            CatalogExercise(
+                id = "x_y", modality = Modality.GENTLE, category = ExerciseCategory.STRENGTH, loadTags = emptyList(), target = "t",
+                summary = "s", dose = ExerciseDose(DoseKind.TIME, 30), defaultSets = 1, maxSets = 1, restSeconds = 0, videoRef = "catalog/x_y",
+            )
+        }
     }
 
     @Test
