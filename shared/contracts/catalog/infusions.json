@@ -1,0 +1,18 @@
+{
+  "catalog_version": "1",
+  "notes": "Everyday culinary infusions (client improvements S10, decision D4). The single source of truth for ids, moment groups and preparation numbers on every side. Display names, taste descriptions and preparation steps are UI copy and live in the apps' string resources, keyed by id. Groups are moments and tastes, never effects on the body: no health claim is made or implied. Only common kitchen plants are listed.",
+  "infusions": [
+    { "id": "chamomile", "group": "AFTER_MEAL", "plant_amount": { "quantity": 1, "unit": "TABLESPOON" }, "water_ml": 250, "water_celsius": 95, "steep_minutes": 5 },
+    { "id": "peppermint", "group": "AFTER_MEAL", "plant_amount": { "quantity": 1, "unit": "TABLESPOON" }, "water_ml": 250, "water_celsius": 90, "steep_minutes": 5 },
+    { "id": "fennel", "group": "AFTER_MEAL", "plant_amount": { "quantity": 1, "unit": "TEASPOON" }, "water_ml": 250, "water_celsius": 100, "steep_minutes": 8 },
+    { "id": "rooibos", "group": "AFTERNOON", "plant_amount": { "quantity": 1, "unit": "TEASPOON" }, "water_ml": 250, "water_celsius": 95, "steep_minutes": 6 },
+    { "id": "lemon_verbena", "group": "AFTERNOON", "plant_amount": { "quantity": 1, "unit": "TABLESPOON" }, "water_ml": 250, "water_celsius": 90, "steep_minutes": 5 },
+    { "id": "poleo_mint", "group": "AFTERNOON", "plant_amount": { "quantity": 1, "unit": "TEASPOON" }, "water_ml": 200, "water_celsius": 90, "steep_minutes": 4 },
+    { "id": "linden", "group": "NIGHT", "plant_amount": { "quantity": 1, "unit": "TABLESPOON" }, "water_ml": 250, "water_celsius": 90, "steep_minutes": 8 },
+    { "id": "lemon_balm", "group": "NIGHT", "plant_amount": { "quantity": 1, "unit": "TABLESPOON" }, "water_ml": 250, "water_celsius": 90, "steep_minutes": 6 },
+    { "id": "lavender", "group": "NIGHT", "plant_amount": { "quantity": 1, "unit": "TEASPOON" }, "water_ml": 250, "water_celsius": 85, "steep_minutes": 4 },
+    { "id": "ginger_lemon", "group": "WARM_SPICED", "plant_amount": { "quantity": 3, "unit": "SLICE" }, "water_ml": 300, "water_celsius": 100, "steep_minutes": 8 },
+    { "id": "cinnamon", "group": "WARM_SPICED", "plant_amount": { "quantity": 1, "unit": "STICK" }, "water_ml": 300, "water_celsius": 100, "steep_minutes": 10 },
+    { "id": "cardamom", "group": "WARM_SPICED", "plant_amount": { "quantity": 2, "unit": "POD" }, "water_ml": 250, "water_celsius": 100, "steep_minutes": 7 }
+  ]
+}

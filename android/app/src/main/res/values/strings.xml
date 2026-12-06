@@ -624,4 +624,131 @@
     <!-- iOS VoiceOver values for its checkbox rows (P10-S3). Compose checkboxes speak their own state; kept for key parity. -->
     <string name="checkbox_checked" tools:ignore="UnusedResources">Marcada</string>
     <string name="checkbox_unchecked" tools:ignore="UnusedResources">Sin marcar</string>
+    <!-- Infusions (S10, decision D4): moments and tastes only, never an effect on the body. Copy per catalog id. -->
+    <string name="infusions_title">Infusiones</string>
+    <string name="infusions_note">Bebidas calientes para acompañar tus comidas y cenas.</string>
+    <string name="infusions_footer">Si tienes dudas sobre alguna planta, consulta a un profesional sanitario.</string>
+    <string name="infusions_how_title">Cómo prepararla</string>
+    <string name="infusions_amount">Cantidad: %1$s</string>
+    <string name="infusions_water">Agua: %1$d ml</string>
+    <string name="infusions_temperature">Temperatura: %1$d °C</string>
+    <string name="infusions_steep">Reposo: %1$d min</string>
+    <string name="infusion_group_after_meal">Después de comer</string>
+    <string name="infusion_group_afternoon">Para la tarde</string>
+    <string name="infusion_group_night">Para la noche</string>
+    <string name="infusion_group_warm_spiced">Cálidas y especiadas</string>
+    <string name="infusion_unit_teaspoon_one">%1$d cucharadita</string>
+    <string name="infusion_unit_teaspoon_other">%1$d cucharaditas</string>
+    <string name="infusion_unit_tablespoon_one">%1$d cucharada</string>
+    <string name="infusion_unit_tablespoon_other">%1$d cucharadas</string>
+    <string name="infusion_unit_slice_one">%1$d rodaja</string>
+    <string name="infusion_unit_slice_other">%1$d rodajas</string>
+    <string name="infusion_unit_stick_one">%1$d rama</string>
+    <string name="infusion_unit_stick_other">%1$d ramas</string>
+    <string name="infusion_unit_pod_one">%1$d vaina</string>
+    <string name="infusion_unit_pod_other">%1$d vainas</string>
+    <string name="infusion_chamomile_name">Manzanilla</string>
+    <string name="infusion_chamomile_taste">Sabor suave y floral, con un aroma dulce que recuerda a la manzana.</string>
+    <string-array name="infusion_chamomile_steps">
+        <item>Calienta el agua hasta que empiece a hervir y apaga el fuego.</item>
+        <item>Pon las flores secas en una taza o en una tetera.</item>
+        <item>Vierte el agua caliente y tapa para que no se escape el aroma.</item>
+        <item>Deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve, con una rodaja de limón si te apetece.</item>
+    </string-array>
+    <string name="infusion_peppermint_name">Menta</string>
+    <string name="infusion_peppermint_taste">Sabor fresco y mentolado, con un aroma intenso y limpio.</string>
+    <string-array name="infusion_peppermint_steps">
+        <item>Calienta el agua y apártala del fuego unos instantes.</item>
+        <item>Aplasta las hojas entre los dedos para liberar su aroma y ponlas en la taza.</item>
+        <item>Vierte el agua caliente y tapa la taza.</item>
+        <item>Deja reposar el tiempo indicado, sin pasarte para que no amargue.</item>
+        <item>Cuela y sirve.</item>
+    </string-array>
+    <string name="infusion_fennel_name">Hinojo</string>
+    <string name="infusion_fennel_taste">Sabor dulce, con un aroma parecido al anís.</string>
+    <string-array name="infusion_fennel_steps">
+        <item>Machaca ligeramente las semillas en un mortero.</item>
+        <item>Ponlas en la taza y vierte el agua recién hervida.</item>
+        <item>Tapa y deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve templada.</item>
+    </string-array>
+    <string name="infusion_rooibos_name">Rooibos</string>
+    <string name="infusion_rooibos_taste">Sabor redondo y ligeramente dulce, con notas de miel y de madera.</string>
+    <string-array name="infusion_rooibos_steps">
+        <item>Calienta el agua hasta que casi hierva.</item>
+        <item>Pon el rooibos en un infusor o directamente en la taza.</item>
+        <item>Vierte el agua y deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve, con un poco de leche o una rodaja de naranja si te apetece.</item>
+    </string-array>
+    <string name="infusion_lemon_verbena_name">Hierbaluisa</string>
+    <string name="infusion_lemon_verbena_taste">Aroma cítrico y fresco, con un sabor delicado a limón.</string>
+    <string-array name="infusion_lemon_verbena_steps">
+        <item>Calienta el agua y apártala del fuego antes de que hierva con fuerza.</item>
+        <item>Pon las hojas en la taza.</item>
+        <item>Vierte el agua caliente y tapa.</item>
+        <item>Deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve.</item>
+    </string-array>
+    <string name="infusion_poleo_mint_name">Poleo menta</string>
+    <string name="infusion_poleo_mint_taste">Sabor fresco y herbal, con un aroma a menta suave.</string>
+    <string-array name="infusion_poleo_mint_steps">
+        <item>Calienta el agua y apártala del fuego.</item>
+        <item>Pon las hojas secas en la taza.</item>
+        <item>Vierte el agua y tapa.</item>
+        <item>Deja reposar el tiempo indicado, que es corto.</item>
+        <item>Cuela y sirve.</item>
+    </string-array>
+    <string name="infusion_linden_name">Tila</string>
+    <string name="infusion_linden_taste">Sabor suave y dulce, con un aroma floral que recuerda a la miel.</string>
+    <string-array name="infusion_linden_steps">
+        <item>Calienta el agua y apártala del fuego.</item>
+        <item>Pon las flores y las brácteas secas en la taza.</item>
+        <item>Vierte el agua caliente y tapa.</item>
+        <item>Deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve, con una cucharadita de miel si te apetece.</item>
+    </string-array>
+    <string name="infusion_lemon_balm_name">Melisa</string>
+    <string name="infusion_lemon_balm_taste">Aroma de limón suave y fresco, con un sabor herbal y delicado.</string>
+    <string-array name="infusion_lemon_balm_steps">
+        <item>Calienta el agua y apártala del fuego.</item>
+        <item>Pon las hojas en la taza.</item>
+        <item>Vierte el agua y tapa para conservar el aroma.</item>
+        <item>Deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve.</item>
+    </string-array>
+    <string name="infusion_lavender_name">Lavanda</string>
+    <string name="infusion_lavender_taste">Aroma floral intenso, con un sabor delicado y ligeramente dulce.</string>
+    <string-array name="infusion_lavender_steps">
+        <item>Calienta el agua sin dejar que hierva a borbotones.</item>
+        <item>Pon las flores secas, de uso culinario, en la taza.</item>
+        <item>Vierte el agua y tapa.</item>
+        <item>Deja reposar el tiempo indicado: un reposo largo da un sabor jabonoso.</item>
+        <item>Cuela y sirve.</item>
+    </string-array>
+    <string name="infusion_ginger_lemon_name">Jengibre con limón</string>
+    <string name="infusion_ginger_lemon_taste">Sabor picante y cítrico, con un aroma vivo y fresco.</string>
+    <string-array name="infusion_ginger_lemon_steps">
+        <item>Pela el jengibre y córtalo en rodajas finas.</item>
+        <item>Ponlo en un cazo con el agua y llévalo a ebullición.</item>
+        <item>Baja el fuego y deja hervir suavemente el tiempo indicado.</item>
+        <item>Apaga el fuego, cuela y exprime una rodaja de limón en la taza.</item>
+        <item>Sirve caliente.</item>
+    </string-array>
+    <string name="infusion_cinnamon_name">Canela</string>
+    <string name="infusion_cinnamon_taste">Sabor dulce y especiado, con un aroma cálido que recuerda a los postres.</string>
+    <string-array name="infusion_cinnamon_steps">
+        <item>Pon la rama de canela en un cazo con el agua.</item>
+        <item>Llévala a ebullición y baja el fuego.</item>
+        <item>Deja cocer suavemente tapada el tiempo indicado.</item>
+        <item>Retira la rama, sirve y añade una rodaja de naranja si te apetece.</item>
+    </string-array>
+    <string name="infusion_cardamom_name">Cardamomo</string>
+    <string name="infusion_cardamom_taste">Sabor especiado y ligeramente cítrico, con un aroma cálido y aromático.</string>
+    <string-array name="infusion_cardamom_steps">
+        <item>Abre las vainas con la parte plana de un cuchillo para que suelten las semillas.</item>
+        <item>Ponlas en un cazo con el agua y llévalas a ebullición.</item>
+        <item>Apaga el fuego, tapa y deja reposar el tiempo indicado.</item>
+        <item>Cuela y sirve caliente.</item>
+    </string-array>
 </resources>

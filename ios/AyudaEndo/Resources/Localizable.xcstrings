@@ -5640,6 +5640,1128 @@
           }
         }
       }
+    },
+    "infusions_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusiones"
+          }
+        }
+      }
+    },
+    "infusions_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebidas calientes para acompañar tus comidas y cenas."
+          }
+        }
+      }
+    },
+    "infusions_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tienes dudas sobre alguna planta, consulta a un profesional sanitario."
+          }
+        }
+      }
+    },
+    "infusions_how_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo prepararla"
+          }
+        }
+      }
+    },
+    "infusions_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cantidad: %1$@"
+          }
+        }
+      }
+    },
+    "infusions_water": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua: %1$lld ml"
+          }
+        }
+      }
+    },
+    "infusions_temperature": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura: %1$lld °C"
+          }
+        }
+      }
+    },
+    "infusions_steep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reposo: %1$lld min"
+          }
+        }
+      }
+    },
+    "infusion_group_after_meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de comer"
+          }
+        }
+      }
+    },
+    "infusion_group_afternoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la tarde"
+          }
+        }
+      }
+    },
+    "infusion_group_night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la noche"
+          }
+        }
+      }
+    },
+    "infusion_group_warm_spiced": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cálidas y especiadas"
+          }
+        }
+      }
+    },
+    "infusion_unit_teaspoon_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharadita"
+          }
+        }
+      }
+    },
+    "infusion_unit_teaspoon_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharaditas"
+          }
+        }
+      }
+    },
+    "infusion_unit_tablespoon_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharada"
+          }
+        }
+      }
+    },
+    "infusion_unit_tablespoon_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharadas"
+          }
+        }
+      }
+    },
+    "infusion_unit_slice_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rodaja"
+          }
+        }
+      }
+    },
+    "infusion_unit_slice_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rodajas"
+          }
+        }
+      }
+    },
+    "infusion_unit_stick_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rama"
+          }
+        }
+      }
+    },
+    "infusion_unit_stick_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ramas"
+          }
+        }
+      }
+    },
+    "infusion_unit_pod_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld vaina"
+          }
+        }
+      }
+    },
+    "infusion_unit_pod_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld vainas"
+          }
+        }
+      }
+    },
+    "infusion_chamomile_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manzanilla"
+          }
+        }
+      }
+    },
+    "infusion_chamomile_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor suave y floral, con un aroma dulce que recuerda a la manzana."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua hasta que empiece a hervir y apaga el fuego."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores secas en una taza o en una tetera."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa para que no se escape el aroma."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con una rodaja de limón si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menta"
+          }
+        }
+      }
+    },
+    "infusion_peppermint_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor fresco y mentolado, con un aroma intenso y limpio."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego unos instantes."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplasta las hojas entre los dedos para liberar su aroma y ponlas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa la taza."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado, sin pasarte para que no amargue."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_fennel_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinojo"
+          }
+        }
+      }
+    },
+    "infusion_fennel_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor dulce, con un aroma parecido al anís."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machaca ligeramente las semillas en un mortero."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlas en la taza y vierte el agua recién hervida."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapa y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve templada."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rooibos"
+          }
+        }
+      }
+    },
+    "infusion_rooibos_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor redondo y ligeramente dulce, con notas de miel y de madera."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua hasta que casi hierva."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon el rooibos en un infusor o directamente en la taza."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con un poco de leche o una rodaja de naranja si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hierbaluisa"
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma cítrico y fresco, con un sabor delicado a limón."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego antes de que hierva con fuerza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poleo menta"
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor fresco y herbal, con un aroma a menta suave."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas secas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado, que es corto."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_linden_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tila"
+          }
+        }
+      }
+    },
+    "infusion_linden_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor suave y dulce, con un aroma floral que recuerda a la miel."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores y las brácteas secas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con una cucharadita de miel si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melisa"
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma de limón suave y fresco, con un sabor herbal y delicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa para conservar el aroma."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_lavender_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavanda"
+          }
+        }
+      }
+    },
+    "infusion_lavender_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma floral intenso, con un sabor delicado y ligeramente dulce."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua sin dejar que hierva a borbotones."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores secas, de uso culinario, en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado: un reposo largo da un sabor jabonoso."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jengibre con limón"
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor picante y cítrico, con un aroma vivo y fresco."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pela el jengibre y córtalo en rodajas finas."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlo en un cazo con el agua y llévalo a ebullición."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja el fuego y deja hervir suavemente el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga el fuego, cuela y exprime una rodaja de limón en la taza."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sirve caliente."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canela"
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor dulce y especiado, con un aroma cálido que recuerda a los postres."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon la rama de canela en un cazo con el agua."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llévala a ebullición y baja el fuego."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja cocer suavemente tapada el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retira la rama, sirve y añade una rodaja de naranja si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardamomo"
+          }
+        }
+      }
+    },
+    "infusion_cardamom_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor especiado y ligeramente cítrico, con un aroma cálido y aromático."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre las vainas con la parte plana de un cuchillo para que suelten las semillas."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlas en un cazo con el agua y llévalas a ebullición."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga el fuego, tapa y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve caliente."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

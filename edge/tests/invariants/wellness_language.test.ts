@@ -18,6 +18,7 @@ const REPO = resolve(import.meta.dirname, '../../..');
 const STRINGS_XML = join(REPO, 'android/app/src/main/res/values/strings.xml');
 const XCSTRINGS = join(REPO, 'ios/AyudaEndo/Resources/Localizable.xcstrings');
 const CATALOG = join(REPO, 'shared/contracts/catalog/exercises.json');
+const INFUSIONS = join(REPO, 'shared/contracts/catalog/infusions.json');
 const STORE_DIR = join(REPO, 'docs/store');
 
 /** The only allowed glossary use: the help page's mandated sentence, by key, with its exact text. */
@@ -174,6 +175,10 @@ describe('WEL-6: no glossary term in user-facing copy', () => {
     expect(violations(jsonStrings(JSON.parse(readFileSync(CATALOG, 'utf8')), 'exercises.json'))).toEqual([]);
   });
 
+  it('the infusion catalog uses none', () => {
+    expect(violations(jsonStrings(JSON.parse(readFileSync(INFUSIONS, 'utf8')), 'infusions.json'))).toEqual([]);
+  });
+
   it('the store listing drafts exist and use none', () => {
     const listings = storeListings();
     expect(listings.length).toBeGreaterThan(0);
@@ -234,5 +239,31 @@ describe('RM4: no drug word in user-facing copy (personal reminders)', () => {
 
   it('the store listing drafts and the public legal texts use none', () => {
     expect(reminderWordViolations([...storeListings(), ...legalTextEntries()])).toEqual([]);
+  });
+});
+
+/**
+ * S10 (decision D4): infusions are described by moment, taste and preparation, never by an effect on the body. The
+ * glossary covers disease and diagnostic terms; these are the health-claim words an infusion section must not use.
+ */
+describe('WEL-6 / D4: the infusion copy makes no health claim', () => {
+  const CLAIM = /digest|depur|detox|limpie|h[ií]gado|hormon|antiinflam|inflamaci|sanar|curar|benefici|propiedad|medicinal|remedio|terap|fitoterapia|suplemento|dosis|f[aá]rmaco|aliv|calmante|relajante|dormir|sue[ñn]o|adelgaz|quemagrasa/i;
+  const infusionEntries = (strings: Map<string, string>): Entry[] => [...strings].filter(([key]) => key.startsWith('infusion'));
+
+  it('the Android infusion strings exist and use none', () => {
+    const entries = infusionEntries(androidStrings());
+    expect(entries.length).toBeGreaterThan(100);
+    expect(entries.filter(([, text]) => CLAIM.test(text))).toEqual([]);
+  });
+
+  it('the iOS infusion strings exist and use none', () => {
+    const entries = infusionEntries(iosStrings());
+    expect(entries.length).toBeGreaterThan(100);
+    expect(entries.filter(([, text]) => CLAIM.test(text))).toEqual([]);
+  });
+
+  it('no plant sold for medicinal effects is in the catalog', () => {
+    const ids = (JSON.parse(readFileSync(INFUSIONS, 'utf8')) as { infusions: { id: string }[] }).infusions.map((i) => i.id);
+    expect(ids.filter((id) => /thistle|dandelion|chasteberry|licorice|wort|senna|star_anise/.test(id))).toEqual([]);
   });
 });
