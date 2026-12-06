@@ -31,7 +31,10 @@ import com.ayudaendo.app.fakes.TODAY
 import com.ayudaendo.app.fakes.pick
 import com.ayudaendo.app.fakes.samplePlan
 import com.ayudaendo.app.fakes.sampleProfile
+import com.ayudaendo.app.R
 import com.ayudaendo.app.ui.navigation.NavTags
+import com.ayudaendo.app.ui.screens.infusions.InfusionCopy
+import com.ayudaendo.app.ui.screens.infusions.InfusionsTags
 import com.ayudaendo.app.ui.screens.calendar.CalendarTags
 import com.ayudaendo.app.ui.screens.checkin.CheckInTags
 import com.ayudaendo.app.ui.screens.export.ExportScreen
@@ -79,6 +82,8 @@ import com.ayudaendo.shared.reminder.ReminderSchedule
 import androidx.test.core.app.ApplicationProvider
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.export.ExportDay
+import com.ayudaendo.shared.infusion.InfusionCatalog
+import com.ayudaendo.shared.infusion.InfusionGroup
 import com.ayudaendo.shared.model.FlowLevel
 import com.ayudaendo.shared.model.CheckIn
 import com.ayudaendo.shared.model.Modality
@@ -358,6 +363,36 @@ private fun setNutrition(state: NutritionUiState) {
         rule.onNodeWithText("(actualmente, Google Gemini)", substring = true, useUnmergedTree = true)
             .performScrollTo().assertTextFits().assertHorizontallyInside(rule)
         assertNavigationFits()
+    }
+
+    /** S10: the Infusiones card and screen at 320 dp and 200 %: the card is a 48 dp target, every card and its texts fit. */
+    @Test
+    fun infusionsFitWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.NUTRITION)
+        rule.onNodeWithTag(NavTags.NUTRITION).performClick()
+        rule.awaitTag(NutritionTags.INFUSIONS)
+        assertActionFits(NutritionTags.INFUSIONS)
+        rule.onNodeWithTag(NutritionTags.INFUSIONS).assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithTag(NutritionTags.INFUSIONS).performClick()
+        rule.awaitTag(InfusionsTags.SCREEN)
+
+        val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
+        InfusionGroup.entries.forEach { group ->
+            rule.onNode(hasText(resources.getString(InfusionCopy.group(group))) and isHeading()).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+        }
+        InfusionCatalog.DEFAULT.infusions.forEach { infusion ->
+            val card = hasTestTag(InfusionsTags.card(infusion.id))
+            rule.onNode(card).performScrollTo().assertHorizontallyInside(rule)
+            val texts = listOf(resources.getString(InfusionCopy.name(infusion.id)!!), resources.getString(InfusionCopy.taste(infusion.id)!!)) +
+                resources.getStringArray(InfusionCopy.steps(infusion.id)!!).mapIndexed { i, step -> "${i + 1}. $step" } +
+                resources.getString(R.string.infusions_steep, infusion.steepMinutes)
+            texts.forEach { text ->
+                rule.onNode(hasText(text) and hasAnyAncestor(card), useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
+            }
+        }
+        rule.onNodeWithText(resources.getString(R.string.infusions_footer), useUnmergedTree = true).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
     }
 
     @Test

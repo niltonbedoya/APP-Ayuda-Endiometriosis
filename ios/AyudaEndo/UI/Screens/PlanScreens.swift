@@ -11,11 +11,14 @@ import UIKit
 /// (HITL) and the one-meal replacement (P5-S3).
 struct NutritionScreen: View {
     @State var model: NutritionModel
+    /// Opens the offline "Infusiones" section (S10).
+    var onOpenInfusions: () -> Void = {}
 
     var body: some View {
         ScreenScroll {
             ScreenTitle(text: L10n.string(.nutrition_title))
             WellnessNotice()
+            InfusionsEntryCard(onOpen: onOpenInfusions)
             if !model.loading {
                 content
             }
@@ -105,6 +108,45 @@ struct NutritionScreen: View {
             SeasonalityCard(notes: plan.seasonality)
             GroceryCard(lines: plan.grocery) { line, checked in Task { await model.setChecked(line, checked: checked) } }
         }
+    }
+}
+
+/// S10 (Android `InfusionsEntryCard`): the way into the offline "Infusiones" section. Always shown, with or without a
+/// menu, because the section is static copy and needs no connection. At least 44 pt tall; the drawing is decorative.
+private struct InfusionsEntryCard: View {
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            SectionCard {
+                HStack(spacing: Spacing.md) {
+                    if let name = InfusionCopy.illustration("chamomile") {
+                        Image(name)
+                            .renderingMode(.template)
+                            .resizable()
+                            .aspectRatio(1.5, contentMode: .fit)
+                            .frame(width: 72)
+                            .foregroundStyle(Color.mPrimary)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(L10n.string(.infusions_title))
+                            .font(.headline)
+                            .foregroundStyle(Color.mOnSurface)
+                            .fixedSize(horizontal: false, vertical: true)
+                        SupportingText(text: L10n.string(.infusions_note))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.forward")
+                        .foregroundStyle(Color.mOnSurfaceVariant)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: Targets.minimum)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("nutrition_infusions")
     }
 }
 
