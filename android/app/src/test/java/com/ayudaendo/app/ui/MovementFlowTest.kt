@@ -146,7 +146,7 @@ class MovementFlowTest {
         rule.setMareaApp(container)
         openMovement()
 
-        rule.onNodeWithText("Aún no has registrado cómo estás hoy").assertIsDisplayed()
+        rule.onNodeWithText("Aún no has registrado cómo estás hoy").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Movimiento suave", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Respiración diafragmática").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Al tomar aire, deja que la tripa suba y el suelo pélvico baje.", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
@@ -171,7 +171,7 @@ class MovementFlowTest {
         rule.setMareaApp(container)
         openMovement()
 
-        rule.onNodeWithText("Buen día", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("Buen día", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Fuerza progresiva", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("(actualmente, Google Gemini)", substring = true).performScrollTo().assertIsDisplayed()
         rule.onNodeWithTag(MovementTags.PERSONALIZE).performScrollTo().assertIsEnabled().performClick()
@@ -235,5 +235,146 @@ class MovementFlowTest {
         rule.awaitText("Has terminado este ejercicio")
         rule.onNodeWithTag(MovementTags.TIMER_CLOSE).performScrollTo().performClick()
         rule.awaitTag(MovementTags.SESSION)
+    }
+
+    /** The traffic light of the screen under test; changing it recomposes the same screen (the open category stays open). */
+    private var dayLight by mutableStateOf<TrafficLight?>(null)
+
+    private fun setDay(light: TrafficLight?, avatar: ByteArray? = null, open: String? = null, actions: com.ayudaendo.app.ui.screens.movement.MovementActions = NoMovementActions) {
+        dayLight = light
+        rule.setContent {
+            MareaTheme {
+                MovementScreen(
+                    MovementUiState(loading = false, day = MovementDay(TODAY, dayLight, aiConsent = true), avatar = avatar),
+                    actions,
+                    onCheckIn = {},
+                    contentPadding = PaddingValues(),
+                )
+            }
+        }
+        if (open != null) rule.onNodeWithTag(MovementTags.categoryHeader(open)).performScrollTo().performClick()
+    }
+
+    /** S7: the six categories show, each with its own name. */
+    @Test
+    fun exploreByTypeListsTheSixCategories() {
+        setDay(TrafficLight.GREEN)
+
+        rule.onNode(hasText("Explorar por tipo") and isHeading()).performScrollTo().assertIsDisplayed()
+        listOf("Relajación", "Respiración consciente", "Meditación", "Suelo pélvico", "Estiramientos", "Fuerza").forEach { name ->
+            rule.onNode(hasText(name) and hasAnyAncestor(hasTestTag(MovementTags.EXPLORE)), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        }
+        com.ayudaendo.shared.model.ExerciseCategory.entries.forEach { rule.onNodeWithTag(MovementTags.category(it.name)).assertExists() }
+        rule.onNodeWithTag(com.ayudaendo.app.ui.components.WellnessNoticeTags.NOTICE).assertExists()
+    }
+
+    @Test
+    fun theNoteFollowsTheTrafficLight() {
+        setDay(TrafficLight.GREEN)
+        listOf(
+            TrafficLight.RED to "Hoy, mejor relajación, respiración o meditación.",
+            TrafficLight.YELLOW to "Estiramientos suaves y suelo pélvico van bien en un día moderado.",
+            TrafficLight.GREEN to "Buen día para fuerza si te apetece.",
+            null to "Hoy, mejor relajación, respiración o meditación.",
+        ).forEach { (light, note) ->
+            dayLight = light
+            rule.onNodeWithTag(MovementTags.EXPLORE_NOTE).performScrollTo().assertTextEquals(note)
+        }
+    }
+
+    @Test
+    fun aCategoryExpandsToItsExercisesWithCuesAndAStartButton() {
+        setDay(TrafficLight.YELLOW, open = "PELVIC_FLOOR")
+
+        listOf("pelvic_floor_relaxation", "gentle_pelvic_floor_activation", "pelvic_tilts").forEach { id ->
+            rule.onNodeWithTag("explore_" + MovementTags.exercise(id)).performScrollTo().assertIsDisplayed()
+            rule.onNodeWithTag("explore_" + MovementTags.start(id)).performScrollTo().assertIsEnabled()
+        }
+        rule.onNodeWithText("Al soltar el aire, sube suavemente el suelo pélvico, sin apretar.", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun startingAnExploredExerciseOpensItsTimer() {
+        val started = mutableListOf<String>()
+        val actions = object : com.ayudaendo.app.ui.screens.movement.MovementActions by NoMovementActions {
+            override fun startTimer(exerciseId: String) {
+                started += exerciseId
+            }
+        }
+        setDay(TrafficLight.RED, open = "MEDITATION", actions = actions)
+
+        rule.onNodeWithTag("explore_" + MovementTags.start("mindful_sitting")).performScrollTo().performClick()
+
+        assertEquals(listOf("mindful_sitting"), started)
+    }
+
+    /** WEL-2: on a RED day (or without a check-in) strength is not recommended and nothing in it can be started. */
+    @Test
+    fun onARedDayStrengthIsNotRecommendedAndItsExercisesCannotBeStarted() {
+        setDay(TrafficLight.GREEN, open = "STRENGTH")
+        for (light in listOf(TrafficLight.RED, null)) {
+            dayLight = light
+
+            rule.onNodeWithTag(MovementTags.categoryFit("STRENGTH"), useUnmergedTree = true).performScrollTo().assertTextEquals("No recomendada hoy")
+            rule.onNodeWithTag(MovementTags.categoryReason("STRENGTH")).performScrollTo().assertIsDisplayed()
+            ExerciseCatalog.DEFAULT.exercises.filter { it.modality == Modality.STRENGTH }.forEach {
+                rule.onNodeWithTag("explore_" + MovementTags.exercise(it.id)).performScrollTo().assertIsDisplayed()
+                rule.onNodeWithTag("explore_" + MovementTags.start(it.id)).assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun onAGreenDayStrengthIsSuggestedAndStartable() {
+        setDay(TrafficLight.GREEN, open = "STRENGTH")
+
+        rule.onNodeWithTag(MovementTags.categoryFit("STRENGTH"), useUnmergedTree = true).performScrollTo().assertTextEquals("Buena opción para hoy")
+        rule.onNodeWithTag(MovementTags.categoryReason("STRENGTH")).assertDoesNotExist()
+        rule.onNodeWithTag("explore_" + MovementTags.start("glute_bridge")).performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun theAvatarShowsTheIllustratedFigureByDefaultAndOnlyOffersChoosing() {
+        setDay(TrafficLight.GREEN)
+
+        rule.onNodeWithTag(MovementTags.AVATAR_DEFAULT, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        rule.onNodeWithTag(MovementTags.AVATAR_PHOTO, useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag(MovementTags.AVATAR_CHOOSE).performScrollTo().assertIsEnabled()
+        rule.onNodeWithText("Elegir foto").assertIsDisplayed()
+        rule.onNodeWithTag(MovementTags.AVATAR_REMOVE).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSavedPhotoShowsInsteadOfTheFigureAndQuitarFotoRemovesIt() {
+        val bitmap = android.graphics.Bitmap.createBitmap(64, 48, android.graphics.Bitmap.Config.ARGB_8888)
+        val jpeg = java.io.ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+        var removed = 0
+        val actions = object : com.ayudaendo.app.ui.screens.movement.MovementActions by NoMovementActions {
+            override fun removePhoto() {
+                removed++
+            }
+        }
+        setDay(TrafficLight.GREEN, avatar = jpeg, actions = actions)
+
+        rule.onNodeWithTag(MovementTags.AVATAR_PHOTO, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        rule.onNodeWithTag(MovementTags.AVATAR_DEFAULT, useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("Quitar foto").performScrollTo().performClick()
+        assertEquals(1, removed)
+    }
+
+    @Test
+    fun theRealStoreFlowShowsASavedPhotoAndRemovingItBringsTheFigureBack() {
+        val bitmap = android.graphics.Bitmap.createBitmap(64, 48, android.graphics.Bitmap.Config.ARGB_8888)
+        val png = java.io.ByteArrayOutputStream().also { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        runBlocking { container.avatarStore.save { java.io.ByteArrayInputStream(png) } }
+        rule.setMareaApp(container)
+        openMovement()
+
+        rule.awaitTag(MovementTags.AVATAR_PHOTO)
+        rule.onNodeWithText("Quitar foto").performScrollTo().performClick()
+        rule.awaitTag(MovementTags.AVATAR_DEFAULT)
+        assertEquals(null, container.avatarStore.photo.value)
     }
 }

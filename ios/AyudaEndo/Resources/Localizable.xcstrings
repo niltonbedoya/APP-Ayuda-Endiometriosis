@@ -3473,6 +3473,314 @@
         }
       }
     },
+    "explore_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorar por tipo"
+          }
+        }
+      }
+    },
+    "explore_note_red": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy, mejor relajación, respiración o meditación."
+          }
+        }
+      }
+    },
+    "explore_note_yellow": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos suaves y suelo pélvico van bien en un día moderado."
+          }
+        }
+      }
+    },
+    "explore_note_green": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buen día para fuerza si te apetece."
+          }
+        }
+      }
+    },
+    "explore_note_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige según cómo te sientas hoy: cada tipo tiene su momento."
+          }
+        }
+      }
+    },
+    "category_relaxation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relajación"
+          }
+        }
+      }
+    },
+    "category_breathing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración consciente"
+          }
+        }
+      }
+    },
+    "category_meditation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación"
+          }
+        }
+      }
+    },
+    "category_pelvic_floor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelo pélvico"
+          }
+        }
+      }
+    },
+    "category_stretching": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos"
+          }
+        }
+      }
+    },
+    "category_strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza"
+          }
+        }
+      }
+    },
+    "category_relaxation_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones de relajación para soltar el cuerpo."
+          }
+        }
+      }
+    },
+    "category_breathing_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprende a respirar con atención, despacio y sin esfuerzo."
+          }
+        }
+      }
+    },
+    "category_meditation_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Momentos de calma para estar presente."
+          }
+        }
+      }
+    },
+    "category_pelvic_floor_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortalecimiento suave del suelo pélvico, con la respiración y sin apretar."
+          }
+        }
+      }
+    },
+    "category_stretching_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos suaves, hasta donde te resulte cómodo."
+          }
+        }
+      }
+    },
+    "category_strength_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicios de fuerza, progresivos y a tu ritmo."
+          }
+        }
+      }
+    },
+    "category_fit_suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buena opción para hoy"
+          }
+        }
+      }
+    },
+    "category_fit_fine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También va bien hoy"
+          }
+        }
+      }
+    },
+    "category_fit_not_today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recomendada hoy"
+          }
+        }
+      }
+    },
+    "category_not_today_reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy toca ir con calma. La fuerza te espera para un día con más energía; mientras tanto, elige otro tipo."
+          }
+        }
+      }
+    },
+    "category_expand_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Toca para ver los ejercicios."
+          }
+        }
+      }
+    },
+    "category_collapse_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Toca para ocultar los ejercicios."
+          }
+        }
+      }
+    },
+    "avatar_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu avatar"
+          }
+        }
+      }
+    },
+    "avatar_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir foto"
+          }
+        }
+      }
+    },
+    "avatar_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar foto"
+          }
+        }
+      }
+    },
+    "avatar_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto se guarda solo en este teléfono. Nunca se envía ni se comparte."
+          }
+        }
+      }
+    },
+    "avatar_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido usar esa foto. Prueba con otra."
+          }
+        }
+      }
+    },
     "timer_set": {
       "extractionState": "manual",
       "localizations": {
@@ -4449,6 +4757,358 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sube al soltar el aire."
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración con exhalación larga"
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate cómoda, con la espalda larga y los hombros sueltos."
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toma aire por la nariz y suelta el aire un poco más despacio."
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin forzar: si te mareas, vuelve a respirar con normalidad."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración hacia las costillas"
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate y apoya las manos en las costillas de abajo."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, nota cómo se ensanchan hacia los lados."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta el aire despacio y deja que se recojan solas."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso con apoyos"
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate con un cojín bajo las rodillas y otro bajo la cabeza."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja los brazos sueltos a los lados."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira con calma y deja que el cuerpo se apoye."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación de recorrido corporal"
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate cómoda y cierra los ojos si te apetece."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva la atención de los pies a la cabeza, zona a zona."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo observa lo que notas, sin intentar cambiarlo."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación sentada"
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate con la espalda cómoda y las manos sobre las rodillas."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue la respiración: cómo entra y cómo sale el aire."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando la mente se vaya, vuelve a la respiración sin juzgarte."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa de palabras amables"
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate o túmbate y pon una mano en el pecho."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repítete con cada respiración una frase amable, como «voy a mi ritmo»."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quédate con lo que notes, sin esperar nada."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activación suave del suelo pélvico"
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas y los pies apoyados."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al soltar el aire, sube suavemente el suelo pélvico, sin apretar."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, suéltalo del todo. Sin empujar ni contener la respiración."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanceo de pelvis"
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al soltar el aire, aplana suavemente la espalda baja contra el suelo."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, deja que vuelva a su curva natural. Movimientos pequeños."
           }
         }
       }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Health data must never leave the device through cloud backup or device transfer (PRIV-1). -->
+<!-- Health data must never leave the device through cloud backup or device transfer (PRIV-1). The "file" domain
+     is app-private filesDir, which also holds the avatar photo (avatar/avatar.jpg, S8): excluded here as a whole. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

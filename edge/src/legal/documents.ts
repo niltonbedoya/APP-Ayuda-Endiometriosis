@@ -85,6 +85,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'La hora del recordatorio diario, si lo activas, se guarda también en el teléfono.',
         'Los recordatorios personales que creas (el nombre que les pones, sus horas, sus días y su aviso) y su historial se guardan cifrados, igual que tus registros, y nunca se envían a nuestro servidor. Solo salen del teléfono si exportas su PDF y lo compartes tú.',
         'Las notas del día son textos libres que escribes tú para una fecha concreta, de hasta 500 caracteres. Se guardan cifradas, igual que tus registros, solo en tu teléfono; nunca se envían a nuestro servidor y no forman parte de «Exportar mis registros». Evita escribir en ellas datos de otras personas.',
+        'Si lo deseas, puedes poner una foto tuya como avatar en la pantalla Ejercicios. La eliges con el selector de fotos del sistema, sin dar acceso a tu galería, y la app solo guarda una copia reducida en su almacenamiento privado de este teléfono. Esa foto nunca se envía a nuestro servidor, no se incluye en las copias de seguridad ni en «Exportar mis registros», y puedes quitarla cuando quieras con «Quitar foto».',
       ],
     },
     {
@@ -145,7 +146,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         {
           list: [
             'acceso y portabilidad: «Exportar mis registros» en Ajustes crea un PDF o un CSV con tus registros diarios;',
-            'supresión: «Borrar todos mis datos» en Ajustes elimina de este teléfono tus registros, tu perfil, tu menú, tus recordatorios y su historial, tus notas del día y tu consentimiento, al momento;',
+            'supresión: «Borrar todos mis datos» en Ajustes elimina de este teléfono tus registros, tu perfil, tu menú, tus recordatorios y su historial, tus notas del día y tu consentimiento, además de tu foto de avatar, al momento;',
             'retirada del consentimiento: borrar tus datos retira tu consentimiento, y desde entonces la app no envía nada.',
           ],
         },

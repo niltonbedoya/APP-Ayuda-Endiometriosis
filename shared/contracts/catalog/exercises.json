@@ -5,6 +5,7 @@
     {
       "id": "diaphragmatic_breathing",
       "modality": "GENTLE",
+      "category": "BREATHING",
       "load_tags": [],
       "target": "diaphragm and pelvic floor coordination",
       "summary": "Lying on the back, knees bent, slow belly breathing that lets the pelvic floor drop on the inhale.",
@@ -17,6 +18,7 @@
     {
       "id": "pelvic_floor_relaxation",
       "modality": "GENTLE",
+      "category": "PELVIC_FLOOR",
       "load_tags": [],
       "target": "relaxation with the breath",
       "summary": "Lying with the knees supported, gentle release of the pelvic floor timed with the exhale, no squeezing.",
@@ -29,6 +31,7 @@
     {
       "id": "childs_pose",
       "modality": "GENTLE",
+      "category": "STRETCHING",
       "load_tags": [],
       "target": "gentle back and hip mobility",
       "summary": "Kneeling, hips back towards the heels, arms forward, a cushion under the chest if needed.",
@@ -41,6 +44,7 @@
     {
       "id": "supine_knee_rock",
       "modality": "GENTLE",
+      "category": "STRETCHING",
       "load_tags": [],
       "target": "gentle back and hip mobility",
       "summary": "Lying on the back, knees bent and together, slow small rocks from side to side within comfort.",
@@ -53,6 +57,7 @@
     {
       "id": "cat_cow",
       "modality": "GENTLE",
+      "category": "STRETCHING",
       "load_tags": [],
       "target": "spinal mobility",
       "summary": "On hands and knees, slow rounding and gentle arching of the back with the breath, small range.",
@@ -65,6 +70,7 @@
     {
       "id": "supported_butterfly",
       "modality": "GENTLE",
+      "category": "RELAXATION",
       "load_tags": [],
       "target": "hip and pelvic floor release",
       "summary": "Lying on the back, soles of the feet together, knees resting on cushions, slow breathing.",
@@ -77,6 +83,7 @@
     {
       "id": "legs_up_the_wall",
       "modality": "GENTLE",
+      "category": "RELAXATION",
       "load_tags": [],
       "target": "relaxation and lower back release",
       "summary": "Lying on the back with the legs resting up a wall, a folded towel under the hips if comfortable.",
@@ -89,6 +96,7 @@
     {
       "id": "glute_ball_release",
       "modality": "GENTLE",
+      "category": "STRETCHING",
       "load_tags": [],
       "target": "gentle self-massage of the glutes",
       "summary": "Lying or standing against a wall with a soft ball under one buttock, slow pressure that stays comfortable.",
@@ -101,6 +109,7 @@
     {
       "id": "supine_piriformis_stretch",
       "modality": "GENTLE",
+      "category": "STRETCHING",
       "load_tags": [],
       "target": "deep hip rotator stretch",
       "summary": "Lying on the back, ankle crossed over the opposite knee, gentle pull of the lower leg towards the chest.",
@@ -111,8 +120,113 @@
       "video_ref": "catalog/supine_piriformis_stretch"
     },
     {
+      "id": "extended_exhale_breathing",
+      "modality": "GENTLE",
+      "category": "BREATHING",
+      "load_tags": [],
+      "target": "calming breath rhythm",
+      "summary": "Seated or lying, breathe in through the nose and let the out-breath run a little longer, easy and unforced.",
+      "dose": { "kind": "TIME", "amount": 60 },
+      "default_sets": 2,
+      "max_sets": 4,
+      "rest_seconds": 20,
+      "video_ref": "catalog/extended_exhale_breathing"
+    },
+    {
+      "id": "rib_expansion_breathing",
+      "modality": "GENTLE",
+      "category": "BREATHING",
+      "load_tags": [],
+      "target": "rib cage and side breathing",
+      "summary": "Seated, hands on the lower ribs, breathe so the ribs widen sideways under the hands, slow and relaxed.",
+      "dose": { "kind": "TIME", "amount": 60 },
+      "default_sets": 2,
+      "max_sets": 4,
+      "rest_seconds": 20,
+      "video_ref": "catalog/rib_expansion_breathing"
+    },
+    {
+      "id": "supported_rest_pose",
+      "modality": "GENTLE",
+      "category": "RELAXATION",
+      "load_tags": [],
+      "target": "full body rest",
+      "summary": "Lying on the back with a cushion under the knees and a small one under the head, arms loose, letting the body be held.",
+      "dose": { "kind": "TIME", "amount": 120 },
+      "default_sets": 1,
+      "max_sets": 2,
+      "rest_seconds": 20,
+      "video_ref": "catalog/supported_rest_pose"
+    },
+    {
+      "id": "body_scan_meditation",
+      "modality": "GENTLE",
+      "category": "MEDITATION",
+      "load_tags": [],
+      "target": "body awareness",
+      "summary": "Lying down, move the attention slowly from the feet to the head, noticing each area without trying to change it.",
+      "dose": { "kind": "TIME", "amount": 180 },
+      "default_sets": 1,
+      "max_sets": 2,
+      "rest_seconds": 20,
+      "video_ref": "catalog/body_scan_meditation"
+    },
+    {
+      "id": "mindful_sitting",
+      "modality": "GENTLE",
+      "category": "MEDITATION",
+      "load_tags": [],
+      "target": "attention on the breath",
+      "summary": "Seated comfortably, follow the breath and gently return to it each time the mind wanders.",
+      "dose": { "kind": "TIME", "amount": 120 },
+      "default_sets": 1,
+      "max_sets": 3,
+      "rest_seconds": 20,
+      "video_ref": "catalog/mindful_sitting"
+    },
+    {
+      "id": "loving_kindness_pause",
+      "modality": "GENTLE",
+      "category": "MEDITATION",
+      "load_tags": [],
+      "target": "kind attention",
+      "summary": "Seated or lying, repeat a few kind words to yourself in rhythm with the breath.",
+      "dose": { "kind": "TIME", "amount": 120 },
+      "default_sets": 1,
+      "max_sets": 2,
+      "rest_seconds": 20,
+      "video_ref": "catalog/loving_kindness_pause"
+    },
+    {
+      "id": "gentle_pelvic_floor_activation",
+      "modality": "GENTLE",
+      "category": "PELVIC_FLOOR",
+      "load_tags": [],
+      "target": "pelvic floor awareness with the breath",
+      "summary": "Lying with the knees bent, a soft lift of the pelvic floor on the exhale and a full release on the inhale, no straining.",
+      "dose": { "kind": "REPS", "amount": 6 },
+      "default_sets": 2,
+      "max_sets": 3,
+      "rest_seconds": 20,
+      "video_ref": "catalog/gentle_pelvic_floor_activation"
+    },
+    {
+      "id": "pelvic_tilts",
+      "modality": "GENTLE",
+      "category": "PELVIC_FLOOR",
+      "load_tags": [],
+      "target": "gentle pelvic mobility",
+      "summary": "Lying with the knees bent, slowly rock the pelvis to flatten and release the lower back with the breath, small range.",
+      "dose": { "kind": "REPS", "amount": 8 },
+      "default_sets": 2,
+      "max_sets": 4,
+      "rest_seconds": 20,
+      "video_ref": "catalog/pelvic_tilts"
+    },
+    {
       "id": "glute_bridge",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "glutes and posterior chain",
       "summary": "Lying on the back, knees bent, lift the hips with the exhale and lower slowly.",
@@ -125,6 +239,7 @@
     {
       "id": "bird_dog",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "trunk stability",
       "summary": "On hands and knees, reach the opposite arm and leg long without arching, alternate sides.",
@@ -137,6 +252,7 @@
     {
       "id": "side_lying_clam",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "hip abductors",
       "summary": "Lying on the side, knees bent, open the top knee without rolling the pelvis back.",
@@ -149,6 +265,7 @@
     {
       "id": "dead_bug",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "deep core with low abdominal pressure",
       "summary": "Lying on the back, arms up and knees over the hips, lower the opposite arm and leg slowly while breathing out.",
@@ -161,6 +278,7 @@
     {
       "id": "bodyweight_squat",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "legs",
       "summary": "Feet hip-width apart, sit back towards a chair and stand up with the exhale.",
@@ -173,6 +291,7 @@
     {
       "id": "wall_push_up",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "chest and arms",
       "summary": "Hands on a wall at shoulder height, bend and straighten the elbows with the body in one line.",
@@ -185,6 +304,7 @@
     {
       "id": "band_row",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": [],
       "target": "upper back",
       "summary": "Seated or standing, pull an elastic band towards the ribs, shoulders down, and return slowly.",
@@ -197,6 +317,7 @@
     {
       "id": "forearm_plank",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": ["HIGH_INTRA_ABDOMINAL_PRESSURE"],
       "target": "trunk endurance",
       "summary": "On the forearms and knees or toes, body in one line, breathing steadily without holding the breath.",
@@ -209,6 +330,7 @@
     {
       "id": "dumbbell_romanian_deadlift",
       "modality": "STRENGTH",
+      "category": "STRENGTH",
       "load_tags": ["HEAVY_LOAD", "HIGH_INTRA_ABDOMINAL_PRESSURE"],
       "target": "hamstrings and glutes",
       "summary": "Standing with dumbbells, hinge at the hips with a long back, lower to mid-shin and stand up.",

@@ -4,6 +4,7 @@ import com.ayudaendo.shared.gateway.GatewayFailure
 import com.ayudaendo.shared.model.AgentArtifact
 import com.ayudaendo.shared.model.AgentResponse
 import com.ayudaendo.shared.model.Exercise
+import com.ayudaendo.shared.model.ExerciseCategory
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
 import com.ayudaendo.shared.model.TrafficLight
@@ -49,6 +50,9 @@ sealed interface WorkoutOutcome {
     data object Unavailable : WorkoutOutcome
 }
 
+/** How well a category suits today: the note the "Explorar por tipo" section shows next to it. */
+enum class CategoryFit { SUGGESTED, FINE, NOT_TODAY }
+
 /** The movement day rules (P6-S5), from today's stored traffic light (`null` without a check-in today). */
 object MovementRules {
     /** Without a check-in today the day counts as RED: the conservative gentle session. */
@@ -59,6 +63,33 @@ object MovementRules {
 
     /** "Personalizar" sends today's check-in, so it needs one and the current AI-data consent. */
     fun canPersonalize(checkIn: TrafficLight?, aiConsent: Boolean): Boolean = checkIn != null && aiConsent
+
+    /**
+     * WEL-2: whether an exercise may be started today. Gentle work (relaxation, breathing, meditation, pelvic floor,
+     * stretching) is always fine; strength work only on a day whose modality is STRENGTH, so on a RED day (or without a
+     * check-in) no strength exercise can be started from the category list either.
+     */
+    fun canStart(exercise: CatalogExercise, checkIn: TrafficLight?): Boolean = canStart(exercise.category, checkIn)
+
+    /** Whether the category as a whole can be started today (the same rule as [canStart]). */
+    fun canStart(category: ExerciseCategory, checkIn: TrafficLight?): Boolean =
+        category.modality == Modality.GENTLE || modality(checkIn) == Modality.STRENGTH
+
+    /** The informative note for a category: what suits the day, from how the user feels (traffic light). */
+    fun categoryFit(category: ExerciseCategory, checkIn: TrafficLight?): CategoryFit {
+        if (!canStart(category, checkIn)) return CategoryFit.NOT_TODAY
+        return when (status(checkIn)) {
+            TrafficLight.RED -> when (category) {
+                ExerciseCategory.RELAXATION, ExerciseCategory.BREATHING, ExerciseCategory.MEDITATION -> CategoryFit.SUGGESTED
+                else -> CategoryFit.FINE
+            }
+            TrafficLight.YELLOW -> when (category) {
+                ExerciseCategory.STRETCHING, ExerciseCategory.PELVIC_FLOOR -> CategoryFit.SUGGESTED
+                else -> CategoryFit.FINE
+            }
+            TrafficLight.GREEN -> if (category == ExerciseCategory.STRENGTH) CategoryFit.SUGGESTED else CategoryFit.FINE
+        }
+    }
 
     /** The offline default session for the day: no network and no consent needed. */
     fun defaultSession(checkIn: TrafficLight?, catalog: ExerciseCatalog): List<SessionExercise> =

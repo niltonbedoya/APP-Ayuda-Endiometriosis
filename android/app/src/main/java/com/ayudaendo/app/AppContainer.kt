@@ -3,6 +3,7 @@ package com.ayudaendo.app
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.ayudaendo.app.data.DeviceDataEraser
+import com.ayudaendo.app.data.avatar.FileAvatarStore
 import com.ayudaendo.app.data.crypto.KeystoreKeyWrapper
 import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.db.AppDatabase
@@ -26,6 +27,7 @@ import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
 import com.ayudaendo.app.domain.port.DayNoteRepository
+import com.ayudaendo.app.domain.port.AvatarStore
 import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.PersonalReminderRepository
@@ -50,6 +52,9 @@ interface AppContainer {
     val reminderSettings: ReminderSettings
     val reminderScheduler: ReminderScheduler
     val dataEraser: LocalDataEraser
+
+    /** The user's own avatar photo (S8): app-private, never sent, never backed up, erased with the rest. */
+    val avatarStore: AvatarStore
     val nutritionPlans: NutritionPlanRepository
 
     /** One lock for every read-modify-write of the active plan (accept and grocery ticks), shared by all screens. */
@@ -128,6 +133,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val dayNotes: DayNoteRepository by lazy { RoomDayNoteRepository(database.dayNoteDao(), clock) }
 
+    override val avatarStore: AvatarStore by lazy { FileAvatarStore(FileAvatarStore.dirIn(context.filesDir)) }
+
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(
             // Opened only while erasing; if it cannot be opened or cleared, the files are still deleted.
@@ -140,6 +147,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             deleteDatabaseFiles = { context.deleteDatabase(AppDatabase.NAME) },
             // An export left behind by an interrupted share.
             deleteCachedFiles = { ExportFiles.deleteAll(context) },
+            // Deleted from disk even when the store was never opened, so a photo from an earlier run goes too.
+            deleteAvatar = { FileAvatarStore.deleteFiles(FileAvatarStore.dirIn(context.filesDir)) },
         )
     }
 

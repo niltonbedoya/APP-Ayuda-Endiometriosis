@@ -142,6 +142,11 @@ enum KotlinBuilder {
         try pick(v, [Modality.strength, Modality.gentle]) { $0.name }
     }
 
+    static func exerciseCategory(_ v: Any?) throws -> ExerciseCategory {
+        try pick(v, [ExerciseCategory.relaxation, ExerciseCategory.breathing, ExerciseCategory.meditation,
+                     ExerciseCategory.pelvicFloor, ExerciseCategory.stretching, ExerciseCategory.strength]) { $0.name }
+    }
+
     static func loadTag(_ v: Any?) throws -> LoadTag {
         try pick(v, [LoadTag.heavyLoad, LoadTag.highIntraAbdominalPressure, LoadTag.highIntensity, LoadTag.impact]) { $0.name }
     }
@@ -329,6 +334,7 @@ enum KotlinBuilder {
         return CatalogExercise(
             id: id,
             modality: try modality(o["modality"]),
+            category: try exerciseCategory(o["category"]),
             loadTags: try list(o["load_tags"], loadTag),
             target: try string(o["target"]),
             summary: try string(o["summary"]),

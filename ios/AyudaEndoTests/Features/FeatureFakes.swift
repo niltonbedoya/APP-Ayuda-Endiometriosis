@@ -312,6 +312,10 @@ final class FakeApp {
     let reminders = FakeReminders()
     let reminderLog = FakeReminderLog()
     let dayNotes = FakeDayNotes()
+    /// A folder of its own under the test run's temporary directory, so no test sees another test's photo.
+    let avatar = AvatarFile(
+        directory: FileManager.default.temporaryDirectory.appendingPathComponent("avatar-" + UUID().uuidString, isDirectory: true)
+    )
     let reminderCenter = FakeReminderCenter()
     var clock = FixedClock()
     /// A folder of its own under the test run's temporary directory, so no test sees another test's export.
@@ -334,6 +338,7 @@ final class FakeApp {
             reminders: reminders,
             reminderLog: reminderLog,
             dayNotes: dayNotes,
+            avatar: avatar,
             reminderAlerts: ReminderAlertScheduler(reminders: reminders, center: reminderCenter, clock: clock),
             eraser: eraser,
             clock: clock,

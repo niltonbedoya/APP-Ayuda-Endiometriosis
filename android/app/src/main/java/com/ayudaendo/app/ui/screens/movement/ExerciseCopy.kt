@@ -4,6 +4,7 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.ayudaendo.app.R
+import com.ayudaendo.shared.model.ExerciseCategory
 
 /**
  * es-ES display copy per catalog id (P6-S1): the name, 2–3 posture cues and a drawing of the key position (S1,
@@ -33,6 +34,14 @@ object ExerciseCopy {
         "band_row" to Copy(R.string.exercise_band_row_name, R.array.exercise_band_row_cues, R.drawable.exercise_band_row),
         "forearm_plank" to Copy(R.string.exercise_forearm_plank_name, R.array.exercise_forearm_plank_cues, R.drawable.exercise_forearm_plank),
         "dumbbell_romanian_deadlift" to Copy(R.string.exercise_dumbbell_romanian_deadlift_name, R.array.exercise_dumbbell_romanian_deadlift_cues, R.drawable.exercise_dumbbell_romanian_deadlift),
+        "extended_exhale_breathing" to Copy(R.string.exercise_extended_exhale_breathing_name, R.array.exercise_extended_exhale_breathing_cues, R.drawable.exercise_extended_exhale_breathing),
+        "rib_expansion_breathing" to Copy(R.string.exercise_rib_expansion_breathing_name, R.array.exercise_rib_expansion_breathing_cues, R.drawable.exercise_rib_expansion_breathing),
+        "supported_rest_pose" to Copy(R.string.exercise_supported_rest_pose_name, R.array.exercise_supported_rest_pose_cues, R.drawable.exercise_supported_rest_pose),
+        "body_scan_meditation" to Copy(R.string.exercise_body_scan_meditation_name, R.array.exercise_body_scan_meditation_cues, R.drawable.exercise_body_scan_meditation),
+        "mindful_sitting" to Copy(R.string.exercise_mindful_sitting_name, R.array.exercise_mindful_sitting_cues, R.drawable.exercise_mindful_sitting),
+        "loving_kindness_pause" to Copy(R.string.exercise_loving_kindness_pause_name, R.array.exercise_loving_kindness_pause_cues, R.drawable.exercise_loving_kindness_pause),
+        "gentle_pelvic_floor_activation" to Copy(R.string.exercise_gentle_pelvic_floor_activation_name, R.array.exercise_gentle_pelvic_floor_activation_cues, R.drawable.exercise_gentle_pelvic_floor_activation),
+        "pelvic_tilts" to Copy(R.string.exercise_pelvic_tilts_name, R.array.exercise_pelvic_tilts_cues, R.drawable.exercise_pelvic_tilts),
     )
 
     @StringRes
@@ -44,4 +53,24 @@ object ExerciseCopy {
     /** A decorative line drawing tinted with the theme; it never replaces the cues. */
     @DrawableRes
     fun illustration(exerciseId: String): Int? = COPY[exerciseId]?.illustration
+
+    @StringRes
+    fun categoryName(category: ExerciseCategory): Int = when (category) {
+        ExerciseCategory.RELAXATION -> R.string.category_relaxation
+        ExerciseCategory.BREATHING -> R.string.category_breathing
+        ExerciseCategory.MEDITATION -> R.string.category_meditation
+        ExerciseCategory.PELVIC_FLOOR -> R.string.category_pelvic_floor
+        ExerciseCategory.STRETCHING -> R.string.category_stretching
+        ExerciseCategory.STRENGTH -> R.string.category_strength
+    }
+
+    @StringRes
+    fun categoryAbout(category: ExerciseCategory): Int = when (category) {
+        ExerciseCategory.RELAXATION -> R.string.category_relaxation_about
+        ExerciseCategory.BREATHING -> R.string.category_breathing_about
+        ExerciseCategory.MEDITATION -> R.string.category_meditation_about
+        ExerciseCategory.PELVIC_FLOOR -> R.string.category_pelvic_floor_about
+        ExerciseCategory.STRETCHING -> R.string.category_stretching_about
+        ExerciseCategory.STRENGTH -> R.string.category_strength_about
+    }
 }

@@ -27,7 +27,7 @@ Answers for Play Console, **App content → Data safety**. They come from the da
 | App activity → Other user-generated content (the dish message, and the active menu sent with it) | Yes | No (Yes while on Gemini's free tier) | Yes | Optional | App functionality |
 | Device or other IDs (the random install id inside the install token) | Yes | No | No: the token is kept on the device for 30 days, and Cloudflare keeps rate-limit counters | Required for any request to the edge | Fraud prevention, security, and compliance |
 
-Not collected, so leave them unchecked: Location, Personal info, Financial info, Messages, Photos and videos, Audio, Files and docs, Calendar, Contacts, App interactions, Web browsing, App info and performance (no crash reporter, no analytics SDK).
+Not collected, so leave them unchecked: Location, Personal info, Financial info, Messages, Photos and videos (the optional avatar photo is picked with the system photo picker, stays in app-private storage on the device and is never sent, so it is not collected), Audio, Files and docs, Calendar, Contacts, App interactions, Web browsing, App info and performance (no crash reporter, no analytics SDK).
 
 ## Points to confirm in the console
 

@@ -21,12 +21,30 @@ describe('P6-S1 exercise catalog', () => {
     expect(EXERCISE_CATALOG.default_sessions).toStrictEqual(raw.default_sessions);
   });
 
-  it('holds 9 gentle and 9 strength exercises with valid, unique ids', () => {
+  it('holds 17 gentle and 9 strength exercises with valid, unique ids', () => {
     const ids = EXERCISE_CATALOG.exercises.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(ExerciseIdSchema.safeParse(id).success, id).toBe(true);
-    expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE')).toHaveLength(9);
+    expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'GENTLE')).toHaveLength(17);
     expect(EXERCISE_CATALOG.exercises.filter((entry) => entry.modality === 'STRENGTH')).toHaveLength(9);
+  });
+
+  it('gives every category at least 3 exercises, and no gentle category carries a load tag (WEL-2)', () => {
+    for (const category of ['RELAXATION', 'BREATHING', 'MEDITATION', 'PELVIC_FLOOR', 'STRETCHING', 'STRENGTH']) {
+      const entries = EXERCISE_CATALOG.exercises.filter((entry) => entry.category === category);
+      expect(entries.length, category).toBeGreaterThanOrEqual(3);
+      for (const entry of entries) {
+        expect(entry.modality, entry.id).toBe(category === 'STRENGTH' ? 'STRENGTH' : 'GENTLE');
+        if (category !== 'STRENGTH') expect(entry.load_tags, entry.id).toStrictEqual([]);
+      }
+    }
+  });
+
+  it('rejects an entry whose category does not match its modality, or one without a category', () => {
+    const [first, ...rest] = raw.exercises;
+    expect(() => loadExerciseCatalog(withExercises([{ ...first, category: 'STRENGTH' }, ...rest]))).toThrow();
+    const { category: _category, ...bare } = first as Record<string, unknown>;
+    expect(() => loadExerciseCatalog(withExercises([bare, ...rest]))).toThrow();
   });
 
   it('indexes every entry by id', () => {

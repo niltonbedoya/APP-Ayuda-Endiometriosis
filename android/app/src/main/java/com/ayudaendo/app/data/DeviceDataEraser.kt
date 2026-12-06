@@ -19,8 +19,8 @@ import kotlinx.coroutines.withContext
  *    if deleting the file fails. This is best effort: a database that cannot be opened or cleared
  *    (locked, corrupt) holds only unreadable ciphertext once its key is gone, so it never stops
  *    the deletions.
- * 3. The database files, the wrapped passphrase and its Keystore key, any cached report photo or PDF, and the
- *    preferences are deleted.
+ * 3. The database files, the wrapped passphrase and its Keystore key, any cached report photo or PDF, the avatar
+ *    photo and the preferences are deleted.
  *
  * Only a failed removal is reported (the first one is thrown after every step ran, the others are
  * attached as suppressed). Cancellation always propagates.
@@ -33,6 +33,7 @@ class DeviceDataEraser(
     private val cancelReminderAlarms: suspend () -> Unit,
     private val deleteDatabaseFiles: () -> Unit,
     private val deleteCachedFiles: () -> Unit,
+    private val deleteAvatar: () -> Unit,
 ) : LocalDataEraser {
     override suspend fun eraseAll() {
         val failures = mutableListOf<Exception>()
@@ -43,6 +44,7 @@ class DeviceDataEraser(
             attempt(failures) { deleteDatabaseFiles() }
             attempt(failures) { passphrases.wipe() }
             attempt(failures) { deleteCachedFiles() }
+            attempt(failures) { deleteAvatar() }
         }
         attempt(failures) { reminderSettings.clear() }
         failures.firstOrNull()?.let { first ->

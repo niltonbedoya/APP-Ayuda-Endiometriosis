@@ -84,6 +84,23 @@ describe('WEL-2 no RED plan with loaded exercises passes', () => {
     expect(workoutViolations({ modality: 'STRENGTH', exercises: [] }, 'RED')).toStrictEqual(['STRENGTH_ON_RED']);
   });
 
+  it('every gentle category of the catalog passes the gate on RED, and every strength entry is rejected there', () => {
+    const gentle = EXERCISE_CATALOG.exercises.filter((entry) => entry.category !== 'STRENGTH');
+    const accepted = catalogGate(
+      { modality: 'GENTLE', exercises: gentle.map((entry) => ({ exercise_id: entry.id, name: entry.id, load_tags: [], video_ref: entry.video_ref })) },
+      'RED',
+      EXERCISE_CATALOG,
+    );
+    expect(accepted.violations).toStrictEqual([]);
+    const strength = EXERCISE_CATALOG.exercises.filter((entry) => entry.category === 'STRENGTH');
+    const rejected = catalogGate(
+      { modality: 'STRENGTH', exercises: strength.map((entry) => ({ exercise_id: entry.id, name: entry.id, load_tags: entry.load_tags, video_ref: entry.video_ref })) },
+      'RED',
+      EXERCISE_CATALOG,
+    );
+    expect(rejected.violations).toContain('STRENGTH_ON_RED');
+  });
+
   it('sorts codes by Unicode code point, not UTF-16 code unit', () => {
     // U+FF5E sorts before U+1F600 by code point; UTF-16 default sort would put the emoji first.
     const exercises = [
