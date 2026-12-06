@@ -122,21 +122,21 @@ class MovementFlowTest {
     }
 
     @Test
-    fun theBottomBarHasFiveDestinationsAndAddsMovimiento() {
+    fun theBottomBarHasFiveDestinationsAndAddsEjercicios() {
         rule.setMareaApp(container)
         rule.awaitTag(HomeTags.CHECK_IN)
 
         listOf(
             NavTags.HOME to "Hoy",
             NavTags.CALENDAR to "Calendario",
-            NavTags.NUTRITION to "Comida",
-            NavTags.MOVEMENT to "Movimiento",
+            NavTags.NUTRITION to "Menús",
+            NavTags.MOVEMENT to "Ejercicios",
             NavTags.SETTINGS to "Ajustes",
         ).forEach { (tag, label) ->
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertIsDisplayed()
         }
         openMovement()
-        rule.onNode(hasText("Movimiento") and isHeading()).assertIsDisplayed()
+        rule.onNode(hasText("Ejercicios") and isHeading()).assertIsDisplayed()
         rule.onNodeWithTag(NavTags.HOME).performClick()
         rule.awaitTag(HomeTags.CHECK_IN)
     }

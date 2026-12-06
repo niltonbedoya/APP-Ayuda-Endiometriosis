@@ -79,16 +79,16 @@ class NutritionFlowTest {
     private fun withActivePlan() = apply { runBlocking { container.nutritionPlans.saveActive(samplePlan().withDeviceGroceryList()) } }
 
     @Test
-    fun theBottomBarKeepsEveryDestinationAndAddsComida() {
+    fun theBottomBarKeepsEveryDestinationAndAddsMenus() {
         rule.setMareaApp(container)
         rule.awaitTag(HomeTags.CHECK_IN)
 
-        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Comida", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
+        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Menús", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertIsDisplayed()
         }
         openNutrition()
         rule.awaitTag(NutritionTags.GENERATE)
-        rule.onNode(hasText("Comida") and isHeading()).assertIsDisplayed()
+        rule.onNode(hasText("Menús") and isHeading()).assertIsDisplayed()
         // GDPR art. 13: the note before sending names what is sent and that an external AI provider prepares it.
         rule.onNodeWithText(
             "Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy " +

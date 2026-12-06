@@ -74,19 +74,42 @@ fun PreviewSurface(content: @Composable ColumnScope.() -> Unit) {
 fun ScreenColumn(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (header == null) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .consumeWindowInsets(contentPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Marea.spacing.md, vertical = Marea.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Marea.spacing.lg),
+            content = content,
+        )
+        return
+    }
+    // A pinned header stays whole below the status bar; only the body under it scrolls.
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(contentPadding)
             .consumeWindowInsets(contentPadding)
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Marea.spacing.md, vertical = Marea.spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Marea.spacing.lg),
-        content = content,
-    )
+            .imePadding(),
+    ) {
+        Box(Modifier.fillMaxWidth().padding(start = Marea.spacing.md, end = Marea.spacing.md, top = Marea.spacing.lg)) { header() }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Marea.spacing.md, vertical = Marea.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Marea.spacing.lg),
+            content = content,
+        )
+    }
 }
 
 @Composable

@@ -75,7 +75,7 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 └──────────────────────────┘
 ```
 
-The bottom navigation only lists destinations that exist: **Hoy · Calendario · Comida · Movimiento · Ajustes** since Phase 6. Five items do not fit a 320 dp screen with Material 3 `NavigationBar` spacing (about 57.6 dp per item, while "Movimiento" needs 59 dp at the 11 dp label floor), so the app uses its own `BottomBar`: same surface, insets, 80 dp height and selectable group, without the 8 dp gaps (64 dp per item).
+The bottom navigation only lists destinations that exist: **Hoy · Calendario · Menús · Ejercicios · Ajustes** (renamed from "Comida" and "Movimiento" in the client improvements). Five items do not fit a 320 dp screen with Material 3 `NavigationBar` spacing (about 57.6 dp per item, while "Movimiento" needs 59 dp at the 11 dp label floor), so the app uses its own `BottomBar`: same surface, insets, 80 dp height and selectable group, without the 8 dp gaps (64 dp per item).
 
 ## Comida (Phase 5)
 

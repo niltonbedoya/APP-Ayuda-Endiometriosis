@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -126,8 +128,8 @@ class UiFitTest {
         listOf(
             NavTags.HOME to "Hoy",
             NavTags.CALENDAR to "Calendario",
-            NavTags.NUTRITION to "Comida",
-            NavTags.MOVEMENT to "Movimiento",
+            NavTags.NUTRITION to "Menús",
+            NavTags.MOVEMENT to "Ejercicios",
             NavTags.SETTINGS to "Ajustes",
         ).forEach { (tag, label) ->
             val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
@@ -197,6 +199,23 @@ class UiFitTest {
         cell.assertHeightIsAtLeast(48.dp)
         cell.assert(hasContentDescription("sin registro", substring = true))
         cell.assertHasClickAction()
+    }
+
+    @Test
+    fun theCalendarTitleStaysPinnedBelowTheStatusBarWhileTheMonthScrolls() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.CALENDAR)
+        rule.onNodeWithTag(NavTags.CALENDAR).performClick()
+        rule.awaitTag(CalendarTags.GRID)
+
+        val title = rule.onNode(hasText("Calendario") and isHeading())
+        val before = title.getUnclippedBoundsInRoot()
+        rule.onNodeWithText("Día de descanso", useUnmergedTree = true).performScrollTo()
+
+        // S1: the title never scrolls under the status bar; it stays whole at the top of the screen.
+        assertEquals(before.top, title.getUnclippedBoundsInRoot().top)
+        title.assertIsDisplayed().assertTextFits()
     }
 
     @Test
