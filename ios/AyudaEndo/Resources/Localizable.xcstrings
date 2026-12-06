@@ -52,7 +52,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comida"
+            "value": "Menús"
           }
         }
       }
@@ -63,7 +63,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Movimiento"
+            "value": "Ejercicios"
           }
         }
       }
@@ -1948,7 +1948,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comida"
+            "value": "Menús"
           }
         }
       }
@@ -2938,7 +2938,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Movimiento"
+            "value": "Ejercicios"
           }
         }
       }

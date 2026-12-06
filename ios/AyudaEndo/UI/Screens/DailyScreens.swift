@@ -187,8 +187,7 @@ struct CalendarScreen: View {
     @State var model: CalendarModel
 
     var body: some View {
-        ScreenScroll {
-            ScreenTitle(text: L10n.string(.nav_calendar))
+        PinnedScreenScroll(header: { ScreenTitle(text: L10n.string(.nav_calendar)) }) {
             WellnessNotice()
             header
             grid

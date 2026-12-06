@@ -22,6 +22,24 @@ struct ScreenScroll<Content: View>: View {
     }
 }
 
+/// A screen whose header stays pinned below the status bar while only the body under it scrolls,
+/// so the title is never cut by the status bar (Android `ScreenColumn(header = …)`).
+struct PinnedScreenScroll<Header: View, Content: View>: View {
+    @ViewBuilder var header: () -> Header
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header()
+                .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ScreenScroll(content: content)
+        }
+        .background(Color.mBackground.ignoresSafeArea())
+    }
+}
+
 /// The screen heading, with an optional back button (44 pt) before it.
 struct ScreenTitle: View {
     let text: String
