@@ -38,6 +38,31 @@ class WeeklyNutritionPlanTest {
     }
 
     @Test
+    fun slotIsOptionalAndRoundTripsOnTheWire() {
+        val plan = json.decodeFromString(WeeklyNutritionPlan.serializer(), AgentSamples.PLAN)
+        assertEquals(MealSlot.LUNCH, plan.days.first().meals[0].slot)
+        assertNull(plan.days.first().meals[1].slot)
+
+        val encoded = json.encodeToString(WeeklyNutritionPlan.serializer(), plan)
+        assertTrue("\"slot\":\"LUNCH\"" in encoded)
+        assertEquals(1, Regex("\"slot\"").findAll(encoded).count(), "a meal without a slot omits the field")
+        assertEquals(plan, json.decodeFromString(WeeklyNutritionPlan.serializer(), encoded))
+
+        for (slot in MealSlot.entries) {
+            val meal = taggedMeal().copy(slot = slot)
+            val back = json.decodeFromString(Meal.serializer(), json.encodeToString(Meal.serializer(), meal))
+            assertEquals(slot, back.slot)
+        }
+        assertEquals(setOf("BREAKFAST", "LUNCH", "DINNER"), MealSlot.entries.map { it.name }.toSet())
+    }
+
+    @Test
+    fun anUnknownSlotIsRejected() {
+        val bad = AgentSamples.PLAN.replace("\"slot\":\"LUNCH\"", "\"slot\":\"SNACK\"")
+        assertFailsWith<Exception> { json.decodeFromString(WeeklyNutritionPlan.serializer(), bad) }
+    }
+
+    @Test
     fun aMealOutsideAPlanKeepsItsPreviousWireShape() {
         val day = MenuDay(1, true, listOf(Meal("Batido", listOf(Ingredient("Leche", 0.25, MeasureUnit.L, GroceryCategory.DAIRY_ALT)))))
         assertEquals(

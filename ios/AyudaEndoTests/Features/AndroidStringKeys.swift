@@ -3,7 +3,7 @@
 
 /// The Android resource names, expanded like the catalog: string-arrays become numbered keys (`_1`, `_2`, …).
 enum AndroidStringKeys {
-    /// 408 strings, 18 string-arrays, 13 plurals.
+    /// 411 strings, 18 string-arrays, 13 plurals.
     static let all: [String] = [
         "app_name",
         "content_locale",
@@ -222,6 +222,9 @@ enum AndroidStringKeys {
         "nutrition_day_batch",
         "nutrition_day_disabled",
         "nutrition_changed",
+        "nutrition_slot_breakfast",
+        "nutrition_slot_lunch",
+        "nutrition_slot_dinner",
         "nutrition_meal_open",
         "nutrition_ingredients",
         "nutrition_seasonality_title",

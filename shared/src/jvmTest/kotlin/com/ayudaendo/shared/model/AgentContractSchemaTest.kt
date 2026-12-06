@@ -87,6 +87,13 @@ class AgentContractSchemaTest {
         assertEquals(tags.property("fodmap").enumValues(), DigestiveLevel.serializer().serialNames())
     }
 
+    @Test
+    fun mealSlotsMatchTheSchemaAndStayOptional() {
+        val meal = planSchema.property("days").getValue("items").jsonObject.property("meals").getValue("items").jsonObject
+        assertEquals(meal.property("slot").enumValues(), MealSlot.serializer().descriptor.let { d -> List(d.elementsCount) { d.getElementName(it) }.toSet() })
+        assertTrue("slot" !in meal.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+    }
+
     /** Size bounds of the committed WeeklyNutritionPlan schema equal the Kotlin constants. */
     @Test
     fun planBoundsMatchTheSchema() {

@@ -384,6 +384,15 @@ enum NutritionCopy {
         }
     }
 
+    /// The label shown above a slotted meal: Desayuno, Comida or Cena (S9).
+    static func slotKey(_ slot: MealSlotValue) -> L10nKey {
+        switch slot {
+        case .breakfast: return .nutrition_slot_breakfast
+        case .lunch: return .nutrition_slot_lunch
+        case .dinner: return .nutrition_slot_dinner
+        }
+    }
+
     /// The digestive-tolerance tags of a meal as words, in Android's order; [free] picks the check glyph (absent or
     /// low) instead of the dot (present). Informational: they never block a meal.
     static func tags(_ tags: DigestiveTagsView) -> [(text: String, free: Bool)] {

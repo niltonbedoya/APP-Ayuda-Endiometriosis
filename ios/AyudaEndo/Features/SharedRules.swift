@@ -82,6 +82,13 @@ enum DigestiveLevelValue: String, Sendable {
     case high = "HIGH"
 }
 
+/// The part of the day a meal belongs to, by its wire value (`MealSlot.name`).
+enum MealSlotValue: String, Sendable {
+    case breakfast = "BREAKFAST"
+    case lunch = "LUNCH"
+    case dinner = "DINNER"
+}
+
 enum GroceryCategoryValue: String, Sendable, CaseIterable {
     case produce = "PRODUCE"
     case fruit = "FRUIT"
@@ -151,6 +158,8 @@ struct MealView: Equatable, Sendable {
     var name: String
     var ingredients: [IngredientView]
     var tags: DigestiveTagsView?
+    /// `nil` for a plan stored before slots existed: the screen then shows no label.
+    var slot: MealSlotValue? = nil
 }
 
 struct MenuDayView: Equatable, Sendable, Identifiable {
@@ -476,7 +485,8 @@ enum SharedRules {
                                     legumesLectins: tags.legumesLectins,
                                     fodmap: DigestiveLevelValue(rawValue: tags.fodmap.name) ?? .high
                                 )
-                            }
+                            },
+                            slot: meal.slot.flatMap { MealSlotValue(rawValue: $0.name) }
                         )
                     }
                 )

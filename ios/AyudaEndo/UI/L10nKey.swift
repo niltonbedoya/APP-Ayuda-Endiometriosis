@@ -222,6 +222,9 @@ enum L10nKey: String, CaseIterable, Sendable {
     case nutrition_day_batch
     case nutrition_day_disabled
     case nutrition_changed
+    case nutrition_slot_breakfast
+    case nutrition_slot_lunch
+    case nutrition_slot_dinner
     case nutrition_meal_open
     case nutrition_ingredients
     case nutrition_seasonality_title

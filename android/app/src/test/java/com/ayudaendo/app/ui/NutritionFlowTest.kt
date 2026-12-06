@@ -1,5 +1,6 @@
 package com.ayudaendo.app.ui
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -22,6 +23,7 @@ import com.ayudaendo.app.fakes.completed
 import com.ayudaendo.app.fakes.replaceFallback
 import com.ayudaendo.app.fakes.replacing
 import com.ayudaendo.app.fakes.samplePlan
+import com.ayudaendo.app.fakes.slottedSamplePlan
 import com.ayudaendo.app.fakes.sampleProfile
 import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
@@ -129,6 +131,30 @@ class NutritionFlowTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag(NutritionTags.grocery(pear)) and isOn()).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(stored()!!.groceryList.single { it.item == "pera" }.checked)
         assertGroceryParity(stored()!!)
+    }
+
+    @Test
+    fun aSlottedMenuShowsDesayunoComidaAndCenaAboveEachMeal() {
+        runBlocking { container.nutritionPlans.saveActive(slottedSamplePlan().withDeviceGroceryList()) }
+        rule.setMareaApp(container)
+        openNutrition()
+        rule.awaitTag(NutritionTags.ACTIVE)
+
+        listOf("Desayuno", "Comida", "Cena").forEachIndexed { index, label ->
+            rule.onNodeWithTag(NutritionTags.mealSlot(1, index), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+            rule.onNode(hasText(label) and hasTestTag(NutritionTags.mealSlot(1, index)), useUnmergedTree = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun aMealWithoutASlotShowsNoLabel() {
+        withActivePlan()
+        rule.setMareaApp(container)
+        openNutrition()
+        rule.awaitTag(NutritionTags.ACTIVE)
+
+        listOf("Desayuno", "Cena").forEach { label -> rule.onAllNodesWithText(label, useUnmergedTree = true).assertCountEquals(0) }
+        rule.onAllNodes(hasTestTag(NutritionTags.mealSlot(1, 0)), useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

@@ -28,7 +28,7 @@ const DAY_FIELDS = ['day_index', 'enabled', 'batch_cooking_flag'] as const satis
  * differ. `seasonality_notes` are not compared: the auditor copies the current plan's onto the candidate.
  * Returns sorted unique `MENU_CONSENSUS:<path>` codes, with paths into the candidate: `days` (day count),
  * `days.<i>.<field>` (`day_index`, `enabled`, `batch_cooking_flag`), `days.<i>.meals` (meal count), `days.<i>.meals.<j>` (a changed meal outside the target) and
- * `days.<i>.meals.<j>.unchanged` (the target meal was not replaced). Empty ⇒ consensus holds.
+ * `days.<i>.meals.<j>.unchanged` (the target meal was not replaced) and `days.<i>.meals.<j>.slot` (the replacement changed the slot of a slotted target). Empty ⇒ consensus holds.
  */
 export function menuConsensusViolations(replacement: MenuReplacement, candidate: WeeklyNutritionPlan): string[] {
   const { current_plan: current, target } = replacement;
@@ -54,6 +54,8 @@ export function menuConsensusViolations(replacement: MenuReplacement, candidate:
       const same = jsonEqual(meal, after.meals[j]);
       if (isTargetDay && j === target.meal_index) {
         if (same) violations.push(`MENU_CONSENSUS:days.${i}.meals.${j}.unchanged`);
+        // S9: the replacement keeps the slot of the meal it replaces (a slotless stored meal stays free).
+        if (meal.slot !== undefined && after.meals[j]?.slot !== meal.slot) violations.push(`MENU_CONSENSUS:days.${i}.meals.${j}.slot`);
       } else if (!same) {
         violations.push(`MENU_CONSENSUS:days.${i}.meals.${j}`);
       }

@@ -134,6 +134,10 @@ enum KotlinBuilder {
         try pick(v, [DigestiveLevel.low, DigestiveLevel.medium, DigestiveLevel.high]) { $0.name }
     }
 
+    static func mealSlot(_ v: Any?) throws -> MealSlot {
+        try pick(v, [MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner]) { $0.name }
+    }
+
     static func modality(_ v: Any?) throws -> Modality {
         try pick(v, [Modality.strength, Modality.gentle]) { $0.name }
     }
@@ -198,7 +202,8 @@ enum KotlinBuilder {
             name: try string(o["name"]),
             ingredients: try list(o["ingredients"], ingredient),
             microbiotaTags: try ifPresent(o["microbiota_tags"], strings),
-            digestiveTags: try ifPresent(o["digestive_tags"], digestiveTags)
+            digestiveTags: try ifPresent(o["digestive_tags"], digestiveTags),
+            slot: try ifPresent(o["slot"], mealSlot)
         )
     }
 

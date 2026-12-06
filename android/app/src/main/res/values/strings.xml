@@ -310,7 +310,7 @@
     <!-- Nutrition (Phase 5): informational menu ideas, never medical advice. Plain and calm, no "deberías". -->
     <string name="nutrition_title">Menús</string>
     <string name="nutrition_intro_title">Un menú de 7 días para ti</string>
-    <string name="nutrition_intro_body">Preparamos un menú de cocina antiinflamatoria, con alimentos reales, para cada día según la fase prevista de tu ciclo, con su lista de la compra.</string>
+    <string name="nutrition_intro_body">Preparamos un menú de cocina de estilo antiinflamatorio con comida real, con desayuno, comida y cena cada día, pescado pequeño y frutos secos, según la fase prevista de tu ciclo, con su lista de la compra.</string>
     <string name="nutrition_privacy">Para prepararlo enviamos a nuestro servidor un resumen mínimo y sin tu nombre: los valores de tu registro de hoy y las fases de tu ciclo; si cambias un plato, también tu menú actual y el mensaje que escribas. Nuestro servidor no guarda nada y lo pasa a un servicio externo de inteligencia artificial (actualmente, Google Gemini). Nunca tus notas ni tu historial. Tu menú se guarda solo en este teléfono.</string>
     <string name="nutrition_batch">Cocinar por lotes</string>
     <string name="nutrition_batch_hint">Platos que puedes preparar de una vez para varios días.</string>
@@ -340,6 +340,9 @@
     <string name="nutrition_day_batch">Día de cocinar por lotes</string>
     <string name="nutrition_day_disabled">Este día no entra en la lista de la compra.</string>
     <string name="nutrition_changed">Plato nuevo</string>
+    <string name="nutrition_slot_breakfast">Desayuno</string>
+    <string name="nutrition_slot_lunch">Comida</string>
+    <string name="nutrition_slot_dinner">Cena</string>
     <string name="nutrition_meal_open">Ver o cambiar este plato</string>
     <string name="nutrition_ingredients">Ingredientes: %1$s</string>
     <string name="nutrition_seasonality_title">De temporada</string>

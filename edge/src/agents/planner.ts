@@ -45,10 +45,11 @@ export function planDayCount(request: Pick<AgentRequest, 'projected_phases'>): n
 const SHARED_RULES = [
   'Use only real foods and recipes. Never name supplements, capsules, tablets, extracts, drugs, medication or doses, in any field.',
   'Describe meals as food only: anti-inflammatory is a style of cooking, never an effect on the body, and no field claims a health effect or uses medical words.',
-  'Meals follow an anti-inflammatory style of cooking and are practical for someone who may be tired: simple preparations, whole foods, oily fish, legumes when tolerated, vegetables, fruit, nuts, seeds, olive oil and spices such as turmeric and ginger as ingredients. No ultra-processed food or alcohol.',
+  'Meals follow an anti-inflammatory style of cooking with real food and are practical for someone who may be tired: simple preparations, vegetables, extra virgin olive oil, whole grains, legumes when tolerated, fruit, herbs and spices such as turmeric and ginger as ingredients. No ultra-processed food or alcohol.',
+  'Every meal has a slot: BREAKFAST, LUNCH or DINNER. Small oily fish (sardinas, boquerones, caballa, arenque, anchoas) and nuts and seeds (nueces, almendras, avellanas, semillas de lino o de chía) are welcome ingredients.',
   'traffic_light_status RED: warm, soft, easy-to-digest meals and smaller portions; YELLOW: gentle meals with moderate fibre; GREEN: the full variety.',
   'Ingredients are structured: quantity and unit for the whole meal, a GroceryCategory, and a plain food name. No intake schedules.',
-  'digestive_tags must be honest for every meal: gluten, dairy_casein and legumes_lectins mean "contains"; histamine and fodmap are LOW, MEDIUM or HIGH.',
+  'digestive_tags must be honest for every meal: gluten, dairy_casein and legumes_lectins mean "contains"; histamine and fodmap are LOW, MEDIUM or HIGH. Canned, cured, salted or smoked fish (anchoas, sardinas en conserva, arenque ahumado) is always histamine HIGH.',
   'microbiota_tags are short descriptions of what the meal brings to the gut microbiota (for example "fibra prebiótica").',
   'grocery_list: return an empty array. The server derives the grocery list from the meals.',
   'Write meal names, ingredient names, tags and notes in Spanish (es-ES).',
@@ -58,6 +59,9 @@ const SHARED_RULES = [
 const PLAN_PROMPT = [
   'You are planificador, the nutrition planner. Produce a WeeklyNutritionPlan as JSON.',
   'Plan day_count days with day_index 1..day_count in order, every day enabled.',
+  'Every day has exactly three meals, in this order and each with its slot set: BREAKFAST (desayuno), LUNCH (comida), DINNER (cena). No other meals, no snacks.',
+  'Offer variety: avoid repeating a meal name within the plan (except batch-cooked reuse), and the week mixes different vegetables, grains, legumes and proteins.',
+  'Across a full week, include small oily fish (sardinas, boquerones, caballa, arenque, anchoas) in about three meals, and nuts or seeds (nueces, almendras, avellanas, semillas de lino o de chía) in several breakfasts or dishes. Scale these counts to day_count when it is below 7.',
   'When projected_phases is present, day N follows the phase projected_phases[N-1] (index 0 is day 1). Otherwise every day follows current_phase, or is phase-neutral when current_phase is null. MENSTRUAL: iron-rich, warm and comforting meals; FOLLICULAR: fresh, light meals and fermented foods; OVULATORY: fibre and cruciferous vegetables; LUTEAL: nuts, seeds, legumes, dark leafy greens and complex carbohydrates, less salt and sugar.',
   'When batch_cooking is true, plan batch-friendly preparations that are cooked once and reused on the next days, and set batch_cooking_flag true on the days where a batch is cooked and false on the others. When batch_cooking is false, set batch_cooking_flag false on every day.',
   'seasonality_notes: two or three short notes on the seasonal produce the plan uses.',
@@ -68,7 +72,7 @@ const REPLACE_PROMPT = [
   'You are planificador, the nutrition planner, in replace mode. Return the full WeeklyNutritionPlan as JSON with exactly one meal replaced.',
   'current_plan is the user\'s accepted plan. replace_target names the meal to replace: the day whose day_index equals replace_target.day_index, at position replace_target.meal_index of its meals. target_meal is that meal.',
   'Copy every other day and meal exactly, field for field and in the same order, including day_index, enabled and batch_cooking_flag (omit batch_cooking_flag where current_plan omits it). Copy seasonality_notes unchanged.',
-  'The replacement is a different meal that follows message, fits the phase of that day (current_phase when nothing else is known) and keeps a similar role in the day (breakfast, lunch, dinner or snack).',
+  'The replacement is a different meal that follows message, fits the phase of that day (current_phase when nothing else is known) and keeps the role of the day it replaces: the replacement meal has exactly the same slot (BREAKFAST, LUNCH or DINNER) as target_meal, and a name not used elsewhere in current_plan. When target_meal has no slot, omit slot.',
   ...SHARED_RULES,
 ].join('\n');
 

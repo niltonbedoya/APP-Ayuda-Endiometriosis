@@ -16,6 +16,7 @@ import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.Ingredient
 import com.ayudaendo.shared.model.Meal
+import com.ayudaendo.shared.model.MealSlot
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.Notice
@@ -65,6 +66,11 @@ fun samplePlan(days: Int = 7): WeeklyNutritionPlan = WeeklyNutritionPlan(
     groceryList = listOf(GroceryItem("chocolate", "Chocolate", 1000.0, MeasureUnit.G, GroceryCategory.OTHER, checked = true, sources = listOf("Nada"))),
     seasonalityNotes = listOf("La calabaza y la pera están en temporada en otoño."),
 )
+
+/** [samplePlan] with BREAKFAST, LUNCH and DINNER set on its three meals, as a planner after slots answers. */
+fun slottedSamplePlan(days: Int = 7): WeeklyNutritionPlan = samplePlan(days).let { plan ->
+    plan.copy(days = plan.days.map { day -> day.copy(meals = day.meals.mapIndexed { i, m -> m.copy(slot = MealSlot.entries[i]) }) })
+}
 
 /** [plan] with meal [mealIndex] of day [dayIndex] replaced by [replacement]. */
 fun WeeklyNutritionPlan.replacing(dayIndex: Int, mealIndex: Int, replacement: Meal): WeeklyNutritionPlan = copy(

@@ -23,11 +23,16 @@ export const DigestiveTagsSchema = z.strictObject({
 });
 export type DigestiveTags = z.infer<typeof DigestiveTagsSchema>;
 
+/** The part of the day a meal belongs to. Optional on a meal: plans stored before slots existed stay valid. */
+export const MealSlotSchema = z.enum(['BREAKFAST', 'LUNCH', 'DINNER']);
+export type MealSlot = z.infer<typeof MealSlotSchema>;
+
 export const MealSchema = z.strictObject({
   name: NonBlankStringSchema.max(MAX_NAME_CHARS),
   ingredients: z.array(IngredientSchema).max(MAX_INGREDIENTS_PER_MEAL),
   microbiota_tags: z.array(NonBlankStringSchema.max(MAX_TEXT_CHARS)).max(MAX_MICROBIOTA_TAGS),
   digestive_tags: DigestiveTagsSchema,
+  slot: MealSlotSchema.optional(),
 });
 export type Meal = z.infer<typeof MealSchema>;
 

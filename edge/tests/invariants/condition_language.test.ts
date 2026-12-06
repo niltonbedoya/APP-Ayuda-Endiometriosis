@@ -27,6 +27,9 @@ const codesFor = (text: string): string[] => conditionLanguageViolations({ text 
 describe('WEL-6: the auditor rejects disease and diagnostic language', () => {
   it.each([
     ['Menú para la endometriosis', 'CONDITION_TERM:text'],
+    ['Dieta endobelly', 'CONDITION_TERM:text'],
+    ['Menú Endo Belly de la semana', 'CONDITION_TERM:text'],
+    ['Alimentación enfocada a la endometriosis', 'CONDITION_TERM:text'],
     ['Ideal para tu enfermedad', 'CONDITION_TERM:text'],
     ['Alivia la patología', 'CONDITION_TERM:text'],
     ['Good for this disease', 'CONDITION_TERM:text'],
@@ -59,6 +62,13 @@ describe('WEL-6: the auditor rejects disease and diagnostic language', () => {
     // The recomputed grocery list names its source meals, so the same words are reported there too.
     expect(report.safety_violations).toContain('DIAGNOSTIC_TERM:days.0.meals.0.name');
     expect(report.safety_violations.every((code) => code.startsWith('DIAGNOSTIC_TERM:'))).toBe(true);
+  });
+
+  it.each(['Dieta endobelly de la semana', 'Cena para la endometriosis'])('rejects a meal named %j and withholds the plan (WEL-6, S9)', (name) => {
+    const report = auditArtifact('WEEKLY_NUTRITION_PLAN', planWithMealName(name), green);
+    expect(report.status).toBe('REJECTED_WITH_RETRY');
+    expect(report.payload).toBeNull();
+    expect(report.safety_violations).toContain('CONDITION_TERM:days.0.meals.0.name');
   });
 
   it('rejects a workout whose movement notes use one, with the JSON path', () => {
