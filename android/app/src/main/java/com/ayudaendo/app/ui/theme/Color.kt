@@ -18,6 +18,14 @@ object MareaPalette {
     val Alert = Color(0xFF9E1B2F)
     val White = Color(0xFFFFFFFF)
 
+    // Pastel green look (client improvements S3): the app background, and the deeper green of the cycle ring days.
+    val Meadow = Color(0xFFE4F1E7)
+    val Fern = Color(0xFF2F7356)
+    val NightMeadow = Color(0xFF1B2520)
+    val NightMeadowSurface = Color(0xFF24302A)
+    val NightMeadowHigh = Color(0xFF2F3D36)
+    val NightFern = Color(0xFF8FD1B0)
+
     // Derived neutrals (documented in docs/design/README.md, "Derived tokens").
     val Paper = Color(0xFFFCFBFD)
     val InkMuted = Color(0xFF5B5168)
@@ -55,6 +63,8 @@ data class StatusColors(
     val onRed: Color,
     val alert: Color,
     val onAlert: Color,
+    /** The cycle ring day segments: a deeper green than the pastel background (S3). */
+    val ringDay: Color,
 )
 
 internal val LightStatusColors = StatusColors(
@@ -66,6 +76,7 @@ internal val LightStatusColors = StatusColors(
     onRed = MareaPalette.White,
     alert = MareaPalette.Alert,
     onAlert = MareaPalette.White,
+    ringDay = MareaPalette.Fern,
 )
 
 /** The alert screen keeps the same high-contrast pair in dark theme on purpose. */
@@ -78,6 +89,7 @@ internal val DarkStatusColors = StatusColors(
     onRed = MareaPalette.NightBackground,
     alert = MareaPalette.Alert,
     onAlert = MareaPalette.White,
+    ringDay = MareaPalette.NightFern,
 )
 
 internal val LightColors: ColorScheme = lightColorScheme(
@@ -89,15 +101,15 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onSecondary = MareaPalette.Ink,
     secondaryContainer = MareaPalette.SageContainer,
     onSecondaryContainer = MareaPalette.Ink,
-    background = MareaPalette.Mist,
+    background = MareaPalette.Meadow,
     onBackground = MareaPalette.Ink,
-    surface = MareaPalette.Paper,
+    surface = MareaPalette.White,
     onSurface = MareaPalette.Ink,
-    surfaceVariant = MareaPalette.Mist,
+    surfaceVariant = MareaPalette.Meadow,
     onSurfaceVariant = MareaPalette.InkMuted,
     surfaceContainerLowest = MareaPalette.White,
-    surfaceContainerLow = MareaPalette.Paper,
-    surfaceContainer = MareaPalette.Paper,
+    surfaceContainerLow = MareaPalette.White,
+    surfaceContainer = MareaPalette.White,
     surfaceContainerHigh = MareaPalette.White,
     surfaceContainerHighest = MareaPalette.OutlineVariant,
     outline = MareaPalette.Outline,
@@ -115,16 +127,16 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     onSecondary = MareaPalette.NightBackground,
     secondaryContainer = MareaPalette.NightSageContainer,
     onSecondaryContainer = MareaPalette.Mist,
-    background = MareaPalette.NightBackground,
+    background = MareaPalette.NightMeadow,
     onBackground = MareaPalette.Mist,
-    surface = MareaPalette.Ink,
+    surface = MareaPalette.NightMeadowSurface,
     onSurface = MareaPalette.Mist,
-    surfaceVariant = MareaPalette.NightSurfaceHigh,
+    surfaceVariant = MareaPalette.NightMeadowHigh,
     onSurfaceVariant = MareaPalette.NightMuted,
-    surfaceContainerLowest = MareaPalette.NightBackground,
-    surfaceContainerLow = MareaPalette.Ink,
-    surfaceContainer = MareaPalette.Ink,
-    surfaceContainerHigh = MareaPalette.NightSurfaceHigh,
+    surfaceContainerLowest = MareaPalette.NightMeadow,
+    surfaceContainerLow = MareaPalette.NightMeadowSurface,
+    surfaceContainer = MareaPalette.NightMeadowSurface,
+    surfaceContainerHigh = MareaPalette.NightMeadowHigh,
     surfaceContainerHighest = MareaPalette.NightOutlineVariant,
     outline = MareaPalette.NightOutline,
     outlineVariant = MareaPalette.NightOutlineVariant,

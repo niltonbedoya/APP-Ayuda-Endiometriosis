@@ -17,15 +17,18 @@ The cycle as a tide: it rises and falls, it can be read ahead. Calm and warm, ne
 | Token | Hex | Role |
 |-------|-----|------|
 | `ink` | `#2A2238` | Text, icons, dark surfaces (aubergine-ink, not tinted black) |
-| `mist` | `#F2EFF4` | App background (cool lilac-grey, avoids the cream default) |
+| `meadow` | `#E4F1E7` | App background: a light pastel green (client improvements S3). Dark: `#1B2520` |
+| `white` | `#FFFFFF` | Cards and calendar day cells on the meadow background. Dark surfaces: `#24302A`, `#2F3D36` |
+| `fern` | `#2F7356` | Cycle ring day segments, deeper than the background (4.9:1). Dark: `#8FD1B0` |
+| `mist` | `#F2EFF4` | Text on dark surfaces |
 | `berry` | `#8E3B67` | Brand primary: buttons, selection, ring outline |
 | `sage` | `#6F9580` | Food and movement accents |
-| `status.green` | `#4F8A6B` | Green day — always with icon + "Día tranquilo" |
-| `status.yellow` | `#C98A1E` | Yellow day — always with icon + "Día de cuidado" |
-| `status.red` | `#B83A4B` | Red day — always with icon + "Día de crisis" |
+| `status.green` | `#4F8A6B` | Green day — always with icon + "Buen día" |
+| `status.yellow` | `#C98A1E` | Yellow day — always with icon + "Día moderado" |
+| `status.red` | `#B83A4B` | Red day — always with icon + "Día de descanso" |
 | `alert` | `#9E1B2F` on `#FFFFFF` | Red-flag emergency screen only |
 
-Status colors never appear as decoration and are never the only signal (icon + label always). The cycle ring is the one place without room for an icon per day, so its segments also encode severity by thickness: crisis days are drawn at the full stroke, care days at 72 %, calm days at 50 % and unlogged days as a 30 % hairline (`ringSegmentWeight`). The ring is announced as one summary sentence, and today's status is always shown next to it as icon + label, which stays the primary source. Calendar cells carry the status icon inside the cell and say the status in their accessibility label. Dark theme derives from `ink` surfaces with `mist` text; contrast checked to WCAG 2.2 AA.
+Status colors never appear as decoration and are never the only signal (icon + label always). The cycle ring is the one place without room for an icon per day, so its segments also encode severity by thickness: rest days are drawn at the full stroke, moderate days at 72 %, good days at 50 % and unlogged days as a 30 % hairline (`ringSegmentWeight`). The ring is announced as one summary sentence, and today's status is always shown next to it as icon + label, which stays the primary source. Calendar cells carry the status icon inside the cell and say the status in their accessibility label. Dark theme derives from `ink` surfaces with `mist` text; contrast checked to WCAG 2.2 AA.
 
 ### Derived tokens (Android `ui/theme/Color.kt`, iOS must mirror)
 

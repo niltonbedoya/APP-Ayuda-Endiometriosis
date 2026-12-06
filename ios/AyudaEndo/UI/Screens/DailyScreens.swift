@@ -278,9 +278,11 @@ struct CalendarScreen: View {
             .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Targets.minimum)
             .background(
-                isSelected ? Color.mPrimaryContainer : (light.map { StatusStyle.fill($0).opacity(0.22) } ?? Color.mSurface),
+                isSelected ? Color.mPrimaryContainer : (light.map { StatusStyle.fill($0).opacity(0.22) } ?? Color.clear),
                 in: RoundedRectangle(cornerRadius: 6)
             )
+            // Cells stay white (surface) on the pastel background; a logged day tints that white.
+            .background(Color.mSurface, in: RoundedRectangle(cornerRadius: 6))
             .overlay(
                 RoundedRectangle(cornerRadius: 6)
                     .strokeBorder(Color.mPrimary, lineWidth: isSelected ? 2 : (date == model.today ? 1 : 0))

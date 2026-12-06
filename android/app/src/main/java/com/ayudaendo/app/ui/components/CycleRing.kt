@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ayudaendo.app.R
+import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaTheme
 import com.ayudaendo.shared.model.TrafficLight
 import kotlin.math.cos
@@ -43,7 +44,7 @@ fun CycleRing(
     modifier: Modifier = Modifier,
 ) {
     val colors = TrafficLight.entries.associateWith { statusFill(it) }
-    val empty = MaterialTheme.colorScheme.outlineVariant
+    val empty = Marea.status.ringDay
     val accent = MaterialTheme.colorScheme.primary
 
     BoxWithConstraints(

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -157,7 +158,9 @@ private fun DayCell(date: LocalDate, state: CalendarUiState, actions: CalendarAc
     } else {
         stringResource(R.string.calendar_day_logged, label, stringResource(Labels.status(light)))
     }
-    val container = light?.let { statusFill(it).copy(alpha = 0.22f) } ?: MaterialTheme.colorScheme.surface
+    // Cells stay white (surface) on the pastel background; a logged day tints that white, never the background.
+    val surface = MaterialTheme.colorScheme.surface
+    val container = light?.let { statusFill(it).copy(alpha = 0.22f).compositeOver(surface) } ?: surface
     Surface(
         shape = MaterialTheme.shapes.extraSmall,
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else container,

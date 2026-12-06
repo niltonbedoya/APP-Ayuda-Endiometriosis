@@ -24,7 +24,7 @@ struct CycleRingView: View {
                     let start = -90 + Double(index) * step + gap / 2
                     var arc = Path()
                     arc.addArc(center: center, radius: radius, startAngle: .degrees(start), endAngle: .degrees(start + step - gap), clockwise: false)
-                    let color = light.map(StatusStyle.fill) ?? Color.mOutlineVariant
+                    let color = light.map(StatusStyle.fill) ?? Color.ringDay
                     context.stroke(arc, with: .color(color), style: StrokeStyle(lineWidth: stroke * Self.segmentWeight(light)))
                 }
                 let todayAngle = (-90 + (Double(dayOfCycle) - 0.5) * step) * .pi / 180
