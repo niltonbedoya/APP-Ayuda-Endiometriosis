@@ -2,6 +2,7 @@ package com.ayudaendo.app.data
 
 import android.database.sqlite.SQLiteException
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ayudaendo.app.data.avatar.FileAvatarStore
 import com.ayudaendo.app.data.crypto.KeyWrapper
 import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.fakes.FakeReminderScheduler
@@ -32,12 +33,14 @@ class DeviceDataEraserTest {
     private val scheduler = FakeReminderScheduler()
     private var databaseDeletions = 0
     private var cacheDeletions = 0
+    private var avatarDeletions = 0
     private val steps = mutableListOf<String>()
 
     private suspend fun eraser(
         clearDatabase: () -> Unit,
         deleteDatabaseFiles: () -> Unit = { databaseDeletions++ },
         cancelReminderAlarms: suspend () -> Unit = { steps += "alarms" },
+        deleteAvatar: () -> Unit = { avatarDeletions++ },
     ): DeviceDataEraser {
         settings.setEnabled(true)
         scheduler.schedule()
@@ -52,12 +55,14 @@ class DeviceDataEraserTest {
             cancelReminderAlarms = cancelReminderAlarms,
             deleteDatabaseFiles = deleteDatabaseFiles,
             deleteCachedFiles = { cacheDeletions++ },
+            deleteAvatar = deleteAvatar,
         )
     }
 
     private suspend fun assertEverythingElseWasRemoved() {
         assertEquals(1, databaseDeletions)
         assertEquals(1, cacheDeletions)
+        assertEquals(1, avatarDeletions)
         assertFalse(passphraseFile.exists())
         assertEquals(1, wrapper.deletions)
         assertFalse(settings.enabled.first())
@@ -101,6 +106,32 @@ class DeviceDataEraserTest {
         val eraser = eraser(clearDatabase = {}, deleteDatabaseFiles = {
             databaseDeletions++
             throw IOException("database file survived")
+        })
+
+        assertFailsWith<IOException> { eraser.eraseAll() }
+
+        assertEverythingElseWasRemoved()
+    }
+
+    /** S8: the avatar photo goes with "Borrar mis datos". */
+    @Test
+    fun theAvatarPhotoFileIsDeleted() = runTest {
+        val dir = FileAvatarStore.dirIn(tmp.root)
+        dir.mkdirs()
+        val photo = dir.resolve(FileAvatarStore.FILE_NAME).apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val eraser = eraser(clearDatabase = {}, deleteAvatar = { FileAvatarStore.deleteFiles(dir) })
+
+        eraser.eraseAll()
+
+        assertFalse(photo.exists())
+        assertFalse(dir.exists())
+    }
+
+    @Test
+    fun aFailedAvatarDeletionIsReportedAfterEveryOtherStepRan() = runTest {
+        val eraser = eraser(clearDatabase = {}, deleteAvatar = {
+            avatarDeletions++
+            throw IOException("photo survived")
         })
 
         assertFailsWith<IOException> { eraser.eraseAll() }

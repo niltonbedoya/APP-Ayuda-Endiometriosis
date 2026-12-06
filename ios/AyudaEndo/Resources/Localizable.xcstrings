@@ -79,6 +79,17 @@
         }
       }
     },
+    "nav_motivation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivación"
+          }
+        }
+      }
+    },
     "action_back": {
       "extractionState": "manual",
       "localizations": {
@@ -1953,6 +1964,853 @@
         }
       }
     },
+    "reminders_notification_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsto a las %1$@"
+          }
+        }
+      }
+    },
+    "reminders_notification_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho"
+          }
+        }
+      }
+    },
+    "reminders_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios"
+          }
+        }
+      }
+    },
+    "reminders_settings_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponles el nombre que quieras, elige las horas, los días y cuándo avisarte, y marca «Hecho» cuando lo hagas. Todo se guarda solo en este teléfono."
+          }
+        }
+      }
+    },
+    "reminders_settings_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir recordatorios"
+          }
+        }
+      }
+    },
+    "reminders_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus recordatorios y lo que marcas como hecho se guardan solo en este teléfono."
+          }
+        }
+      }
+    },
+    "reminders_notifications_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones de Marea están desactivadas. Puedes activarlas en los ajustes del teléfono; mientras tanto, tus recordatorios siguen aquí."
+          }
+        }
+      }
+    },
+    "reminders_load_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se pueden mostrar tus recordatorios. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
+    "reminders_action_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "reminders_today_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        }
+      }
+    },
+    "reminders_today_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy no tienes recordatorios."
+          }
+        }
+      }
+    },
+    "reminders_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho"
+          }
+        }
+      }
+    },
+    "reminders_done_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como hecho: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "reminders_done_at": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho a las %1$@"
+          }
+        }
+      }
+    },
+    "reminders_undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        }
+      }
+    },
+    "reminders_undo_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "reminders_list_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus recordatorios"
+          }
+        }
+      }
+    },
+    "reminders_list_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no tienes recordatorios. Añade el primero cuando quieras."
+          }
+        }
+      }
+    },
+    "reminders_add": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir recordatorio"
+          }
+        }
+      }
+    },
+    "reminders_item_times": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas: %1$@"
+          }
+        }
+      }
+    },
+    "reminders_item_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días: %1$@"
+          }
+        }
+      }
+    },
+    "reminders_item_alert": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso: %1$@"
+          }
+        }
+      }
+    },
+    "reminders_every_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "todos los días"
+          }
+        }
+      }
+    },
+    "reminders_edit_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar %1$@"
+          }
+        }
+      }
+    },
+    "reminders_editor_new_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo recordatorio"
+          }
+        }
+      }
+    },
+    "reminders_editor_edit_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar recordatorio"
+          }
+        }
+      }
+    },
+    "reminders_name_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "reminders_name_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo, beber agua"
+          }
+        }
+      }
+    },
+    "reminders_name_counter": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld caracteres"
+          }
+        }
+      }
+    },
+    "reminders_times_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horas"
+          }
+        }
+      }
+    },
+    "reminders_time_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora %1$lld"
+          }
+        }
+      }
+    },
+    "reminders_add_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir otra hora"
+          }
+        }
+      }
+    },
+    "reminders_remove_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar la hora %1$@"
+          }
+        }
+      }
+    },
+    "reminders_days_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días"
+          }
+        }
+      }
+    },
+    "reminders_day_short_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L"
+          }
+        }
+      }
+    },
+    "reminders_day_short_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        }
+      }
+    },
+    "reminders_day_short_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X"
+          }
+        }
+      }
+    },
+    "reminders_day_short_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J"
+          }
+        }
+      }
+    },
+    "reminders_day_short_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V"
+          }
+        }
+      }
+    },
+    "reminders_day_short_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        }
+      }
+    },
+    "reminders_day_short_7": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D"
+          }
+        }
+      }
+    },
+    "reminders_day_full_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lunes"
+          }
+        }
+      }
+    },
+    "reminders_day_full_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "martes"
+          }
+        }
+      }
+    },
+    "reminders_day_full_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "miércoles"
+          }
+        }
+      }
+    },
+    "reminders_day_full_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jueves"
+          }
+        }
+      }
+    },
+    "reminders_day_full_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "viernes"
+          }
+        }
+      }
+    },
+    "reminders_day_full_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sábado"
+          }
+        }
+      }
+    },
+    "reminders_day_full_7": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "domingo"
+          }
+        }
+      }
+    },
+    "reminders_alert_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso"
+          }
+        }
+      }
+    },
+    "reminders_alert_at_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la hora"
+          }
+        }
+      }
+    },
+    "reminders_alert_min_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 min antes"
+          }
+        }
+      }
+    },
+    "reminders_alert_min_10": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min antes"
+          }
+        }
+      }
+    },
+    "reminders_alert_min_15": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 min antes"
+          }
+        }
+      }
+    },
+    "reminders_alert_min_30": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 min antes"
+          }
+        }
+      }
+    },
+    "reminders_alert_min_60": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 h antes"
+          }
+        }
+      }
+    },
+    "reminders_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        }
+      }
+    },
+    "reminders_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "reminders_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar recordatorio"
+          }
+        }
+      }
+    },
+    "reminders_delete_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este recordatorio?"
+          }
+        }
+      }
+    },
+    "reminders_delete_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejarás de recibir sus avisos. Lo que ya marcaste como hecho se conserva."
+          }
+        }
+      }
+    },
+    "reminders_delete_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "reminders_error_name_required": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un nombre para el recordatorio."
+          }
+        }
+      }
+    },
+    "reminders_error_name_too_long": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre puede tener hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "reminders_error_no_times": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade al menos una hora."
+          }
+        }
+      }
+    },
+    "reminders_error_time_out_of_range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa las horas elegidas."
+          }
+        }
+      }
+    },
+    "reminders_error_no_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige al menos un día."
+          }
+        }
+      }
+    },
+    "reminders_error_day_out_of_range": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa los días elegidos."
+          }
+        }
+      }
+    },
+    "reminders_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar recordatorios"
+          }
+        }
+      }
+    },
+    "reminders_export_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un PDF con lo que marcaste como hecho entre las fechas que elijas. Solo sale del teléfono si tú lo compartes."
+          }
+        }
+      }
+    },
+    "reminders_export_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay recordatorios marcados como hechos en estas fechas."
+          }
+        }
+      }
+    },
+    "reminders_pdf_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis recordatorios"
+          }
+        }
+      }
+    },
+    "reminders_column_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha"
+          }
+        }
+      }
+    },
+    "reminders_column_scheduled": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora prevista"
+          }
+        }
+      }
+    },
+    "reminders_column_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "reminders_column_marked": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcado a las"
+          }
+        }
+      }
+    },
+    "reminders_exact_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos pueden llegar unos minutos tarde. Si quieres que lleguen a la hora exacta, permite las alarmas y recordatorios de Marea."
+          }
+        }
+      }
+    },
+    "reminders_exact_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir avisos a la hora exacta"
+          }
+        }
+      }
+    },
     "recovery_title": {
       "extractionState": "manual",
       "localizations": {
@@ -3473,6 +4331,314 @@
         }
       }
     },
+    "explore_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explorar por tipo"
+          }
+        }
+      }
+    },
+    "explore_note_red": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy, mejor relajación, respiración o meditación."
+          }
+        }
+      }
+    },
+    "explore_note_yellow": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos suaves y suelo pélvico van bien en un día moderado."
+          }
+        }
+      }
+    },
+    "explore_note_green": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buen día para fuerza si te apetece."
+          }
+        }
+      }
+    },
+    "explore_note_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige según cómo te sientas hoy: cada tipo tiene su momento."
+          }
+        }
+      }
+    },
+    "category_relaxation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relajación"
+          }
+        }
+      }
+    },
+    "category_breathing": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración consciente"
+          }
+        }
+      }
+    },
+    "category_meditation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación"
+          }
+        }
+      }
+    },
+    "category_pelvic_floor": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelo pélvico"
+          }
+        }
+      }
+    },
+    "category_stretching": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos"
+          }
+        }
+      }
+    },
+    "category_strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza"
+          }
+        }
+      }
+    },
+    "category_relaxation_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones de relajación para soltar el cuerpo."
+          }
+        }
+      }
+    },
+    "category_breathing_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprende a respirar con atención, despacio y sin esfuerzo."
+          }
+        }
+      }
+    },
+    "category_meditation_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Momentos de calma para estar presente."
+          }
+        }
+      }
+    },
+    "category_pelvic_floor_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortalecimiento suave del suelo pélvico, con la respiración y sin apretar."
+          }
+        }
+      }
+    },
+    "category_stretching_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estiramientos suaves, hasta donde te resulte cómodo."
+          }
+        }
+      }
+    },
+    "category_strength_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejercicios de fuerza, progresivos y a tu ritmo."
+          }
+        }
+      }
+    },
+    "category_fit_suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buena opción para hoy"
+          }
+        }
+      }
+    },
+    "category_fit_fine": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También va bien hoy"
+          }
+        }
+      }
+    },
+    "category_fit_not_today": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recomendada hoy"
+          }
+        }
+      }
+    },
+    "category_not_today_reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy toca ir con calma. La fuerza te espera para un día con más energía; mientras tanto, elige otro tipo."
+          }
+        }
+      }
+    },
+    "category_expand_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Toca para ver los ejercicios."
+          }
+        }
+      }
+    },
+    "category_collapse_cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Toca para ocultar los ejercicios."
+          }
+        }
+      }
+    },
+    "avatar_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu avatar"
+          }
+        }
+      }
+    },
+    "avatar_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir foto"
+          }
+        }
+      }
+    },
+    "avatar_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar foto"
+          }
+        }
+      }
+    },
+    "avatar_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto se guarda solo en este teléfono. Nunca se envía ni se comparte."
+          }
+        }
+      }
+    },
+    "avatar_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido usar esa foto. Prueba con otra."
+          }
+        }
+      }
+    },
     "timer_set": {
       "extractionState": "manual",
       "localizations": {
@@ -4453,6 +5619,358 @@
         }
       }
     },
+    "exercise_extended_exhale_breathing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración con exhalación larga"
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate cómoda, con la espalda larga y los hombros sueltos."
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toma aire por la nariz y suelta el aire un poco más despacio."
+          }
+        }
+      }
+    },
+    "exercise_extended_exhale_breathing_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin forzar: si te mareas, vuelve a respirar con normalidad."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respiración hacia las costillas"
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate y apoya las manos en las costillas de abajo."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, nota cómo se ensanchan hacia los lados."
+          }
+        }
+      }
+    },
+    "exercise_rib_expansion_breathing_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta el aire despacio y deja que se recojan solas."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso con apoyos"
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate con un cojín bajo las rodillas y otro bajo la cabeza."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja los brazos sueltos a los lados."
+          }
+        }
+      }
+    },
+    "exercise_supported_rest_pose_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respira con calma y deja que el cuerpo se apoye."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación de recorrido corporal"
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túmbate cómoda y cierra los ojos si te apetece."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva la atención de los pies a la cabeza, zona a zona."
+          }
+        }
+      }
+    },
+    "exercise_body_scan_meditation_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo observa lo que notas, sin intentar cambiarlo."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meditación sentada"
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate con la espalda cómoda y las manos sobre las rodillas."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue la respiración: cómo entra y cómo sale el aire."
+          }
+        }
+      }
+    },
+    "exercise_mindful_sitting_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando la mente se vaya, vuelve a la respiración sin juzgarte."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa de palabras amables"
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siéntate o túmbate y pon una mano en el pecho."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repítete con cada respiración una frase amable, como «voy a mi ritmo»."
+          }
+        }
+      }
+    },
+    "exercise_loving_kindness_pause_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quédate con lo que notes, sin esperar nada."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activación suave del suelo pélvico"
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas y los pies apoyados."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al soltar el aire, sube suavemente el suelo pélvico, sin apretar."
+          }
+        }
+      }
+    },
+    "exercise_gentle_pelvic_floor_activation_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, suéltalo del todo. Sin empujar ni contener la respiración."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanceo de pelvis"
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boca arriba, con las rodillas dobladas."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al soltar el aire, aplana suavemente la espalda baja contra el suelo."
+          }
+        }
+      }
+    },
+    "exercise_pelvic_tilts_cues_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al tomar aire, deja que vuelva a su curva natural. Movimientos pequeños."
+          }
+        }
+      }
+    },
     "export_entry_home": {
       "extractionState": "manual",
       "localizations": {
@@ -4794,864 +6312,6 @@
         }
       }
     },
-    "reminders_notification_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previsto a las %1$@"
-          }
-        }
-      }
-    },
-    "reminders_notification_done": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hecho"
-          }
-        }
-      }
-    },
-    "reminders_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recordatorios"
-          }
-        }
-      }
-    },
-    "reminders_settings_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ponles el nombre que quieras, elige las horas, los días y cuándo avisarte, y marca «Hecho» cuando lo hagas. Todo se guarda solo en este teléfono."
-          }
-        }
-      }
-    },
-    "reminders_settings_open": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir recordatorios"
-          }
-        }
-      }
-    },
-    "reminders_intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus recordatorios y lo que marcas como hecho se guardan solo en este teléfono."
-          }
-        }
-      }
-    },
-    "reminders_notifications_denied": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las notificaciones de Marea están desactivadas. Puedes activarlas en los ajustes del teléfono; mientras tanto, tus recordatorios siguen aquí."
-          }
-        }
-      }
-    },
-    "reminders_load_failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora no se pueden mostrar tus recordatorios. Vuelve a intentarlo en un momento."
-          }
-        }
-      }
-    },
-    "reminders_action_failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se ha podido guardar. Vuelve a intentarlo."
-          }
-        }
-      }
-    },
-    "reminders_today_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy"
-          }
-        }
-      }
-    },
-    "reminders_today_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy no tienes recordatorios."
-          }
-        }
-      }
-    },
-    "reminders_done": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hecho"
-          }
-        }
-      }
-    },
-    "reminders_done_description": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marcar como hecho: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "reminders_done_at": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hecho a las %1$@"
-          }
-        }
-      }
-    },
-    "reminders_undo": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deshacer"
-          }
-        }
-      }
-    },
-    "reminders_undo_description": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deshacer: %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "reminders_list_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus recordatorios"
-          }
-        }
-      }
-    },
-    "reminders_list_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no tienes recordatorios. Añade el primero cuando quieras."
-          }
-        }
-      }
-    },
-    "reminders_add": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir recordatorio"
-          }
-        }
-      }
-    },
-    "reminders_item_times": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horas: %1$@"
-          }
-        }
-      }
-    },
-    "reminders_item_days": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días: %1$@"
-          }
-        }
-      }
-    },
-    "reminders_item_alert": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aviso: %1$@"
-          }
-        }
-      }
-    },
-    "reminders_every_day": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "todos los días"
-          }
-        }
-      }
-    },
-    "reminders_edit_description": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Editar %1$@"
-          }
-        }
-      }
-    },
-    "reminders_editor_new_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuevo recordatorio"
-          }
-        }
-      }
-    },
-    "reminders_editor_edit_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Editar recordatorio"
-          }
-        }
-      }
-    },
-    "reminders_name_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre"
-          }
-        }
-      }
-    },
-    "reminders_name_placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por ejemplo, beber agua"
-          }
-        }
-      }
-    },
-    "reminders_name_counter": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld caracteres"
-          }
-        }
-      }
-    },
-    "reminders_times_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horas"
-          }
-        }
-      }
-    },
-    "reminders_time_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora %1$lld"
-          }
-        }
-      }
-    },
-    "reminders_add_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir otra hora"
-          }
-        }
-      }
-    },
-    "reminders_remove_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitar la hora %1$@"
-          }
-        }
-      }
-    },
-    "reminders_days_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días"
-          }
-        }
-      }
-    },
-    "reminders_day_short_1": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L"
-          }
-        }
-      }
-    },
-    "reminders_day_short_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "M"
-          }
-        }
-      }
-    },
-    "reminders_day_short_3": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "X"
-          }
-        }
-      }
-    },
-    "reminders_day_short_4": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "J"
-          }
-        }
-      }
-    },
-    "reminders_day_short_5": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "V"
-          }
-        }
-      }
-    },
-    "reminders_day_short_6": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S"
-          }
-        }
-      }
-    },
-    "reminders_day_short_7": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "D"
-          }
-        }
-      }
-    },
-    "reminders_day_full_1": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lunes"
-          }
-        }
-      }
-    },
-    "reminders_day_full_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "martes"
-          }
-        }
-      }
-    },
-    "reminders_day_full_3": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "miércoles"
-          }
-        }
-      }
-    },
-    "reminders_day_full_4": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "jueves"
-          }
-        }
-      }
-    },
-    "reminders_day_full_5": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "viernes"
-          }
-        }
-      }
-    },
-    "reminders_day_full_6": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sábado"
-          }
-        }
-      }
-    },
-    "reminders_day_full_7": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "domingo"
-          }
-        }
-      }
-    },
-    "reminders_alert_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aviso"
-          }
-        }
-      }
-    },
-    "reminders_alert_at_time": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A la hora"
-          }
-        }
-      }
-    },
-    "reminders_alert_min_5": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5 min antes"
-          }
-        }
-      }
-    },
-    "reminders_alert_min_10": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 min antes"
-          }
-        }
-      }
-    },
-    "reminders_alert_min_15": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "15 min antes"
-          }
-        }
-      }
-    },
-    "reminders_alert_min_30": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30 min antes"
-          }
-        }
-      }
-    },
-    "reminders_alert_min_60": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 h antes"
-          }
-        }
-      }
-    },
-    "reminders_save": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar"
-          }
-        }
-      }
-    },
-    "reminders_cancel": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar"
-          }
-        }
-      }
-    },
-    "reminders_delete": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar recordatorio"
-          }
-        }
-      }
-    },
-    "reminders_delete_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Eliminar este recordatorio?"
-          }
-        }
-      }
-    },
-    "reminders_delete_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dejarás de recibir sus avisos. Lo que ya marcaste como hecho se conserva."
-          }
-        }
-      }
-    },
-    "reminders_delete_confirm": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar"
-          }
-        }
-      }
-    },
-    "reminders_error_name_required": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribe un nombre para el recordatorio."
-          }
-        }
-      }
-    },
-    "reminders_error_name_too_long": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El nombre puede tener hasta %1$lld caracteres."
-          }
-        }
-      }
-    },
-    "reminders_error_no_times": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade al menos una hora."
-          }
-        }
-      }
-    },
-    "reminders_error_time_out_of_range": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisa las horas elegidas."
-          }
-        }
-      }
-    },
-    "reminders_error_no_days": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige al menos un día."
-          }
-        }
-      }
-    },
-    "reminders_error_day_out_of_range": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisa los días elegidos."
-          }
-        }
-      }
-    },
-    "reminders_export": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exportar recordatorios"
-          }
-        }
-      }
-    },
-    "reminders_export_intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea un PDF con lo que marcaste como hecho entre las fechas que elijas. Solo sale del teléfono si tú lo compartes."
-          }
-        }
-      }
-    },
-    "reminders_export_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay recordatorios marcados como hechos en estas fechas."
-          }
-        }
-      }
-    },
-    "reminders_pdf_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mis recordatorios"
-          }
-        }
-      }
-    },
-    "reminders_column_date": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fecha"
-          }
-        }
-      }
-    },
-    "reminders_column_scheduled": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora prevista"
-          }
-        }
-      }
-    },
-    "reminders_column_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre"
-          }
-        }
-      }
-    },
-    "reminders_column_marked": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marcado a las"
-          }
-        }
-      }
-    },
-    "reminders_exact_off": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los avisos pueden llegar unos minutos tarde. Si quieres que lleguen a la hora exacta, permite las alarmas y recordatorios de Marea."
-          }
-        }
-      }
-    },
-    "reminders_exact_open": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir avisos a la hora exacta"
-          }
-        }
-      }
-    },
-    "nav_motivation": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Motivación"
-          }
-        }
-      }
-    },
     "motivation_title": {
       "extractionState": "manual",
       "localizations": {
@@ -5691,7 +6351,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Propósitos y acción"
+            "value": "Motivación y acción"
           }
         }
       }
@@ -6044,6 +6704,1128 @@
           "stringUnit": {
             "state": "translated",
             "value": "Decir lo que necesito me acerca a quienes me respetan."
+          }
+        }
+      }
+    },
+    "infusions_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusiones"
+          }
+        }
+      }
+    },
+    "infusions_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebidas calientes para acompañar tus comidas y cenas."
+          }
+        }
+      }
+    },
+    "infusions_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tienes dudas sobre alguna planta, consulta a un profesional sanitario."
+          }
+        }
+      }
+    },
+    "infusions_how_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo prepararla"
+          }
+        }
+      }
+    },
+    "infusions_amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cantidad: %1$@"
+          }
+        }
+      }
+    },
+    "infusions_water": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua: %1$lld ml"
+          }
+        }
+      }
+    },
+    "infusions_temperature": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura: %1$lld °C"
+          }
+        }
+      }
+    },
+    "infusions_steep": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reposo: %1$lld min"
+          }
+        }
+      }
+    },
+    "infusion_group_after_meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de comer"
+          }
+        }
+      }
+    },
+    "infusion_group_afternoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la tarde"
+          }
+        }
+      }
+    },
+    "infusion_group_night": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la noche"
+          }
+        }
+      }
+    },
+    "infusion_group_warm_spiced": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cálidas y especiadas"
+          }
+        }
+      }
+    },
+    "infusion_unit_teaspoon_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharadita"
+          }
+        }
+      }
+    },
+    "infusion_unit_teaspoon_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharaditas"
+          }
+        }
+      }
+    },
+    "infusion_unit_tablespoon_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharada"
+          }
+        }
+      }
+    },
+    "infusion_unit_tablespoon_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld cucharadas"
+          }
+        }
+      }
+    },
+    "infusion_unit_slice_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rodaja"
+          }
+        }
+      }
+    },
+    "infusion_unit_slice_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rodajas"
+          }
+        }
+      }
+    },
+    "infusion_unit_stick_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld rama"
+          }
+        }
+      }
+    },
+    "infusion_unit_stick_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld ramas"
+          }
+        }
+      }
+    },
+    "infusion_unit_pod_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld vaina"
+          }
+        }
+      }
+    },
+    "infusion_unit_pod_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld vainas"
+          }
+        }
+      }
+    },
+    "infusion_chamomile_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manzanilla"
+          }
+        }
+      }
+    },
+    "infusion_chamomile_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor suave y floral, con un aroma dulce que recuerda a la manzana."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua hasta que empiece a hervir y apaga el fuego."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores secas en una taza o en una tetera."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa para que no se escape el aroma."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_chamomile_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con una rodaja de limón si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menta"
+          }
+        }
+      }
+    },
+    "infusion_peppermint_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor fresco y mentolado, con un aroma intenso y limpio."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego unos instantes."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplasta las hojas entre los dedos para liberar su aroma y ponlas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa la taza."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado, sin pasarte para que no amargue."
+          }
+        }
+      }
+    },
+    "infusion_peppermint_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_fennel_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinojo"
+          }
+        }
+      }
+    },
+    "infusion_fennel_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor dulce, con un aroma parecido al anís."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machaca ligeramente las semillas en un mortero."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlas en la taza y vierte el agua recién hervida."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapa y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_fennel_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve templada."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rooibos"
+          }
+        }
+      }
+    },
+    "infusion_rooibos_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor redondo y ligeramente dulce, con notas de miel y de madera."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua hasta que casi hierva."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon el rooibos en un infusor o directamente en la taza."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_rooibos_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con un poco de leche o una rodaja de naranja si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hierbaluisa"
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma cítrico y fresco, con un sabor delicado a limón."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego antes de que hierva con fuerza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_verbena_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poleo menta"
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor fresco y herbal, con un aroma a menta suave."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas secas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado, que es corto."
+          }
+        }
+      }
+    },
+    "infusion_poleo_mint_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_linden_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tila"
+          }
+        }
+      }
+    },
+    "infusion_linden_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor suave y dulce, con un aroma floral que recuerda a la miel."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores y las brácteas secas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua caliente y tapa."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_linden_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve, con una cucharadita de miel si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melisa"
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma de limón suave y fresco, con un sabor herbal y delicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua y apártala del fuego."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las hojas en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa para conservar el aroma."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_lemon_balm_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_lavender_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavanda"
+          }
+        }
+      }
+    },
+    "infusion_lavender_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aroma floral intenso, con un sabor delicado y ligeramente dulce."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calienta el agua sin dejar que hierva a borbotones."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon las flores secas, de uso culinario, en la taza."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierte el agua y tapa."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja reposar el tiempo indicado: un reposo largo da un sabor jabonoso."
+          }
+        }
+      }
+    },
+    "infusion_lavender_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jengibre con limón"
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor picante y cítrico, con un aroma vivo y fresco."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pela el jengibre y córtalo en rodajas finas."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlo en un cazo con el agua y llévalo a ebullición."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja el fuego y deja hervir suavemente el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga el fuego, cuela y exprime una rodaja de limón en la taza."
+          }
+        }
+      }
+    },
+    "infusion_ginger_lemon_steps_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sirve caliente."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canela"
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor dulce y especiado, con un aroma cálido que recuerda a los postres."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon la rama de canela en un cazo con el agua."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llévala a ebullición y baja el fuego."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja cocer suavemente tapada el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_cinnamon_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retira la rama, sirve y añade una rodaja de naranja si te apetece."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardamomo"
+          }
+        }
+      }
+    },
+    "infusion_cardamom_taste": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabor especiado y ligeramente cítrico, con un aroma cálido y aromático."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre las vainas con la parte plana de un cuchillo para que suelten las semillas."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponlas en un cazo con el agua y llévalas a ebullición."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga el fuego, tapa y deja reposar el tiempo indicado."
+          }
+        }
+      }
+    },
+    "infusion_cardamom_steps_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuela y sirve caliente."
           }
         }
       }

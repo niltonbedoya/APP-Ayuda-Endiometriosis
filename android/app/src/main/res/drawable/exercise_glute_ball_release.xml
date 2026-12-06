@@ -12,7 +12,7 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeAlpha="0.35"
-        android:pathData="M8,149.5 L232,149.5" />
+        android:pathData="M8,147.3 L232,147.3" />
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FF000000"
@@ -20,7 +20,7 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeAlpha="0.45"
-        android:pathData="M100.3,17.6 L100.3,149.5" />
+        android:pathData="M99.9,25.6 L99.9,147.3" />
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FF000000"
@@ -28,44 +28,57 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeAlpha="0.45"
-        android:pathData="M101.3,88.8 A7.3,7.3 0 1,0 116,88.8 A7.3,7.3 0 1,0 101.3,88.8 Z" />
+        android:pathData="M100.9,91.3 A6.8,6.8 0 1,0 114.4,91.3 A6.8,6.8 0 1,0 100.9,91.3 Z" />
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FF000000"
-        android:strokeWidth="7"
+        android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeAlpha="0.5"
-        android:pathData="M123.3,84.6 L132.6,116.8 L129.2,149.1 L138.6,149.1" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF000000"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M123.3,84.6 L119.3,38.7" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF000000"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M119.3,38.7 L118.7,31.4" />
+        android:pathData="M121.1,87.4 L129.7,117.2 L126.5,147 L135.2,147" />
     <path
         android:fillColor="#FF000000"
-        android:pathData="M107.3,20.9 A10.5,10.5 0 1,0 128.2,20.9 A10.5,10.5 0 1,0 107.3,20.9 Z" />
+        android:fillAlpha="0.5"
+        android:pathData="M131.9,147 A3.4,3.4 0 1,0 138.6,147 A3.4,3.4 0 1,0 131.9,147 Z" />
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FF000000"
-        android:strokeWidth="7"
+        android:strokeWidth="13"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M123.3,84.6 L134.8,116.1 L130.3,148.2 L139.7,148.2" />
+        android:pathData="M121.1,87.4 L117.4,45.1" />
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FF000000"
-        android:strokeWidth="7"
+        android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M119.3,38.7 L115,63.4 L132.6,78.2" />
+        android:pathData="M117.4,45.1 L116.8,38.3" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M105.3,27.7 A10.6,10.6 0 1,0 126.6,27.7 A10.6,10.6 0 1,0 105.3,27.7 Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M112.7,15.5 A5.8,5.8 0 1,0 124.3,15.5 A5.8,5.8 0 1,0 112.7,15.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M121.1,87.4 L131.7,116.5 L127.6,146.2 L136.2,146.2" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M132.4,146.2 A3.9,3.9 0 1,0 140.1,146.2 A3.9,3.9 0 1,0 132.4,146.2 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M117.4,45.1 L113.4,67.9 L129.7,81.6" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M125.8,81.6 A3.9,3.9 0 1,0 133.6,81.6 A3.9,3.9 0 1,0 125.8,81.6 Z" />
 </vector>

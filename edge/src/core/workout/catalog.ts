@@ -10,6 +10,10 @@ export const ExerciseDoseSchema = z.strictObject({
 });
 export type ExerciseDose = z.infer<typeof ExerciseDoseSchema>;
 
+/** The six kinds the movement screen groups exercises by; five are gentle work, only STRENGTH is strength. */
+export const ExerciseCategorySchema = z.enum(['RELAXATION', 'BREATHING', 'MEDITATION', 'PELVIC_FLOOR', 'STRETCHING', 'STRENGTH']);
+export type ExerciseCategory = z.infer<typeof ExerciseCategorySchema>;
+
 /**
  * One curated entry (P6-S1). `target` and `summary` are English and only steer the trainer model; the
  * apps render names and posture cues from their own es-ES strings keyed by `id`.
@@ -17,6 +21,7 @@ export type ExerciseDose = z.infer<typeof ExerciseDoseSchema>;
 export const CatalogExerciseSchema = z.strictObject({
   id: ExerciseIdSchema,
   modality: ModalitySchema,
+  category: ExerciseCategorySchema,
   load_tags: z.array(LoadTagSchema),
   target: NonBlankStringSchema,
   summary: NonBlankStringSchema,
@@ -44,6 +49,9 @@ export const ExerciseCatalogFileSchema = z
     for (const [index, entry] of file.exercises.entries()) {
       if (byId.has(entry.id)) ctx.addIssue({ code: 'custom', path: ['exercises', index, 'id'], message: 'duplicate id' });
       byId.set(entry.id, entry);
+      if ((entry.category === 'STRENGTH') !== (entry.modality === 'STRENGTH')) {
+        ctx.addIssue({ code: 'custom', path: ['exercises', index, 'category'], message: 'category does not match modality' });
+      }
       if (entry.default_sets > entry.max_sets) {
         ctx.addIssue({ code: 'custom', path: ['exercises', index, 'default_sets'], message: 'above max_sets' });
       }

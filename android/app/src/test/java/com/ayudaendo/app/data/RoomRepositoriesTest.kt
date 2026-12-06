@@ -153,6 +153,7 @@ class RoomRepositoriesTest {
             cancelReminderAlarms = { alarms.cancelAll() },
             deleteDatabaseFiles = { deleteRequested = true },
             deleteCachedFiles = {},
+            deleteAvatar = {},
         ).eraseAll()
 
         assertFalse(fileDb.isOpen)
@@ -197,6 +198,7 @@ class RoomRepositoriesTest {
             cancelReminderAlarms = {},
             deleteDatabaseFiles = { deleteRequested = true },
             deleteCachedFiles = {},
+            deleteAvatar = {},
         ).eraseAll()
 
         assertTrue(deleteRequested)

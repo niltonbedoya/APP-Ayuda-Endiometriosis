@@ -39,7 +39,7 @@ final class MotivationFlowTests: XCTestCase {
             [
                 "Salud y hábitos sanos",
                 "Inteligencia emocional",
-                "Propósitos y acción",
+                "Motivación y acción",
                 "Amor propio y cuidado personal",
                 "Límites sanos",
             ]

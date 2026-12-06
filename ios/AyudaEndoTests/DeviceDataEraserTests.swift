@@ -31,11 +31,12 @@ final class DeviceDataEraserTests: XCTestCase {
             deleteDatabaseFiles: { try step("deleteDatabaseFiles") },
             wipePassphrase: { try step("wipePassphrase") },
             deleteCachedFiles: { try step("deleteCachedFiles") },
+            deleteAvatar: { try step("deleteAvatar") },
             clearPreferences: { try step("clearPreferences") }
         )
     }
 
-    private let order = ["cancelReminder", "cancelReminderAlerts", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "clearPreferences"]
+    private let order = ["cancelReminder", "cancelReminderAlerts", "clearDatabase", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "deleteAvatar", "clearPreferences"]
 
     func testStepsRunInAndroidOrder() async throws {
         let log = StepLog()
@@ -46,7 +47,7 @@ final class DeviceDataEraserTests: XCTestCase {
     func testEveryStepRunsAndTheFirstRemovalFailureIsThrown() async {
         let log = StepLog()
         do {
-            try await eraser(log, failing: ["cancelReminder", "cancelReminderAlerts", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles"]).eraseAll()
+            try await eraser(log, failing: ["cancelReminder", "cancelReminderAlerts", "deleteDatabaseFiles", "wipePassphrase", "deleteCachedFiles", "deleteAvatar"]).eraseAll()
             XCTFail("a failed removal was not reported")
         } catch {
             XCTAssertEqual(error as? StepFailure, StepFailure(step: "cancelReminder"))
@@ -105,6 +106,9 @@ final class DeviceDataEraserTests: XCTestCase {
         let legacy = legacyFolder.appendingPathComponent("leftover.pdf", isDirectory: false)
         try Data("%PDF-1.7".utf8).write(to: legacy)
 
+        let avatar = AvatarFile(directory: directory.url.appendingPathComponent("Avatar", isDirectory: true))
+        XCTAssertTrue(avatar.save(AvatarTestImage.data(width: 64, height: 48)))
+        XCTAssertNotNil(avatar.load())
         let eraser = DeviceDataEraser(
             cancelReminder: {},
             cancelReminderAlerts: { await alerts.cancelAll() },
@@ -112,6 +116,7 @@ final class DeviceDataEraserTests: XCTestCase {
             deleteDatabaseFiles: { try location.deleteFiles() },
             wipePassphrase: { try passphrases.wipe() },
             deleteCachedFiles: { try exports.deleteAll() },
+            deleteAvatar: { try avatar.delete() },
             clearPreferences: { try settings.clear() }
         )
         try await eraser.eraseAll()
@@ -119,6 +124,9 @@ final class DeviceDataEraserTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: leftover.path), "no export survives the erase")
         XCTAssertFalse(FileManager.default.fileExists(atPath: legacy.path), "nor a file in the old report folder")
         XCTAssertNoThrow(try exports.deleteAll(), "deleting an absent directory is not a failure")
+        XCTAssertNil(avatar.load(), "the avatar photo does not survive the erase")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: avatar.directory.path))
+        XCTAssertNoThrow(try avatar.delete(), "deleting an absent avatar is not a failure")
 
         XCTAssertFalse(location.allFileURLs.contains { FileManager.default.fileExists(atPath: $0.path) })
         XCTAssertNil(storage.keychain.item())

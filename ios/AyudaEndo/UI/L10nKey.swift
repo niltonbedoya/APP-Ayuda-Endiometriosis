@@ -303,6 +303,34 @@ enum L10nKey: String, CaseIterable, Sendable {
     case movement_notice_kept
     case movement_dismiss
     case movement_use_default
+    case explore_title
+    case explore_note_red
+    case explore_note_yellow
+    case explore_note_green
+    case explore_note_intro
+    case category_relaxation
+    case category_breathing
+    case category_meditation
+    case category_pelvic_floor
+    case category_stretching
+    case category_strength
+    case category_relaxation_about
+    case category_breathing_about
+    case category_meditation_about
+    case category_pelvic_floor_about
+    case category_stretching_about
+    case category_strength_about
+    case category_fit_suggested
+    case category_fit_fine
+    case category_fit_not_today
+    case category_not_today_reason
+    case category_expand_cd
+    case category_collapse_cd
+    case avatar_title
+    case avatar_choose
+    case avatar_remove
+    case avatar_privacy
+    case avatar_failed
     case timer_set
     case timer_phase_work
     case timer_phase_reps
@@ -391,6 +419,38 @@ enum L10nKey: String, CaseIterable, Sendable {
     case exercise_dumbbell_romanian_deadlift_cues_1
     case exercise_dumbbell_romanian_deadlift_cues_2
     case exercise_dumbbell_romanian_deadlift_cues_3
+    case exercise_extended_exhale_breathing_name
+    case exercise_extended_exhale_breathing_cues_1
+    case exercise_extended_exhale_breathing_cues_2
+    case exercise_extended_exhale_breathing_cues_3
+    case exercise_rib_expansion_breathing_name
+    case exercise_rib_expansion_breathing_cues_1
+    case exercise_rib_expansion_breathing_cues_2
+    case exercise_rib_expansion_breathing_cues_3
+    case exercise_supported_rest_pose_name
+    case exercise_supported_rest_pose_cues_1
+    case exercise_supported_rest_pose_cues_2
+    case exercise_supported_rest_pose_cues_3
+    case exercise_body_scan_meditation_name
+    case exercise_body_scan_meditation_cues_1
+    case exercise_body_scan_meditation_cues_2
+    case exercise_body_scan_meditation_cues_3
+    case exercise_mindful_sitting_name
+    case exercise_mindful_sitting_cues_1
+    case exercise_mindful_sitting_cues_2
+    case exercise_mindful_sitting_cues_3
+    case exercise_loving_kindness_pause_name
+    case exercise_loving_kindness_pause_cues_1
+    case exercise_loving_kindness_pause_cues_2
+    case exercise_loving_kindness_pause_cues_3
+    case exercise_gentle_pelvic_floor_activation_name
+    case exercise_gentle_pelvic_floor_activation_cues_1
+    case exercise_gentle_pelvic_floor_activation_cues_2
+    case exercise_gentle_pelvic_floor_activation_cues_3
+    case exercise_pelvic_tilts_name
+    case exercise_pelvic_tilts_cues_1
+    case exercise_pelvic_tilts_cues_2
+    case exercise_pelvic_tilts_cues_3
     case export_entry_home
     case settings_export_title
     case settings_export_body
@@ -422,6 +482,108 @@ enum L10nKey: String, CaseIterable, Sendable {
     case export_pdf_page
     case checkbox_checked
     case checkbox_unchecked
+    case infusions_title
+    case infusions_note
+    case infusions_footer
+    case infusions_how_title
+    case infusions_amount
+    case infusions_water
+    case infusions_temperature
+    case infusions_steep
+    case infusion_group_after_meal
+    case infusion_group_afternoon
+    case infusion_group_night
+    case infusion_group_warm_spiced
+    case infusion_unit_teaspoon_one
+    case infusion_unit_teaspoon_other
+    case infusion_unit_tablespoon_one
+    case infusion_unit_tablespoon_other
+    case infusion_unit_slice_one
+    case infusion_unit_slice_other
+    case infusion_unit_stick_one
+    case infusion_unit_stick_other
+    case infusion_unit_pod_one
+    case infusion_unit_pod_other
+    case infusion_chamomile_name
+    case infusion_chamomile_taste
+    case infusion_chamomile_steps_1
+    case infusion_chamomile_steps_2
+    case infusion_chamomile_steps_3
+    case infusion_chamomile_steps_4
+    case infusion_chamomile_steps_5
+    case infusion_peppermint_name
+    case infusion_peppermint_taste
+    case infusion_peppermint_steps_1
+    case infusion_peppermint_steps_2
+    case infusion_peppermint_steps_3
+    case infusion_peppermint_steps_4
+    case infusion_peppermint_steps_5
+    case infusion_fennel_name
+    case infusion_fennel_taste
+    case infusion_fennel_steps_1
+    case infusion_fennel_steps_2
+    case infusion_fennel_steps_3
+    case infusion_fennel_steps_4
+    case infusion_rooibos_name
+    case infusion_rooibos_taste
+    case infusion_rooibos_steps_1
+    case infusion_rooibos_steps_2
+    case infusion_rooibos_steps_3
+    case infusion_rooibos_steps_4
+    case infusion_lemon_verbena_name
+    case infusion_lemon_verbena_taste
+    case infusion_lemon_verbena_steps_1
+    case infusion_lemon_verbena_steps_2
+    case infusion_lemon_verbena_steps_3
+    case infusion_lemon_verbena_steps_4
+    case infusion_lemon_verbena_steps_5
+    case infusion_poleo_mint_name
+    case infusion_poleo_mint_taste
+    case infusion_poleo_mint_steps_1
+    case infusion_poleo_mint_steps_2
+    case infusion_poleo_mint_steps_3
+    case infusion_poleo_mint_steps_4
+    case infusion_poleo_mint_steps_5
+    case infusion_linden_name
+    case infusion_linden_taste
+    case infusion_linden_steps_1
+    case infusion_linden_steps_2
+    case infusion_linden_steps_3
+    case infusion_linden_steps_4
+    case infusion_linden_steps_5
+    case infusion_lemon_balm_name
+    case infusion_lemon_balm_taste
+    case infusion_lemon_balm_steps_1
+    case infusion_lemon_balm_steps_2
+    case infusion_lemon_balm_steps_3
+    case infusion_lemon_balm_steps_4
+    case infusion_lemon_balm_steps_5
+    case infusion_lavender_name
+    case infusion_lavender_taste
+    case infusion_lavender_steps_1
+    case infusion_lavender_steps_2
+    case infusion_lavender_steps_3
+    case infusion_lavender_steps_4
+    case infusion_lavender_steps_5
+    case infusion_ginger_lemon_name
+    case infusion_ginger_lemon_taste
+    case infusion_ginger_lemon_steps_1
+    case infusion_ginger_lemon_steps_2
+    case infusion_ginger_lemon_steps_3
+    case infusion_ginger_lemon_steps_4
+    case infusion_ginger_lemon_steps_5
+    case infusion_cinnamon_name
+    case infusion_cinnamon_taste
+    case infusion_cinnamon_steps_1
+    case infusion_cinnamon_steps_2
+    case infusion_cinnamon_steps_3
+    case infusion_cinnamon_steps_4
+    case infusion_cardamom_name
+    case infusion_cardamom_taste
+    case infusion_cardamom_steps_1
+    case infusion_cardamom_steps_2
+    case infusion_cardamom_steps_3
+    case infusion_cardamom_steps_4
     case reminders_notification_body
     case reminders_notification_done
     case reminders_title

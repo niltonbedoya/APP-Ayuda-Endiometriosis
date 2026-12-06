@@ -128,4 +128,112 @@ final class MovementFlowTests: XCTestCase {
         XCTAssertFalse(timer.start(broken))
         XCTAssertNil(timer.snapshot)
     }
+
+    // MARK: Explorar por tipo (S7)
+
+    func testEveryCategoryHasAtLeastThreeExercisesAndTheGentleOnesCarryNoLoad() {
+        XCTAssertEqual(ExerciseCategoryValue.allCases.count, 6)
+        for category in ExerciseCategoryValue.allCases {
+            let items = SharedRules.categoryExercises(category)
+            XCTAssertGreaterThanOrEqual(items.count, 3, category.rawValue)
+            for item in items {
+                XCTAssertEqual(item.modality, category == .strength ? .strength : .gentle, item.exerciseId)
+                if category != .strength { XCTAssertFalse(item.hasLoadTags, item.exerciseId) }
+                XCTAssertFalse(ExerciseCopy.cues(item.exerciseId).isEmpty, item.exerciseId)
+                XCTAssertNotNil(ExerciseCopy.illustration(item.exerciseId), item.exerciseId)
+            }
+        }
+    }
+
+    func testTheCategoryNotesFollowTheTrafficLight() {
+        XCTAssertEqual(ExerciseCopy.exploreNote(.red), "Hoy, mejor relajación, respiración o meditación.")
+        XCTAssertEqual(ExerciseCopy.exploreNote(.yellow), "Estiramientos suaves y suelo pélvico van bien en un día moderado.")
+        XCTAssertEqual(ExerciseCopy.exploreNote(.green), "Buen día para fuerza si te apetece.")
+        XCTAssertEqual(SharedRules.categoryFit(.breathing, checkIn: .red), .suggested)
+        XCTAssertEqual(SharedRules.categoryFit(.stretching, checkIn: .yellow), .suggested)
+        XCTAssertEqual(SharedRules.categoryFit(.strength, checkIn: .green), .suggested)
+        XCTAssertEqual(SharedRules.categoryFit(.meditation, checkIn: .green), .fine)
+    }
+
+    /// WEL-2: on a RED day (or without a check-in) strength is not recommended and no strength exercise can start.
+    func testOnARedDayNoStrengthExerciseCanBeStartedFromACategory() async {
+        for light: TrafficLightValue? in [.red, nil] {
+            XCTAssertEqual(SharedRules.categoryFit(.strength, checkIn: light), .notToday)
+            for item in SharedRules.categoryExercises(.strength) {
+                XCTAssertFalse(SharedRules.canStart(item.exerciseId, checkIn: light), item.exerciseId)
+            }
+            for category in ExerciseCategoryValue.allCases where category != .strength {
+                for item in SharedRules.categoryExercises(category) {
+                    XCTAssertTrue(SharedRules.canStart(item.exerciseId, checkIn: light), item.exerciseId)
+                }
+            }
+        }
+        let app = FakeApp()
+        app.onboard()
+        app.store(safeCheckIn(.red))
+        let model = MovementModel(dependencies: app.dependencies, timer: SetTimerController(sleep: nil))
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("today's day") { model.day != nil }
+
+        model.startTimer("wall_push_up")
+        XCTAssertNil(model.shownTimer, "WEL-2: no strength timer on a RED day")
+        model.startTimer("mindful_sitting")
+        XCTAssertEqual(model.shownTimer?.exerciseId, "mindful_sitting")
+        model.startTimer("not_in_the_catalog")
+        XCTAssertEqual(model.shownTimer?.exerciseId, "mindful_sitting")
+    }
+
+    func testAnExploredStrengthExerciseStartsOnGreenAndClosesWhenTheDayTurnsRed() async {
+        let app = FakeApp()
+        app.onboard()
+        app.store(safeCheckIn(.green))
+        let model = MovementModel(dependencies: app.dependencies, timer: SetTimerController(sleep: nil))
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("today's day") { model.day != nil }
+
+        model.startTimer("wall_push_up")
+        XCTAssertEqual(model.shownTimer?.exerciseId, "wall_push_up")
+
+        app.store(safeCheckIn(.red))
+        await waitUntil("the day turns red") { model.day?.status == .red }
+        XCTAssertNil(model.shownTimer, "WEL-2: the strength timer does not outlive the GREEN day")
+        XCTAssertNil(model.timer.snapshot, "it is closed, not just hidden")
+    }
+
+    // MARK: Avatar (S8)
+
+    func testTheAvatarShowsAPickedPhotoAndQuitarFotoRemovesIt() throws {
+        let app = FakeApp()
+        defer { try? app.avatar.delete() }
+        let model = MovementModel(dependencies: app.dependencies, timer: SetTimerController(sleep: nil))
+        XCTAssertNil(model.avatar, "the illustrated figure shows by default")
+
+        model.savePhoto(AvatarTestImage.data(width: 800, height: 600))
+        XCTAssertNotNil(model.avatar)
+        XCTAssertFalse(model.avatarFailed)
+        XCTAssertNotNil(app.avatar.load())
+        // A new model (the next launch) reads the same photo back.
+        XCTAssertNotNil(MovementModel(dependencies: app.dependencies, timer: SetTimerController(sleep: nil)).avatar)
+
+        model.removePhoto()
+        XCTAssertNil(model.avatar)
+        XCTAssertNil(app.avatar.load())
+    }
+
+    func testAnUnusablePhotoIsReportedAndKeepsThePreviousOne() {
+        let app = FakeApp()
+        defer { try? app.avatar.delete() }
+        let model = MovementModel(dependencies: app.dependencies, timer: SetTimerController(sleep: nil))
+        model.savePhoto(AvatarTestImage.data(width: 100, height: 100))
+        let before = model.avatar
+
+        model.savePhoto(Data([1, 2, 3]))
+
+        XCTAssertTrue(model.avatarFailed)
+        XCTAssertEqual(model.avatar, before)
+        model.dismissPhotoFailure()
+        XCTAssertFalse(model.avatarFailed)
+    }
 }

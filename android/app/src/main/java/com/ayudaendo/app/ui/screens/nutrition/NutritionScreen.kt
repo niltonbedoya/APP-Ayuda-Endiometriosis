@@ -3,6 +3,7 @@ package com.ayudaendo.app.ui.screens.nutrition
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,6 +75,7 @@ import com.ayudaendo.shared.nutrition.withDeviceGroceryList
 import java.text.NumberFormat
 
 object NutritionTags {
+    const val INFUSIONS = "nutrition_infusions"
     const val GENERATE = "nutrition_generate"
     const val BATCH = "nutrition_batch"
     const val WORKING = "nutrition_working"
@@ -106,10 +109,11 @@ object NutritionTags {
  * server or model text is never shown.
  */
 @Composable
-fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentPadding: PaddingValues, onOpenSettings: () -> Unit = {}) {
+fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentPadding: PaddingValues, onOpenSettings: () -> Unit = {}, onOpenInfusions: () -> Unit = {}) {
     ScreenColumn(contentPadding) {
         ScreenTitle(stringResource(R.string.nutrition_title), onOpenSettings = onOpenSettings)
         WellnessNotice()
+        InfusionsEntryCard(onOpenInfusions)
         if (state.loading) return@ScreenColumn
 
         state.failure?.let { FailureCard(failureText(it), onRetry = actions::retry) }
@@ -131,6 +135,33 @@ fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentP
     val editor = state.editor
     val meal = editor?.let { state.active?.mealAt(it.target.dayIndex, it.target.mealIndex) }
     if (editor != null && meal != null) MealDialog(editor, meal, actions)
+}
+
+/**
+ * S10: the way into the offline "Infusiones" section. Always shown, with or without a menu, because the section is
+ * static copy and needs no connection.
+ */
+@Composable
+private fun InfusionsEntryCard(onOpen: () -> Unit) {
+    SectionCard(
+        Modifier
+            .testTag(NutritionTags.INFUSIONS)
+            .clickable(role = Role.Button, onClick = onOpen),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            Image(
+                painter = painterResource(R.drawable.infusion_chamomile),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.size(56.dp),
+            )
+            Spacer(Modifier.width(Marea.spacing.md))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Marea.spacing.xs)) {
+                Text(stringResource(R.string.infusions_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                SupportingText(stringResource(R.string.infusions_note))
+            }
+        }
+    }
 }
 
 @Composable

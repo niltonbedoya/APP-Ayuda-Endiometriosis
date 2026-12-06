@@ -1,6 +1,7 @@
 package com.ayudaendo.shared.workout
 
 import com.ayudaendo.shared.model.Exercise
+import com.ayudaendo.shared.model.ExerciseCategory
 import com.ayudaendo.shared.model.ExerciseId
 import com.ayudaendo.shared.model.LoadTag
 import com.ayudaendo.shared.model.Modality
@@ -29,6 +30,7 @@ data class ExerciseDose(
 data class CatalogExercise(
     @SerialName("id") val id: String,
     @SerialName("modality") val modality: Modality,
+    @SerialName("category") val category: ExerciseCategory,
     @SerialName("load_tags") val loadTags: List<LoadTag>,
     @SerialName("target") val target: String,
     @SerialName("summary") val summary: String,
@@ -41,6 +43,7 @@ data class CatalogExercise(
     init {
         require(ExerciseId.isValid(id)) { "catalog id must match ${ExerciseId.PATTERN}, was \"$id\"" }
         require(defaultSets in 1..maxSets) { "$id: default_sets must be in 1..max_sets, was $defaultSets of $maxSets" }
+        require(category.modality == modality) { "$id: category $category does not match modality $modality" }
         require(restSeconds >= 0) { "$id: rest_seconds must be >= 0, was $restSeconds" }
     }
 }
@@ -69,6 +72,9 @@ class ExerciseCatalog(
 
     fun byId(id: String): CatalogExercise? = index[id]
 
+    /** The exercises of one category, in catalog order. */
+    fun byCategory(category: ExerciseCategory): List<CatalogExercise> = exercises.filter { it.category == category }
+
     /**
      * The offline default session for [modality]: the catalog default ids in order, each with its default sets. Name is the id; target, video_ref and load tags come from the
      * catalog. The apps render names, cues and dose from their own string resources keyed by id.
@@ -79,12 +85,12 @@ class ExerciseCatalog(
             .map { Exercise(exerciseId = it.id, name = it.id, loadTags = it.loadTags, biomechanicalTarget = it.target, sets = it.defaultSets, videoRef = it.videoRef) }
 
     companion object {
-        private fun gentle(id: String, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int) =
-            CatalogExercise(id, Modality.GENTLE, emptyList(), target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
+        private fun gentle(category: ExerciseCategory, id: String, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int) =
+            CatalogExercise(id, Modality.GENTLE, category, emptyList(), target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
 
         private fun strength(
             id: String, loadTags: List<LoadTag>, target: String, summary: String, dose: ExerciseDose, defaultSets: Int, maxSets: Int, restSeconds: Int,
-        ) = CatalogExercise(id, Modality.STRENGTH, loadTags, target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
+        ) = CatalogExercise(id, Modality.STRENGTH, ExerciseCategory.STRENGTH, loadTags, target, summary, dose, defaultSets, maxSets, restSeconds, "catalog/$id")
 
         private fun time(seconds: Int) = ExerciseDose(DoseKind.TIME, seconds)
         private fun reps(count: Int) = ExerciseDose(DoseKind.REPS, count)
@@ -94,49 +100,89 @@ class ExerciseCatalog(
             version = "1",
             exercises = listOf(
                 gentle(
-                    "diaphragmatic_breathing", "diaphragm and pelvic floor coordination",
+                    ExerciseCategory.BREATHING, "diaphragmatic_breathing", "diaphragm and pelvic floor coordination",
                     "Lying on the back, knees bent, slow belly breathing that lets the pelvic floor drop on the inhale.",
                     time(60), 3, 5, 20,
                 ),
                 gentle(
-                    "pelvic_floor_relaxation", "relaxation with the breath",
+                    ExerciseCategory.PELVIC_FLOOR, "pelvic_floor_relaxation", "relaxation with the breath",
                     "Lying with the knees supported, gentle release of the pelvic floor timed with the exhale, no squeezing.",
                     time(45), 3, 5, 20,
                 ),
                 gentle(
-                    "childs_pose", "gentle back and hip mobility",
+                    ExerciseCategory.STRETCHING, "childs_pose", "gentle back and hip mobility",
                     "Kneeling, hips back towards the heels, arms forward, a cushion under the chest if needed.",
                     time(60), 2, 4, 20,
                 ),
                 gentle(
-                    "supine_knee_rock", "gentle back and hip mobility",
+                    ExerciseCategory.STRETCHING, "supine_knee_rock", "gentle back and hip mobility",
                     "Lying on the back, knees bent and together, slow small rocks from side to side within comfort.",
                     time(45), 3, 5, 15,
                 ),
                 gentle(
-                    "cat_cow", "spinal mobility",
+                    ExerciseCategory.STRETCHING, "cat_cow", "spinal mobility",
                     "On hands and knees, slow rounding and gentle arching of the back with the breath, small range.",
                     reps(8), 2, 4, 20,
                 ),
                 gentle(
-                    "supported_butterfly", "hip and pelvic floor release",
+                    ExerciseCategory.RELAXATION, "supported_butterfly", "hip and pelvic floor release",
                     "Lying on the back, soles of the feet together, knees resting on cushions, slow breathing.",
                     time(90), 2, 3, 20,
                 ),
                 gentle(
-                    "legs_up_the_wall", "relaxation and lower back release",
+                    ExerciseCategory.RELAXATION, "legs_up_the_wall", "relaxation and lower back release",
                     "Lying on the back with the legs resting up a wall, a folded towel under the hips if comfortable.",
                     time(120), 1, 2, 20,
                 ),
                 gentle(
-                    "glute_ball_release", "gentle self-massage of the glutes",
+                    ExerciseCategory.STRETCHING, "glute_ball_release", "gentle self-massage of the glutes",
                     "Lying or standing against a wall with a soft ball under one buttock, slow pressure that stays comfortable.",
                     time(60), 2, 4, 15,
                 ),
                 gentle(
-                    "supine_piriformis_stretch", "deep hip rotator stretch",
+                    ExerciseCategory.STRETCHING, "supine_piriformis_stretch", "deep hip rotator stretch",
                     "Lying on the back, ankle crossed over the opposite knee, gentle pull of the lower leg towards the chest.",
                     time(45), 2, 4, 15,
+                ),
+                gentle(
+                    ExerciseCategory.BREATHING, "extended_exhale_breathing", "calming breath rhythm",
+                    "Seated or lying, breathe in through the nose and let the out-breath run a little longer, easy and unforced.",
+                    time(60), 2, 4, 20,
+                ),
+                gentle(
+                    ExerciseCategory.BREATHING, "rib_expansion_breathing", "rib cage and side breathing",
+                    "Seated, hands on the lower ribs, breathe so the ribs widen sideways under the hands, slow and relaxed.",
+                    time(60), 2, 4, 20,
+                ),
+                gentle(
+                    ExerciseCategory.RELAXATION, "supported_rest_pose", "full body rest",
+                    "Lying on the back with a cushion under the knees and a small one under the head, arms loose, letting the body be held.",
+                    time(120), 1, 2, 20,
+                ),
+                gentle(
+                    ExerciseCategory.MEDITATION, "body_scan_meditation", "body awareness",
+                    "Lying down, move the attention slowly from the feet to the head, noticing each area without trying to change it.",
+                    time(180), 1, 2, 20,
+                ),
+                gentle(
+                    ExerciseCategory.MEDITATION, "mindful_sitting", "attention on the breath",
+                    "Seated comfortably, follow the breath and gently return to it each time the mind wanders.",
+                    time(120), 1, 3, 20,
+                ),
+                gentle(
+                    ExerciseCategory.MEDITATION, "loving_kindness_pause", "kind attention",
+                    "Seated or lying, repeat a few kind words to yourself in rhythm with the breath.",
+                    time(120), 1, 2, 20,
+                ),
+                gentle(
+                    ExerciseCategory.PELVIC_FLOOR, "gentle_pelvic_floor_activation", "pelvic floor awareness with the breath",
+                    "Lying with the knees bent, a soft lift of the pelvic floor on the exhale and a full release on the inhale, no straining.",
+                    reps(6), 2, 3, 20,
+                ),
+                gentle(
+                    ExerciseCategory.PELVIC_FLOOR, "pelvic_tilts", "gentle pelvic mobility",
+                    "Lying with the knees bent, slowly rock the pelvis to flatten and release the lower back with the breath, small range.",
+                    reps(8), 2, 4, 20,
                 ),
                 strength(
                     "glute_bridge", emptyList(), "glutes and posterior chain",

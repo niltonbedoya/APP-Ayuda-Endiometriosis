@@ -113,7 +113,7 @@ class MotivationFlowTest {
         listOf(
             "Salud y hábitos sanos",
             "Inteligencia emocional",
-            "Propósitos y acción",
+            "Motivación y acción",
             "Amor propio y cuidado personal",
             "Límites sanos",
         ).forEach { heading ->
