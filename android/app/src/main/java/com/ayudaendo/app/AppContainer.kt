@@ -8,6 +8,7 @@ import com.ayudaendo.app.data.crypto.PassphraseManager
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomDayNoteRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
@@ -24,6 +25,7 @@ import com.ayudaendo.app.data.settings.DataStoreReminderSettings
 import com.ayudaendo.app.domain.port.AgentGateway
 import com.ayudaendo.app.domain.port.CheckInRepository
 import com.ayudaendo.app.domain.port.ConsentRepository
+import com.ayudaendo.app.domain.port.DayNoteRepository
 import com.ayudaendo.app.domain.port.LocalDataEraser
 import com.ayudaendo.app.domain.port.NutritionPlanRepository
 import com.ayudaendo.app.domain.port.PersonalReminderRepository
@@ -64,6 +66,9 @@ interface AppContainer {
     /** One pending system alarm per personal reminder, for its next alert (S3). */
     val reminderAlarms: ReminderAlarms
     val reminderExporter: ReminderLogExporter
+
+    /** The quick note of each calendar date (S4), in the encrypted database only (PRIV-1): never sent, never exported. */
+    val dayNotes: DayNoteRepository
 }
 
 /** The application that holds the [AppContainer]; broadcast receivers reach their collaborators through it. */
@@ -120,6 +125,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     /** Turns local moments into instants with the device's zone at the time of scheduling, never a cached one. */
     override val reminderAlarms: ReminderAlarms by lazy { AlarmManagerReminderAlarms(context, reminders, clock) }
     override val reminderExporter: ReminderLogExporter by lazy { CacheReminderLogExporter(context) }
+
+    override val dayNotes: DayNoteRepository by lazy { RoomDayNoteRepository(database.dayNoteDao(), clock) }
 
     override val dataEraser: LocalDataEraser by lazy {
         DeviceDataEraser(

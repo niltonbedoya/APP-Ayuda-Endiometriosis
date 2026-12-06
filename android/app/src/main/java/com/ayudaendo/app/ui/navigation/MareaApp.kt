@@ -89,6 +89,10 @@ import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.help.HelpRoute
 import com.ayudaendo.app.ui.screens.infusions.InfusionsScreen
 import com.ayudaendo.app.ui.screens.home.HomeScreen
+import com.ayudaendo.app.ui.screens.home.ringDayDate
+import com.ayudaendo.app.ui.screens.notes.DayNoteSheet
+import com.ayudaendo.app.ui.screens.notes.DayNoteViewModel
+import com.ayudaendo.app.domain.note.SaveDayNoteUseCase
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
@@ -121,6 +125,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 @Serializable data object HomeDestination
 
@@ -228,6 +233,11 @@ fun MareaApp(container: AppContainer, versionName: String, onDataErased: () -> U
 }
 
 @Composable
+private fun dayNoteViewModel(container: AppContainer, key: String): DayNoteViewModel = viewModel(key = key) {
+    DayNoteViewModel(container.dayNotes, SaveDayNoteUseCase(container.dayNotes))
+}
+
+@Composable
 private fun profileViewModel(container: AppContainer, key: String): ProfileViewModel = viewModel(key = key) {
     ProfileViewModel(container.profiles, SaveProfileUseCase(container.profiles, container.clock), container.clock)
 }
@@ -272,6 +282,8 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
                 DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
+                val notes = dayNoteViewModel(container, key = "home_notes")
+                val noteState by notes.state.collectAsStateWithLifecycle()
                 state?.let {
                     HomeScreen(
                         it,
@@ -279,8 +291,12 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                         onOpenExport = { nav.navigate(ExportDestination) },
                         onOpenHelp = { nav.navigate(HelpDestination) },
                         contentPadding = padding,
+                        // A ring segment is a day of the cycle: its note is the one of that date (S4).
+                        onOpenDayNote = { index -> notes.open(ringDayDate(LocalDate.now(container.clock), it.dayOfCycle, index)) },
+                        onOpenTodayNote = { notes.open(LocalDate.now(container.clock)) },
                     )
                 }
+                DayNoteSheet(noteState, notes)
             }
             composable<InfusionsDestination> {
                 InfusionsScreen(onBack = { nav.popBackStack() }, contentPadding = padding)
@@ -303,9 +319,12 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 CheckInScreen(state, vm, onClose = { nav.popBackStack() }, contentPadding = padding)
             }
             composable<CalendarDestination> {
-                val vm = viewModel { CalendarViewModel(container.checkIns, container.clock) }
+                val vm = viewModel { CalendarViewModel(container.checkIns, container.dayNotes, container.clock) }
                 val state by vm.state.collectAsStateWithLifecycle()
-                CalendarScreen(state, vm, contentPadding = padding)
+                val notes = dayNoteViewModel(container, key = "calendar_notes")
+                val noteState by notes.state.collectAsStateWithLifecycle()
+                CalendarScreen(state, vm, contentPadding = padding, onEditNote = notes::open)
+                DayNoteSheet(noteState, notes)
             }
             composable<NutritionDestination> {
                 val vm = viewModel { nutritionViewModel(container) }

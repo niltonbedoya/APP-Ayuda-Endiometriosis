@@ -96,6 +96,13 @@ describe('M6: legal pages', () => {
     expect(terms).toContain('<section id="aviso-de-bienestar"><h2>Aviso de bienestar</h2>');
   });
 
+  it('the privacy policy says the notas del día stay encrypted on the phone, are never sent or exported, and are erased with "Borrar todos mis datos" (S4)', async () => {
+    const privacy = await (await handleRequest(navigate('/legal/privacidad'), configured, deps)).text();
+    for (const words of ['notas del día', '500 caracteres', 'nunca se envían a nuestro servidor', 'no forman parte de «Exportar mis registros»', 'tus notas del día y tu consentimiento']) {
+      expect(privacy).toContain(words);
+    }
+  });
+
   it('the index links to both documents', async () => {
     const html = await (await handleRequest(navigate('/legal'), configured, deps)).text();
     expect(html).toContain('href="/legal/privacidad"');

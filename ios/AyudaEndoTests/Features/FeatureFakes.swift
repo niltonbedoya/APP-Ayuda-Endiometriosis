@@ -226,6 +226,25 @@ final class FakeReminderLog: ReminderLogRepository {
     }
 }
 
+final class FakeDayNotes: DayNoteRepository {
+    let store = ValueStore<[LocalDate: String]>([:])
+
+    func get(date: LocalDate) async throws -> String? { try store.read()[date] }
+    func observe(date: LocalDate) -> AsyncThrowingStream<String?, any Error> { mapStream(store.observe()) { $0[date] } }
+
+    func save(date: LocalDate, text: String) async throws {
+        var all = try store.read()
+        all[date] = text
+        store.set(all)
+    }
+
+    func delete(date: LocalDate) async throws {
+        var all = try store.read()
+        all[date] = nil
+        store.set(all)
+    }
+}
+
 /// The notification centre in memory: pending requests by identifier, in the order they were added, and the delivered
 /// identifiers a test plants.
 final class FakeReminderCenter: ReminderNotificationCenter {
@@ -292,6 +311,7 @@ final class FakeApp {
     let eraser = FakeEraser()
     let reminders = FakeReminders()
     let reminderLog = FakeReminderLog()
+    let dayNotes = FakeDayNotes()
     let reminderCenter = FakeReminderCenter()
     var clock = FixedClock()
     /// A folder of its own under the test run's temporary directory, so no test sees another test's export.
@@ -313,6 +333,7 @@ final class FakeApp {
             reminderPermission: reminderPermission,
             reminders: reminders,
             reminderLog: reminderLog,
+            dayNotes: dayNotes,
             reminderAlerts: ReminderAlertScheduler(reminders: reminders, center: reminderCenter, clock: clock),
             eraser: eraser,
             clock: clock,

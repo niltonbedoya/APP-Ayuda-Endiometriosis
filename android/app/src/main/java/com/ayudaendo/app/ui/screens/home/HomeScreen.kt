@@ -25,6 +25,7 @@ import com.ayudaendo.app.ui.components.Labels
 import com.ayudaendo.app.ui.components.MareaPreviews
 import com.ayudaendo.app.ui.components.PrimaryButton
 import com.ayudaendo.app.ui.components.ScreenColumn
+import com.ayudaendo.app.ui.components.SecondaryButton
 import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.StatusBadge
 import com.ayudaendo.app.ui.components.SupportingText
@@ -38,6 +39,7 @@ import com.ayudaendo.shared.model.TrafficLight
 
 object HomeTags {
     const val CHECK_IN = "home_check_in"
+    const val TODAY_NOTE = "home_today_note"
     const val RING = "home_ring"
     const val PHASE = "home_phase"
     const val STATUS = "home_status"
@@ -62,6 +64,8 @@ fun HomeScreen(
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     contentPadding: PaddingValues,
+    onOpenDayNote: (segmentIndex: Int) -> Unit = {},
+    onOpenTodayNote: () -> Unit = {},
 ) {
     ScreenColumn(contentPadding) {
         Text(
@@ -84,6 +88,13 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .testTag(HomeTags.RING),
+            onDayClick = onOpenDayNote,
+        )
+        // A thin segment is a small target, so the same note is also one visible button away (TalkBack, VoiceOver).
+        SecondaryButton(
+            text = stringResource(R.string.day_note_today_button),
+            onClick = onOpenTodayNote,
+            modifier = Modifier.testTag(HomeTags.TODAY_NOTE),
         )
         SectionCard {
             if (state.todayProjected) {

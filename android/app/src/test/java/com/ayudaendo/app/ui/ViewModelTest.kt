@@ -249,7 +249,7 @@ class CalendarViewModelTest : MainDispatcherTest() {
             TODAY to stored(TODAY, TrafficLight.YELLOW),
             lastMonthDay to stored(lastMonthDay, TrafficLight.RED),
         )
-        val vm = CalendarViewModel(checkIns, fixedClock())
+        val vm = CalendarViewModel(checkIns, com.ayudaendo.app.fakes.FakeDayNoteRepository(), fixedClock())
 
         assertEquals(YearMonth.from(TODAY), vm.state.value.month)
         assertEquals(TrafficLight.YELLOW, vm.state.first { it.days.isNotEmpty() }.days.getValue(TODAY).trafficLight)

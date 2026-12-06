@@ -43,7 +43,7 @@ final class ReminderRepositoryTests: XCTestCase {
         defer { connection.close() }
         try DatabaseSchema.migrate(connection)
 
-        XCTAssertEqual(try connection.userVersion(), 8)
+        XCTAssertEqual(try connection.userVersion(), DatabaseSchema.currentVersion)
         func columns(_ table: String) throws -> [String] {
             try connection.query("SELECT name, type, `notnull`, pk FROM pragma_table_info(?) ORDER BY cid", [.text(table)]) { row in
                 "\(row.text(0) ?? "") \(row.text(1) ?? "") \(row.int(2)) \(row.int(3))"

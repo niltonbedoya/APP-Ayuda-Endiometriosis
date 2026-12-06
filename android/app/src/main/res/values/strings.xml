@@ -173,6 +173,21 @@
     <string name="detail_flow">Flujo menstrual: %1$s</string>
     <string name="detail_note">Nota: %1$s</string>
 
+    <!-- Day notes (S4): a quick note for one date, on this device only. -->
+    <string name="day_note_today_button">Nota de hoy</string>
+    <string name="day_note_add">Añadir nota</string>
+    <string name="day_note_edit">Editar nota</string>
+    <string name="day_note_card_label">Mi nota del día</string>
+    <string name="day_note_field_label">Nota del día</string>
+    <string name="day_note_placeholder">Escribe una nota rápida sobre este día</string>
+    <string name="day_note_counter">%1$d/%2$d</string>
+    <string name="day_note_too_long">La nota admite hasta %1$d caracteres.</string>
+    <string name="day_note_save">Guardar</string>
+    <string name="day_note_delete">Borrar nota</string>
+    <string name="day_note_close">Cerrar</string>
+    <string name="day_note_failed">No se ha podido guardar la nota. Vuelve a intentarlo.</string>
+    <string name="day_note_privacy">Se queda solo en este dispositivo.</string>
+
     <!-- Settings -->
     <string name="settings_profile_title">Tu perfil</string>
     <string name="settings_profile_body">Ciclo de %1$s. Regla de %2$s.</string>

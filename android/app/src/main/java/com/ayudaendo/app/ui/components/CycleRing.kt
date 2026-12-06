@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.floor
+import kotlin.math.hypot
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +48,7 @@ fun CycleRing(
     days: List<TrafficLight?>,
     description: String,
     modifier: Modifier = Modifier,
+    onDayClick: ((Int) -> Unit)? = null,
 ) {
     val colors = TrafficLight.entries.associateWith { statusFill(it) }
     val empty = Marea.status.ringDay
@@ -56,12 +63,22 @@ fun CycleRing(
         contentAlignment = Alignment.Center,
     ) {
         val innerPadding = maxWidth * 0.2f
-        Canvas(Modifier.fillMaxSize()) {
+        val tapModifier = if (onDayClick == null) {
+            Modifier
+        } else {
+            // The segment under the finger is the one the ring draws there (S4); the middle and the outside hit nothing.
+            Modifier.pointerInput(days.size, onDayClick) {
+                detectTapGestures { point ->
+                    CycleRingGeometry.dayAt(point, size.width.toFloat(), size.height.toFloat(), days.size)?.let(onDayClick)
+                }
+            }
+        }
+        Canvas(Modifier.fillMaxSize().then(tapModifier)) {
             val count = days.size
             val diameter = min(size.width, size.height)
-            val stroke = diameter * 0.085f
-            val markerRadius = stroke * 0.22f
-            val radius = diameter / 2f - stroke / 2f - markerRadius * 3f
+            val stroke = CycleRingGeometry.stroke(diameter)
+            val markerRadius = CycleRingGeometry.markerRadius(diameter)
+            val radius = CycleRingGeometry.radius(diameter)
             val step = 360f / count
             val gap = min(2.5f, step * 0.3f)
             val topLeft = Offset(center.x - radius, center.y - radius)
@@ -105,6 +122,46 @@ fun CycleRing(
             )
         }
     }
+}
+
+/**
+ * Where the ring draws its segments, shared by the drawing and by tap detection (S4) so a tap always lands on the day
+ * that is drawn under it. Segment `index` starts at the top and runs clockwise, `360 / count` degrees each.
+ */
+internal object CycleRingGeometry {
+    fun stroke(diameter: Float): Float = diameter * 0.085f
+
+    fun markerRadius(diameter: Float): Float = stroke(diameter) * 0.22f
+
+    /** The radius of the ring's center line. */
+    fun radius(diameter: Float): Float = diameter / 2f - stroke(diameter) / 2f - markerRadius(diameter) * 3f
+
+    /** The middle of segment [index] of a ring of [count] days drawn in a [width] by [height] box. */
+    fun centerOf(index: Int, width: Float, height: Float, count: Int): Offset {
+        val angle = Math.toRadians(-90.0 + (index + 0.5) * (360.0 / count))
+        val r = radius(min(width, height))
+        return Offset(width / 2f + r * cos(angle).toFloat(), height / 2f + r * sin(angle).toFloat())
+    }
+
+    fun centerOf(index: Int, size: Float, count: Int): Offset = centerOf(index, size, size, count)
+
+    /**
+     * The day index (0 = day 1) under [point], or null when it is not on the ring: in the middle, outside it, or when
+     * the ring has no days. The tappable band is one stroke wider than the drawn one on each side, because the
+     * thinnest segments are only a hairline.
+     */
+    fun dayAt(point: Offset, width: Float, height: Float, count: Int): Int? {
+        if (count <= 0) return null
+        val diameter = min(width, height)
+        val dx = point.x - width / 2f
+        val dy = point.y - height / 2f
+        if (abs(hypot(dx, dy) - radius(diameter)) > stroke(diameter)) return null
+        val degrees = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 90.0
+        val fromTop = ((degrees % 360.0) + 360.0) % 360.0
+        return floor(fromTop / (360.0 / count)).toInt().coerceIn(0, count - 1)
+    }
+
+    fun dayAt(point: Offset, size: Float, count: Int): Int? = dayAt(point, size, size, count)
 }
 
 /**

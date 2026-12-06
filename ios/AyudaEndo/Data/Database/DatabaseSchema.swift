@@ -1,17 +1,17 @@
 import Foundation
 
 /// The schema, identical to Android's Room schema version 7 (`android/app/schemas/.../7.json`) plus the personal
-/// reminder tables of version 8 (`reminders`, `reminder_log`), which Android's version 8 mirrors: same tables,
-/// columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
+/// reminder tables of version 8 (`reminders`, `reminder_log`) and the day notes of version 9 (`day_notes`), which
+/// Android's versions 8 and 9 mirror: same tables, columns, types and primary keys. Room's own bookkeeping table (`room_master_table`) is Android-only.
 ///
 /// Migrations are keyed on `PRAGMA user_version`. Each step runs in its own transaction together with the version
 /// bump, so a failed step leaves the previous version intact. iOS never shipped version 1, but replaying Android's
 /// history keeps one schema story for both apps; a new install runs every step.
 enum DatabaseSchema {
-    static let currentVersion = 8
+    static let currentVersion = 9
 
     /// Every table, in creation order. Erase clears all of them.
-    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log"]
+    static let tables: [String] = ["check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log", "day_notes"]
 
     /// `steps[n - 1]` migrates version `n - 1` to `n`.
     static let steps: [[String]] = [
@@ -92,6 +92,13 @@ enum DatabaseSchema {
                 + "`name` TEXT NOT NULL, `scheduled_day` INTEGER NOT NULL, `scheduled_minute` INTEGER NOT NULL, "
                 + "`marked_day` INTEGER NOT NULL, `marked_minute` INTEGER NOT NULL, PRIMARY KEY(`occurrence_key`))",
             "CREATE INDEX IF NOT EXISTS `index_reminder_log_scheduled_day` ON `reminder_log` (`scheduled_day`)",
+        ],
+        // 9. Day notes (S4): one free-text note per local date, the same statement as Android's `MIGRATION_8_9`. Only
+        // a new table: every row is kept. `date` is the ISO local date (like `check_ins`), `updated_at` the epoch
+        // milliseconds of the last save.
+        [
+            "CREATE TABLE IF NOT EXISTS `day_notes` (`date` TEXT NOT NULL, `text` TEXT NOT NULL, "
+                + "`updated_at` INTEGER NOT NULL, PRIMARY KEY(`date`))",
         ],
     ]
 

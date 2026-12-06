@@ -107,6 +107,8 @@ private struct MainTabView: View {
     @State private var router = AppRouter()
     @State private var home: HomeModel
     @State private var calendar: CalendarModel
+    @State private var homeNotes: DayNoteModel
+    @State private var calendarNotes: DayNoteModel
     @State private var nutrition: NutritionModel
     @State private var movement: MovementModel
     @State private var settings: SettingsModel
@@ -115,7 +117,9 @@ private struct MainTabView: View {
         self.app = app
         self.dependencies = dependencies
         _home = State(initialValue: HomeModel(profiles: dependencies.profiles, checkIns: dependencies.checkIns, clock: dependencies.clock))
-        _calendar = State(initialValue: CalendarModel(checkIns: dependencies.checkIns, clock: dependencies.clock))
+        _calendar = State(initialValue: CalendarModel(checkIns: dependencies.checkIns, dayNotes: dependencies.dayNotes, clock: dependencies.clock))
+        _homeNotes = State(initialValue: DayNoteModel(notes: dependencies.dayNotes))
+        _calendarNotes = State(initialValue: DayNoteModel(notes: dependencies.dayNotes))
         _nutrition = State(initialValue: NutritionModel(dependencies: dependencies))
         _movement = State(initialValue: MovementModel(dependencies: dependencies))
         _settings = State(initialValue: SettingsModel(dependencies: dependencies) { app.dataErased() })
@@ -127,6 +131,7 @@ private struct MainTabView: View {
             NavigationStack(path: $bindable.homePath) {
                 HomeScreen(
                     model: home,
+                    notes: homeNotes,
                     onCheckIn: { router.homePath.append(.checkIn) },
                     onOpenExport: { router.homePath.append(.export) },
                     onOpenHelp: { router.openHelpFromHome() }
@@ -140,7 +145,7 @@ private struct MainTabView: View {
             .tag(AppTab.home)
 
             NavigationStack {
-                CalendarScreen(model: calendar)
+                CalendarScreen(model: calendar, notes: calendarNotes)
                     .toolbar(.hidden, for: .navigationBar)
             }
             .tabItem { Label(L10n.string(.nav_calendar), systemImage: "calendar") }

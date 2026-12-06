@@ -41,6 +41,7 @@ import com.ayudaendo.app.ui.components.Labels
 import com.ayudaendo.app.ui.components.MareaPreviews
 import com.ayudaendo.app.ui.components.ScreenColumn
 import com.ayudaendo.app.ui.components.ScreenTitle
+import com.ayudaendo.app.ui.components.SecondaryButton
 import com.ayudaendo.app.ui.components.SectionCard
 import com.ayudaendo.app.ui.components.StatusBadge
 import com.ayudaendo.app.ui.components.StatusIcon
@@ -72,12 +73,19 @@ object CalendarTags {
     const val GRID = "calendar_grid"
     const val PREVIOUS = "calendar_previous"
     const val NEXT = "calendar_next"
+    const val NOTE_TEXT = "calendar_note_text"
+    const val NOTE_BUTTON = "calendar_note_button"
     fun day(date: LocalDate) = "calendar_day_$date"
 }
 
 /** Month heatmap: color + icon per logged day, tap for the summary. Cells grow with text, never clip. */
 @Composable
-fun CalendarScreen(state: CalendarUiState, actions: CalendarActions, contentPadding: PaddingValues) {
+fun CalendarScreen(
+    state: CalendarUiState,
+    actions: CalendarActions,
+    contentPadding: PaddingValues,
+    onEditNote: (LocalDate) -> Unit = {},
+) {
     val locale = contentLocale()
     val dayFormatter = longDateFormatter()
     ScreenColumn(contentPadding, header = { ScreenTitle(stringResource(R.string.nav_calendar)) }) {
@@ -89,7 +97,7 @@ fun CalendarScreen(state: CalendarUiState, actions: CalendarActions, contentPadd
         if (selected == null) {
             SupportingText(stringResource(if (state.days.isEmpty()) R.string.calendar_empty_month else R.string.calendar_hint))
         } else {
-            DayDetail(selected.format(dayFormatter), state.days[selected])
+            DayDetail(selected.format(dayFormatter), state.days[selected], state.selectedNote, onEditNote = { onEditNote(selected) })
         }
     }
 }
@@ -204,20 +212,35 @@ private fun Legend() {
 }
 
 @Composable
-private fun DayDetail(title: String, record: DailyCheckIn?) {
+private fun DayDetail(title: String, record: DailyCheckIn?, dayNote: String?, onEditNote: () -> Unit) {
     SectionCard {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         if (record == null) {
             SupportingText(stringResource(R.string.calendar_detail_unlogged))
-            return@SectionCard
+        } else {
+            StatusBadge(record.trafficLight)
+            val checkIn = record.checkIn
+            DetailLine(stringResource(R.string.detail_discomfort, checkIn.discomfort))
+            DetailLine(stringResource(R.string.detail_energy, stringResource(Labels.energy(checkIn.energy))))
+            DetailLine(stringResource(R.string.detail_bloating, stringResource(Labels.bloating(checkIn.bloating))))
+            DetailLine(stringResource(R.string.detail_flow, stringResource(Labels.flow(checkIn.flowLevel))))
+            record.note?.let { DetailLine(stringResource(R.string.detail_note, it)) }
         }
-        StatusBadge(record.trafficLight)
-        val checkIn = record.checkIn
-        DetailLine(stringResource(R.string.detail_discomfort, checkIn.discomfort))
-        DetailLine(stringResource(R.string.detail_energy, stringResource(Labels.energy(checkIn.energy))))
-        DetailLine(stringResource(R.string.detail_bloating, stringResource(Labels.bloating(checkIn.bloating))))
-        DetailLine(stringResource(R.string.detail_flow, stringResource(Labels.flow(checkIn.flowLevel))))
-        record.note?.let { DetailLine(stringResource(R.string.detail_note, it)) }
+        // The day note (S4) is the user's own text for the date: shown as written, editable from the same sheet.
+        if (dayNote != null) {
+            SupportingText(stringResource(R.string.day_note_card_label))
+            Text(
+                text = dayNote,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag(CalendarTags.NOTE_TEXT),
+            )
+        }
+        SecondaryButton(
+            text = stringResource(if (dayNote == null) R.string.day_note_add else R.string.day_note_edit),
+            onClick = onEditNote,
+            modifier = Modifier.testTag(CalendarTags.NOTE_BUTTON),
+        )
     }
 }
 

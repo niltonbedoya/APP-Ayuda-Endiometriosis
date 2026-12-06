@@ -34,6 +34,7 @@ extension View {
 /// Quiet entries to the export and "Cuándo consultar" (WEL-1) sit below the primary action.
 struct HomeScreen: View {
     @State var model: HomeModel
+    let notes: DayNoteModel
     let onCheckIn: () -> Void
     let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
@@ -46,7 +47,19 @@ struct HomeScreen: View {
                     .foregroundStyle(Color.mOnBackground)
                     .accessibilityAddTraits(.isHeader)
                 BodyText(text: Labels.phase(state.phase))
-                CycleRingView(dayOfCycle: HomeModel.ringDay(state), days: state.days, description: HomeModel.ringDescription(state))
+                CycleRingView(
+                    dayOfCycle: HomeModel.ringDay(state),
+                    days: state.days,
+                    description: HomeModel.ringDescription(state),
+                    // A ring segment is a day of the cycle: its note is the one of that date (S4).
+                    onDayTap: { index in
+                        Task { await notes.open(HomeModel.ringDate(today: model.today, dayOfCycle: state.dayOfCycle, index: index)) }
+                    }
+                )
+                // A thin segment is a small target, so the same note is also one visible button away (VoiceOver).
+                SecondaryButton(text: L10n.string(.day_note_today_button)) {
+                    Task { await notes.open(model.today) }
+                }
                 SectionCard {
                     if state.todayProjected {
                         Text(L10n.string(.home_status_unlogged_title))
@@ -104,6 +117,7 @@ struct HomeScreen: View {
         }
         .followsToday { model.refreshToday() }
         .task(id: model.today) { await model.observe() }
+        .dayNoteSheet(notes)
     }
 }
 
@@ -185,6 +199,7 @@ struct CheckInScreen: View {
 /// Month heatmap: color + icon per logged day, tap for the summary. Cells grow with text, never clip.
 struct CalendarScreen: View {
     @State var model: CalendarModel
+    let notes: DayNoteModel
 
     var body: some View {
         PinnedScreenScroll(header: { ScreenTitle(text: L10n.string(.nav_calendar)) }) {
@@ -201,6 +216,8 @@ struct CalendarScreen: View {
             }
         }
         .task(id: model.month) { await model.observe() }
+        .task(id: model.selected) { await model.observeSelectedNote() }
+        .dayNoteSheet(notes)
     }
 
     private var header: some View {
@@ -306,6 +323,14 @@ struct CalendarScreen: View {
                 ForEach(CalendarModel.detailLines(record), id: \.self) { BodyText(text: $0) }
             } else {
                 SupportingText(text: L10n.string(.calendar_detail_unlogged))
+            }
+            // The day note (S4) is the user's own text for the date: shown as written, editable from the same sheet.
+            if let note = model.selectedNote {
+                SupportingText(text: L10n.string(.day_note_card_label))
+                BodyText(text: note)
+            }
+            SecondaryButton(text: L10n.string(model.selectedNote == nil ? .day_note_add : .day_note_edit)) {
+                Task { await notes.open(date) }
             }
         }
     }
