@@ -147,8 +147,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             deleteDatabaseFiles = { context.deleteDatabase(AppDatabase.NAME) },
             // An export left behind by an interrupted share.
             deleteCachedFiles = { ExportFiles.deleteAll(context) },
-            // Deleted from disk even when the store was never opened, so a photo from an earlier run goes too.
-            deleteAvatar = { FileAvatarStore.deleteFiles(FileAvatarStore.dirIn(context.filesDir)) },
+            // Through the store: it deletes the folder even when no photo was loaded, and clears the photo held in memory.
+            deleteAvatar = { avatarStore.remove() },
         )
     }
 
