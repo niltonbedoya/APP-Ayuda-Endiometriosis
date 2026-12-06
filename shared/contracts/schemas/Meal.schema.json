@@ -112,6 +112,14 @@
         "fodmap"
       ],
       "additionalProperties": false
+    },
+    "slot": {
+      "type": "string",
+      "enum": [
+        "BREAKFAST",
+        "LUNCH",
+        "DINNER"
+      ]
     }
   },
   "required": [

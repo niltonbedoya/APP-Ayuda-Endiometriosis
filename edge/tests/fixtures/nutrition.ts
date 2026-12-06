@@ -17,27 +17,27 @@ const TAGS: Meal['digestive_tags'] = {
   fodmap: 'LOW',
 };
 
-function mealOf(name: string, ingredients: Ingredient[]): Meal {
-  return { name, ingredients, microbiota_tags: ['fibra prebiótica'], digestive_tags: TAGS };
+function mealOf(name: string, ingredients: Ingredient[], slot?: Meal['slot'], tags: Meal['digestive_tags'] = TAGS): Meal {
+  return { name, ingredients, microbiota_tags: ['fibra prebiótica'], digestive_tags: tags, ...(slot === undefined ? {} : { slot }) };
 }
 
 export const breakfast = mealOf('Gachas de avena con pera', [
   { name: 'Copos de avena', quantity: 60, unit: 'g', category: 'GRAINS' },
   { name: 'Pera', quantity: 1, unit: 'unit', category: 'FRUIT' },
-]);
+], 'BREAKFAST');
 
 export const dinner = mealOf('Salmón al horno con calabaza', [
   { name: 'Salmón', quantity: 150, unit: 'g', category: 'FISH' },
   { name: 'Calabaza', quantity: 0.2, unit: 'kg', category: 'PRODUCE' },
-]);
+], 'DINNER');
 
-export const lunch = mealOf('Crema de calabaza', [{ name: 'Calabaza', quantity: 300, unit: 'g', category: 'PRODUCE' }]);
+export const lunch = mealOf('Crema de calabaza', [{ name: 'Calabaza', quantity: 300, unit: 'g', category: 'PRODUCE' }], 'LUNCH');
 
 /** The meal a replacement puts at `replaceTarget`. */
 export const replacementMeal = mealOf('Merluza al vapor con boniato', [
   { name: 'Merluza', quantity: 150, unit: 'g', category: 'FISH' },
   { name: 'Boniato', quantity: 200, unit: 'g', category: 'PRODUCE' },
-]);
+], 'DINNER');
 
 const days: MenuDay[] = [
   { day_index: 1, enabled: true, meals: [breakfast, dinner], batch_cooking_flag: false },
@@ -115,16 +115,44 @@ export function fullWeekPlan(): WeeklyNutritionPlan {
   };
 }
 
+/** Plain ingredients of a day, one per meal slot; the fish and nut variants below are added on top. */
+const smallFish = (name: string): Ingredient => ({ name, quantity: 120, unit: 'g', category: 'FISH' });
+const nuts = (name: string): Ingredient => ({ name, quantity: 30, unit: 'g', category: 'NUTS' });
+/** Canned, cured or smoked fish is HIGH histamine (the tags stay honest). */
+const FISH_TAGS: Meal['digestive_tags'] = { ...TAGS, histamine: 'HIGH' };
+
+/** The three small-fish dinners of the week (days 2, 4 and 6) and the four nut breakfasts (days 1, 3, 5, 7). */
+const FISH_DINNERS: readonly string[] = ['Sardinas', 'Boquerones', 'Caballa'];
+const NUT_BREAKFASTS: readonly string[] = ['Nueces', 'Almendras', 'Avellanas', 'Semillas de lino'];
+
+/** The three slotted meals of day `d` (0-based), every name unique across the week. */
+export function slottedMealsOfDay(d: number): Meal[] {
+  const fishIndex = d % 2 === 1 && d < 6 ? (d - 1) / 2 : -1;
+  const nutIndex = d % 2 === 0 ? d / 2 : -1;
+  const morning = [{ name: 'Copos de avena', quantity: 60, unit: 'g' as const, category: 'GRAINS' as const }];
+  return [
+    mealOf(
+      `Desayuno de temporada ${d + 1}`,
+      nutIndex < 0 ? morning : [...morning, nuts(NUT_BREAKFASTS[nutIndex]!)],
+      'BREAKFAST',
+    ),
+    mealOf(`Legumbres con verduras ${d + 1}`, [{ name: 'Garbanzos', quantity: 150, unit: 'g', category: 'LEGUMES' }], 'LUNCH'),
+    fishIndex < 0
+      ? mealOf(`Cena de verduras asadas ${d + 1}`, [{ name: 'Calabacín', quantity: 200, unit: 'g', category: 'PRODUCE' }], 'DINNER')
+      : mealOf(`${FISH_DINNERS[fishIndex]!} al horno ${d + 1}`, [smallFish(FISH_DINNERS[fishIndex]!)], 'DINNER', FISH_TAGS),
+  ];
+}
+
 /**
- * A well-formed `n`-day plan, day_index 1..n in order, one meal a day, with its grocery list consolidated:
- * what a well-behaved planner returns for a `day_count` of `n` (7 without `projected_phases`).
+ * A well-formed `n`-day plan, day_index 1..n in order, three slotted meals a day (BREAKFAST, LUNCH, DINNER),
+ * no meal name repeated, with its grocery list consolidated: what a well-behaved planner returns for a
+ * `day_count` of `n` (7 without `projected_phases`).
  */
 export function planOfDays(n: number): WeeklyNutritionPlan {
-  const meals = [breakfast, lunch, dinner, replacementMeal];
   const planDays: MenuDay[] = Array.from({ length: n }, (_, d) => ({
     day_index: d + 1,
     enabled: true,
-    meals: [meals[d % meals.length]!],
+    meals: slottedMealsOfDay(d),
     batch_cooking_flag: false,
   }));
   return {
