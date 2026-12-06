@@ -161,6 +161,11 @@ private struct MealCard: View {
                 Label(L10n.string(.nutrition_changed), systemImage: "star.fill")
                     .font(.subheadline.weight(.semibold))
             }
+            if let slot = meal.slot {
+                Text(L10n.string(NutritionCopy.slotKey(slot)))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.mPrimary)
+            }
             Text(meal.name)
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)

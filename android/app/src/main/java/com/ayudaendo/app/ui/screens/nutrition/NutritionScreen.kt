@@ -64,6 +64,7 @@ import com.ayudaendo.shared.model.GroceryCategory
 import com.ayudaendo.shared.model.GroceryItem
 import com.ayudaendo.shared.model.Ingredient
 import com.ayudaendo.shared.model.Meal
+import com.ayudaendo.shared.model.MealSlot
 import com.ayudaendo.shared.model.MeasureUnit
 import com.ayudaendo.shared.model.MenuDay
 import com.ayudaendo.shared.model.ReplaceTarget
@@ -92,6 +93,9 @@ object NutritionTags {
 
 
     fun meal(dayIndex: Int, mealIndex: Int): String = "nutrition_meal_${dayIndex}_$mealIndex"
+
+    /** The slot label (Desayuno, Comida, Cena) above a meal; absent when the meal has no slot. */
+    fun mealSlot(dayIndex: Int, mealIndex: Int): String = "nutrition_meal_slot_${dayIndex}_$mealIndex"
 
     fun grocery(item: GroceryItem): String = "nutrition_grocery_${item.item}_${item.unit.wire}"
 }
@@ -248,14 +252,23 @@ private fun DayCard(day: MenuDay, highlighted: ReplaceTarget?, onMeal: ((Replace
                 highlighted = highlighted == target,
                 onClick = onMeal?.let { open -> { open(target) } },
                 modifier = Modifier.testTag(NutritionTags.meal(day.dayIndex, index)),
+                slotTag = NutritionTags.mealSlot(day.dayIndex, index),
             )
         }
     }
 }
 
+/** The es-ES label of a slot, shown above the meal. */
+@StringRes
+internal fun MealSlot.labelRes(): Int = when (this) {
+    MealSlot.BREAKFAST -> R.string.nutrition_slot_breakfast
+    MealSlot.LUNCH -> R.string.nutrition_slot_lunch
+    MealSlot.DINNER -> R.string.nutrition_slot_dinner
+}
+
 /** A meal; on the active plan it opens the meal dialog. The new meal of a replacement is marked by icon + label. */
 @Composable
-private fun MealCard(meal: Meal, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+private fun MealCard(meal: Meal, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier, slotTag: String? = null) {
     val openLabel = stringResource(R.string.nutrition_meal_open)
     val clickable = if (onClick != null) Modifier.clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick) else Modifier
     Surface(
@@ -279,6 +292,14 @@ private fun MealCard(meal: Meal, highlighted: Boolean, onClick: (() -> Unit)?, m
                         modifier = Modifier.testTag(NutritionTags.CHANGED_LABEL),
                     )
                 }
+            }
+            meal.slot?.let { slot ->
+                Text(
+                    stringResource(slot.labelRes()),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = if (slotTag != null) Modifier.testTag(slotTag) else Modifier,
+                )
             }
             Text(meal.name, style = MaterialTheme.typography.titleMedium)
             Text(

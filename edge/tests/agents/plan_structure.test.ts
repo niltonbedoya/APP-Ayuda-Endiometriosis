@@ -93,3 +93,49 @@ describe('auditor: NUTRITION_PLAN structure (P5-S1)', () => {
     expect(report.contract_violations).toStrictEqual(['days.0.day_index:too_small']);
   });
 });
+
+describe('auditor: NUTRITION_PLAN meals, slots and variety (S9)', () => {
+  const smallFish = /sardina|boquer|caballa|arenque|anchoa/i;
+  const nutOrSeed = /nuez|nueces|almendra|avellana|semillas de (lino|ch)/i;
+
+  it('the well-formed week has 7 days of three slotted meals, small fish three times and nuts at least three times', () => {
+    const meals = weekPlan.days.flatMap((day) => day.meals);
+    for (const day of weekPlan.days) expect(day.meals.map((meal) => meal.slot)).toStrictEqual(['BREAKFAST', 'LUNCH', 'DINNER']);
+    expect(meals.filter((meal) => meal.ingredients.some((i) => smallFish.test(i.name)))).toHaveLength(3);
+    expect(meals.filter((meal) => meal.ingredients.some((i) => nutOrSeed.test(i.name))).length).toBeGreaterThanOrEqual(3);
+    expect(new Set(meals.map((meal) => meal.name)).size).toBe(21);
+    // Canned, cured or smoked fish is HIGH histamine: the tags stay honest.
+    for (const meal of meals.filter((m) => m.ingredients.some((i) => smallFish.test(i.name)))) {
+      expect(meal.digestive_tags.histamine).toBe('HIGH');
+    }
+  });
+
+  it('rejects an enabled day with fewer than three meals', () => {
+    const plan = withDays(weekPlan, (day, i) => (i === 3 ? { ...day, meals: day.meals.slice(0, 2) } : day));
+    expect(audit(plan, 7).contract_violations).toStrictEqual(['PLAN_STRUCTURE:days.3.slots']);
+  });
+
+  it('rejects an enabled day with more than three meals', () => {
+    const plan = withDays(weekPlan, (day, i) => (i === 0 ? { ...day, meals: [...day.meals, { ...day.meals[0]!, name: 'Merienda de fruta' }] } : day));
+    expect(audit(plan, 7).contract_violations).toStrictEqual(['PLAN_STRUCTURE:days.0.slots']);
+  });
+
+  it('rejects meals without a slot or out of order', () => {
+    const swapped = withDays(weekPlan, (day, i) => (i === 1 ? { ...day, meals: [day.meals[1]!, day.meals[0]!, day.meals[2]!] } : day));
+    expect(audit(swapped, 7).contract_violations).toStrictEqual(['PLAN_STRUCTURE:days.1.slots']);
+    const slotless = withDays(weekPlan, (day, i) => (i === 2 ? { ...day, meals: day.meals.map(({ slot: _slot, ...rest }) => rest) } : day));
+    expect(audit(slotless, 7).contract_violations).toStrictEqual(['PLAN_STRUCTURE:days.2.slots']);
+  });
+
+  it('does not ask a disabled day for meals in slots', () => {
+    const plan = withDays(weekPlan, (day, i) => (i === 5 ? { ...day, enabled: false, meals: day.meals.slice(0, 1) } : day));
+    expect(audit(plan, 7).status).toBe('APPROVED');
+  });
+
+  it('accepts a meal repeated on another day, as batch cooking does', () => {
+    const plan = withDays(weekPlan, (day, i) =>
+      i === 4 ? { ...day, meals: [{ ...day.meals[0]!, name: 'DESAYUNO DE TEMPORADA 1' }, ...day.meals.slice(1)] } : day,
+    );
+    expect(audit(plan, 7).status).toBe('APPROVED');
+  });
+});

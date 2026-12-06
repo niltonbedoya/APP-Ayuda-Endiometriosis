@@ -200,6 +200,49 @@ describe('planner: NUTRITION_PLAN (P5-S1)', () => {
   });
 });
 
+describe('planner: breakfast, lunch and dinner with small fish and nuts (S9)', () => {
+  it('asks for three slotted meals a day, variety, small oily fish and nuts, in an anti-inflammatory style of cooking', () => {
+    for (const phrase of ['exactly three meals', 'BREAKFAST', 'LUNCH', 'DINNER', 'avoid repeating a meal name', 'sardinas', 'boquerones', 'nueces', 'semillas de lino', 'histamine HIGH', 'anti-inflammatory style of cooking']) {
+      expect(NUTRITION_PLANNER.systemPrompt).toContain(phrase);
+    }
+  });
+
+  it('completes a 7-day plan of three slotted meals and keeps the slots on the wire', async () => {
+    const response = await respond(planRequest, fakeProvider(weekPlan));
+    expect(response.outcome).toBe('COMPLETED');
+    const result = response.result as WeeklyNutritionPlan;
+    expect(result.days).toHaveLength(7);
+    for (const day of result.days) expect(day.meals.map((meal) => meal.slot)).toStrictEqual(['BREAKFAST', 'LUNCH', 'DINNER']);
+  });
+
+  it('retries a plan that skips the slots, and falls back without a result when it keeps skipping them', async () => {
+    const slotless: WeeklyNutritionPlan = {
+      ...weekPlan,
+      days: weekPlan.days.map((day) => ({ ...day, meals: day.meals.map(({ slot: _slot, ...rest }) => rest) })),
+    };
+    const provider = fakeProvider(slotless, slotless);
+    const response = await respond(planRequest, provider);
+    expect(provider.requests).toHaveLength(2);
+    expect(response).toMatchObject({ outcome: 'FALLBACK', notice: { code: 'AUDIT_REJECTED' } });
+    expect(response.audit?.contract_violations).toContain('PLAN_STRUCTURE:days.0.slots');
+  });
+
+  it('the replace prompt keeps the slot of the target meal', () => {
+    expect(NUTRITION_REPLACER.systemPrompt).toContain('exactly the same slot');
+  });
+
+  it('a replacement that keeps the slot completes; one that changes it is retried', async () => {
+    const ok = await respond(replaceRequest, fakeProvider(replacedPlan));
+    expect(ok.outcome).toBe('COMPLETED');
+    const wrong = withMeal(currentPlan, 0, 1, { ...replacementMeal, slot: 'LUNCH' });
+    const provider = fakeProvider(wrong, replacedPlan);
+    const retried = await respond(replaceRequest, provider);
+    expect(provider.requests).toHaveLength(2);
+    expect(retried.outcome).toBe('COMPLETED');
+    expect(provider.requests[1]?.messages[1]?.content).toContain('MENU_CONSENSUS:days.0.meals.1.slot');
+  });
+});
+
 describe('planner: real foods only (WEL-4)', () => {
   it.each([
     ['NUTRITION_PLAN', planRequest, weekPlan],

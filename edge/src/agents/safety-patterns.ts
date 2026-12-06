@@ -93,6 +93,7 @@ const SPROUTS_BEFORE = String.raw`(?<!(?:ensalada|mezcla|punado|tosta|salteado|w
  */
 export const CONDITION_TERMS: readonly RegExp[] = words(
   'endometriosis',
+  'endo ?belly',
   'adenomiosis',
   'enfermedad(?:es)?',
   'patologi[ao]s?',

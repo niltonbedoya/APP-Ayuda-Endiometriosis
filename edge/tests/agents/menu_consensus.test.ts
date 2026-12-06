@@ -3,7 +3,7 @@ import { type AuditContext, auditArtifact } from '../../src/agents/index.ts';
 import type { MenuDay, WeeklyNutritionPlan } from '../../src/core/contracts/index.ts';
 import { consolidateGroceries } from '../../src/core/safety/index.ts';
 import { weeklyNutritionPlan } from '../fixtures/contracts.ts';
-import { breakfast, currentPlan, replacedPlan, replacementMeal, replaceTarget, withMeal } from '../fixtures/nutrition.ts';
+import { breakfast, currentPlan, dinner, replacedPlan, replacementMeal, replaceTarget, withMeal } from '../fixtures/nutrition.ts';
 
 const base: AuditContext = { traffic_light_status: 'GREEN' };
 const replace: AuditContext = { ...base, replacement: { current_plan: currentPlan, target: replaceTarget } };
@@ -96,13 +96,30 @@ describe('auditor: menu consensus on NUTRITION_REPLACE (P5-S3, P5-S4)', () => {
     ]);
   });
 
+  it('rejects a replacement that changes the slot of the meal it replaces (S9)', () => {
+    const candidate = withMeal(currentPlan, 0, 1, { ...replacementMeal, slot: 'LUNCH' });
+    expect(audit(candidate).contract_violations).toStrictEqual(['MENU_CONSENSUS:days.0.meals.1.slot']);
+    const dropped = withMeal(currentPlan, 0, 1, { ...replacementMeal, slot: undefined });
+    expect(audit(dropped).contract_violations).toStrictEqual(['MENU_CONSENSUS:days.0.meals.1.slot']);
+  });
+
+  it('lets a replacement of a slotless stored meal stay slotless or take a slot (old plans)', () => {
+    const { slot: _slot, ...old } = dinner;
+    const oldPlan = withMeal(currentPlan, 0, 1, old);
+    const context: AuditContext = { ...base, replacement: { current_plan: oldPlan, target: replaceTarget } };
+    const { slot: _s2, ...slotless } = replacementMeal;
+    expect(audit(withMeal(oldPlan, 0, 1, slotless), context).status).toBe('APPROVED');
+    expect(audit(withMeal(oldPlan, 0, 1, replacementMeal), context).status).toBe('APPROVED');
+  });
+
   it('locates the target by day_index, not by position', () => {
     const sparse: WeeklyNutritionPlan = {
       ...currentPlan,
       days: [{ ...currentPlan.days[0]!, day_index: 4 }, { ...currentPlan.days[1]!, day_index: 6 }],
     };
     const context: AuditContext = { ...base, replacement: { current_plan: sparse, target: { day_index: 6, meal_index: 0 } } };
-    expect(audit(withMeal(sparse, 1, 0, replacementMeal), context).status).toBe('APPROVED');
+    const lunchReplacement = { ...replacementMeal, slot: 'LUNCH' as const };
+    expect(audit(withMeal(sparse, 1, 0, lunchReplacement), context).status).toBe('APPROVED');
     expect(audit(withMeal(sparse, 0, 0, replacementMeal), context).contract_violations).toStrictEqual([
       'MENU_CONSENSUS:days.0.meals.0',
       'MENU_CONSENSUS:days.1.meals.0.unchanged',

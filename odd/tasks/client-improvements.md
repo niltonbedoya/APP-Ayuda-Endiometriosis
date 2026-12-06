@@ -47,7 +47,7 @@ User instruction (2026-12-06): "Como siempre, haz todas las fases, no me pregunt
 | T2 | S4 | Day notes: storage v9, sheet on Hoy and Calendario, erase | pending | pending | |
 | T3 | S5, S6 | Five tabs, gear to Ajustes, Motivación screen | pending | pending | |
 | T4 | S7, S8 | Exercise categories, catalog, figure, avatar | pending | pending | |
-| T5 | S9 | Menu meals and ingredients (edge planner, fallback) | pending | pending | |
+| T5 | S9 | Menu meals and ingredients (edge planner, fallback) | delegated (parallel worktree, writer reason: parallel units) | done | RED: auditor `endobelly` cases; contract/structure tests written with the code |
 | T6 | S10 | Infusions catalog and screen | pending | pending | |
 
 ## Log
@@ -56,3 +56,4 @@ User instruction (2026-12-06): "Como siempre, haz todas las fases, no me pregunt
 - **L2 (2026-12-06).** User: "Como siempre, haz todas las fases, no me preguntes nada. Cuando termines una fase, haz un commit, un push, revisa que los CI están bien y si están bien el CI, pasa a la siguiente fase y así. Al terminar, me haces un resumen de todo lo que has hecho. Lo fusionas con main y creas la aplicación en el Google Drive, como siempre."
 - **L3 (2026-12-06).** T0: reproduced on an emulator (API 37). The title is not covered at rest; it is cut when the month scrolls, because the title scrolled with the body and the body is clipped at the status bar edge. Fix: the Calendario title is pinned above the scroll area on both platforms.
 - **L4 (2026-12-06).** T1: `meadow` #E4F1E7 background, white surfaces and calendar cells (a logged day tints the white), `fern` #2F7356 ring day segments (4.9:1 on meadow); dark mode uses green-tinted surfaces. The design doc also drops the old "crisis" status labels.
+- **L5 (2026-12-06).** T5: optional `slot` (BREAKFAST, LUNCH, DINNER) on `Meal` across Zod, JSON Schema, Kotlin and Swift; the auditor requires three slotted meals per enabled day; prompts ask for variety, small oily fish about three times a week and nuts and seeds. A rule rejecting repeated meal names was dropped: batch cooking repeats a meal on purpose. There is no deterministic fallback plan in the codebase (a rejected plan returns no result), so none was added.

@@ -154,6 +154,30 @@ final class NutritionFlowTests: XCTestCase {
         XCTAssertEqual(model.proposal?.meal(dayIndex: 1, mealIndex: 0)?.name, "Tortilla de espinacas")
     }
 
+    /// The same meal with its `slot` set on the wire (S9).
+    private static func slotted(_ meal: String, _ slot: String) -> String {
+        String(meal.dropLast()) + #","slot":""# + slot + #""}"#
+    }
+
+    func testSlottedMealsKeepTheirSlotAndOldPlansHaveNone() async throws {
+        let app = FakeApp()
+        let slottedPlan = Self.plan([Self.slotted(Self.oats, "BREAKFAST"), Self.slotted(Self.pumpkin, "LUNCH"), Self.slotted(Self.rice, "DINNER"), Self.omelette])
+        let stored = try XCTUnwrap(StoredNutritionPlan(validating: slottedPlan))
+        app.plans.store.set(stored)
+        app.consents.store.set(ConsentRecord(version: SharedRules.consentVersion, acceptedAt: app.clock.now()))
+        let model = NutritionModel(dependencies: app.dependencies)
+        let observing = Task { await model.observe() }
+        defer { observing.cancel() }
+        await waitUntil("active plan") { model.active != nil }
+
+        let meals = try XCTUnwrap(model.active?.days.first?.meals)
+        XCTAssertEqual(meals.map(\.slot), [.breakfast, .lunch, .dinner, nil])
+        XCTAssertEqual(
+            [MealSlotValue.breakfast, .lunch, .dinner].map { L10n.string(NutritionCopy.slotKey($0)) },
+            ["Desayuno", "Comida", "Cena"]
+        )
+    }
+
     func testABlankMessageCannotBeSent() throws {
         let app = try activeApp()
         let model = NutritionModel(dependencies: app.dependencies)

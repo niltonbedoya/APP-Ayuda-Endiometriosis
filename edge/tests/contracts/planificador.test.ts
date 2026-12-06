@@ -64,6 +64,19 @@ describe('Meal contract', () => {
     expect(issues(MealSchema, { ...meal, digestive_tags })).toEqual(['digestive_tags.histamine:invalid_value']);
   });
 
+  it.each(['BREAKFAST', 'LUNCH', 'DINNER'])('accepts the %s slot', (slot) => {
+    expect(issues(MealSchema, { ...meal, slot })).toEqual([]);
+  });
+
+  it('accepts a meal without a slot (plans stored before slots existed)', () => {
+    expect(meal).not.toHaveProperty('slot');
+    expect(issues(MealSchema, meal)).toEqual([]);
+  });
+
+  it('rejects an unknown slot', () => {
+    expect(issues(MealSchema, { ...meal, slot: 'SNACK' })).toEqual(['slot:invalid_value']);
+  });
+
   it('requires every digestive tag', () => {
     const { gluten: _omitted, ...digestive_tags } = meal.digestive_tags;
     expect(issues(MealSchema, { ...meal, digestive_tags })).toEqual(['digestive_tags.gluten:invalid_type']);

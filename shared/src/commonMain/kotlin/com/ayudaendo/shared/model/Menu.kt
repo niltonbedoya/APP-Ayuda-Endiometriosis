@@ -68,6 +68,10 @@ data class DigestiveTags(
     @SerialName("fodmap") val fodmap: DigestiveLevel,
 )
 
+/** The part of the day a meal belongs to (S9); the entry name is the wire code. */
+@Serializable
+enum class MealSlot { BREAKFAST, LUNCH, DINNER }
+
 /**
  * One meal. [microbiotaTags] and [digestiveTags] are required inside a [WeeklyNutritionPlan] (checked there);
  * they are optional here so grocery inputs, which carry only ingredients, keep decoding. Absent tags are omitted.
@@ -78,6 +82,8 @@ data class Meal(
     @SerialName("ingredients") val ingredients: List<Ingredient>,
     @SerialName("microbiota_tags") val microbiotaTags: List<String>? = null,
     @SerialName("digestive_tags") val digestiveTags: DigestiveTags? = null,
+    /** Optional: plans stored before slots existed have none. Omitted from the wire when absent. */
+    @SerialName("slot") val slot: MealSlot? = null,
 )
 
 /** One menu day; disabled days are excluded from the grocery list. [batchCookingFlag] is omitted when absent. */

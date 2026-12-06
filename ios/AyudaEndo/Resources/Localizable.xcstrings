@@ -1970,7 +1970,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preparamos un menú de cocina antiinflamatoria, con alimentos reales, para cada día según la fase prevista de tu ciclo, con su lista de la compra."
+            "value": "Preparamos un menú de cocina de estilo antiinflamatorio con comida real, con desayuno, comida y cena cada día, pescado pequeño y frutos secos, según la fase prevista de tu ciclo, con su lista de la compra."
           }
         }
       }
@@ -2290,6 +2290,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plato nuevo"
+          }
+        }
+      }
+    },
+    "nutrition_slot_breakfast": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desayuno"
+          }
+        }
+      }
+    },
+    "nutrition_slot_lunch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comida"
+          }
+        }
+      }
+    },
+    "nutrition_slot_dinner": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
           }
         }
       }

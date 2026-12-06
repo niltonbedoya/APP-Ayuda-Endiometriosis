@@ -10,12 +10,12 @@ object AgentSamples {
     private const val TAGS_HIGH =
         """{"gluten":true,"dairy_casein":true,"histamine":"HIGH","legumes_lectins":true,"fodmap":"HIGH"}"""
 
-    /** Two days: day 1 with two tagged meals and batch cooking, day 2 disabled and empty. */
+    /** Two days (the first meal carries a slot, the second none: plans stored before slots): day 1 with two tagged meals and batch cooking, day 2 disabled and empty. */
     const val PLAN: String =
         """{"days":[""" +
             """{"day_index":1,"enabled":true,"meals":[""" +
             """{"name":"Crema de calabaza","ingredients":[{"name":"Calabaza","quantity":0.5,"unit":"kg","category":"PRODUCE"}],""" +
-            """"microbiota_tags":["fibra soluble"],"digestive_tags":$TAGS_LOW},""" +
+            """"microbiota_tags":["fibra soluble"],"digestive_tags":$TAGS_LOW,"slot":"LUNCH"},""" +
             """{"name":"Salmón al horno","ingredients":[{"name":"Salmón","quantity":300,"unit":"g","category":"FISH"}],""" +
             """"microbiota_tags":[],"digestive_tags":$TAGS_HIGH}""" +
             """],"batch_cooking_flag":true},""" +
