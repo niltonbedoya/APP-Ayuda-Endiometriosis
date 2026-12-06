@@ -100,9 +100,9 @@ object MovementTags {
  * button either.
  */
 @Composable
-fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues) {
+fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues, onOpenSettings: () -> Unit = {}) {
     ScreenColumn(contentPadding) {
-        ScreenTitle(stringResource(R.string.movement_title))
+        ScreenTitle(stringResource(R.string.movement_title), onOpenSettings = onOpenSettings)
         WellnessNotice()
         val day = state.day
         if (state.loading || day == null) return@ScreenColumn

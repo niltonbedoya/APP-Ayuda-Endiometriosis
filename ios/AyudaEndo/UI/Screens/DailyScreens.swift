@@ -38,14 +38,12 @@ struct HomeScreen: View {
     let onCheckIn: () -> Void
     let onOpenExport: () -> Void
     let onOpenHelp: () -> Void
+    let onOpenSettings: () -> Void
 
     var body: some View {
         ScreenScroll {
             if let state = model.state {
-                Text(L10n.format(.home_cycle_day, state.dayOfCycle))
-                    .font(.title.weight(.semibold))
-                    .foregroundStyle(Color.mOnBackground)
-                    .accessibilityAddTraits(.isHeader)
+                ScreenTitle(text: L10n.format(.home_cycle_day, state.dayOfCycle), onOpenSettings: onOpenSettings)
                 BodyText(text: Labels.phase(state.phase))
                 CycleRingView(
                     dayOfCycle: HomeModel.ringDay(state),
@@ -200,9 +198,10 @@ struct CheckInScreen: View {
 struct CalendarScreen: View {
     @State var model: CalendarModel
     let notes: DayNoteModel
+    let onOpenSettings: () -> Void
 
     var body: some View {
-        PinnedScreenScroll(header: { ScreenTitle(text: L10n.string(.nav_calendar)) }) {
+        PinnedScreenScroll(header: { ScreenTitle(text: L10n.string(.nav_calendar), onOpenSettings: onOpenSettings) }) {
             WellnessNotice()
             header
             grid
@@ -345,11 +344,12 @@ struct SettingsScreen: View {
     let onOpenExport: () -> Void
     let onOpenReminders: () -> Void
     let onOpenHelp: () -> Void
+    let onBack: () -> Void
     @State private var confirmErase = false
 
     var body: some View {
         ScreenScroll {
-            ScreenTitle(text: L10n.string(.nav_settings))
+            ScreenTitle(text: L10n.string(.nav_settings), onBack: onBack)
             if let profile = model.profile {
                 SectionCard {
                     QuestionTitle(text: L10n.string(.settings_profile_title))

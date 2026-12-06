@@ -17,13 +17,15 @@ final class WellnessFlowTests: XCTestCase {
         let router = AppRouter()
         router.openHelpFromHome()
         XCTAssertEqual(router.homePath, [.help])
-        XCTAssertEqual(router.settingsPath, [])
+        XCTAssertEqual(router.calendarPath, [])
     }
 
     func testTheHelpPageOpensFromSettings() {
         let router = AppRouter()
+        router.tab = .calendar
+        router.openSettings()
         router.openHelpFromSettings()
-        XCTAssertEqual(router.settingsPath, [.help])
+        XCTAssertEqual(router.calendarPath, [.settings, .help], "Help opens on the stack Ajustes was opened on")
         XCTAssertEqual(router.homePath, [])
     }
 

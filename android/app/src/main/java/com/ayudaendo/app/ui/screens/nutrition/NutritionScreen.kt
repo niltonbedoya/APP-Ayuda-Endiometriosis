@@ -106,9 +106,9 @@ object NutritionTags {
  * server or model text is never shown.
  */
 @Composable
-fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentPadding: PaddingValues) {
+fun NutritionScreen(state: NutritionUiState, actions: NutritionActions, contentPadding: PaddingValues, onOpenSettings: () -> Unit = {}) {
     ScreenColumn(contentPadding) {
-        ScreenTitle(stringResource(R.string.nutrition_title))
+        ScreenTitle(stringResource(R.string.nutrition_title), onOpenSettings = onOpenSettings)
         WellnessNotice()
         if (state.loading) return@ScreenColumn
 

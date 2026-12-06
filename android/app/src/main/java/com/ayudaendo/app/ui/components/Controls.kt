@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -49,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ayudaendo.app.R
+import com.ayudaendo.app.ui.navigation.NavTags
 import com.ayudaendo.app.ui.theme.Marea
 import com.ayudaendo.app.ui.theme.MareaShapeTokens
 
@@ -113,10 +115,10 @@ fun ScreenColumn(
 }
 
 @Composable
-fun ScreenTitle(text: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
+fun ScreenTitle(text: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, onOpenSettings: (() -> Unit)? = null) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                 Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
             }
             Spacer(Modifier.width(Marea.spacing.xs))
@@ -129,6 +131,21 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier, onBack: (() -> Unit
                 .weight(1f)
                 .semantics { heading() },
         )
+        if (onOpenSettings != null) {
+            Spacer(Modifier.width(Marea.spacing.xs))
+            SettingsGearButton(onOpenSettings)
+        }
+    }
+}
+
+/**
+ * The gear at the end of every main screen's title row: "Ajustes" is not a tab (S5, D1). The icon button is 48 dp
+ * and carries the "Ajustes" label for TalkBack; [NavTags.SETTINGS] stays its test tag.
+ */
+@Composable
+fun SettingsGearButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag(NavTags.SETTINGS)) {
+        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.nav_settings))
     }
 }
 

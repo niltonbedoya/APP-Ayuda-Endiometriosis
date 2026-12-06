@@ -40,10 +40,12 @@ struct PinnedScreenScroll<Header: View, Content: View>: View {
     }
 }
 
-/// The screen heading, with an optional back button (44 pt) before it.
+/// The screen heading, with an optional back button (44 pt) before it and, on the five main screens, the gear to
+/// "Ajustes" (44 pt) after it: Ajustes is not a tab (S5, D1).
 struct ScreenTitle: View {
     let text: String
     var onBack: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.xs) {
@@ -63,6 +65,17 @@ struct ScreenTitle: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
+            if let onOpenSettings {
+                Button(action: onOpenSettings) {
+                    Image(systemName: "gearshape")
+                        .font(.title3.weight(.semibold))
+                        .frame(minWidth: Targets.minimum, minHeight: Targets.minimum)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Color.mOnBackground)
+                .accessibilityLabel(L10n.string(.nav_settings))
+                .accessibilityIdentifier("nav_settings")
+            }
         }
     }
 }

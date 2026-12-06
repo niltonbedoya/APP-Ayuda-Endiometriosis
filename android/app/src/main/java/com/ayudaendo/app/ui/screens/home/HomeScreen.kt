@@ -16,7 +16,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.ayudaendo.app.R
@@ -27,6 +26,7 @@ import com.ayudaendo.app.ui.components.PrimaryButton
 import com.ayudaendo.app.ui.components.ScreenColumn
 import com.ayudaendo.app.ui.components.SecondaryButton
 import com.ayudaendo.app.ui.components.SectionCard
+import com.ayudaendo.app.ui.components.ScreenTitle
 import com.ayudaendo.app.ui.components.StatusBadge
 import com.ayudaendo.app.ui.components.SupportingText
 import com.ayudaendo.app.ui.components.previewRingDays
@@ -66,14 +66,10 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     onOpenDayNote: (segmentIndex: Int) -> Unit = {},
     onOpenTodayNote: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     ScreenColumn(contentPadding) {
-        Text(
-            text = stringResource(R.string.home_cycle_day, state.dayOfCycle),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.semantics { heading() },
-        )
+        ScreenTitle(stringResource(R.string.home_cycle_day, state.dayOfCycle), onOpenSettings = onOpenSettings)
         Text(
             text = stringResource(phaseLabel(state.phase)),
             style = MaterialTheme.typography.bodyLarge,

@@ -3,7 +3,7 @@
 
 /// The Android resource names, expanded like the catalog: string-arrays become numbered keys (`_1`, `_2`, …).
 enum AndroidStringKeys {
-    /// 411 strings, 18 string-arrays, 13 plurals.
+    /// 433 strings, 23 string-arrays, 13 plurals.
     static let all: [String] = [
         "app_name",
         "content_locale",
@@ -12,6 +12,7 @@ enum AndroidStringKeys {
         "nav_nutrition",
         "nav_movement",
         "nav_settings",
+        "nav_motivation",
         "action_back",
         "status_green",
         "status_yellow",
@@ -498,6 +499,42 @@ enum AndroidStringKeys {
         "reminders_column_scheduled",
         "reminders_column_name",
         "reminders_column_marked",
+        "motivation_title",
+        "motivation_s1_title",
+        "motivation_s2_title",
+        "motivation_s3_title",
+        "motivation_s4_title",
+        "motivation_s5_title",
+        "motivation_s1_items_1",
+        "motivation_s1_items_2",
+        "motivation_s1_items_3",
+        "motivation_s1_items_4",
+        "motivation_s1_items_5",
+        "motivation_s1_items_6",
+        "motivation_s2_items_1",
+        "motivation_s2_items_2",
+        "motivation_s2_items_3",
+        "motivation_s2_items_4",
+        "motivation_s2_items_5",
+        "motivation_s2_items_6",
+        "motivation_s3_items_1",
+        "motivation_s3_items_2",
+        "motivation_s3_items_3",
+        "motivation_s3_items_4",
+        "motivation_s3_items_5",
+        "motivation_s3_items_6",
+        "motivation_s4_items_1",
+        "motivation_s4_items_2",
+        "motivation_s4_items_3",
+        "motivation_s4_items_4",
+        "motivation_s4_items_5",
+        "motivation_s4_items_6",
+        "motivation_s5_items_1",
+        "motivation_s5_items_2",
+        "motivation_s5_items_3",
+        "motivation_s5_items_4",
+        "motivation_s5_items_5",
+        "motivation_s5_items_6",
     ]
 
     static let plurals: [String] = [

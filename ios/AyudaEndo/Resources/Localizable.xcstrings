@@ -5640,6 +5640,413 @@
           }
         }
       }
+    },
+    "nav_motivation": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivación"
+          }
+        }
+      }
+    },
+    "motivation_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivación"
+          }
+        }
+      }
+    },
+    "motivation_s1_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salud y hábitos sanos"
+          }
+        }
+      }
+    },
+    "motivation_s2_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligencia emocional"
+          }
+        }
+      }
+    },
+    "motivation_s3_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propósitos y acción"
+          }
+        }
+      }
+    },
+    "motivation_s4_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amor propio y cuidado personal"
+          }
+        }
+      }
+    },
+    "motivation_s5_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límites sanos"
+          }
+        }
+      }
+    },
+    "motivation_s1_items_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo soy capaz de cuidarme eligiendo cada día hábitos sanos."
+          }
+        }
+      }
+    },
+    "motivation_s1_items_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy elijo alimentos que me hacen sentir bien."
+          }
+        }
+      }
+    },
+    "motivation_s1_items_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi cuerpo merece descanso, y hoy se lo regalo."
+          }
+        }
+      }
+    },
+    "motivation_s1_items_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me muevo con cariño y a mi ritmo."
+          }
+        }
+      }
+    },
+    "motivation_s1_items_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebo agua, respiro hondo y me escucho."
+          }
+        }
+      }
+    },
+    "motivation_s1_items_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pequeño hábito suma, y yo sigo adelante a mi manera."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconozco lo que siento y le doy espacio sin juzgarme."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedo respirar hondo antes de responder."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis emociones me cuentan algo, y yo las escucho con calma."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me hablo con la misma ternura con la que hablaría a una amiga."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está bien tener días más lentos: yo me acompaño con paciencia."
+          }
+        }
+      }
+    },
+    "motivation_s2_items_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pido ayuda cuando la necesito, y eso también es fortaleza."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo soy capaz de crear la vida que deseo."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo soy valiente, fuerte y tengo la capacidad de lograr todos mis objetivos."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy doy un paso pequeño hacia lo que quiero."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confío en mi capacidad de empezar, aunque no lo vea todo claro."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celebro cada avance, por pequeño que sea."
+          }
+        }
+      }
+    },
+    "motivation_s3_items_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis sueños importan y me comprometo con ellos."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me quiero tal como soy, hoy y siempre."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy me arreglo para mí, porque me hace sentir bien."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elijo ropa en la que me siento cómoda y guapa."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me miro al espejo con cariño y me sonrío."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dedico un rato del día a mimarme."
+          }
+        }
+      }
+    },
+    "motivation_s4_items_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merezco cuidarme y sentirme bonita."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_1": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedo decir que no sin dar explicaciones."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi tiempo y mi energía son valiosos, y los cuido."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pongo límites con amabilidad y firmeza."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_4": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descansar no es un lujo: es parte de cuidarme."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elijo con quién y en qué comparto mi energía."
+          }
+        }
+      }
+    },
+    "motivation_s5_items_6": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decir lo que necesito me acerca a quienes me respetan."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

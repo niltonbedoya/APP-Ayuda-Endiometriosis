@@ -131,7 +131,7 @@ class MovementFlowTest {
             NavTags.CALENDAR to "Calendario",
             NavTags.NUTRITION to "Menús",
             NavTags.MOVEMENT to "Ejercicios",
-            NavTags.SETTINGS to "Ajustes",
+            NavTags.MOTIVATION to "Motivación",
         ).forEach { (tag, label) ->
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertIsDisplayed()
         }

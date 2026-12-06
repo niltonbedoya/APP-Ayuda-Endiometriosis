@@ -10,6 +10,7 @@
     <string name="nav_nutrition">Menús</string>
     <string name="nav_movement">Ejercicios</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="nav_motivation">Motivación</string>
     <string name="action_back">Volver</string>
 
     <!-- Traffic-light status: always shown with an icon -->
@@ -624,4 +625,51 @@
     <!-- iOS VoiceOver values for its checkbox rows (P10-S3). Compose checkboxes speak their own state; kept for key parity. -->
     <string name="checkbox_checked" tools:ignore="UnusedResources">Marcada</string>
     <string name="checkbox_unchecked" tools:ignore="UnusedResources">Sin marcar</string>
+    <!-- Motivación (S6): five themed blocks of six affirmations, static and offline -->
+    <string name="motivation_title">Motivación</string>
+    <string name="motivation_s1_title">Salud y hábitos sanos</string>
+    <string name="motivation_s2_title">Inteligencia emocional</string>
+    <string name="motivation_s3_title">Propósitos y acción</string>
+    <string name="motivation_s4_title">Amor propio y cuidado personal</string>
+    <string name="motivation_s5_title">Límites sanos</string>
+    <string-array name="motivation_s1_items">
+        <item>Yo soy capaz de cuidarme eligiendo cada día hábitos sanos.</item>
+        <item>Hoy elijo alimentos que me hacen sentir bien.</item>
+        <item>Mi cuerpo merece descanso, y hoy se lo regalo.</item>
+        <item>Me muevo con cariño y a mi ritmo.</item>
+        <item>Bebo agua, respiro hondo y me escucho.</item>
+        <item>Cada pequeño hábito suma, y yo sigo adelante a mi manera.</item>
+    </string-array>
+    <string-array name="motivation_s2_items">
+        <item>Reconozco lo que siento y le doy espacio sin juzgarme.</item>
+        <item>Puedo respirar hondo antes de responder.</item>
+        <item>Mis emociones me cuentan algo, y yo las escucho con calma.</item>
+        <item>Me hablo con la misma ternura con la que hablaría a una amiga.</item>
+        <item>Está bien tener días más lentos: yo me acompaño con paciencia.</item>
+        <item>Pido ayuda cuando la necesito, y eso también es fortaleza.</item>
+    </string-array>
+    <string-array name="motivation_s3_items">
+        <item>Yo soy capaz de crear la vida que deseo.</item>
+        <item>Yo soy valiente, fuerte y tengo la capacidad de lograr todos mis objetivos.</item>
+        <item>Hoy doy un paso pequeño hacia lo que quiero.</item>
+        <item>Confío en mi capacidad de empezar, aunque no lo vea todo claro.</item>
+        <item>Celebro cada avance, por pequeño que sea.</item>
+        <item>Mis sueños importan y me comprometo con ellos.</item>
+    </string-array>
+    <string-array name="motivation_s4_items">
+        <item>Me quiero tal como soy, hoy y siempre.</item>
+        <item>Hoy me arreglo para mí, porque me hace sentir bien.</item>
+        <item>Elijo ropa en la que me siento cómoda y guapa.</item>
+        <item>Me miro al espejo con cariño y me sonrío.</item>
+        <item>Dedico un rato del día a mimarme.</item>
+        <item>Merezco cuidarme y sentirme bonita.</item>
+    </string-array>
+    <string-array name="motivation_s5_items">
+        <item>Puedo decir que no sin dar explicaciones.</item>
+        <item>Mi tiempo y mi energía son valiosos, y los cuido.</item>
+        <item>Pongo límites con amabilidad y firmeza.</item>
+        <item>Descansar no es un lujo: es parte de cuidarme.</item>
+        <item>Elijo con quién y en qué comparto mi energía.</item>
+        <item>Decir lo que necesito me acerca a quienes me respetan.</item>
+    </string-array>
 </resources>

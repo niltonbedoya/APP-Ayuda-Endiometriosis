@@ -85,7 +85,7 @@ class NutritionFlowTest {
         rule.setMareaApp(container)
         rule.awaitTag(HomeTags.CHECK_IN)
 
-        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Menús", NavTags.SETTINGS to "Ajustes").forEach { (tag, label) ->
+        listOf(NavTags.HOME to "Hoy", NavTags.CALENDAR to "Calendario", NavTags.NUTRITION to "Menús", NavTags.MOTIVATION to "Motivación").forEach { (tag, label) ->
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertIsDisplayed()
         }
         openNutrition()

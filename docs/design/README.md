@@ -74,11 +74,11 @@ One family: **Atkinson Hyperlegible Next** (SIL OFL), chosen because it was desi
 │ Días con más riesgo:     │
 │ dentro de 4 a 8 días     │
 │ [ Registrar cómo estoy ] │  ← single primary action
-│ Hoy · … · Ajustes        │  ← bottom navigation
+│ Hoy · … · Motivación     │  ← bottom navigation
 └──────────────────────────┘
 ```
 
-The bottom navigation only lists destinations that exist: **Hoy · Calendario · Menús · Ejercicios · Ajustes** (renamed from "Comida" and "Movimiento" in the client improvements). Five items do not fit a 320 dp screen with Material 3 `NavigationBar` spacing (about 57.6 dp per item, while "Movimiento" needs 59 dp at the 11 dp label floor), so the app uses its own `BottomBar`: same surface, insets, 80 dp height and selectable group, without the 8 dp gaps (64 dp per item).
+The bottom navigation only lists destinations that exist: **Hoy · Calendario · Menús · Ejercicios · Motivación** ("Comida" and "Movimiento" were renamed in the client improvements). "Ajustes" is not a tab: a 48 dp / 44 pt gear at the end of the title row of each of the five screens opens it as a pushed screen with a back button (an iPhone `TabView` shows at most five tabs, so a sixth would hide under "Más"). "Motivación" is static, offline copy in five themed blocks of affirmation cards, with seeded decorative stars behind the cards (hidden from TalkBack and VoiceOver, never under text). Five items do not fit a 320 dp screen with Material 3 `NavigationBar` spacing (about 57.6 dp per item, while "Movimiento" needs 59 dp at the 11 dp label floor), so the app uses its own `BottomBar`: same surface, insets, 80 dp height and selectable group, without the 8 dp gaps (64 dp per item).
 
 ## Comida (Phase 5)
 

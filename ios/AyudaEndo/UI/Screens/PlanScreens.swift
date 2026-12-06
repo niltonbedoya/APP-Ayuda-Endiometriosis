@@ -10,10 +10,11 @@ import UIKit
 /// (HITL) and the one-meal replacement (P5-S3).
 struct NutritionScreen: View {
     @State var model: NutritionModel
+    let onOpenSettings: () -> Void
 
     var body: some View {
         ScreenScroll {
-            ScreenTitle(text: L10n.string(.nutrition_title))
+            ScreenTitle(text: L10n.string(.nutrition_title), onOpenSettings: onOpenSettings)
             WellnessNotice()
             if !model.loading {
                 content
@@ -354,10 +355,11 @@ private struct MealSheet: View {
 struct MovementScreen: View {
     @State var model: MovementModel
     let onCheckIn: () -> Void
+    let onOpenSettings: () -> Void
 
     var body: some View {
         ScreenScroll {
-            ScreenTitle(text: L10n.string(.movement_title))
+            ScreenTitle(text: L10n.string(.movement_title), onOpenSettings: onOpenSettings)
             WellnessNotice()
             if !model.loading, let day = model.day {
                 if let timer = model.shownTimer {

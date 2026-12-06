@@ -168,11 +168,12 @@ final class RemindersFlowTests: XCTestCase {
 
     // MARK: Opening from a notification
 
-    func testATapOnANotificationOpensRemindersInSettings() {
+    func testATapOnANotificationOpensRemindersOnTopOfSettings() {
         let router = AppRouter()
+        router.tab = .movement
         router.homePath = [.checkIn]
         router.openRemindersFromNotification()
-        XCTAssertEqual(router.tab, .settings)
-        XCTAssertEqual(router.settingsPath, [.reminders])
+        XCTAssertEqual(router.tab, .home)
+        XCTAssertEqual(router.homePath, [.settings, .reminders], "back walks Recordatorios, Ajustes, Hoy")
     }
 }
