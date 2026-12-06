@@ -14,6 +14,14 @@ enum Palette {
     static let alert = 0x9E1B2F
     static let white = 0xFFFFFF
 
+    // Pastel green look (client improvements S3), the same hexes as Android `MareaPalette`.
+    static let meadow = 0xE4F1E7
+    static let fern = 0x2F7356
+    static let nightMeadow = 0x1B2520
+    static let nightMeadowSurface = 0x24302A
+    static let nightMeadowHigh = 0x2F3D36
+    static let nightFern = 0x8FD1B0
+
     static let paper = 0xFCFBFD
     static let inkMuted = 0x5B5168
     static let outline = 0x857C92
@@ -53,10 +61,10 @@ extension Color {
     static let mOnPrimaryContainer = marea(light: Palette.onBerryContainer, dark: Palette.nightOnBerryContainer)
     static let mSecondaryContainer = marea(light: Palette.sageContainer, dark: Palette.nightSageContainer)
     static let mOnSecondaryContainer = marea(light: Palette.ink, dark: Palette.mist)
-    static let mBackground = marea(light: Palette.mist, dark: Palette.nightBackground)
+    static let mBackground = marea(light: Palette.meadow, dark: Palette.nightMeadow)
     static let mOnBackground = marea(light: Palette.ink, dark: Palette.mist)
-    static let mSurface = marea(light: Palette.paper, dark: Palette.ink)
-    static let mSurfaceHigh = marea(light: Palette.white, dark: Palette.nightSurfaceHigh)
+    static let mSurface = marea(light: Palette.white, dark: Palette.nightMeadowSurface)
+    static let mSurfaceHigh = marea(light: Palette.white, dark: Palette.nightMeadowHigh)
     static let mOnSurface = marea(light: Palette.ink, dark: Palette.mist)
     static let mOnSurfaceVariant = marea(light: Palette.inkMuted, dark: Palette.nightMuted)
     static let mOutline = marea(light: Palette.outline, dark: Palette.nightOutline)
@@ -70,6 +78,9 @@ extension Color {
     static let onStatusYellow = marea(light: Palette.ink, dark: Palette.nightBackground)
     static let statusRed = marea(light: Palette.statusRed, dark: Palette.nightStatusRed)
     static let onStatusRed = marea(light: Palette.white, dark: Palette.nightBackground)
+
+    /// The cycle ring day segments: a deeper green than the pastel background (S3).
+    static let ringDay = marea(light: Palette.fern, dark: Palette.nightFern)
 
     /// The destructive-action pair (erase), the same in both themes on purpose.
     static let alert = Color(uiColor: UIColor(hex: Palette.alert))
