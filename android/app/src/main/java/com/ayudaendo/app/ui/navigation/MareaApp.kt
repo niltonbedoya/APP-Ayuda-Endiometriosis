@@ -87,6 +87,7 @@ import com.ayudaendo.app.ui.screens.export.ExportRoute
 import com.ayudaendo.app.ui.screens.export.ExportViewModel
 import com.ayudaendo.app.ui.screens.home.DateChangeEffect
 import com.ayudaendo.app.ui.screens.help.HelpRoute
+import com.ayudaendo.app.ui.screens.infusions.InfusionsScreen
 import com.ayudaendo.app.ui.screens.home.HomeScreen
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
@@ -151,6 +152,9 @@ import kotlinx.serialization.Serializable
 
 /** "Cuándo consultar" (WEL-1): static and offline, reached from Home and Settings, never a tab. */
 @Serializable data object HelpDestination
+
+/** "Infusiones" (S10): a static, offline section reached from the Menús tab, never a tab itself. */
+@Serializable data object InfusionsDestination
 
 private data class TopLevel(val route: Any, @StringRes val label: Int, @DrawableRes val icon: Int, val tag: String)
 
@@ -278,6 +282,9 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     )
                 }
             }
+            composable<InfusionsDestination> {
+                InfusionsScreen(onBack = { nav.popBackStack() }, contentPadding = padding)
+            }
             composable<HelpDestination> {
                 HelpRoute(onBack = { nav.popBackStack() }, contentPadding = padding)
             }
@@ -303,7 +310,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
             composable<NutritionDestination> {
                 val vm = viewModel { nutritionViewModel(container) }
                 val state by vm.state.collectAsStateWithLifecycle()
-                NutritionScreen(state, vm, contentPadding = padding)
+                NutritionScreen(state, vm, contentPadding = padding, onOpenInfusions = { nav.navigate(InfusionsDestination) })
             }
             composable<MovementDestination> {
                 val vm = viewModel { movementViewModel(container) }

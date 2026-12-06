@@ -72,6 +72,8 @@ enum AppRoute: Hashable {
     case help
     case reminders
     case reminderExport
+    /// "Infusiones" (S10): a static, offline section reached from the Menús tab, never a tab itself.
+    case infusions
 }
 
 /// Tab selection and one navigation path per tab.
@@ -80,7 +82,11 @@ enum AppRoute: Hashable {
 final class AppRouter {
     var tab: AppTab = .home
     var homePath: [AppRoute] = []
+    var nutritionPath: [AppRoute] = []
     var settingsPath: [AppRoute] = []
+
+    /// "Infusiones" (S10): from the card at the top of the Menús tab.
+    func openInfusions() { nutritionPath.append(.infusions) }
 
     /// "Cuándo consultar" (WEL-1): a secondary entry on Home.
     func openHelpFromHome() { homePath.append(.help) }
@@ -140,9 +146,12 @@ private struct MainTabView: View {
             .tabItem { Label(L10n.string(.nav_calendar), systemImage: "calendar") }
             .tag(AppTab.calendar)
 
-            NavigationStack {
-                NutritionScreen(model: nutrition)
+            NavigationStack(path: $bindable.nutritionPath) {
+                NutritionScreen(model: nutrition, onOpenInfusions: { router.openInfusions() })
                     .toolbar(.hidden, for: .navigationBar)
+                    .navigationDestination(for: AppRoute.self) { route in
+                        destination(route, pop: { if !router.nutritionPath.isEmpty { router.nutritionPath.removeLast() } })
+                    }
             }
             .tabItem { Label(L10n.string(.nav_nutrition), systemImage: "fork.knife") }
             .tag(AppTab.nutrition)
@@ -199,6 +208,8 @@ private struct MainTabView: View {
                 )
             case .help:
                 HelpScreen(onBack: pop)
+            case .infusions:
+                InfusionsScreen(onBack: pop)
             case .reminders:
                 RemindersScreen(model: RemindersModel(dependencies: dependencies), onBack: pop) {
                     router.settingsPath.append(.reminderExport)
