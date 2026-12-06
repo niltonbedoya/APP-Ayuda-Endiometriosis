@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -40,6 +41,7 @@ import com.ayudaendo.app.ui.screens.export.NoExportActions
 import com.ayudaendo.app.ui.screens.help.HelpScreen
 import com.ayudaendo.app.ui.screens.help.HelpTags
 import com.ayudaendo.app.ui.screens.home.HomeTags
+import com.ayudaendo.app.ui.screens.notes.DayNoteTags
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementTags
 import com.ayudaendo.app.ui.screens.movement.MovementUiState
@@ -124,6 +126,13 @@ class UiFitTest {
         rule.onNodeWithText(text, useUnmergedTree = true).assertTextFits().assertHorizontallyInside(rule)
     }
 
+    /** The sheet is a separate window, so [assertHorizontallyInside] (one root) does not apply: 320 dp is the screen. */
+    private fun SemanticsNodeInteraction.assertInsideScreenWidth(): SemanticsNodeInteraction {
+        val bounds = fetchSemanticsNode().boundsInWindow
+        assertTrue("node $bounds exceeds the 320 dp screen", bounds.left >= 0f && bounds.right <= 320f + 1f)
+        return this
+    }
+
     private fun assertNavigationFits() {
         listOf(
             NavTags.HOME to "Hoy",
@@ -149,7 +158,43 @@ class UiFitTest {
         rule.onNodeWithTag(HomeTags.RING).assertHorizontallyInside(rule)
         assertActionFits(HomeTags.CHECK_IN)
         assertButtonLabelFits("Registrar cómo estoy")
+        // S4: the visible path to today's note fits at 320 dp and 200 % and is at least 48 dp tall.
+        assertActionFits(HomeTags.TODAY_NOTE)
+        rule.onNodeWithTag(HomeTags.TODAY_NOTE).assertHeightIsAtLeast(48.dp)
+        assertButtonLabelFits("Nota de hoy")
         assertNavigationFits()
+    }
+
+    @Test
+    fun theDayNoteSheetFitsWithLargeText() {
+        container.onboarded()
+        runBlocking { container.dayNotes.save(TODAY, "Una nota con varias palabras para comprobar que el texto nunca se corta") }
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(HomeTags.TODAY_NOTE)
+        rule.onNodeWithTag(HomeTags.TODAY_NOTE).performScrollTo().performClick()
+        rule.awaitTag(DayNoteTags.DELETE)
+
+        listOf(DayNoteTags.FIELD, DayNoteTags.SAVE, DayNoteTags.DELETE, DayNoteTags.CLOSE).forEach { tag ->
+            rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertInsideScreenWidth().assertHeightIsAtLeast(48.dp)
+        }
+        rule.onNodeWithTag(DayNoteTags.TITLE).assertInsideScreenWidth().assertTextFits()
+        // The sheet is its own window, so the labels are checked for clipping only.
+        rule.onNodeWithText("Guardar", useUnmergedTree = true).assertTextFits()
+        rule.onNodeWithText("Borrar nota", useUnmergedTree = true).assertTextFits()
+    }
+
+    @Test
+    fun theCalendarNoteButtonFitsWithLargeText() {
+        container.onboarded()
+        rule.setMareaApp(container, fontScale = LARGE_FONT_SCALE)
+        rule.awaitTag(NavTags.CALENDAR)
+        rule.onNodeWithTag(NavTags.CALENDAR).performClick()
+        rule.awaitTag(CalendarTags.GRID)
+        rule.onNodeWithTag(CalendarTags.day(TODAY)).performScrollTo().performClick()
+        rule.awaitTag(CalendarTags.NOTE_BUTTON)
+
+        rule.onNodeWithTag(CalendarTags.NOTE_BUTTON).performScrollTo().assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp)
+        assertButtonLabelFits("Añadir nota")
     }
 
     @Test

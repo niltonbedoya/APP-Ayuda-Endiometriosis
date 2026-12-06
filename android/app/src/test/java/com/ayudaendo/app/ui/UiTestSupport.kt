@@ -18,6 +18,7 @@ import com.ayudaendo.app.AppContainer
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomDayNoteRepository
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
@@ -70,6 +71,7 @@ class TestAppContainer(override val clock: Clock = fixedClock()) : AppContainer 
     override val reminderLog = RoomReminderLogRepository(database.reminderLogDao())
     override val reminderAlarms = FakeReminderAlarms { reminders.getAll() }
     override val reminderExporter = FakeReminderLogExporter()
+    override val dayNotes = RoomDayNoteRepository(database.dayNoteDao(), clock)
 
     /** Skips onboarding: current consent and a profile 22 days into the cycle. */
     fun onboarded(): TestAppContainer = apply {

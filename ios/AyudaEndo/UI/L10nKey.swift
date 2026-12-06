@@ -143,6 +143,19 @@ enum L10nKey: String, CaseIterable, Sendable {
     case detail_bloating
     case detail_flow
     case detail_note
+    case day_note_today_button
+    case day_note_add
+    case day_note_edit
+    case day_note_card_label
+    case day_note_field_label
+    case day_note_placeholder
+    case day_note_counter
+    case day_note_too_long
+    case day_note_save
+    case day_note_delete
+    case day_note_close
+    case day_note_failed
+    case day_note_privacy
     case settings_profile_title
     case settings_profile_body
     case settings_profile_edit

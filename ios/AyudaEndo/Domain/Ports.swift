@@ -123,6 +123,21 @@ protocol ReminderLogRepository: Sendable {
     func observeEntries(scheduledFrom from: Int, to: Int) -> AsyncThrowingStream<[ReminderLogValue], any Error>
 }
 
+/// The quick notes the user writes for a calendar date (S4): one free-text note per date, in the encrypted database
+/// only (PRIV-1). Never sent to the edge, never part of an agent request and not part of the records export.
+protocol DayNoteRepository: Sendable {
+    /// The note of [date], or nil when the day has none.
+    func get(date: LocalDate) async throws -> String?
+
+    func observe(date: LocalDate) -> AsyncThrowingStream<String?, any Error>
+
+    /// Inserts the note of [date], or replaces the one it already has. [text] is already trimmed and not empty.
+    func save(date: LocalDate, text: String) async throws
+
+    /// Deletes the note of [date]; a day without one is left as it is.
+    func delete(date: LocalDate) async throws
+}
+
 /// Irreversibly removes every piece of local data: database, its passphrase and preferences.
 protocol LocalDataEraser: Sendable {
     func eraseAll() async throws

@@ -205,6 +205,14 @@ final class HomeModel {
         loaded = true
     }
 
+    // MARK: Day notes (S4)
+
+    /// The calendar date of ring segment [index] (0 = day 1 of the cycle): the ring starts on the cycle's first day and
+    /// [dayOfCycle] is today's day, so later segments are the days ahead. A note may be written for them too.
+    static func ringDate(today: LocalDate, dayOfCycle: Int, index: Int) -> LocalDate {
+        today.adding(days: index - (dayOfCycle - 1))
+    }
+
     // MARK: Copy (Android `HomeScreen`)
 
     /// The ring is capped for a stale last period; today then sits on its last segment.
@@ -277,11 +285,15 @@ final class CalendarModel {
     let today: LocalDate
     private(set) var days: [LocalDate: DailyCheckIn] = [:]
     private(set) var selected: LocalDate?
+    /// The note the user wrote for [selected], or nil when the day has none (S4).
+    private(set) var selectedNote: String?
 
     @ObservationIgnored private let checkIns: any CheckInRepository
+    @ObservationIgnored private let dayNotes: any DayNoteRepository
 
-    init(checkIns: any CheckInRepository, clock: any AppClock) {
+    init(checkIns: any CheckInRepository, dayNotes: any DayNoteRepository, clock: any AppClock) {
         self.checkIns = checkIns
+        self.dayNotes = dayNotes
         today = clock.today()
         month = YearMonth(today)
     }
@@ -293,6 +305,7 @@ final class CalendarModel {
         month = month.adding(months: -1)
         days = [:]
         selected = nil
+        selectedNote = nil
     }
 
     func nextMonth() {
@@ -300,9 +313,29 @@ final class CalendarModel {
         month = month.adding(months: 1)
         days = [:]
         selected = nil
+        selectedNote = nil
     }
 
-    func select(_ date: LocalDate) { selected = date }
+    func select(_ date: LocalDate) {
+        selected = date
+        selectedNote = nil
+    }
+
+    /// Restarted by the screen for every selected day (`.task(id: selected)`): the note follows every edit.
+    func observeSelectedNote() async {
+        guard let shown = selected else {
+            selectedNote = nil
+            return
+        }
+        do {
+            for try await note in dayNotes.observe(date: shown) {
+                guard shown == selected else { return }
+                selectedNote = note
+            }
+        } catch {
+            // The gate reports storage failures.
+        }
+    }
 
     /// Restarted by the screen for every month (`.task(id: month)`).
     func observe() async {

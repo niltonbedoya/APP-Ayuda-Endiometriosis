@@ -15,6 +15,8 @@ final class DataContainer: Sendable {
     /// The personal reminders and their log (S2, S3): local only, never given to the gateway (S6).
     let reminders: any PersonalReminderRepository
     let reminderLog: any ReminderLogRepository
+    /// The quick note of each calendar date (S4): local only, never given to the gateway or the records export.
+    let dayNotes: any DayNoteRepository
     let gateway: any AgentGateway
     let reminderSettings: any ReminderSettings
 
@@ -38,6 +40,7 @@ final class DataContainer: Sendable {
         installTokens = tokens
         reminders = SQLiteReminderRepository(database: database)
         reminderLog = SQLiteReminderLogRepository(database: database)
+        dayNotes = SQLiteDayNoteRepository(database: database)
         // The gateway re-reads the consent before every exchange: without the current version nothing is sent.
         gateway = HttpAgentGateway(baseURL: edgeBaseURL, tokens: tokens, consents: consents)
         self.reminderSettings = reminderSettings

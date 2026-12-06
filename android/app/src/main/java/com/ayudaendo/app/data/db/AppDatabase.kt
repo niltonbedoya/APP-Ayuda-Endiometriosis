@@ -181,6 +181,19 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
 }
 
 /**
+ * Version 9 (day notes, S4): adds `day_notes`. Additive only: no existing table or row is touched. The SQL is the
+ * statement Room exports in `9.json`.
+ */
+val MIGRATION_8_9: Migration = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `day_notes` (`date` TEXT NOT NULL, `text` TEXT NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, PRIMARY KEY(`date`))",
+        )
+    }
+}
+
+/**
  * Version history (schemas in `android/app/schemas/`, migrations tested by `AppDatabaseMigrationTest`):
  * 1. Phase 2: check-ins, profile, consent.
  * 2. Phase 5: `nutrition_plan` (the accepted weekly menu) and `install_token`. Only new tables, so Room's
@@ -193,6 +206,7 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
  * 7. M4: `check_ins` with the wellness names `discomfort` and `flow_level`, rebuilt by [MIGRATION_6_7]. Every row and
  *    value survive.
  * 8. Personal reminders: `reminders` and `reminder_log`, added by [MIGRATION_7_8]. Every existing row is kept.
+ * 9. Day notes: `day_notes`, added by [MIGRATION_8_9]. Every existing row is kept.
  */
 @Database(
     entities = [
@@ -203,6 +217,7 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
         InstallTokenEntity::class,
         ReminderEntity::class,
         ReminderLogEntity::class,
+        DayNoteEntity::class,
     ],
     version = AppDatabase.VERSION,
     exportSchema = true,
@@ -224,11 +239,13 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun reminderLogDao(): ReminderLogDao
 
+    abstract fun dayNoteDao(): DayNoteDao
+
     companion object {
         const val NAME: String = "marea.db"
 
         /** The schema version; every bump adds a migration and its exported schema (see the version history above). */
-        const val VERSION: Int = 8
+        const val VERSION: Int = 9
 
         /**
          * [name] `null` builds an in-memory database. [openHelperFactory] is SQLCipher's factory in
@@ -240,7 +257,7 @@ abstract class AppDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, AppDatabase::class.java, name)
             }
-            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).apply { openHelperFactory?.let(::openHelperFactory) }.build()
+            return builder.addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).apply { openHelperFactory?.let(::openHelperFactory) }.build()
         }
     }
 }

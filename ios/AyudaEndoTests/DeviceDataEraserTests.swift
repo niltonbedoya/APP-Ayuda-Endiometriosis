@@ -91,6 +91,7 @@ final class DeviceDataEraserTests: XCTestCase {
         _ = try await SQLiteReminderLogRepository(database: database).mark(
             ReminderLogValue(reminderId: "r1", name: "Agua", scheduledDay: 20787, scheduledMinute: 480, markedDay: 20787, markedMinute: 481, key: "r1:20787:480")
         )
+        try await SQLiteDayNoteRepository(database: database).save(date: Fixtures.day, text: "nota sintética del día")
         let center = FakeReminderCenter()
         center.pending.set(["reminder.r1:20794:480", NotificationReminderScheduler.identifier])
         center.delivered.set(["reminder.r1:20787:480"])
@@ -137,8 +138,10 @@ final class DeviceDataEraserTests: XCTestCase {
         let token = try await SQLiteInstallTokenStore(database: rebuilt.database).get()
         let reminders = try await SQLiteReminderRepository(database: rebuilt.database).all()
         let entries = try await SQLiteReminderLogRepository(database: rebuilt.database).entries(scheduledFrom: 0, to: 100_000)
+        let dayNote = try await SQLiteDayNoteRepository(database: rebuilt.database).get(date: Fixtures.day)
         XCTAssertEqual(reminders, [])
         XCTAssertEqual(entries, [])
+        XCTAssertNil(dayNote, "the day notes are erased with everything else (S4)")
         XCTAssertNil(checkIn)
         XCTAssertNil(plan)
         XCTAssertNil(token)

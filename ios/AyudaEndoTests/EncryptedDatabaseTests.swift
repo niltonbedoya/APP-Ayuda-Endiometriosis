@@ -35,10 +35,11 @@ final class EncryptedDatabaseTests: XCTestCase {
             "install_token": ["id", "token"],
             "reminders": ["id", "name", "times", "days", "alert_offset", "position"],
             "reminder_log": ["occurrence_key", "reminder_id", "name", "scheduled_day", "scheduled_minute", "marked_day", "marked_minute"],
+            "day_notes": ["date", "text", "updated_at"],
         ])
         let version: Int = try await storage.database.read { try $0.userVersion() }
         XCTAssertEqual(version, DatabaseSchema.currentVersion)
-        XCTAssertEqual(DatabaseSchema.currentVersion, 8)
+        XCTAssertEqual(DatabaseSchema.currentVersion, 9)
         XCTAssertFalse(DatabaseSchema.tables.contains("medical_report"), "erase never names the dropped table")
     }
 

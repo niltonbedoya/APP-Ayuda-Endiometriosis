@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ayudaendo.app.data.db.AppDatabase
 import com.ayudaendo.app.data.db.RoomCheckInRepository
 import com.ayudaendo.app.data.db.RoomConsentRepository
+import com.ayudaendo.app.data.db.RoomDayNoteRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.shared.model.AgentJson
 import com.ayudaendo.shared.model.WeeklyNutritionPlan
@@ -37,7 +38,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * Migrations run against the exported schema history (`android/app/schemas/`): the version-1 database is
@@ -67,6 +71,10 @@ class AppDatabaseMigrationTest {
             database.getValue("entities").jsonArray.forEach { entity ->
                 val table = entity.jsonObject.getValue("tableName").jsonPrimitive.content
                 db.execSQL(entity.jsonObject.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", table))
+                // Indices exist from version 8 (`reminder_log`); older schemas have none.
+                entity.jsonObject["indices"]?.jsonArray?.forEach { index ->
+                    db.execSQL(index.jsonObject.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", table))
+                }
             }
             database.getValue("setupQueries").jsonArray.forEach { db.execSQL(it.jsonPrimitive.content) }
             db.version = version
@@ -373,7 +381,7 @@ class AppDatabaseMigrationTest {
 
         val db = AppDatabase.create(context, name, openHelperFactory = null)
         try {
-            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(AppDatabase.VERSION, db.openHelper.readableDatabase.version)
             assertEquals(
                 listOf(
                     listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED"),
@@ -400,14 +408,58 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Version 9 (day notes, S4) adds `day_notes`. Additive only: every existing row and value survives, including the
+     * reminders, and the new table starts empty and works.
+     */
+    @Test
+    fun version8To9AddsTheDayNotesTableAndKeepsEveryValue() = runTest {
+        val planJson = AgentJson.json.encodeToString(WeeklyNutritionPlan.serializer(), samplePlan())
+        createFromSchema(8) {
+            execSQL("INSERT INTO check_ins VALUES ('2026-11-27', 10, 2, 1, 'VERY_HEAVY', 'nota sintética', 'RED')")
+            execSQL("INSERT INTO profile VALUES (0, '2026-11-06', 29, 6)")
+            execSQL("INSERT INTO consent VALUES (0, 5, 1764288000000)")
+            execSQL("INSERT INTO nutrition_plan VALUES (0, ?, ?)", arrayOf<Any>(RoomNutritionPlanRepository.PLAN_SCHEMA_VERSION, planJson))
+            execSQL("INSERT INTO install_token VALUES (0, 'tok-1')")
+            execSQL("INSERT INTO reminders VALUES ('r-1', 'Paseo', '510', '1,3', 'MIN_5', 1)")
+            execSQL("INSERT INTO reminder_log VALUES ('r-1:20785:510', 'r-1', 'Paseo', 20785, 510, 20785, 512)")
+        }
+
+        val db = AppDatabase.create(context, name, openHelperFactory = null)
+        try {
+            assertEquals(9, db.openHelper.readableDatabase.version)
+            assertEquals(
+                listOf(listOf("2026-11-27", "10", "2", "1", "VERY_HEAVY", "nota sintética", "RED")),
+                db.rows("SELECT date, discomfort, energy, bloating, flow_level, note, traffic_light FROM check_ins"),
+            )
+            assertEquals(listOf(listOf("0", "2026-11-06", "29", "6")), db.rows("SELECT * FROM profile"))
+            assertEquals(listOf(listOf("0", "5", "1764288000000")), db.rows("SELECT id, version, accepted_at_epoch_ms FROM consent"))
+            assertEquals(samplePlan(), RoomNutritionPlanRepository(db.nutritionPlanDao()).getActive())
+            assertEquals("tok-1", RoomInstallTokenStore(db.installTokenDao()).get())
+            assertEquals(
+                listOf(Reminder("r-1", "Paseo", listOf(510), listOf(1, 3), AlertOffset.MIN_5)),
+                RoomPersonalReminderRepository(db.personalReminderDao()).getAll(),
+            )
+            assertEquals(1, RoomReminderLogRepository(db.reminderLogDao()).observeRange(0, Int.MAX_VALUE).first().size)
+
+            val notes = RoomDayNoteRepository(db.dayNoteDao(), Clock.fixed(Instant.ofEpochMilli(5_000), ZoneOffset.UTC))
+            assertNull(notes.get(LocalDate.of(2026, 11, 27)))
+            notes.save(LocalDate.of(2026, 11, 27), "Dormí poco")
+            assertEquals("Dormí poco", notes.get(LocalDate.of(2026, 11, 27)))
+            assertEquals(listOf(listOf("2026-11-27", "Dormí poco", "5000")), db.rows("SELECT date, text, updated_at FROM day_notes"))
+        } finally {
+            db.close()
+        }
+    }
+
     @Test
     fun theCurrentSchemaIsExportedForTheNextMigration() {
         val current = Json.parseToJsonElement(schema(AppDatabase.VERSION).readText()).jsonObject.getValue("database").jsonObject
-        assertEquals(8, AppDatabase.VERSION)
+        assertEquals(9, AppDatabase.VERSION)
         assertEquals(AppDatabase.VERSION, current.getValue("version").jsonPrimitive.content.toInt())
         val entities = current.getValue("entities").jsonArray.map { it.jsonObject }
         assertEquals(
-            setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log"),
+            setOf("check_ins", "profile", "consent", "nutrition_plan", "install_token", "reminders", "reminder_log", "day_notes"),
             entities.map { it.getValue("tableName").jsonPrimitive.content }.toSet(),
         )
         val checkIns = entities.single { it.getValue("tableName").jsonPrimitive.content == "check_ins" }
@@ -429,6 +481,11 @@ class AppDatabaseMigrationTest {
         assertEquals(
             listOf("occurrence_key", "reminder_id", "name", "scheduled_day", "scheduled_minute", "marked_day", "marked_minute"),
             log.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
+        )
+        val dayNotes = entities.single { it.getValue("tableName").jsonPrimitive.content == "day_notes" }
+        assertEquals(
+            listOf("date", "text", "updated_at"),
+            dayNotes.getValue("fields").jsonArray.map { it.jsonObject.getValue("columnName").jsonPrimitive.content },
         )
     }
 

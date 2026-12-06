@@ -17,6 +17,7 @@ import com.ayudaendo.app.data.db.RoomConsentRepository
 import com.ayudaendo.app.data.db.RoomInstallTokenStore
 import com.ayudaendo.app.data.db.RoomNutritionPlanRepository
 import com.ayudaendo.app.data.db.RoomProfileRepository
+import com.ayudaendo.app.data.db.RoomDayNoteRepository
 import com.ayudaendo.app.data.db.RoomPersonalReminderRepository
 import com.ayudaendo.app.data.db.RoomReminderLogRepository
 import com.ayudaendo.shared.reminder.AlertOffset
@@ -121,7 +122,7 @@ class RoomRepositoriesTest {
     }
 
     @Test
-    fun eraseAllWipesEveryTableIncludingTheMenuAndInstallTokenPassphrasePreferencesAndReminders() = runTest {
+    fun eraseAllWipesEveryTableIncludingTheMenuAndInstallTokenPassphrasePreferencesRemindersAndDayNotes() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         // A file-backed database proves the rows are cleared even if deleting the file were to fail.
         val fileDb = AppDatabase.create(context, name = "erase-test.db", openHelperFactory = null)
@@ -132,6 +133,7 @@ class RoomRepositoriesTest {
         RoomInstallTokenStore(fileDb.installTokenDao()).save("tok-1")
         RoomPersonalReminderRepository(fileDb.personalReminderDao()).save(Reminder("r-1", "Paseo", listOf(510), listOf(1), AlertOffset.AT_TIME))
         RoomReminderLogRepository(fileDb.reminderLogDao()).add(ReminderLogEntry("r-1", "Paseo", 20_000, 510, 20_000, 512))
+        RoomDayNoteRepository(fileDb.dayNoteDao(), MutableClock()).save(TODAY, "nota sintética")
         val alarms = AlarmManagerReminderAlarms(context, RoomPersonalReminderRepository(fileDb.personalReminderDao()), MutableClock())
         alarms.rescheduleAll()
         val alarmManager = shadowOf(context.getSystemService(AlarmManager::class.java))
@@ -168,6 +170,7 @@ class RoomRepositoriesTest {
             assertNull(RoomInstallTokenStore(reopened.installTokenDao()).get())
             assertEquals(emptyList<Reminder>(), RoomPersonalReminderRepository(reopened.personalReminderDao()).getAll())
             assertEquals(emptyList<ReminderLogEntry>(), RoomReminderLogRepository(reopened.reminderLogDao()).observeRange(0, Int.MAX_VALUE).first())
+            assertNull(RoomDayNoteRepository(reopened.dayNoteDao(), MutableClock()).get(TODAY))
         } finally {
             reopened.close()
             context.deleteDatabase("erase-test.db")
