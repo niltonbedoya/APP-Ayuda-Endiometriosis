@@ -13,10 +13,11 @@ struct NutritionScreen: View {
     @State var model: NutritionModel
     /// Opens the offline "Infusiones" section (S10).
     var onOpenInfusions: () -> Void = {}
+    let onOpenSettings: () -> Void
 
     var body: some View {
         ScreenScroll {
-            ScreenTitle(text: L10n.string(.nutrition_title))
+            ScreenTitle(text: L10n.string(.nutrition_title), onOpenSettings: onOpenSettings)
             WellnessNotice()
             InfusionsEntryCard(onOpen: onOpenInfusions)
             if !model.loading {
@@ -397,13 +398,14 @@ private struct MealSheet: View {
 struct MovementScreen: View {
     @State var model: MovementModel
     let onCheckIn: () -> Void
+    let onOpenSettings: () -> Void
     /// Kept here, not in the section, so the open category survives a set timer replacing the screen.
     @State private var openCategory: ExerciseCategoryValue?
     @State private var pickedPhoto: PhotosPickerItem?
 
     var body: some View {
         ScreenScroll {
-            ScreenTitle(text: L10n.string(.movement_title))
+            ScreenTitle(text: L10n.string(.movement_title), onOpenSettings: onOpenSettings)
             WellnessNotice()
             if !model.loading, let day = model.day {
                 if let timer = model.shownTimer {

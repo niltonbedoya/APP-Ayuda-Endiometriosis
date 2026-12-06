@@ -12,6 +12,7 @@ enum L10nKey: String, CaseIterable, Sendable {
     case nav_nutrition
     case nav_movement
     case nav_settings
+    case nav_motivation
     case action_back
     case status_green
     case status_yellow
@@ -660,4 +661,40 @@ enum L10nKey: String, CaseIterable, Sendable {
     case reminders_column_scheduled
     case reminders_column_name
     case reminders_column_marked
+    case motivation_title
+    case motivation_s1_title
+    case motivation_s2_title
+    case motivation_s3_title
+    case motivation_s4_title
+    case motivation_s5_title
+    case motivation_s1_items_1
+    case motivation_s1_items_2
+    case motivation_s1_items_3
+    case motivation_s1_items_4
+    case motivation_s1_items_5
+    case motivation_s1_items_6
+    case motivation_s2_items_1
+    case motivation_s2_items_2
+    case motivation_s2_items_3
+    case motivation_s2_items_4
+    case motivation_s2_items_5
+    case motivation_s2_items_6
+    case motivation_s3_items_1
+    case motivation_s3_items_2
+    case motivation_s3_items_3
+    case motivation_s3_items_4
+    case motivation_s3_items_5
+    case motivation_s3_items_6
+    case motivation_s4_items_1
+    case motivation_s4_items_2
+    case motivation_s4_items_3
+    case motivation_s4_items_4
+    case motivation_s4_items_5
+    case motivation_s4_items_6
+    case motivation_s5_items_1
+    case motivation_s5_items_2
+    case motivation_s5_items_3
+    case motivation_s5_items_4
+    case motivation_s5_items_5
+    case motivation_s5_items_6
 }

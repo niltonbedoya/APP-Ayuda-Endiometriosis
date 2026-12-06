@@ -94,6 +94,7 @@ import com.ayudaendo.app.ui.screens.notes.DayNoteSheet
 import com.ayudaendo.app.ui.screens.notes.DayNoteViewModel
 import com.ayudaendo.app.domain.note.SaveDayNoteUseCase
 import com.ayudaendo.app.ui.screens.home.HomeViewModel
+import com.ayudaendo.app.ui.screens.motivation.MotivationScreen
 import com.ayudaendo.app.ui.screens.movement.MovementScreen
 import com.ayudaendo.app.ui.screens.movement.MovementViewModel
 import com.ayudaendo.app.ui.screens.nutrition.NutritionScreen
@@ -135,6 +136,9 @@ import java.time.LocalDate
 
 @Serializable data object MovementDestination
 
+@Serializable data object MotivationDestination
+
+/** "Ajustes" is no tab (S5, D1): every main screen opens it from the gear in its title row, and it has a back button. */
 @Serializable data object SettingsDestination
 
 @Serializable data object CheckInDestination
@@ -168,7 +172,7 @@ private val TOP_LEVEL = listOf(
     TopLevel(CalendarDestination, R.string.nav_calendar, R.drawable.ic_calendar, NavTags.CALENDAR),
     TopLevel(NutritionDestination, R.string.nav_nutrition, R.drawable.ic_food, NavTags.NUTRITION),
     TopLevel(MovementDestination, R.string.nav_movement, R.drawable.ic_movement, NavTags.MOVEMENT),
-    TopLevel(SettingsDestination, R.string.nav_settings, R.drawable.ic_settings, NavTags.SETTINGS),
+    TopLevel(MotivationDestination, R.string.nav_motivation, R.drawable.ic_motivation, NavTags.MOTIVATION),
 )
 
 object NavTags {
@@ -176,6 +180,9 @@ object NavTags {
     const val CALENDAR = "nav_calendar"
     const val NUTRITION = "nav_nutrition"
     const val MOVEMENT = "nav_movement"
+    const val MOTIVATION = "nav_motivation"
+
+    /** The gear that opens "Ajustes" at the top of every main screen; it is not a bar item. */
     const val SETTINGS = "nav_settings"
     const val BAR = "nav_bar"
 }
@@ -291,6 +298,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                         onOpenExport = { nav.navigate(ExportDestination) },
                         onOpenHelp = { nav.navigate(HelpDestination) },
                         contentPadding = padding,
+                        onOpenSettings = { nav.navigate(SettingsDestination) },
                         // A ring segment is a day of the cycle: its note is the one of that date (S4).
                         onOpenDayNote = { index -> notes.open(ringDayDate(LocalDate.now(container.clock), it.dayOfCycle, index)) },
                         onOpenTodayNote = { notes.open(LocalDate.now(container.clock)) },
@@ -323,13 +331,13 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 val state by vm.state.collectAsStateWithLifecycle()
                 val notes = dayNoteViewModel(container, key = "calendar_notes")
                 val noteState by notes.state.collectAsStateWithLifecycle()
-                CalendarScreen(state, vm, contentPadding = padding, onEditNote = notes::open)
+                CalendarScreen(state, vm, contentPadding = padding, onEditNote = notes::open, onOpenSettings = { nav.navigate(SettingsDestination) })
                 DayNoteSheet(noteState, notes)
             }
             composable<NutritionDestination> {
                 val vm = viewModel { nutritionViewModel(container) }
                 val state by vm.state.collectAsStateWithLifecycle()
-                NutritionScreen(state, vm, contentPadding = padding, onOpenInfusions = { nav.navigate(InfusionsDestination) })
+                NutritionScreen(state, vm, contentPadding = padding, onOpenSettings = { nav.navigate(SettingsDestination) }, onOpenInfusions = { nav.navigate(InfusionsDestination) })
             }
             composable<MovementDestination> {
                 val vm = viewModel { movementViewModel(container) }
@@ -337,7 +345,16 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshToday() }
                 DateChangeEffect(onDateChanged = vm::refreshToday)
                 val state by vm.state.collectAsStateWithLifecycle()
-                MovementScreen(state, vm, onCheckIn = { nav.navigate(CheckInDestination) }, contentPadding = padding)
+                MovementScreen(
+                    state,
+                    vm,
+                    onCheckIn = { nav.navigate(CheckInDestination) },
+                    contentPadding = padding,
+                    onOpenSettings = { nav.navigate(SettingsDestination) },
+                )
+            }
+            composable<MotivationDestination> {
+                MotivationScreen(contentPadding = padding, onOpenSettings = { nav.navigate(SettingsDestination) })
             }
             composable<SettingsDestination> {
                 val vm = viewModel {
@@ -354,6 +371,7 @@ private fun MainScaffold(container: AppContainer, versionName: String, onDataEra
                     onOpenExport = { nav.navigate(ExportDestination) },
                     onOpenHelp = { nav.navigate(HelpDestination) },
                     onOpenReminders = { nav.navigate(RemindersDestination) },
+                    onBack = { nav.popBackStack() },
                     contentPadding = padding,
                 )
             }

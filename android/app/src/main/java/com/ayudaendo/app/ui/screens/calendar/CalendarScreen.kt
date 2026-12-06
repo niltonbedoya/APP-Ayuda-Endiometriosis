@@ -85,10 +85,11 @@ fun CalendarScreen(
     actions: CalendarActions,
     contentPadding: PaddingValues,
     onEditNote: (LocalDate) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val locale = contentLocale()
     val dayFormatter = longDateFormatter()
-    ScreenColumn(contentPadding, header = { ScreenTitle(stringResource(R.string.nav_calendar)) }) {
+    ScreenColumn(contentPadding, header = { ScreenTitle(stringResource(R.string.nav_calendar), onOpenSettings = onOpenSettings) }) {
         WellnessNotice()
         MonthHeader(state, actions, locale)
         MonthGrid(state, actions, locale, dayFormatter)

@@ -120,11 +120,11 @@ object MovementTags {
  * button either.
  */
 @Composable
-fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues) {
+fun MovementScreen(state: MovementUiState, actions: MovementActions, onCheckIn: () -> Unit, contentPadding: PaddingValues, onOpenSettings: () -> Unit = {}) {
     // Kept here, not in the section, so the open category survives a set timer replacing the screen.
     var openCategory by rememberSaveable { mutableStateOf<String?>(null) }
     ScreenColumn(contentPadding) {
-        ScreenTitle(stringResource(R.string.movement_title))
+        ScreenTitle(stringResource(R.string.movement_title), onOpenSettings = onOpenSettings)
         WellnessNotice()
         val day = state.day
         if (state.loading || day == null) return@ScreenColumn

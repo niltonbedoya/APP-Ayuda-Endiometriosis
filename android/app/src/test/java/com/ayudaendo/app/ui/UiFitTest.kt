@@ -144,7 +144,7 @@ class UiFitTest {
             NavTags.CALENDAR to "Calendario",
             NavTags.NUTRITION to "Menús",
             NavTags.MOVEMENT to "Ejercicios",
-            NavTags.SETTINGS to "Ajustes",
+            NavTags.MOTIVATION to "Motivación",
         ).forEach { (tag, label) ->
             val item = rule.onNodeWithTag(tag).assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
             rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
@@ -284,6 +284,8 @@ class UiFitTest {
 
         rule.onNodeWithTag(NavTags.SETTINGS).performClick()
         rule.awaitTag(SettingsTags.ERASE)
+        // Ajustes is a pushed screen: no bar, a 48 dp back button that fits at 320 dp and 200 %.
+        rule.onNodeWithContentDescription("Volver").assertIsDisplayed().assertHorizontallyInside(rule).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
         assertActionFits(SettingsTags.REMINDER)
         assertActionFits(SettingsTags.REMINDERS)
         assertButtonLabelFits("Abrir recordatorios")
@@ -296,7 +298,6 @@ class UiFitTest {
                 "servidor, que no guarda nada y lo pasa a un servicio externo de inteligencia artificial para prepararlo.",
             useUnmergedTree = true,
         ).performScrollTo().assertTextFits().assertHorizontallyInside(rule)
-        assertNavigationFits()
     }
 
     @Test

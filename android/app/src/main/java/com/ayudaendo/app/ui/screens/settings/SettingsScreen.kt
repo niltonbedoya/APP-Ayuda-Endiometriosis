@@ -70,6 +70,7 @@ fun SettingsRoute(
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenReminders: () -> Unit,
+    onBack: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -96,6 +97,7 @@ fun SettingsRoute(
         onOpenExport = onOpenExport,
         onOpenHelp = onOpenHelp,
         onOpenReminders = onOpenReminders,
+        onBack = onBack,
         onEraseConfirmed = viewModel::eraseAll,
         contentPadding = contentPadding,
     )
@@ -112,12 +114,13 @@ fun SettingsScreen(
     onOpenExport: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenReminders: () -> Unit,
+    onBack: () -> Unit,
     onEraseConfirmed: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     var confirmErase by rememberSaveable { mutableStateOf(false) }
     ScreenColumn(contentPadding) {
-        ScreenTitle(stringResource(R.string.nav_settings))
+        ScreenTitle(stringResource(R.string.nav_settings), onBack = onBack)
 
         state.profile?.let { profile ->
             SectionCard {
@@ -234,6 +237,7 @@ private fun SettingsScreenPreview() {
             onOpenExport = {},
             onOpenHelp = {},
             onOpenReminders = {},
+            onBack = {},
             onEraseConfirmed = {},
             contentPadding = PaddingValues(),
         )

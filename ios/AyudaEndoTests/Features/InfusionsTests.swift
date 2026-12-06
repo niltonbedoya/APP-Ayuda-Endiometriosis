@@ -89,7 +89,7 @@ final class InfusionsTests: XCTestCase {
         router.openInfusions()
         XCTAssertEqual(router.nutritionPath, [.infusions])
         XCTAssertEqual(router.homePath, [])
-        XCTAssertEqual(router.settingsPath, [])
+        XCTAssertEqual(router.movementPath, [])
     }
 
     /// WEL-6 and D4: a cup is described by moment, taste and preparation, never by an effect on the body.
